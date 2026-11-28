@@ -89,7 +89,7 @@ const weeklyItems = (t = shopNow()) => pickBy("weekly:" + weekKey(t), [...ITEM_B
 const inWeekly = (x, t = shopNow()) => weeklyItems(t).includes(x);
 const SALE_OFF = 0.3;
 function saleItem(t = shopNow()) {
-  const cand = [...ITEM_BY.values()].filter(x => x.price > 0 && !x.reward && !x.need && !CONSUMABLE.has(kindOf(x.id)) && (!x.season || inSeason(x.season, t)) && (!x.weekly || inWeekly(x, t)));
+  const cand = [...ITEM_BY.values()].filter(x => x.price > 0 && !x.lux && !x.reward && !x.need && !CONSUMABLE.has(kindOf(x.id)) && (!x.season || inSeason(x.season, t)) && (!x.weekly || inWeekly(x, t)));
   return pickBy("sale:" + dateKey(t), cand, 1)[0];
 }
 // 今の値段(本日限定セールなら 30% 引き.5枚単位)

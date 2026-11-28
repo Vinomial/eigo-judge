@@ -55,6 +55,13 @@ const THEMES = [
       deco: "radial-gradient(1px 1px at 20% 30%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 70% 15%, #fff6 50%, transparent 51%), radial-gradient(1.5px 1.5px at 85% 60%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff5 50%, transparent 51%), radial-gradient(120% 80% at 70% 0%, #2B1E55 0%, #0F0B1E 65%)" } },
   { id: "highcontrast", name: "くっきり", desc: "白黒をはっきりさせた見やすい画面", price: 50, tone: "light",
     c: { bg: "#FFFFFF", surface: "#FFFFFF", sunk: "#EDEDED", ink: "#000000", muted: "#3A3A3A", line: "#8A8A8A", accent: "#0033CC", on: "#FFFFFF", ac: "#006B2E", wa: "#A34400", acBg: "#D4F5DF", waBg: "#FFE1CC", hl: "#FFEB70" } },
+  // ゴージャス(lux.圧倒的に高い)
+  { id: "royal", name: "ロイヤル", desc: "深い紫に金.王宮のような画面", price: 3000, tone: "dark", lux: true,
+    c: { bg: "#1B1030", surface: "#251742", sunk: "#2F1E52", ink: "#F6EEDC", muted: "#C2B2D6", line: "#3E2A66", accent: "#E5C068", on: "#241500", ac: "#7FD4A0", wa: "#F2A65A", acBg: "#1E3A2E", waBg: "#47301A", hl: "#4D3D1A",
+      deco: "radial-gradient(120% 60% at 50% 0%, #3A2366 0%, #1B1030 60%), linear-gradient(90deg, #1B1030, #24143F)" } },
+  { id: "golden", name: "ゴールド", desc: "画面じゅうが金色に輝く最高級テーマ", price: 10000, tone: "light", lux: true,
+    c: { bg: "#FFF7E0", surface: "#FFFDF6", sunk: "#F6E9C2", ink: "#3A2A05", muted: "#7D6A3A", line: "#EBD89C", accent: "#B8860B", on: "#FFFFFF", ac: "#2E7D32", wa: "#C0561E", acBg: "#E3F2DD", waBg: "#FBE2CF", hl: "#FFE48A",
+      deco: "linear-gradient(135deg, #FFF3C4 0%, #FFFAEB 30%, #F7E2A0 55%, #FFF8E1 75%, #F2D27A 100%)" } },
   // 季節の限定品(season.その季節だけ買える.買ったものはいつでも使える)
   { id: "halloween", name: "ハロウィン", desc: "かぼちゃ色と夜の紫", price: 200, tone: "dark", season: "halloween",
     c: { bg: "#1A1222", surface: "#241A2E", sunk: "#2E2239", ink: "#F4ECDF", muted: "#B9A9C2", line: "#3B2D48", accent: "#FF8A2A", on: "#1A0F05", ac: "#7BD88F", wa: "#FFB347", acBg: "#1F3A28", waBg: "#47301A", hl: "#4A3A1C",

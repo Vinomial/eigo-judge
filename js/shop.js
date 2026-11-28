@@ -41,7 +41,10 @@ const FXS = [
   { id: "fx:sound", name: "正解の音", desc: "「ピンポン」と鳴る", price: 60 },
   { id: "fx:maru", name: "花丸", desc: "大きな花丸が出る", price: 80 },
   { id: "fx:stars", name: "星", desc: "星がはじける", price: 100 },
-  { id: "fx:confetti", name: "紙吹雪", desc: "紙吹雪が舞う", price: 120 }
+  { id: "fx:confetti", name: "紙吹雪", desc: "紙吹雪が舞う", price: 120 },
+  // ゴージャス(lux.圧倒的に高い)
+  { id: "fx:goldshower", name: "黄金のシャワー", desc: "金色のきらめきが降りそそぐ", price: 5000, lux: true },
+  { id: "fx:fireworks", name: "大花火", desc: "画面いっぱいに花火が3連発", price: 8000, lux: true }
 ];
 /* ---------------- 背景の柄(テーマの強調色をうすく敷く.形は style.css の --pat) ---------------- */
 const BGS = [
@@ -54,6 +57,9 @@ const BGS = [
   { id: "bg:paw", name: "肉球", desc: "ねこの足あと", price: 80 },
   { id: "bg:cloud", name: "雲", desc: "ふわふわの雲", price: 80 },
   { id: "bg:star", name: "星", desc: "きらきらの星", price: 80 },
+  { id: "bg:goldleaf", name: "金箔", desc: "本物のように輝く金箔を散らす", price: 3000, lux: true },
+  { id: "bg:damask", name: "ロイヤルダマスク", desc: "宮殿の壁紙のような金の紋様", price: 3500, lux: true },
+  { id: "bg:diamond", name: "ダイヤモンド", desc: "きらめくダイヤを敷きつめる", price: 4000, lux: true },
   { id: "bg:ume", name: "梅", desc: "お正月の梅の花", price: 100, season: "newyear" },
   { id: "bg:petal", name: "花びら", desc: "春の桜の花びら", price: 100, season: "spring" },
   { id: "bg:wave", name: "波", desc: "夏の青い波", price: 100, season: "summer" },
@@ -68,6 +74,9 @@ const MOTIONS = [
   { id: "motion:bubble", name: "シャボン玉", desc: "シャボン玉がのぼっていく", price: 220, n: 12, dir: "rise", g: "" },
   { id: "motion:twinkle", name: "星のまたたき", desc: "星がちかちか光る", price: 220, n: 18, dir: "stay", g: "✦" },
   { id: "motion:heart", name: "ふわふわハート", desc: "ハートがふわりと浮かぶ", price: 250, n: 12, dir: "rise", g: "♥" },
+  { id: "motion:goldrain", name: "黄金の雨", desc: "金色の光がきらきらと降る", price: 5000, n: 28, dir: "fall", g: "", lux: true },
+  { id: "motion:aurora", name: "オーロラ", desc: "夜空にゆらめく光のカーテン", price: 6000, n: 5, dir: "stay", g: "", lux: true },
+  { id: "motion:fireworks", name: "打ち上げ花火", desc: "いつでも花火大会", price: 8000, n: 7, dir: "stay", g: "", lux: true },
   { id: "motion:gold", name: "金の紙吹雪", desc: "新年を祝う金色", price: 250, n: 20, dir: "fall", g: "", season: "newyear" },
   { id: "motion:firefly", name: "ほたる", desc: "夏の夜のほたる", price: 250, n: 14, dir: "stay", g: "", season: "summer" },
   { id: "motion:ghost", name: "おばけ", desc: "ハロウィンのおばけがふわり", price: 250, n: 8, dir: "rise", g: "👻", season: "halloween" }
@@ -78,7 +87,8 @@ const CARDS = [
   { id: "card:puffy", name: "ぷっくり", desc: "大きく丸めた,ふんわり浮くカード", price: 80 },
   { id: "card:note", name: "手帳", desc: "点線のステッチ", price: 100 },
   { id: "card:sticky", name: "付せん", desc: "上に色の帯,紙の影", price: 100 },
-  { id: "card:pop", name: "ポップ", desc: "太い線とくっきりした影", price: 120 }
+  { id: "card:pop", name: "ポップ", desc: "太い線とくっきりした影", price: 120 },
+  { id: "card:gold", name: "金縁", desc: "すべてのカードを金で縁取る", price: 4000, lux: true }
 ];
 /* ---------------- 草のマスの形(記録の草) ---------------- */
 const GRASSES = [
@@ -95,6 +105,7 @@ const STAMPS = [
   { id: "stamp:excellent", name: "Excellent!", desc: "英語のごほうびスタンプ", price: 60, txt: "Excellent!" },
   { id: "stamp:hanamaru", name: "たいへんよくできました", desc: "花丸つき", price: 100, txt: "たいへんよく<br>できました" },
   { id: "stamp:paw", name: "肉球", desc: "ぺたっと肉球", price: 80, txt: "🐾" },
+  { id: "stamp:gold", name: "金賞", desc: "金色に輝く最高のはんこ", price: 2500, txt: "金賞", lux: true },
   { id: "stamp:perfect", name: "PERFECT", desc: "週替わりの限定スタンプ", price: 120, txt: "PERFECT!", weekly: true },
   { id: "stamp:daikichi", name: "大吉", desc: "お正月だけのおみくじ", price: 100, txt: "大吉", season: "newyear" },
   { id: "stamp:sakura", name: "サクラサク", desc: "春だけの合格スタンプ", price: 100, txt: "サクラサク", season: "spring" }
@@ -204,7 +215,8 @@ function playFx(id = currentItem("fx")) {
   }
   if (reduce) return; // 動きを減らす設定の端末では出さない
   const box = document.createElement("div"); box.className = "fx fx-" + id.slice(3); box.setAttribute("aria-hidden", "true");
-  if (id === "fx:maru") box.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="26"/><path d="M50 4l6 14 15-4-4 15 14 6-14 6 4 15-15-4-6 14-6-14-15 4 4-15-14-6 14-6-4-15 15 4z" class="petal"/></svg>`;
+  if (id === "fx:fireworks" || id === "fx:goldshower") box.innerHTML = luxFxHTML(id);
+  else if (id === "fx:maru") box.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="26"/><path d="M50 4l6 14 15-4-4 15 14 6-14 6 4 15-15-4-6 14-6-14-15 4 4-15-14-6 14-6-4-15 15 4z" class="petal"/></svg>`;
   else {
     const n = id === "fx:confetti" ? 36 : 14, colors = ["#F2545B", "#F7B32B", "#2EC4B6", "#5C7AEA", "#C77DFF", "#43AA8B"];
     box.innerHTML = Array.from({ length: n }, (_, i) => {
@@ -214,7 +226,19 @@ function playFx(id = currentItem("fx")) {
     }).join("");
   }
   document.body.append(box);
-  setTimeout(() => box.remove(), 1400);
+  setTimeout(() => box.remove(), id === "fx:fireworks" || id === "fx:goldshower" ? 2600 : 1400);
+}
+// ゴージャスな演出:大花火(3か所で順に開く)と黄金のシャワー(上から降る)
+function luxFxHTML(id) {
+  if (id === "fx:goldshower") {
+    const golds = ["#F7E7A1", "#E8C25A", "#D4AF37", "#FFF3C4", "#C99A1E"];
+    return Array.from({ length: 46 }, (_, i) => `<i class="gs" style="--x:${Math.round((Math.random() - 0.5) * 360)}px;--y:${Math.round(160 + Math.random() * 200)}px;--c:${golds[i % golds.length]};--r:${Math.round(Math.random() * 360)}deg;animation-delay:${(Math.random() * 0.6).toFixed(2)}s">✦</i>`).join("");
+  }
+  const bursts = [[-90, -60, "#FF8A65"], [80, -100, "#FFE07A"], [0, 10, "#81D4FA"], [-40, -150, "#C77DFF"]];
+  return bursts.map(([bx, by, c], k) => Array.from({ length: 20 }, (_, i) => {
+    const a = (i / 20) * Math.PI * 2, r = 70 + Math.random() * 30;
+    return `<i class="fw" style="--bx:${bx}px;--by:${by}px;--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r)}px;--c:${c};animation-delay:${(k * 0.35).toFixed(2)}s"></i>`;
+  }).join("")).join("");
 }
 
 /* ---------------- 買う ---------------- */
@@ -247,7 +271,7 @@ function previewHTML(kind, x) {
     const set = x.id.slice(5);
     return `<span class="sw iconsw" data-icons="${set}">${Object.keys(NAV_EMOJI).map(v => set === "emoji" ? `<span class="emo">${NAV_EMOJI[v]}</span>` : set === "pixel" ? pixelSVG(NAV_PIXEL[v]) : (NAV_SVG.get(v) || "")).join("")}</span>`;
   }
-  if (kind === "fx") return `<span class="sw fxsw"><span>${{ "fx:none": "—", "fx:sound": "♪", "fx:maru": "◎", "fx:stars": "★", "fx:confetti": "✦" }[x.id]}</span></span>`;
+  if (kind === "fx") return `<span class="sw fxsw"><span>${{ "fx:none": "—", "fx:sound": "♪", "fx:maru": "◎", "fx:stars": "★", "fx:confetti": "✦", "fx:goldshower": "✨", "fx:fireworks": "🎆" }[x.id]}</span></span>`;
   if (kind === "bg") return `<span class="sw bgsw" data-bgp="${x.id.slice(3)}"></span>`;
   if (kind === "motion") return `<span class="sw mosw" data-k="${x.id.slice(7)}">${x.n ? Array.from({ length: 5 }, (_, i) => `<i class="${x.dir}" style="--x:${8 + i * 19}%;--y:${[20, 62, 34, 75, 45][i]}%;--d:${x.dir === "stay" ? 3 : 5}s;--dl:-${i}s;--s:.8;--dx:10px;--r:200deg">${x.g}</i>`).join("") : "—"}</span>`;
   if (kind === "card") return `<span class="sw cardsw" data-cardp="${x.id.slice(5)}"><span class="cardsw-c"><i></i><i style="width:60%"></i></span></span>`;
@@ -287,9 +311,9 @@ function renderShop() {
     const sel = shopTab === "theme" ? x.id === shownTheme : shopTab === "wear" ? currentWear()[x.slot] === x.id : PREF_KEY[shopTab] ? x.id === cur : false;
     const usedN = CONSUMABLE.has(shopTab) ? Object.values(S.uses || {}).filter(v => shopTab === "charm" ? String(v).startsWith("charm:") : v === x.id).length : 0;
     const sub = [shopTab === "wear" ? WEAR_SLOTS[x.slot] : "", CONSUMABLE.has(shopTab) ? `${x.price} コイン · ${shopTab === "charm" ? "使った" : "あげた"}回数 ${usedN}` : x.reward ? (own ? "受け取り済み" : "スタンプカードのごほうび") : x.price ? (own ? "購入済み" : `${priceNow(x)} コイン`) : "無料"].filter(Boolean).join(" · ");
-    const lim = x.reward ? `<span class="seasontag">スタンプカード限定</span>` : x.weekly ? `<span class="seasontag">週替わりの限定 · あと ${weekLeft()} 日</span>` : "";
+    const lim = x.lux ? `<span class="luxtag">ゴージャス</span>` : x.reward ? `<span class="seasontag">スタンプカード限定</span>` : x.weekly ? `<span class="seasontag">週替わりの限定 · あと ${weekLeft()} 日</span>` : "";
     const sale = !own && saleItem() === x ? `<span class="seasontag">本日限定 30%OFF</span>` : "";
-    return `<div class="theme${sel ? " sel" : ""}" data-item="${x.id}">${previewHTML(shopTab, x)}
+    return `<div class="theme${sel ? " sel" : ""}${x.lux ? " lux" : ""}" data-item="${x.id}">${previewHTML(shopTab, x)}
       <div class="tinfo"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span>${x.season ? `<span class="seasontag">${seasonLabel(x.season)}</span>` : ""}${lim}${sale}<span class="small muted">${sub}</span></div>
       <div class="tact">${shopAction(x, have)}</div></div>`;
   }).join("");

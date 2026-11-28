@@ -21,6 +21,9 @@ const PETS = [
   { id: "pet:bear", name: "くま", desc: "のんびり,でもコツコツ", price: 150 },
   { id: "pet:fox", name: "きつね", desc: "かしこくて,ちょっといたずら好き", price: 200 },
   { id: "pet:panda", name: "パンダ", desc: "笹より単語が好き", price: 250 },
+  // ゴージャス
+  { id: "pet:goldcat", name: "黄金のねこ", desc: "全身が金色に輝く,招き猫のようなねこ", price: 20000, lux: true },
+  { id: "pet:golddragon", name: "黄金のドラゴン", desc: "伝説の中の伝説.持っている人はほとんどいない", price: 30000, lux: true },
   // 季節の限定(その季節だけ迎えられる)
   { id: "pet:sakuraneko", name: "さくらねこ", desc: "春だけ会える桜色のねこ", price: 300, season: "spring" },
   { id: "pet:kingyo", name: "きんぎょ", desc: "夏祭りから来た金魚", price: 300, season: "summer" },
@@ -155,6 +158,8 @@ const PET_ART = {
       <ellipse cx="41" cy="93" rx="6" ry="4" fill="#4FA56E"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#4FA56E"/>`
   },
   // 色ちがい(base の絵の色を置きかえる.ink は目の色)
+  goldcat: { base: "cat", map: { "#F4B860": "#E8C25A", "#E39B3F": "#C99A1E", "#FCE6C4": "#FFF3C4", "#B9844A": "#A57A10", "#F7A1A8": "#F2B5A0" }, glow: true },
+  golddragon: { base: "dragon", map: { "#6CC58A": "#E8C25A", "#4FA56E": "#C99A1E", "#8FD6A6": "#F7E7A1", "#F4E7A1": "#FFF8E1", "#E2CF7A": "#D9B54A", "#2F6B45": "#7A5A0A", "#F2C94C": "#FFFFFF" }, glow: true },
   sakuraneko: { base: "cat", map: { "#F4B860": "#F7C1D4", "#E39B3F": "#EE9DBA", "#FCE6C4": "#FFF0F5", "#B9844A": "#D78AA6" } },
   kuroneko: { base: "cat", map: { "#F4B860": "#3B3B46", "#E39B3F": "#2A2A33", "#FCE6C4": "#5B5B68", "#B9844A": "#9A9AA8" }, ink: "#F2D45C" },
   shirokuma: { base: "bear", map: { "#A8744F": "#F4F1EA", "#D9A77E": "#E8DCCB", "#E3C3A0": "#FFFFFF" } },
@@ -210,6 +215,8 @@ const WEARS = [
     art: `<g transform="rotate(-10 50 20)"><ellipse cx="50" cy="22" rx="22" ry="8.5" fill="#C0392B"/><rect x="48.5" y="10" width="3" height="5" rx="1.5" fill="#8E2A20"/></g>` },
   { id: "wear:hachimaki", slot: "head", name: "はちまき", desc: "本番前の気合い", price: 80,
     art: `<path d="M30 31q20 -7 40 0v6q-20 -7 -40 0z" fill="#fff" stroke="#D33A3A" stroke-width="1.2"/><circle cx="50" cy="31" r="3" fill="#D33A3A"/><path d="M70 34l10 -5M70 35l9 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M70 34l10 -5M70 35l9 5" stroke="#D33A3A" stroke-width=".8" stroke-linecap="round"/>` },
+  { id: "wear:diamondcrown", slot: "head", name: "ダイヤの王冠", desc: "大粒のダイヤをちりばめた最高級の王冠", price: 10000, lux: true,
+    art: `<path d="M33 25L35 6L43 16L50 2L57 16L65 6L67 25Z" fill="#E6F2FB" stroke="#8FB7D6" stroke-width="1.2" stroke-linejoin="round"/><path d="M33 25h34v4h-34z" fill="#D4AF37"/>${[[50, 14, 3.2, "#7FB3E6"], [41, 19, 2, "#E5677F"], [59, 19, 2, "#E5677F"], [35, 10, 1.5, "#fff"], [65, 10, 1.5, "#fff"]].map(([x, y, r, c]) => `<path transform="translate(${x} ${y})" d="M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z" fill="${c}" stroke="#fff" stroke-width=".5"/>`).join("")}` },
   { id: "wear:crown", slot: "head", name: "王冠", desc: "金色にかがやく王冠", price: 300,
     art: `<path d="M35 24L37 8L44 17L50 5L56 17L63 8L65 24Z" fill="#F2C94C" stroke="#C99A1E" stroke-width="1.2" stroke-linejoin="round"/><circle cx="50" cy="18" r="2.2" fill="#E5484D"/>` },
   { id: "wear:flower", slot: "head", name: "花かんむり", desc: "春の花をあんだかんむり", price: 120, season: "spring",
@@ -251,7 +258,7 @@ const SPARKLE = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${
 function petArt(key) {
   const a = PET_ART[key]; if (!a || !a.base) return a;
   const b = PET_ART[a.base], re = s => Object.entries(a.map).reduce((t, [f, r]) => t.split(f).join(r), s);
-  return { body: re(b.body), face: m => { let f = re(b.face(m)); if (a.ink) f = f.split("#2B2622").join(a.ink); return f; } };
+  return { body: re(b.body), glow: a.glow, face: m => { let f = re(b.face(m)); if (a.ink) f = f.split("#2B2622").join(a.ink); return f; } };
 }
 function petSVG(pet, { stage = 2, mood = "normal", wear = {}, cls = "", room = "" } = {}) {
   const a = petArt(String(pet).replace(/^pet:/, ""));
@@ -259,7 +266,8 @@ function petSVG(pet, { stage = 2, mood = "normal", wear = {}, cls = "", room = "
   const sc = PET_SCALE[stage] || 1;
   const on = ["neck", "face", "head"].map(s => (WEAR_BY.get(wear[s]) || {}).art || "").join("");
   const bg = (ROOM_BY.get(room) || {}).art || "";
-  return `<svg class="pet ${cls}${bg ? " inroom" : ""}" viewBox="0 0 100 100" aria-hidden="true">${bg}<g transform="translate(50 97) scale(${sc}) translate(-50 -97)">${a.body}${a.face(mood)}${on}</g>${stage >= 3 ? SPARKLE(12, 30) + SPARKLE(88, 22, 0.8) + SPARKLE(90, 66, 0.6) : ""}${mood === "sleepy" ? `<text x="78" y="${stage ? 30 : 44}" font-size="11" fill="#8A93A6" font-weight="700">z</text><text x="86" y="${stage ? 22 : 36}" font-size="8" fill="#8A93A6" font-weight="700">z</text>` : ""}</svg>`;
+  const shine = a.glow ? `<circle cx="50" cy="60" r="44" fill="url(#petglow)"/><defs><radialGradient id="petglow"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".9"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient></defs>` : "";
+  return `<svg class="pet ${cls}${bg ? " inroom" : ""}${a.glow ? " glow" : ""}" viewBox="0 0 100 100" aria-hidden="true">${bg}${shine}<g transform="translate(50 97) scale(${sc}) translate(-50 -97)">${a.body}${a.face(mood)}${on}</g>${stage >= 3 || a.glow ? SPARKLE(12, 30) + SPARKLE(88, 22, 0.8) + SPARKLE(90, 66, 0.6) : ""}${mood === "sleepy" ? `<text x="78" y="${stage ? 30 : 44}" font-size="11" fill="#8A93A6" font-weight="700">z</text><text x="86" y="${stage ? 22 : 36}" font-size="8" fill="#8A93A6" font-weight="700">z</text>` : ""}</svg>`;
 }
 
 /* ---------------- 今の相棒 ---------------- */
@@ -502,6 +510,8 @@ const ROOMS = [
     art: `<rect width="100" height="100" fill="#E9DCC7"/>${[8, 36].map(y => `<rect x="0" y="${y + 24}" width="100" height="3" fill="#8A6A43"/>` + [["#C0392B", 0, 7], ["#2C4895", 8, 6], ["#E8A33D", 15, 8], ["#3E7A4B", 24, 5], ["#8E44AD", 30, 7], ["#C0392B", 68, 6], ["#2C4895", 75, 8], ["#E8A33D", 84, 6], ["#3E7A4B", 91, 7]].map(([c, x, w]) => `<rect x="${x}" y="${y + 4}" width="${w}" height="20" fill="${c}" opacity=".85"/>`).join("")).join("")}<rect y="86" width="100" height="14" fill="#B58A5C"/>` },
   { id: "room:night", name: "夜空", desc: "月と星の夜", price: 100,
     art: `<rect width="100" height="100" fill="#1E2A4A"/><circle cx="80" cy="20" r="9" fill="#FFF3C4"/><circle cx="84" cy="17" r="8" fill="#1E2A4A"/><g fill="#fff">${[[12, 14], [30, 8], [52, 18], [20, 40], [88, 44], [64, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1"/>`).join("")}</g><ellipse cx="50" cy="108" rx="80" ry="30" fill="#2C3E66"/>` },
+  { id: "room:palace", name: "宮殿", desc: "シャンデリアと赤いじゅうたんの大広間", price: 6000, lux: true,
+    art: `<rect width="100" height="100" fill="#5A1E2E"/><path d="M0 0h100v60h-100z" fill="#7A2A3E"/>${[14, 50, 86].map(x => `<rect x="${x - 4}" y="10" width="8" height="58" fill="#D4AF37" opacity=".85"/>`).join("")}<g fill="#F7E7A1"><circle cx="50" cy="16" r="9" opacity=".9"/>${[38, 44, 50, 56, 62].map(x => `<circle cx="${x}" cy="24" r="1.8"/>`).join("")}</g><path d="M30 100L42 68h16l12 32z" fill="#B71C1C"/><path d="M40 100l5 -32M60 100l-5 -32" stroke="#D4AF37" stroke-width="1"/><rect y="68" width="100" height="3" fill="#D4AF37"/>` },
   { id: "room:beach", name: "海辺", desc: "青い海と白い砂", price: 100,
     art: `<rect width="100" height="100" fill="#BFE6FF"/><rect y="52" width="100" height="22" fill="#5BB6E8"/><path d="M0 56q10 -3 20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><rect y="74" width="100" height="26" fill="#F3DDA6"/><circle cx="18" cy="16" r="7" fill="#FFE07A"/>` },
   { id: "room:sakura", name: "桜の木の下", desc: "春だけの桜", price: 120, season: "spring",
@@ -533,6 +543,7 @@ const TITLES = [
   { id: "title:edu", name: "教養人", desc: "教養の長文を5題 AC", price: 200, need: () => eduAC() >= 5 },
   { id: "title:streak", name: "継続は力なり", desc: "30日連続で学習", price: 200, need: () => streaks().max >= 30 },
   { id: "title:legend", name: "伝説の受験生", desc: "2000問を AC", price: 500, need: c => c.acTotal >= 2000 },
+  { id: "title:tycoon", name: "大富豪", desc: "ゴージャス.持っているだけで一目置かれる", price: 50000, lux: true, need: () => true },
   { id: "title:kaikin", name: "皆勤賞", desc: "スタンプカード4枚目のごほうび", price: 0, reward: 4, need: () => true }
 ];
 function titleChipHTML() {

@@ -778,3 +778,42 @@ html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero
 html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard) { text-shadow: none; }
 html[data-bg]:not([data-bg="none"]) #main table, html.has-motion #main table { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
 html[data-bg]:not([data-bg="none"]) #main table th, html[data-bg]:not([data-bg="none"]) #main table td, html.has-motion #main table th, html.has-motion #main table td { padding-left: 8px; padding-right: 8px; }
+
+/* ================= ゴージャス(lux) ================= */
+html[data-bg="goldleaf"], [data-bgp="goldleaf"] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='52' viewBox='0 0 48 52'%3E%3Cpath d='M6 8l5 2l-2 4z'/%3E%3Cpath d='M30 4l4 4l-5 1z'/%3E%3Cpath d='M18 26l6 1l-3 4z'/%3E%3Cpath d='M40 30l3 5l-5 -1z'/%3E%3Cpath d='M8 42l5 3l-4 2z'/%3E%3Cpath d='M34 46l4 2l-1 4z'/%3E%3Cpath d='M24 14l2 2l-2 1z'/%3E%3C/svg%3E") 0 0/48px 52px; }
+html[data-bg="diamond"], [data-bgp="diamond"] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M12 2L20 12L12 22L4 12Z'/%3E%3Cpath d='M36 26L42 34L36 42L30 34Z'/%3E%3C/svg%3E") 0 0/48px 48px; }
+html[data-bg="damask"], [data-bgp="damask"] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4c4 6 10 8 10 16c0 6-5 10-10 14c-5-4-10-8-10-14c0-8 6-10 10-16zM24 36c3 3 6 4 6 8h-12c0-4 3-5 6-8z'/%3E%3Ccircle cx='4' cy='24' r='2'/%3E%3Ccircle cx='44' cy='24' r='2'/%3E%3C/svg%3E") 0 0/48px 48px; }
+html[data-bg="goldleaf"] .app::before, [data-bgp="goldleaf"]::before { background: linear-gradient(135deg, #C99A1E, #F7E7A1 35%, #D4AF37 55%, #FFF3C4 75%, #B8860B); opacity: .55; }
+html[data-bg="diamond"] .app::before, [data-bgp="diamond"]::before { background: linear-gradient(135deg, #9EC5E8, #FFFFFF 30%, #BFD7EA 50%, #F3E5F5 70%, #9EC5E8); opacity: .7; }
+html[data-bg="damask"] .app::before, [data-bgp="damask"]::before { background: linear-gradient(180deg, #D4AF37, #F7E7A1, #C99A1E); opacity: .32; }
+/* 動く背景:黄金の雨・オーロラ・打ち上げ花火 */
+[data-k="goldrain"] i { width: 2px; height: 16px; border-radius: 2px; background: linear-gradient(#FFF3C4, #D4AF37); box-shadow: 0 0 6px rgba(247, 231, 161, .9); }
+.motion[data-k="aurora"] i { top: var(--y); left: calc(var(--x) - 45vw); width: 90vw; height: 30vh; border-radius: 50%; filter: blur(36px); opacity: .45; animation: aurora calc(var(--d) * 3) ease-in-out var(--dl) infinite alternate !important; }
+.motion[data-k="aurora"] i:nth-child(odd) { background: radial-gradient(closest-side, rgba(90, 255, 190, .9), transparent); }
+.motion[data-k="aurora"] i:nth-child(even) { background: radial-gradient(closest-side, rgba(190, 120, 255, .85), transparent); }
+.mosw[data-k="aurora"] { background: #101830; }
+.mosw[data-k="aurora"] i { top: var(--y); left: calc(var(--x) - 40%); width: 90%; height: 40%; border-radius: 50%; filter: blur(8px); opacity: .8; background: radial-gradient(closest-side, rgba(90, 255, 190, .9), transparent); animation: aurora 6s ease-in-out var(--dl) infinite alternate !important; }
+.mosw[data-k="aurora"] i:nth-child(even) { background: radial-gradient(closest-side, rgba(190, 120, 255, .85), transparent); }
+@keyframes aurora { from { transform: translateX(-8%) scaleY(.8) skewX(-8deg); } to { transform: translateX(8%) scaleY(1.2) skewX(8deg); } }
+[data-k="fireworks"] i { width: 5px; height: 5px; border-radius: 50%; background: #FFE07A; box-shadow: 0 -22px 0 #FF8A65, 16px -16px 0 #FFE07A, 22px 0 0 #81D4FA, 16px 16px 0 #C77DFF, 0 22px 0 #FF8A65, -16px 16px 0 #FFE07A, -22px 0 0 #81D4FA, -16px -16px 0 #C77DFF; animation: fwk var(--d) ease-out var(--dl) infinite !important; }
+.mosw[data-k="fireworks"] { background: #14183A; }
+@keyframes fwk { 0% { transform: scale(.1); opacity: 0; } 15% { opacity: 1; } 70% { transform: scale(1.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+/* カード:金縁 */
+html:root[data-card="gold"], [data-cardp="gold"] { --radius: 16px; --shadow: 0 0 0 1px #F7E7A1 inset, 0 6px 20px rgba(212, 175, 55, .28); }
+html[data-card="gold"] :is(.card, .toeic, .tile, .kind, .news, .hero0, .hero, .ratings, .rsec, .shophead, .petcard, .bonus, .limited), [data-cardp="gold"] .cardsw-c { border: 2px solid #D4AF37; }
+html[data-card="gold"] .hero { border-left-width: 6px; border-left-color: var(--rc, #D4AF37); }
+/* スタンプ:金賞 */
+.sp-gold { color: #9A7210; border: 3px double #D4AF37; border-radius: 50%; padding: 6px 10px; background: radial-gradient(circle at 35% 30%, #FFF8D6, #F2D27A 60%, #D4AF37); text-shadow: 0 1px 0 #FFF3C4; opacity: 1; }
+/* ショップのゴージャスの印 */
+.luxtag { display: inline-block; align-self: flex-start; font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #5A3E00; background: linear-gradient(135deg, #F7E7A1, #D4AF37 60%, #FFF3C4); }
+.theme.lux { border-color: #D4AF37; background: linear-gradient(135deg, color-mix(in srgb, #F7E7A1 18%, var(--surface)), var(--surface) 60%); }
+.theme.lux.sel { border-color: var(--accent); }
+.pet.glow { filter: drop-shadow(0 0 4px rgba(247, 231, 161, .9)); }
+/* 演出:大花火・黄金のシャワー */
+.fx i.fw { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 8px var(--c); animation: fxfw 1.3s cubic-bezier(.15, .8, .3, 1) both; }
+@keyframes fxfw { 0% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(.3); opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--bx) + var(--x)), calc(-50% + var(--by) + var(--y) + 30px)) scale(.6); opacity: 0; } }
+.fx i.gs { width: auto; height: auto; background: none; color: var(--c); font-size: 1.3rem; font-style: normal; text-shadow: 0 0 6px rgba(247, 231, 161, .9); animation: fxgs 2s ease-in both; }
+@keyframes fxgs { 0% { transform: translate(calc(-50% + var(--x)), calc(-50% - 260px)) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) - 120px)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mosw[data-k="aurora"] i, [data-k="fireworks"] i { animation: none !important; } }
+.theme .tinfo .luxtag { color: #5A3E00; }
+html[data-bg="diamond"] .app::before { opacity: .5; }

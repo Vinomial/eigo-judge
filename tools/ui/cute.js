@@ -304,4 +304,29 @@ module.exports = T => {
     assert.match(await p.textContent("#pet-say"), /どういう意味/);
     await p.done();
   });
+
+  T.test("ゴージャスな品:圧倒的に高く(2500枚以上),本日限定セールには出ない.買うと使え,大花火の演出も動く", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const lux = [...ITEM_BY.values()].filter(x => x.lux);
+      const sales = Array.from({ length: 60 }, (_, i) => saleItem(new Date(2026, 0, 1 + i, 12).getTime()));
+      return { n: lux.length, kinds: [...new Set(lux.map(x => kindOf(x.id)))].sort(), cheap: lux.filter(x => x.price < 2500).map(x => x.id), onSale: sales.filter(x => x && x.lux).length, max: Math.max(...lux.map(x => x.price)) };
+    });
+    assert.ok(r.n >= 15, "ゴージャスな品が少ない");
+    assert.deepStrictEqual(r.cheap, []);
+    assert.strictEqual(r.onSale, 0, "ゴージャスな品がセールに出た");
+    assert.ok(r.max >= 30000);
+    for (const k of ["theme", "bg", "motion", "card", "fx", "stamp", "pet", "wear", "room", "title"]) assert.ok(r.kinds.includes(k), k + " のゴージャスな品がない");
+    // 十分なコインがあれば買えて使える(黄金のドラゴン)
+    await p.evaluate(() => { S.stamps = {}; for (let i = 0; i < 7000; i++) S.stamps["2000-01-01".replace("01-01", String(i))] = i; save(); shopTab = "pet"; go("shop"); });
+    assert.ok(await p.evaluate(() => coins() >= 30000), "テストの準備でコインが足りない");
+    await p.click('[data-buy="pet:golddragon"]');
+    await p.evaluate(() => { useItem("pet", "pet:golddragon"); go("home"); });
+    assert.ok(await p.isVisible(".petcard svg.pet.glow"), "黄金のドラゴンが光っていない");
+    await p.evaluate(() => playFx("fx:fireworks"));
+    assert.ok(await p.evaluate(() => document.querySelectorAll(".fx-fireworks i.fw").length >= 60), "大花火が出ない");
+    assert.match(await p.evaluate(() => { shopTab = "bg"; go("shop"); return document.querySelector('[data-item="bg:goldleaf"]').textContent; }), /ゴージャス/);
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };
