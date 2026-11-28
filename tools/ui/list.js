@@ -28,7 +28,23 @@ module.exports = T => {
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".band").length), await p.evaluate(() => Object.keys(THM).length));
     await p.evaluate(() => document.querySelector(".band").open = true);
     await p.click(".band .chip");
-    assert.ok(await p.evaluate(() => pState && pState.dom === "grammar" && pState.queue.length === 10));
+    // 一覧の定理の帯から選んだときは,その定理の問題を順に解く
+    assert.ok(await p.evaluate(() => pState && pState.dom === "grammar" && pState.queue.length === GRAM.filter(q => q.t === Object.keys(THM)[0]).length));
+    await p.done();
+  });
+
+  T.test("定理ごとの練習:問題が10問より多い定理でも1回は10問.まだ AC でない問題を先に出す", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      const k = Object.keys(THM).find(t => GRAM.filter(q => q.t === t).length >= 20);
+      const qs = GRAM.filter(q => q.t === k);
+      qs.slice(0, 12).forEach(q => record(q.id, true)); save();
+      startTheorem(k, "list");
+      return { n: pState.queue.length, all: qs.length, notAC: pState.queue.filter(x => statusOf(x.id || x) !== "AC").length };
+    });
+    assert.ok(r.all >= 20);
+    assert.strictEqual(r.n, 10, "1回の問題数が10問でない");
+    assert.strictEqual(r.notAC, Math.min(10, r.all - 12), "まだ AC でない問題が先に出ない");
     await p.done();
   });
 };

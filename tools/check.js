@@ -168,6 +168,8 @@ GRAM.forEach(g => pos[g.a]++);
 READING.forEach(r => r.qs.forEach(q => pos[q.a]++));
 const bands = a => [0, 400, 800, 1200, 1600, 2000, 2400, 2800].map(m => a.filter(d => d >= m && (m === 2800 || d < m + 400)).length).join(" / ");
 const perThm = Object.keys(THM).map(k => GRAM.filter(g => g.t === k).length);
+// 1つの定理は10〜30問(定理ごとの練習は1回10問まで)
+Object.keys(THM).forEach((k, i) => { if (perThm[i] < 10 || perThm[i] > 30) err(k, `定理の問題は10〜30問にする(今 ${perThm[i]} 問)`); });
 const plainN = WORDS.filter(w => !w.p.length).length;
 
 console.log(`単語 ${WORDS.length} 語(語根から導く ${WORDS.length - plainN},語根なし ${plainN}.語根 ${Object.keys(ROOT).length},接辞 ${Object.keys(AFFIX).length}) / 文法 ${GRAM.length} 問(定理 ${Object.keys(THM).length}) / 長文 ${READING.length} 題 ${READING.reduce((a, r) => a + r.qs.length, 0)} 問(図表つき ${READING.filter(r => r.s.some(b => typeof b !== "string" && b.t !== "doc")).length} 題)`);

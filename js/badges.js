@@ -112,9 +112,9 @@ const BADGES = [
   mkBadge("root1", "単語", "語根制覇", "1つの語根の単語をすべて習得する", badgeN("rootDone", 1)),
   mkBadge("root10", "単語", "語根マスター", "10の語根の単語をすべて習得する", badgeN("rootDone", 10)),
 
-  mkBadge("thm1", "文法", "定理を証明", "1つの定理の10問をすべて AC にする", badgeN("thmDone", 1)),
-  mkBadge("thm10", "文法", "定理10個", "10の定理で,10問すべてを AC にする", badgeN("thmDone", 10)),
-  mkBadge("thm30", "文法", "定理30個", "30の定理で,10問すべてを AC にする", badgeN("thmDone", 30)),
+  mkBadge("thm1", "文法", "定理を証明", "1つの定理の問題をすべて AC にする", badgeN("thmDone", 1)),
+  mkBadge("thm10", "文法", "定理10個", "10の定理で,問題をすべて AC にする", badgeN("thmDone", 10)),
+  mkBadge("thm30", "文法", "定理30個", "30の定理で,問題をすべて AC にする", badgeN("thmDone", 30)),
   mkBadge("g300", "文法", "文法300問", "文法を300問 AC の状態にする", badgeN("gramAC", 300)),
   mkBadge("gall", "文法", "文法全 AC", "文法の全問題を AC の状態にする", badgeYes("gramAll")),
 
