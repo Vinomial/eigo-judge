@@ -139,4 +139,91 @@ module.exports = T => {
     assert.deepStrictEqual(bad, []);
     await p.done();
   });
+
+  T.test("マスコット:名前を付けられ,話しかけると単語を聞いてきて,おやつでなかよし度が上がる(コインを使い,同期する記録に残る)", async () => {
+    const p = await open({ width: 375 });
+    await rich(p);
+    // 相棒がいないとおやつはあげられない
+    await p.evaluate(() => { shopTab = "treat"; go("shop"); });
+    assert.strictEqual(await p.$('[data-feed="treat:cookie"]'), null, "相棒がいないのにおやつをあげられる");
+    await p.evaluate(() => { useItem("pet", "pet:cat"); S.prefs.petName = "タマ"; save(); go("home"); });
+    assert.match(await p.textContent(".petcard"), /タマ/);
+    // 話しかけると単語を聞き,答えを見られ,問題で解ける(WA の単語を先に聞く)
+    const weak = await p.evaluate(() => { const w = WORDS[3000]; record(w.id, false); save(); go("home"); return w; });
+    await p.click("#pet-tap");
+    assert.match(await p.textContent("#pet-say"), new RegExp(weak.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    await p.click("#pq-ans");
+    assert.ok((await p.textContent("#pet-say")).includes(weak.m), "答えを見ても意味が出ない");
+    await p.click("#pq-solve");
+    assert.deepStrictEqual(await p.evaluate(() => [view, pState && pState.id]), ["list", weak.id], "問題で解くを押しても解けない");
+    // おやつ:コインが減り,S.uses に残り,なかよし度が上がる
+    const r = await p.evaluate(() => {
+      pState = null; checkBadges(); const c0 = coinsSpent(), l0 = petLove().p;
+      shopTab = "treat"; go("shop"); document.querySelector('[data-feed="treat:cake"]').click();
+      return { spent: coinsSpent() - c0, love: petLove().p - l0, uses: Object.values(S.uses), owned: !!S.owned["treat:cake"] };
+    });
+    assert.deepStrictEqual(r, { spent: 40, love: 5, uses: ["treat:cake"], owned: false });
+    await p.evaluate(() => go("home"));
+    assert.match(await p.textContent(".petcard .bubble"), /おいしかった/);
+    // 同期:おやつの記録は合わせても消えず,コインの使った分も一致する
+    const m = await p.evaluate(() => { const other = Object.assign(freshState(), { uses: { 1: "treat:cookie" } }); const x = Merge.merge(S, other); return Object.values(x.uses).sort(); });
+    assert.deepStrictEqual(m, ["treat:cake", "treat:cookie"]);
+    await p.done();
+  });
+
+  T.test("部屋と称号:部屋は相棒の後ろに描かれ,称号は条件を満たすと買えてホームに出る", async () => {
+    const p = await open();
+    await rich(p);
+    await p.evaluate(() => { useItem("pet", "pet:owl"); shopTab = "room"; go("shop"); });
+    await p.click('[data-buy="room:night"]');
+    await p.evaluate(() => go("home"));
+    assert.ok(await p.isVisible(".petbox.room svg.pet.inroom"), "部屋が描かれない");
+    // 条件を満たさない称号は買えない(本番10回)
+    await p.evaluate(() => { shopTab = "title"; go("shop"); });
+    assert.strictEqual(await p.$('[data-buy="title:hero"]'), null, "条件を満たさない称号が買える");
+    assert.match(await p.textContent('[data-item="title:hero"]'), /条件:本番を10回/);
+    await p.evaluate(() => buyItem("title:hero"));
+    assert.ok(!(await p.evaluate(() => !!S.owned["title:hero"])), "条件を満たさないのに買えた");
+    await p.click('[data-buy="title:wordhunter"]');
+    await p.evaluate(() => go("home"));
+    assert.match(await p.textContent(".titlechip"), /単語ハンター/);
+    await p.done();
+  });
+
+  T.test("お守り:昨日休んでおとといは学習した日だけ使え,連続日数がつながる(学習した日数は増えない)", async () => {
+    const p = await open();
+    await rich(p);
+    const r0 = await p.evaluate(() => {
+      // 今日・昨日以外で,3日前〜おとといに学習した(昨日は休み)
+      S.days = {}; for (let i = 2; i <= 4; i++) S.days[dateKey(Date.now() - i * DAY)] = 25;
+      save(); go("home"); return { sk: streaks(), t: charmTarget() };
+    });
+    assert.strictEqual(r0.sk.cur, 0);
+    assert.strictEqual(r0.t.n, 3);
+    assert.ok(await p.isVisible(".charmbar"), "お守りの案内が出ない");
+    await p.click("#charm-go");
+    const r1 = await p.evaluate(() => ({ sk: streaks(), uses: Object.values(S.uses), t: charmTarget(), spent: coinsSpent() }));
+    assert.strictEqual(r1.sk.cur, 4, "お守りで連続日数がつながらない");
+    assert.strictEqual(r1.sk.total, 3, "お守りの日が学習した日数に入った");
+    assert.ok(r1.uses[0].startsWith("charm:"));
+    assert.strictEqual(r1.t, null, "同じ日を2回守れる");
+    assert.strictEqual(r1.spent, 50);
+    assert.ok(!(await p.isVisible(".charmbar")), "守ったあとも案内が出る");
+    // 昨日学習していれば使えない
+    assert.strictEqual(await p.evaluate(() => { S.days[dateKey(Date.now() - DAY)] = 1; S.uses = {}; return charmTarget(); }), null);
+    await p.done();
+  });
+
+  T.test("問題一覧:長文を種類別(教養・Part 6・複数の文書など)に並べられ,教養は題で出る", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => { LIST.dom = "reading"; LIST.filter = "all"; go("list"); });
+    await p.click('[data-g="kind"]');
+    const r = await p.evaluate(() => [...document.querySelectorAll(".band")].map(b => [b.querySelector(".bname").textContent, b.querySelectorAll(".chip").length]));
+    assert.match(r[0][0], /教養/);
+    assert.ok(r[0][1] >= 13, "教養の長文が少ない");
+    assert.strictEqual(r.reduce((a, x) => a + x[1], 0), await p.evaluate(() => READING.length), "種類別で数が合わない");
+    assert.match(await p.textContent(".band .chip"), /[A-Z][a-z]/, "教養の長文に題が出ない");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };

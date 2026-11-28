@@ -19,6 +19,17 @@ module.exports = T => {
       return { same: a === b, distinct: new Set(days).size, n: dailySet().length, doms: dailySet().map(x => x.dom).join(",") };
     });
     assert.ok(r.same, "同じ日付で問題が変わる");
+    // 問題を足しても,ほとんどの日の5題は変わらない(公開した日に途中まで解いた人がやり直しにならないように)
+    const kept = await p.evaluate(() => {
+      const ks = Array.from({ length: 20 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
+      const before = ks.map(k => JSON.stringify(dailySet(k)));
+      const g = GRAM.find(q => q.d0 >= 300 && q.d0 < 900), w = WORDS.find(q => q.d0 >= 800 && q.d0 < 1400);
+      for (let i = 0; i < 5; i++) { GRAM.push(Object.assign({}, g, { id: "gtest" + i })); WORDS.push(Object.assign({}, w, { id: "wtest" + i })); }
+      const same = ks.filter((k, i) => JSON.stringify(dailySet(k)) === before[i]).length;
+      GRAM.splice(-5); WORDS.splice(-5);
+      return same;
+    });
+    assert.ok(kept >= 17, `問題を足すと今日の問題が変わる日が多い(20日中 ${20 - kept} 日)`);
     assert.ok(r.distinct >= 9, "日によって問題が変わらない");
     assert.strictEqual(r.doms, "word,word,grammar,grammar,reading");
     await p.click('.tile.daily');

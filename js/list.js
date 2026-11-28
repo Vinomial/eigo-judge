@@ -9,6 +9,15 @@ function units(dom) {
   if (dom === "grammar") return GRAM.map(q => ({ id: q.id, d: q.d, label: `<span class="pid">G${q.id.slice(1)}</span>${esc(THM[q.t].name)}` }));
   return READING.map(p => ({ id: p.id, d: passageD(p), label: `<span class="pid">R${p.id.slice(1)}</span>${esc(p.kind)}` }));
 }
+// 長文の種類(問題一覧の「種類別」)
+const READING_KINDS = { edu: "教養(科学・歴史・経済など)", part6: "Part 6(穴埋め)", multi: "複数の文書", fig: "図表つき", other: "そのほか(メール・お知らせ・記事など)" };
+function readingKind(p) {
+  if (/教養/.test(p.kind)) return "edu";
+  if (p.part6) return "part6";
+  if (p.s.some(b => b && b.t === "doc")) return "multi";
+  if (p.s.some(b => b && typeof b === "object")) return "fig";
+  return "other";
+}
 function filteredUnits() {
   const f = LIST.filter;
   return units(LIST.dom).filter(u => {
@@ -20,6 +29,7 @@ function renderList() {
   if (pState) { renderSolve(); return; }
   const m = $("#main"), dom = LIST.dom, all = units(dom);
   const byThm = dom === "grammar" && LIST.group === "thm";
+  const byKind = dom === "reading" && LIST.group === "kind";
   const cnt = s => all.filter(u => unitStatus(dom, u.id) === s).length;
   const shown = filteredUnits();
   const chip = (u, label, grp) => {
@@ -41,6 +51,14 @@ function renderList() {
       const sub = `<p class="small muted thm-s">${THM[k].s}</p>`;
       return section(`<span class="bname">${esc(THM[k].name)}</span>`, sub, inAll, us, u => `<span class="en">${esc(GRAM_BY.get(u.id).q.replace("____", "＿"))}</span>`, k, us.length > 0 && LIST.filter !== "all");
     }).join("");
+  } else if (byKind) {
+    // 長文の種類別(教養・Part 6・複数の文書・図表つき・そのほか)
+    body = Object.entries(READING_KINDS).map(([k, name]) => {
+      const inAll = all.filter(u => readingKind(PASS_BY.get(u.id)) === k), us = shown.filter(u => readingKind(PASS_BY.get(u.id)) === k);
+      // 教養は種類の名前がどれも同じなので,記事の題を出す
+      const label = k === "edu" ? u => `<span class="pid">R${u.id.slice(1)}</span><span class="en">${esc(PASS_BY.get(u.id).title)}</span>` : u => u.label;
+      return inAll.length ? section(`<span class="bname">${name}</span>`, "", inAll, us, label, "", true) : "";
+    }).join("");
   } else {
     body = TIERS.map((t, i) => {
       const hi = TIERS[i + 1] ? TIERS[i + 1].min : Infinity;
@@ -58,7 +76,7 @@ function renderList() {
       <div class="seg sm" role="group" aria-label="絞り込み">${[["all", "すべて"], ["notac", "未 AC"], ["wa", "WA"]].map(([k, v]) => `<button data-f="${k}" aria-pressed="${LIST.filter === k}">${v}</button>`).join("")}</div>
       <button class="btn" data-go="auto">おまかせ</button>
     </div>
-    ${dom === "grammar" ? `<div class="seg sm" role="group" aria-label="並べ方" style="margin:6px 0">${[["d", "難易度順"], ["thm", "定理別"]].map(([k, v]) => `<button data-g="${k}" aria-pressed="${(LIST.group || "d") === k}">${v}</button>`).join("")}</div>` : ""}
+    ${dom !== "word" ? `<div class="seg sm" role="group" aria-label="並べ方" style="margin:6px 0">${[["d", "難易度順"], dom === "grammar" ? ["thm", "定理別"] : ["kind", "種類別"]].map(([k, v]) => `<button data-g="${k}" aria-pressed="${k === "d" ? !(byThm || byKind) : LIST.group === k}">${v}</button>`).join("")}</div>` : ""}
     ${dom === "word" ? `<div class="seg sm" role="group" aria-label="出題の向き" style="margin:6px 0">${[["mix", "混ぜる"], ["ej", "英語→意味"], ["je", "意味→英語"]].map(([k, v]) => `<button data-wd="${k}" aria-pressed="${(S.prefs.wdir || "mix") === k}">${v}</button>`).join("")}</div>` : ""}
     ${dom === "word" ? `<input type="search" id="wsearch" class="search" placeholder="単語を検索(つづり・意味)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="単語を検索"><p id="wnone" class="small muted" hidden>見つかりませんでした.「すべて」に切り替えると,AC 済みの単語も探せます.</p>` : ""}
     <p class="mode-note">AC ${cnt("AC")} · WA ${cnt("WA")} · 未挑戦 ${all.length - cnt("AC") - cnt("WA")}(全 ${all.length}${dom === "reading" ? "題" : "問"}).最後に解いた結果を表示します.問題を押すと練習モードで解けます.${byThm ? "定理名を押すと,その定理の問題が開きます." : ""}</p>

@@ -28,7 +28,7 @@ function render() {
   refreshEst();
   renderHeader();
   renderCoin();
-  if (view === "home") $("#main").innerHTML = homeHTML();
+  if (view === "home") { $("#main").innerHTML = homeHTML(); bindPet(); }
   else if (view === "list") renderList();
   else if (view === "contest") renderContest();
   else if (view === "record") renderRecord();

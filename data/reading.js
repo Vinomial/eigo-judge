@@ -3155,5 +3155,280 @@ window.READING = [
       { id: "r137q2", q: "Under the proposal, what is the latest time a support employee could finish work?", c: ["5 P.M.", "6 P.M.", "7 P.M.", "6 A.M."], a: 1, ev: [1,3], d: 1700, why: "始業は最も遅くて午前10時.社員はそれぞれ8時間働くので,最も遅い終業は午後6時.2つの条件を組み合わせて求める.", x: ["午後5時は今の固定の勤務の終わり.", "", "午後7時に終えるには午前11時に始める必要があり,選べる範囲(7〜10時)を超える.", "午前6時は終業の時刻にならない."] },
       { id: "r137q3", q: "What does Mr. Hale ask Ms. Diaz to do?", c: ["Hire additional staff in October", "Present the proposal to other departments", "Track calls handled outside the usual hours", "Make the change permanent immediately"], a: 2, ev: [9], d: 1300, why: "結果を評価できるよう,今の勤務時間外に出た電話の数を記録するよう頼んでいる.", x: ["人を増やすようには頼んでいない.", "ほかの部署は試行がうまくいけば取り入れるかもしれない,と言っているだけ.", "", "正式に変える前に3か月の試行をすると言っている."] }
     ]
+  },
+  // ---- 教養の長文(科学・歴史・経済・言葉の歴史など.TOEIC の形式で教養の内容を読む) ----
+  {
+    id: "r138",
+    kind: "教養の記事",
+    title: "Science Today — Why Sleep Matters for Memory",
+    target: 150,
+    s: [
+      "For a long time, sleep was regarded simply as a period of rest for the body.",
+      "Over the past few decades, however, researchers have found that the brain remains highly active during the night.",
+      "One of its most important tasks is to strengthen memories formed during the day, a process known as consolidation.",
+      "In a typical experiment, volunteers learn a list of word pairs in the evening and are tested the next morning.",
+      "Those who sleep normally recall significantly more pairs than those who are kept awake for the same number of hours.",
+      "Interestingly, a short nap of about an hour after studying can produce a similar, though smaller, benefit.",
+      "These findings suggest that staying up all night before an exam may be less effective than reviewing the material and then getting a full night's sleep."
+    ],
+    ja: "長い間,睡眠は単に体を休める時間とみなされてきた.しかしここ数十年で,脳は夜の間も活発に働いていることがわかってきた.その最も大切な仕事の1つが,日中に作られた記憶を強めることで,これは「固定化」と呼ばれる.よくある実験では,参加者は夜に単語の組の一覧を覚え,翌朝テストを受ける.ふつうに眠った人は,同じ時間だけ起きていさせられた人よりもかなり多くの組を思い出せる.面白いことに,勉強のあと1時間ほどの短い昼寝でも,小さいながら同じような効果がある.これらの結果から,試験の前に徹夜するより,内容を復習してからしっかり眠るほうが効果的かもしれない.",
+    qs: [
+      { id: "r138q1", q: "What is the article mainly about?", c: ["Why people need less sleep as they get older", "How to fall asleep more quickly", "The health risks of taking naps", "How sleep helps the brain store new information"], a: 3, ev: [2], d: 900, why: "脳が夜に日中の記憶を強める(固定化)ことが中心.実験も結論もこの話を支えている.", x: ["年齢と睡眠時間の話はない.", "早く眠る方法は書かれていない.", "昼寝は小さいながら効果がある,と書かれていて,害の話ではない.", ""] },
+      { id: "r138q2", q: "According to the article, what happens in a typical experiment?", c: ["People who sleep remember more word pairs than those who stay awake", "Volunteers are asked to sleep in a laboratory for a week", "Volunteers learn word pairs in the morning and are tested at night", "Short naps are shown to be harmful to memory"], a: 0, ev: [3, 4], d: 1200, why: "夜に単語の組を覚え,翌朝テストすると,眠った人のほうが多く思い出せる.", x: ["", "1週間泊まるとは書かれていない.", "覚えるのは夜,テストは翌朝で,逆になっている.", "昼寝にも小さな効果があると書かれている."] },
+      { id: "r138q3", q: "What does the writer suggest for students preparing for an exam?", c: ["Studying all night without sleeping", "Reviewing the material and then sleeping well", "Avoiding naps during the day", "Learning word pairs only in the morning"], a: 1, ev: [6], d: 1000, why: "最後の文で,徹夜より「復習してからしっかり眠る」ほうが効果的かもしれないと述べている.", x: ["徹夜は効果が低いかもしれないと書かれている.", "", "昼寝には効果があると書かれている.", "朝だけ覚えるようには勧めていない."] }
+    ]
+  },
+  {
+    id: "r139",
+    kind: "教養の記事",
+    title: "The Forgetting Curve",
+    target: 150,
+    s: [
+      "In the 1880s, the German psychologist Hermann Ebbinghaus conducted a series of unusual experiments on himself.",
+      "He memorized lists of meaningless syllables and then measured how many he could still recall after various periods of time.",
+      "His results showed that forgetting is fastest in the first hours after learning and then gradually slows down.",
+      "This pattern is now known as the forgetting curve.",
+      "Ebbinghaus also discovered that reviewing material several times, with longer and longer gaps between reviews, made memories last far longer than repeating it many times in a single session.",
+      "Today, this principle, called the spacing effect, is built into many language-learning applications, which schedule each word for review just before the learner is likely to forget it."
+    ],
+    ja: "1880年代,ドイツの心理学者ヘルマン・エビングハウスは,自分自身を対象に変わった実験を続けて行った.意味のない音節の一覧を覚え,さまざまな時間がたったあとにいくつ思い出せるかを測った.その結果,忘れるのは覚えた直後の数時間がいちばん速く,そのあとだんだん遅くなることがわかった.この形は今では「忘却曲線」と呼ばれている.エビングハウスはまた,間隔をだんだん長くしながら何度か復習すると,1回の中で何度も繰り返すよりずっと長く記憶が残ることも見つけた.今日,この原理は「分散効果」と呼ばれ,多くの語学アプリに組み込まれている.アプリは,学ぶ人が忘れそうになる直前に,それぞれの単語の復習を予定する.",
+    qs: [
+      { id: "r139q1", q: "Why were Ebbinghaus's experiments unusual?", c: ["He used only animals as subjects", "He studied people who had lost their memory", "He was the subject of his own experiments", "He tested thousands of volunteers"], a: 2, ev: [0], d: 1100, why: "experiments on himself は「自分自身を対象にした実験」.", x: ["動物は使っていない.", "記憶を失った人の話はない.", "", "対象は自分1人だった."] },
+      { id: "r139q2", q: "What is the forgetting curve?", c: ["A method for memorizing meaningless syllables", "A schedule used by language-learning applications", "The gradual improvement of memory with age", "The pattern in which forgetting is fast at first and then slows"], a: 3, ev: [2, 3], d: 1300, why: "This pattern は直前の文の「最初の数時間で速く忘れ,だんだん遅くなる」ことを指す.", x: ["音節を覚えたのは実験の方法で,忘却曲線そのものではない.", "アプリの予定は分散効果の使い道.", "年齢と記憶の話はない.", ""] },
+      { id: "r139q3", q: "According to the article, which study method helps memories last longest?", c: ["Reviewing material with increasing gaps between reviews", "Repeating material many times in one session", "Studying only meaningful words", "Reviewing material long after it has been forgotten"], a: 0, ev: [4], d: 1200, why: "間隔をだんだん長くしながら復習すると,1回で何度も繰り返すよりずっと長く残る.", x: ["", "1回の中で何度も繰り返すより,間隔をあけるほうが長く残る.", "意味のある語だけを学ぶ話はない.", "忘れる直前に復習するのであって,忘れたずっとあとではない."] }
+    ]
+  },
+  {
+    id: "r140",
+    kind: "教養の記事",
+    title: "How Printing Changed Europe",
+    target: 150,
+    s: [
+      "Before the middle of the fifteenth century, books in Europe were copied by hand, usually by monks working in monasteries.",
+      "Producing a single copy of a long book could take more than a year, so books were rare and extremely expensive.",
+      "Around 1450, Johannes Gutenberg, a goldsmith from the German city of Mainz, developed a printing press that used movable metal type.",
+      "Individual letters could be arranged to form a page, printed hundreds of times, and then rearranged for the next page.",
+      "By 1500, printers in more than 200 European cities had produced millions of books.",
+      "As books became cheaper, more people learned to read, and new ideas in science and religion spread far more quickly than ever before."
+    ],
+    ja: "15世紀の半ばより前,ヨーロッパの本は手で書き写されていて,ふつうは修道院で働く修道士が写した.長い本を1冊写すのに1年以上かかることもあり,本は珍しく,とても高価だった.1450年ごろ,ドイツの都市マインツの金細工師ヨハネス・グーテンベルクが,動かせる金属の活字を使う印刷機を作った.1文字ずつの活字を並べて1ページを作り,何百回も刷ってから,次のページのために並べ替えられた.1500年までに,ヨーロッパの200を超える都市の印刷業者が何百万冊もの本を作った.本が安くなると,字を読める人が増え,科学や宗教の新しい考えがそれまでよりはるかに速く広まった.",
+    qs: [
+      { id: "r140q1", q: "Why were books expensive before Gutenberg's invention?", c: ["They were decorated with gold", "Copying them by hand took a very long time", "Only monks were allowed to buy them", "Paper had to be imported from Asia"], a: 1, ev: [1], d: 1000, why: "1冊写すのに1年以上かかることもあったので,珍しく高価だった.", x: ["金で飾られていたとは書かれていない(金細工師はグーテンベルクの職業).", "", "修道士は写す人で,買える人を決めた話はない.", "紙の輸入の話はない."] },
+      { id: "r140q2", q: "What was Gutenberg's profession?", c: ["Monk", "Teacher", "Goldsmith", "Bookseller"], a: 2, ev: [2], d: 900, why: "a goldsmith from the German city of Mainz とある.", x: ["修道士は手で本を写していた人たち.", "教師とは書かれていない.", "", "本屋とは書かれていない."] },
+      { id: "r140q3", q: "What is NOT mentioned as a result of the printing press?", c: ["Books became less expensive", "More people learned to read", "New ideas spread more quickly", "Monks stopped copying books by hand"], a: 3, ev: [5], d: 1400, why: "安くなった・読める人が増えた・新しい考えが速く広まった,の3つは最後の文にある.修道士が写すのをやめたとは書かれていない.", x: ["As books became cheaper とある.", "more people learned to read とある.", "new ideas ... spread far more quickly とある.", ""] }
+    ]
+  },
+  {
+    id: "r141",
+    kind: "教養の記事",
+    title: "Everyday Economics — The Cost of a Choice",
+    target: 150,
+    s: [
+      "Economists often say that there is no such thing as a free lunch.",
+      "What they mean is that every choice has a cost, even when no money changes hands.",
+      "If you spend a Saturday afternoon watching movies, the cost is not only the price of the tickets but also whatever else you could have done with that time, such as working an extra shift or studying for a test.",
+      "The value of the best alternative that you give up is called the opportunity cost.",
+      "Businesses apply the same idea when deciding how to use limited resources.",
+      "A factory that uses a machine to make one product cannot use the same machine at the same time to make another, so managers compare the profit each option would bring before deciding."
+    ],
+    ja: "経済学者はよく「ただの昼食というものはない」と言う.どんな選択にも,お金をやりとりしないときでさえ費用がある,という意味だ.土曜の午後に映画を見て過ごすなら,費用は券の値段だけでなく,その時間にほかにできたこと,たとえば追加で働くことや試験勉強も含む.あきらめた中で最もよい選択肢の価値を「機会費用」と呼ぶ.企業も,限られた資源の使い道を決めるときに同じ考えを使う.ある製品を作るのに機械を使っている工場は,同じ時間にその機械で別の製品を作れない.そこで管理者は,それぞれの選択肢がもたらす利益を比べてから決める.",
+    qs: [
+      { id: "r141q1", q: "What does the saying \"there is no such thing as a free lunch\" mean in the article?", c: ["Every choice involves giving something up", "Restaurants rarely offer free meals", "Economists usually eat lunch at work", "Saving money is more important than spending it"], a: 0, ev: [1], d: 1300, why: "次の文の What they mean is ... で,どんな選択にも費用がある(何かをあきらめている)と説明している.", x: ["", "文字どおりの昼食の話ではない.", "経済学者の昼食の取り方の話ではない.", "貯金と支出を比べる話ではない."] },
+      { id: "r141q2", q: "In the article's example, what is part of the opportunity cost of watching movies?", c: ["The cost of a new television", "The time that could have been spent studying", "The profit of the movie theater", "The price of lunch"], a: 1, ev: [2], d: 1200, why: "その時間にできたこと(追加で働く,試験勉強)が費用に含まれる.", x: ["テレビの話はない.", "", "映画館の利益はあきらめたものではない.", "昼食の値段は例に出てこない."] },
+      { id: "r141q3", q: "How do factory managers use the idea of opportunity cost?", c: ["By buying more machines", "By reducing the number of shifts", "By comparing the profit from different uses of a machine", "By giving free lunches to workers"], a: 2, ev: [5], d: 1100, why: "同じ機械で同時に2つは作れないので,それぞれの利益を比べてから決める.", x: ["機械を買い足す話はない.", "勤務を減らす話はない.", "", "昼食を配る話ではない."] }
+    ]
+  },
+  {
+    id: "r142",
+    kind: "教養の記事",
+    title: "Where English Words Come From",
+    target: 160,
+    s: [
+      "English is often described as a Germanic language, yet more than half of its vocabulary comes from Latin, either directly or through French.",
+      "A major reason is the Norman Conquest of 1066, after which French-speaking rulers governed England for about three centuries.",
+      "During this period, French was the language of the court, the law, and the upper classes, while ordinary people continued to speak English.",
+      "This division can still be seen in modern English.",
+      "For example, the names of farm animals, such as cow, sheep, and pig, come from Old English, but the names of the meat served at the table, such as beef, mutton, and pork, come from French.",
+      "Later, during the Renaissance, scholars borrowed thousands of words directly from Latin, which is why many academic terms share roots such as \"spect\" (look) and \"port\" (carry)."
+    ],
+    ja: "英語はゲルマン系の言語だとよく言われるが,語彙の半分以上はラテン語から,直接またはフランス語を通って来ている.大きな理由は1066年のノルマン征服で,そのあとおよそ3世紀の間,フランス語を話す支配者がイングランドを治めた.この間,フランス語は宮廷・法律・上流階級の言葉で,ふつうの人々は英語を話し続けた.この分かれ方は今の英語にも見られる.たとえば,牛・羊・豚(cow, sheep, pig)という家畜の名前は古英語から来ているが,食卓に出る肉の名前(beef, mutton, pork)はフランス語から来ている.その後ルネサンス期には,学者がラテン語から何千もの語を直接借りた.多くの学術用語が spect(見る)や port(運ぶ)のような語根を共有しているのはそのためだ.",
+    qs: [
+      { id: "r142q1", q: "According to the article, what happened after 1066?", c: ["English replaced French as the language of the law", "Scholars borrowed words from Greek", "Farmers stopped speaking English", "French-speaking rulers governed England"], a: 3, ev: [1], d: 1100, why: "after which French-speaking rulers governed England for about three centuries とある.", x: ["逆で,法律の言葉はフランス語だった.", "学者が借りたのはラテン語で,時期もルネサンス期.", "ふつうの人々は英語を話し続けた.", ""] },
+      { id: "r142q2", q: "Why do the words \"pork\" and \"pig\" most likely have different origins?", c: ["The upper classes, who were served the meat, spoke French", "Pork was a newer type of food", "The words came from different regions of England", "Scholars changed the word during the Renaissance"], a: 0, ev: [2, 4], d: 1600, why: "上流階級はフランス語を話し,ふつうの人々(家畜を育てる人)は英語を話した.だから家畜は英語,食卓の肉はフランス語の名前になった.2つの文を合わせて考える.", x: ["", "新しい食べ物だったという話はない.", "地域の違いの話はない.", "ルネサンス期に借りたのは学術用語の話."] },
+      { id: "r142q3", q: "What is suggested about many academic words in English?", c: ["Most were created in the twentieth century", "They came from Latin", "They come mainly from Old English", "They are rarely used today"], a: 1, ev: [5], d: 1200, why: "学者がラテン語から直接借りたので,多くの学術用語が共通の語根を持つ.", x: ["20世紀に作られたとは書かれていない.", "", "古英語から来たのは家畜の名前など.", "今あまり使われないとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r143",
+    kind: "教養の記事とグラフ",
+    title: "Busy Bees",
+    target: 170,
+    s: [
+      "Bees are best known for producing honey, but their most valuable contribution to agriculture is pollination.",
+      "When a bee visits a flower to collect nectar, pollen sticks to its body and is carried to the next flower, allowing the plant to produce fruit and seeds.",
+      {"t": "bar", "cap": "How much each crop's yield depends on animal pollinators (estimated, %)", "items": [["Almonds", 100], ["Apples", 65], ["Strawberries", 45], ["Coffee", 25], ["Wheat", 0]]},
+      "As the chart shows, some crops depend almost entirely on pollinators, while grains such as wheat are pollinated by the wind.",
+      "In recent years, bee populations in many countries have declined because of disease, the loss of wild flowers, and the use of certain chemicals.",
+      "Some farmers now rent hives from beekeepers during the flowering season to make sure their crops are pollinated."
+    ],
+    ja: "ミツバチは蜂蜜を作ることでよく知られているが,農業への最も価値ある貢献は受粉だ.ハチが花の蜜を集めに来ると,花粉が体に付いて次の花へ運ばれ,植物は実や種を作れる.[グラフ:作物の収穫が動物の受粉にどれだけ頼っているか(推定,%)アーモンド 100,リンゴ 65,イチゴ 45,コーヒー 25,小麦 0] グラフのように,ほとんど完全に受粉を頼る作物もあれば,小麦のような穀物は風で受粉する.近年,多くの国でハチの数が減っている.病気,野の花が減ったこと,ある種の薬品の使用が原因だ.花の季節に養蜂家から巣箱を借りて,作物が確実に受粉するようにしている農家もある.",
+    qs: [
+      { id: "r143q1", q: "According to the article, what is bees' most valuable role in agriculture?", c: ["Producing honey", "Protecting crops from disease", "Carrying pollen between flowers", "Producing seeds for farmers to plant"], a: 2, ev: [0, 1], d: 900, why: "最も価値ある貢献は pollination(受粉)で,花粉を次の花へ運ぶこと.", x: ["蜂蜜はよく知られているが,最も価値ある貢献ではないと書かれている.", "病気から守る話はない.病気はハチが減る原因.", "", "種を作るのは植物で,ハチではない."] },
+      { id: "r143q2", q: "According to the chart, which crop depends least on animal pollinators?", c: ["Almonds", "Apples", "Coffee", "Wheat"], a: 3, ev: [[2, 4], 3], d: 1000, why: "グラフで小麦は0%.本文でも小麦は風で受粉すると書かれている.", x: ["アーモンドは100%で,最も頼っている.", "リンゴは65%.", "コーヒーは25%で,小麦より高い.", ""] },
+      { id: "r143q3", q: "Why do some farmers rent hives?", c: ["To ensure that their crops are pollinated", "To produce more honey", "To reduce the use of chemicals", "To sell bees to other farmers"], a: 0, ev: [5], d: 1000, why: "to make sure their crops are pollinated とある.", x: ["", "蜂蜜のためとは書かれていない.", "薬品はハチが減る原因として出てくるだけ.", "ハチを売る話はない."] }
+    ]
+  },
+  {
+    id: "r144",
+    kind: "教養の記事",
+    title: "When Railroads Set the Clocks",
+    target: 140,
+    s: [
+      "Until the late nineteenth century, most towns in the United States set their clocks by the position of the sun.",
+      "When the sun was highest in the sky, it was noon, so a city a few hundred kilometers to the west would be several minutes behind its neighbor.",
+      "This caused little trouble when travel was slow, but it became a serious problem for the railroads, which had to publish timetables covering dozens of local times.",
+      "On November 18, 1883, the major railroad companies adopted a system of four standard time zones across the country.",
+      "Many cities quickly followed the railroads, although the system did not become national law until 1918."
+    ],
+    ja: "19世紀の終わりごろまで,アメリカのほとんどの町は太陽の位置で時計を合わせていた.太陽が空で最も高いときが正午なので,数百キロ西の町は隣の町より数分遅れていた.旅がゆっくりだったころはほとんど困らなかったが,何十もの地方の時刻を含む時刻表を出さなければならない鉄道にとっては大きな問題になった.1883年11月18日,主な鉄道会社は国全体で4つの標準時の帯を使う仕組みを取り入れた.多くの都市がすぐ鉄道にならったが,この仕組みが国の法律になったのは1918年だった.",
+    qs: [
+      { id: "r144q1", q: "How did towns originally decide what time it was?", c: ["By following the railroad timetables", "By the position of the sun", "By a national law", "By the time in the nation's capital"], a: 1, ev: [0], d: 1000, why: "set their clocks by the position of the sun とある.", x: ["鉄道の時刻表に合わせたのは1883年より後の話.", "", "法律になったのは1918年.", "首都の時刻の話はない."] },
+      { id: "r144q2", q: "Why were local times a problem for the railroads?", c: ["Trains could not travel at night", "Cities refused to build stations", "Their timetables had to include many different local times", "The sun was difficult to observe"], a: 2, ev: [2], d: 1200, why: "何十もの地方の時刻を含む時刻表を出さなければならなかった.", x: ["夜に走れない話はない.", "駅を作らない話はない.", "", "太陽が観測しにくい話はない."] },
+      { id: "r144q3", q: "When did standard time become national law?", c: ["In 1883", "In 1900", "It never became law", "In 1918"], a: 3, ev: [4], d: 1100, why: "did not become national law until 1918 は「1918年になって法律になった」.", x: ["1883年は鉄道会社が取り入れた年.", "1900年は出てこない.", "1918年に法律になった.", ""] }
+    ]
+  },
+  {
+    id: "r145",
+    kind: "教養の記事と表",
+    title: "Personal Finance — The Power of Compounding",
+    target: 170,
+    s: [
+      "Albert Einstein is often said to have called compound interest the most powerful force in the universe, although there is no evidence that he actually said so.",
+      "Whoever said it, the idea behind it is simple.",
+      "With simple interest, you earn interest only on the money you originally deposit.",
+      "With compound interest, the interest you earn is added to your balance, so in the following year you also earn interest on the interest.",
+      {"t": "table", "cap": "Balance of a $1,000 deposit at 5% per year", "head": ["Years", "Simple interest", "Compound interest"], "rows": [["10", "$1,500", "$1,629"], ["20", "$2,000", "$2,653"], ["30", "$2,500", "$4,322"]]},
+      "As the table shows, the difference is small at first but grows larger every year.",
+      "This is why financial advisers encourage young people to start saving early, even if they can save only a small amount."
+    ],
+    ja: "アインシュタインは複利を宇宙で最も強い力と呼んだとよく言われるが,本当にそう言った証拠はない.誰が言ったにせよ,考え方は簡単だ.単利では,最初に預けたお金にだけ利息がつく.複利では,得た利息が残高に加わるので,次の年は利息にも利息がつく.[表:1,000ドルを年5%で預けたときの残高.10年 単利 1,500 複利 1,629/20年 2,000 2,653/30年 2,500 4,322] 表のように,差は最初は小さいが,毎年大きくなる.だからお金の専門家は,少しの額しか貯められなくても,若いうちから貯め始めるよう勧める.",
+    qs: [
+      { id: "r145q1", q: "What does the writer say about the quotation attributed to Einstein?", c: ["He may not actually have said it", "It appears in one of his books", "It was about simple interest", "It was first said by a financial adviser"], a: 0, ev: [0], d: 1400, why: "there is no evidence that he actually said so(本当に言った証拠はない).", x: ["", "本に出てくるとは書かれていない.", "複利についての言葉とされている.", "専門家が最初に言ったとは書かれていない."] },
+      { id: "r145q2", q: "According to the table, how much more money does compound interest produce than simple interest after 30 years?", c: ["$129", "$1,822", "$653", "$4,322"], a: 1, ev: [[4, 2]], d: 1500, why: "30年の行で,複利 4,322 − 単利 2,500 = 1,822 ドル.表の2つの値の差を計算する.", x: ["129 は10年のときの差.", "", "653 は20年のときの差.", "4,322 は複利の残高そのもので,差ではない."] },
+      { id: "r145q3", q: "Why do financial advisers encourage young people to save early?", c: ["Interest rates are higher for young people", "Simple interest is no longer available", "The benefit of compounding grows larger over time", "Banks require a large first deposit"], a: 2, ev: [5, 6], d: 1100, why: "差は年がたつほど大きくなる(This is why ...)ので,早く始めるほど得をする.", x: ["若い人の金利が高いとは書かれていない.", "単利がなくなったとは書かれていない.", "", "少しの額でもよいと書かれている."] }
+    ]
+  },
+  {
+    id: "r146",
+    kind: "教養の記事",
+    title: "Losing the Night Sky",
+    target: 150,
+    s: [
+      "Two centuries ago, almost everyone on Earth could see thousands of stars and the band of the Milky Way on a clear night.",
+      "Today, according to a widely cited study, about one-third of the world's population, including the majority of people in Europe and North America, can no longer see the Milky Way from where they live.",
+      "The cause is light pollution: excessive or poorly directed artificial light from streetlights, buildings, and advertising.",
+      "Light pollution affects more than astronomers.",
+      "Many birds that migrate at night use the stars to navigate and can become confused by bright city lights, and sea turtles that hatch on beaches may crawl toward hotels instead of the ocean.",
+      "Some cities have begun to replace old streetlights with fixtures that direct light downward, which saves energy and reduces the glow in the night sky."
+    ],
+    ja: "2世紀前は,地球のほとんどの人が晴れた夜に何千もの星と天の川の帯を見ることができた.よく引用される研究によると,今では世界の人口のおよそ3分の1が,住んでいる場所から天の川を見られない.ヨーロッパと北アメリカでは大多数の人がそうだ.原因は光害,つまり街灯・建物・広告から出る,多すぎたり向きの悪かったりする人工の光だ.光害は天文学者だけの問題ではない.夜に渡る多くの鳥は星を頼りに進むので,都市の明るい光で迷うことがある.浜辺でかえったウミガメは,海ではなくホテルのほうへはって行くことがある.古い街灯を,光を下に向ける器具に取り替え始めた都市もある.電気の節約になり,夜空の明るさも減る.",
+    qs: [
+      { id: "r146q1", q: "What is light pollution?", c: ["Smoke from factories that blocks the stars", "Light reflected by the moon", "Damage to telescopes caused by heat", "Excessive or poorly directed artificial light"], a: 3, ev: [2], d: 1000, why: "コロンのあとで excessive or poorly directed artificial light と説明している.", x: ["煙の話はない.", "月の光の話はない.", "望遠鏡の故障の話はない.", ""] },
+      { id: "r146q2", q: "According to the article, how can sea turtles be affected?", c: ["They may move toward buildings instead of the sea", "They cannot find food at night", "They lay fewer eggs on bright beaches", "They migrate by following streetlights"], a: 0, ev: [4], d: 1200, why: "may crawl toward hotels instead of the ocean とある.", x: ["", "えさの話はない.", "卵の数の話はない.", "星を頼りに渡るのは鳥の話."] },
+      { id: "r146q3", q: "What is mentioned as a benefit of the new streetlights?", c: ["They are brighter than older lights", "They use less energy", "They attract fewer insects", "They can be turned off remotely"], a: 1, ev: [5], d: 1100, why: "which saves energy and reduces the glow とある.", x: ["明るさが増すとは書かれていない.", "", "虫の話はない.", "遠くから消せる話はない."] }
+    ]
+  },
+  {
+    id: "r147",
+    kind: "教養の記事",
+    title: "The Power of the First Number",
+    target: 160,
+    s: [
+      "Imagine you are shopping for a jacket and see one with a price tag of $400, marked down to $200.",
+      "Many shoppers would consider this a bargain, even if they had planned to spend only $100.",
+      "Psychologists call this tendency anchoring: people rely heavily on the first number they see when making a judgment.",
+      "In one well-known experiment, participants were first asked whether the percentage of African countries in the United Nations was higher or lower than a number produced by spinning a wheel.",
+      "Those who saw a high number on the wheel gave much higher estimates than those who saw a low number, even though they knew the number was random.",
+      "Knowing about anchoring can help consumers make better decisions, for example by deciding on a budget before looking at prices."
+    ],
+    ja: "上着を買いに行き,400ドルの値札が200ドルに値下げされているのを見たとしよう.100ドルしか使うつもりがなかったとしても,多くの客はこれをお買い得だと思うだろう.心理学者はこの傾向を「アンカリング」と呼ぶ.人は判断するとき,最初に見た数字に強く頼ってしまう.有名な実験では,参加者はまず,国連に入っているアフリカの国の割合が,回転盤を回して出た数より多いか少ないかを聞かれた.回転盤で大きな数を見た人は,小さな数を見た人よりずっと大きな推定を答えた.その数がでたらめだと知っていたにもかかわらずだ.アンカリングを知っていれば,たとえば値段を見る前に予算を決めるなど,よりよい判断ができる.",
+    qs: [
+      { id: "r147q1", q: "What is anchoring?", c: ["Always choosing the cheapest product", "Refusing to change one's budget", "Relying heavily on the first number one sees", "Spinning a wheel to make a decision"], a: 2, ev: [2], d: 1100, why: "コロンのあとで people rely heavily on the first number they see と説明している.", x: ["いちばん安い物を選ぶ話ではない.", "予算を変えない話ではない(予算を先に決めるのは対策).", "", "回転盤は実験の道具."] },
+      { id: "r147q2", q: "What did the experiment described in the article show?", c: ["Participants knew the exact number of African countries", "Most participants refused to spin the wheel", "High numbers made participants more careful", "A random number influenced participants' estimates"], a: 3, ev: [4], d: 1400, why: "でたらめだと知っていても,回転盤の数が大きいと推定も大きくなった.", x: ["正確な数を知っていたとは書かれていない.", "回すのを断った話はない.", "慎重になったのではなく,推定が大きくなった.", ""] },
+      { id: "r147q3", q: "What advice does the writer give to shoppers?", c: ["Set a budget before looking at prices", "Buy products only when they are on sale", "Avoid stores that change their prices", "Choose the most expensive item"], a: 0, ev: [5], d: 1000, why: "by deciding on a budget before looking at prices とある.", x: ["", "セールのときだけ買うようにとは書かれていない.", "値段を変える店を避けるようにとは書かれていない.", "高い物を選ぶようにとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r148",
+    kind: "教養の記事",
+    title: "From Coffeehouse to Global Market",
+    target: 160,
+    s: [
+      "In the late seventeenth century, coffeehouses were among the busiest meeting places in London.",
+      "For the price of a cup of coffee, customers could read newspapers, discuss politics, and conduct business.",
+      "Around 1688, a man named Edward Lloyd opened a coffeehouse near the River Thames that became popular with ship owners, merchants, and sailors.",
+      "Because these customers needed reliable information about ships and cargo, Lloyd began providing shipping news, and the coffeehouse became the place to arrange insurance for voyages.",
+      "Over time, the people who met there formed an organization that still exists today as Lloyd's of London, one of the world's leading insurance markets.",
+      "Several other famous institutions, including the London Stock Exchange, also have their origins in coffeehouses."
+    ],
+    ja: "17世紀の終わり,コーヒーハウスはロンドンで最もにぎわう集まりの場所の1つだった.コーヒー1杯の値段で,客は新聞を読み,政治を語り,商売ができた.1688年ごろ,エドワード・ロイドという人がテムズ川の近くにコーヒーハウスを開き,船主・商人・船乗りの人気を集めた.こうした客は船と積み荷について確かな情報を必要としていたので,ロイドは船の知らせを出し始め,この店は航海の保険を取り決める場所になった.やがてそこに集まった人々が組織を作り,それは世界有数の保険市場ロイズ・オブ・ロンドンとして今も続いている.ロンドン証券取引所など,ほかにもいくつかの有名な機関がコーヒーハウスから始まっている.",
+    qs: [
+      { id: "r148q1", q: "According to the article, what could customers do at London coffeehouses?", c: ["Buy ships", "Read newspapers and do business", "Stay overnight", "Take sailing lessons"], a: 1, ev: [1], d: 900, why: "read newspapers, discuss politics, and conduct business とある.", x: ["船を買う話はない.", "", "泊まる話はない.", "航海を習う話はない."] },
+      { id: "r148q2", q: "Why did Edward Lloyd begin providing shipping news?", c: ["He wanted to sell newspapers", "The government required it", "His customers needed information about ships and cargo", "He owned several ships"], a: 2, ev: [3], d: 1200, why: "Because these customers needed reliable information about ships and cargo とある.", x: ["新聞を売るためとは書かれていない.", "政府の命令の話はない.", "", "ロイドが船を持っていたとは書かれていない."] },
+      { id: "r148q3", q: "What is suggested about the London Stock Exchange?", c: ["It was founded by Edward Lloyd", "It is older than Lloyd's of London", "It is located near the River Thames", "It began in a coffeehouse"], a: 3, ev: [5], d: 1300, why: "also have their origins in coffeehouses(これもコーヒーハウスから始まった).", x: ["ロイドが作ったのは保険の組織.", "どちらが古いかは書かれていない.", "場所は書かれていない(テムズ川の近くはロイドの店).", ""] }
+    ]
+  },
+  {
+    id: "r149",
+    kind: "教養のお知らせとメール2通",
+    title: "Halston Science Museum — Special Exhibition",
+    target: 320,
+    s: [
+      "Special Exhibition: Nothing Matters — The Story of Zero",
+      "The idea of zero as a number, rather than simply an empty space, developed slowly over many centuries.",
+      "Mathematicians in India were using zero in calculations by the seventh century, and the concept later reached Europe through Arabic scholars.",
+      "This exhibition traces that journey through ancient manuscripts, early calculating tools, and interactive displays.",
+      "Dates: March 3 to June 30 / Admission: included with general museum entry / Guided tours: Saturdays at 11 A.M. (reservation required)",
+      {"t": "doc", "title": "E-mail — To: Halston Science Museum / From: Rina Okafor / Date: March 10"},
+      "I teach mathematics at Westbrook High School and would like to bring a group of 28 students to the exhibition on zero.",
+      "Since our students have classes on Saturday mornings, the regular guided tour would not work for us.",
+      "Would it be possible to arrange a tour for our group on a weekday afternoon in April?",
+      "I would also appreciate it if you could send any worksheets that students could complete before the visit.",
+      {"t": "doc", "title": "E-mail — To: Rina Okafor / From: Education Office, Halston Science Museum / Date: March 12"},
+      "Thank you for your interest in our special exhibition.",
+      "We would be happy to offer your class a private tour on Wednesday, April 16, at 1:30 P.M.",
+      "Please note that groups of more than 25 students must be accompanied by at least three adults.",
+      "I have attached two worksheets, one on the history of zero and one with simple calculation puzzles."
+    ],
+    ja: "[お知らせ] 特別展「ゼロこそ大事:ゼロの物語」.ゼロを単なる空白ではなく1つの数とみなす考えは,何世紀もかけてゆっくり育った.インドの数学者は7世紀までに計算でゼロを使っていて,その考えはのちにアラビアの学者を通ってヨーロッパに届いた.この特別展は,古い写本・初期の計算道具・体験型の展示でその道のりをたどる.期間:3月3日〜6月30日/入場:博物館の一般入場料に含む/ガイドツアー:毎週土曜 午前11時(予約が必要).[メール 3月10日 リナ・オカフォーから] ウェストブルック高校で数学を教えており,生徒28人をゼロの展示に連れて行きたい.生徒は土曜の午前に授業があるので,いつものガイドツアーには参加できない.4月の平日の午後に,私たちのためのツアーを用意してもらえないか.また,生徒が見学の前に取り組めるワークシートがあれば送ってほしい.[返信 3月12日 博物館の教育係から] 特別展に関心を持ってくれてありがとう.4月16日(水)午後1時半に,クラスのための貸し切りのツアーを用意できる.25人を超える生徒の団体には,大人が3人以上付き添う必要があるので注意してほしい.ゼロの歴史と,簡単な計算パズルのワークシートを2つ添付した.",
+    qs: [
+      { id: "r149q1", q: "What is the exhibition mainly about?", c: ["How the concept of zero developed", "The life of a famous mathematician", "The history of the museum", "Modern calculating machines"], a: 0, ev: [1, 3], d: 1000, why: "ゼロという考えが何世紀もかけて育ち,ヨーロッパに届いた道のりをたどる展示.", x: ["", "1人の数学者の生涯の話ではない.", "博物館の歴史の話ではない.", "展示されるのは初期の計算道具で,現代の機械ではない."] },
+      { id: "r149q2", q: "According to the notice, where was zero being used in calculations by the seventh century?", c: ["In Europe", "In India", "In Arabia", "In Greece"], a: 1, ev: [2], d: 1100, why: "Mathematicians in India were using zero ... by the seventh century とある.", x: ["ヨーロッパに届いたのはその後.", "", "アラビアの学者は考えを伝えた人たち.", "ギリシャは出てこない."] },
+      { id: "r149q3", q: "Why can't Ms. Okafor's group join the regular guided tour?", c: ["The group is too large", "The exhibition will be closed in April", "The tour takes place while the students have classes", "The tour is only for adults"], a: 2, ev: [4, 7], d: 1500, why: "お知らせでツアーは土曜の午前11時.メールでは生徒は土曜の午前に授業がある.2つの文書を合わせると時間が重なる.", x: ["人数が多すぎるとは書かれていない.", "展示は6月30日まで開いている.", "", "大人だけとは書かれていない."] },
+      { id: "r149q4", q: "What will Ms. Okafor most likely need to do for the April visit?", c: ["Reduce the number of students to 25", "Change the visit to a Saturday", "Pay an extra fee for the private tour", "Find at least two more adults to come with the group"], a: 3, ev: [6, 13], d: 1700, why: "生徒は28人で25人を超えるので,大人が3人以上要る.オカフォー先生自身が1人なので,あと2人以上の大人を見つける必要がある.2通のメールを合わせて考える.", x: ["人数を減らすようには言われていない.大人を付ければよい.", "貸し切りのツアーは水曜日で,土曜に変える必要はない.", "追加料金の話はない.", ""] },
+      { id: "r149q5", q: "What did the museum send with its reply?", c: ["Two worksheets for the students", "Tickets for the exhibition", "A map of the museum", "A list of nearby restaurants"], a: 0, ev: [14], d: 1000, why: "I have attached two worksheets とある.オカフォー先生の頼みに応えている.", x: ["", "券は送っていない.", "館内の地図は送っていない.", "飲食店の一覧は送っていない."] }
+    ]
+  },
+  {
+    id: "r150", part6: true,
+    kind: "Part 6 教養の記事",
+    title: "The Stone That Unlocked a Language",
+    target: 150,
+    s: [
+      "In 1799, French soldiers working near the town of Rashid in Egypt [1] a large stone covered with writing.",
+      "The stone carried the same official message in three scripts: hieroglyphs, a later Egyptian script called Demotic, and ancient Greek.",
+      "[2]",
+      "Because scholars could read Greek, the stone offered a key to understanding hieroglyphs, which no one had been able to read for more than a thousand years.",
+      "[3], the work took over twenty years.",
+      "In 1822, the French scholar Jean-François Champollion finally announced that he had [4] the system.",
+      "Today the Rosetta Stone is one of the most visited objects in the British Museum."
+    ],
+    ja: "1799年,エジプトのラシード(ロゼッタ)の町の近くで作業していたフランスの兵士が,文字がびっしり刻まれた大きな石を見つけた.石には同じ公式の文が3つの文字で書かれていた.ヒエログリフ,のちのエジプトの文字デモティック,そして古代ギリシャ語だ.[このことが,研究者にとって石をとても価値あるものにした.] 学者はギリシャ語を読めたので,石は千年以上誰も読めなかったヒエログリフを理解する鍵になった.それでも,解読には20年以上かかった.1822年,フランスの学者ジャン=フランソワ・シャンポリオンが,ついにその仕組みを解読したと発表した.今日,ロゼッタ・ストーンは大英博物館で最も多くの人が見に来る物の1つだ.",
+    qs: [
+      { id: "r150q1", q: "(1)", c: ["discovering", "discovered", "discovery", "to discover"], a: 1, ev: [0], d: 700, why: "主語 French soldiers のあとに述語の動詞が要る.1799年の出来事なので過去形.", x: ["-ing だけでは文の述語にならない.", "", "名詞で,動詞の位置に置けない.", "to 不定詞だけでは文の述語にならない."] },
+      { id: "r150q2", q: "(2)", c: ["The soldiers were looking for gold.", "Greek is no longer taught in schools.", "This made it extremely valuable to researchers.", "Egypt has many famous pyramids."], a: 2, ev: [1, 3], d: 1300, why: "前の文(同じ文が3つの文字で書かれていた)を This で受け,次の文(ギリシャ語が読めたので鍵になった)につながる.", x: ["兵士が金を探していた話は前後とつながらない.", "次の文では学者はギリシャ語を読めたとあり,話が合わない.", "", "ピラミッドの話は前後とつながらない."] },
+      { id: "r150q3", q: "(3)", c: ["As a result", "For instance", "In addition", "Even so"], a: 3, ev: [3, 4], d: 1400, why: "「鍵が手に入った」のに「20年以上かかった」ので,逆の流れをつなぐ Even so(それでも).", x: ["As a result(その結果)だと,鍵があったから時間がかかったことになり,意味が逆.", "For instance(たとえば)は例を挙げるときに使う.", "In addition(さらに)は同じ向きの情報を足すときに使う.", ""] },
+      { id: "r150q4", q: "(4)", c: ["deciphered", "delivered", "declined", "deposited"], a: 0, ev: [5], d: 1500, why: "読めなかった文字の仕組みを「解読した」.decipher は de(はずす)+ cipher(暗号).", x: ["", "deliver は「届ける」.", "decline は「断る・減る」.", "deposit は「預ける・置く」."] }
+    ]
   }
 ];

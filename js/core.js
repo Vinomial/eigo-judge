@@ -176,8 +176,10 @@ function estimate(key) {
 }
 
 /* ---------------- 学習日数 ---------------- */
+// お守り(ショップ)で守った日.連続日数だけに数え,学習日数(total)には数えない
+const charmDays = () => Object.values(S.uses || {}).filter(v => typeof v === "string" && v.startsWith("charm:")).map(v => v.slice(6));
 function streaks() {
-  const days = new Set(Object.keys(S.days));
+  const days = new Set([...Object.keys(S.days), ...charmDays()]);
   let cur = 0, d = new Date(); d.setHours(12, 0, 0, 0);
   if (!days.has(dateKey(d))) d = new Date(d.getTime() - DAY); // 今日まだなら昨日から数える
   while (days.has(dateKey(d))) { cur++; d = new Date(d.getTime() - DAY); }
@@ -187,7 +189,7 @@ function streaks() {
     run = prev != null && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1;
     prev = t; max = Math.max(max, run);
   }
-  return { cur, max, total: days.size, today: S.days[dateKey(Date.now())] || 0 };
+  return { cur, max, total: Object.keys(S.days).length, today: S.days[dateKey(Date.now())] || 0 };
 }
 // 通知は同時に2枚まで(古いものから消す).押すとすぐ消える
 const TOAST_MAX = 2;

@@ -179,6 +179,7 @@ const SAMPLE = {
   scores: t => [{ t, score: 500 }],
   goal: t => ({ v: 600, t }),
   owned: t => ({ floss: t }),
+  uses: t => ({ [t]: "treat:cookie" }),
   daily: t => ({ [require("../js/merge.js").dateKey(t)]: { t, n: 5, ac: 4 } }),
   speed: t => [{ t, dom: "word", sec: 60, ac: 12, wa: 1 }],
   legacy: () => ({ ratings: { all: 900 }, history: [1] }),

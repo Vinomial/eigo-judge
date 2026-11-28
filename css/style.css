@@ -708,3 +708,26 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 .shoptabs .sdot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--wa); border: 2px solid var(--bg); }
 .seasonnote { background: color-mix(in srgb, var(--wa) 12%, var(--surface)); border-radius: 10px; padding: 8px 12px; }
 .seasontag { display: inline-block; align-self: flex-start; font-size: .72rem !important; font-weight: 700; color: var(--wa) !important; }
+
+/* マスコットの部屋・話しかける・なかよし度,称号,お守り */
+.petbox { position: relative; overflow: hidden; }
+.petbox.room { padding: 0; background: none; }
+.petbox .pet.inroom { animation: none; }
+.petbox.hop .pet { animation: pethop .45s ease-out; }
+@keyframes pethop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .petbox.hop .pet { animation: none; } }
+.roomsw { padding: 0; }
+.roomsw .pet { width: 100%; height: 100%; }
+.pq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pq .btn { min-height: 34px; padding: 4px 10px; }
+.love { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.love .hearts { color: #E5677F; letter-spacing: 1px; }
+.love .pbar { flex: 1 1 40px; max-width: 80px; height: 6px; }
+.love .pbar > span { background: #E5677F; }
+.petlinks { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.titlechip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 12px; margin-bottom: 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink); font-size: .85rem; cursor: pointer; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.titlesw { display: flex; align-items: center; justify-content: center; background: var(--surface); padding: 4px; }
+.titlesw .titlechip { margin: 0; font-size: .7rem; padding: 2px 8px; text-align: center; }
+.charmbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #D62C2C 10%, var(--surface)); border: 1px solid color-mix(in srgb, #D62C2C 30%, transparent); font-size: .9rem; }
+.love { flex-wrap: wrap; row-gap: 2px; }
+.love .nw { white-space: nowrap; }

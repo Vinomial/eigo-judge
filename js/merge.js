@@ -8,6 +8,7 @@
  *   - srs(単語の復習)は最後に解いた時刻 t の新しい方.
  *   - days / dayAc(日ごとの数)は日ごとに大きい方.
  *   - badges と owned(買ったテーマ)は和集合(早い方の時刻),scores は時刻で和集合,goal は新しい方.
+ *   - uses(おやつ・お守りなど使い切る品)は使った時刻で和集合(同じ時刻なら文字列の小さい方).
  *   - daily(今日の問題)は日ごとに AC の多い方(同じなら早い方),speed(早解き)は時刻で和集合.
  *   - prefs と live(解答中の本番)はその端末だけのもの(手元を残す.seenLog だけは大きい方).
  * 削除:wipe = { contests, results, all }(削除した時刻)と del.scores(消した点数の時刻)を持つ.
@@ -64,6 +65,7 @@
       legacy: knowsC ? s.legacy || null : null,
       badges: knowsA ? obj(s.badges) : {},
       owned: knowsA ? obj(s.owned) : {},
+      uses: knowsA ? obj(s.uses) : {},
       scores: knowsA ? arr(s.scores) : [],
       goal: knowsA ? s.goal || null : null,
       del: obj(s.del)
@@ -144,6 +146,11 @@
     for (const [k, v] of Object.entries(a.owned)) ow[k] = ow[k] ? Math.min(num(ow[k]), num(v)) : v;
     out.owned = ow;
 
+    // 使い切る品(おやつ・お守り):使った時刻で和集合
+    const us = Object.assign({}, b.uses);
+    for (const [k, v] of Object.entries(a.uses)) us[k] = us[k] && String(us[k]) < String(v) ? us[k] : v;
+    out.uses = us;
+
     // 実際の TOEIC の点数:時刻で和集合.消した点数(del.scores)は除く
     const gone = new Set([...arr(a.del.scores), ...arr(b.del.scores)]);
     const sc = new Map();
@@ -172,7 +179,7 @@
     return out;
   }
   // 合わせ方を書いた項目(js/schema.js の sync が true の項目と一致させる.tools/test-merge.js で確かめる)
-  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "daily", "speed", "legacy", "wipe", "del"];
+  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "daily", "speed", "legacy", "wipe", "del"];
 
   // 同期で送らない項目(その端末だけのもの)を除いたもの
   // updatedAt は保存のたびに変わるので送らない(中身が同じなら書き込まないため)

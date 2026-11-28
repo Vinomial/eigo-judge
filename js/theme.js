@@ -122,7 +122,11 @@ function coinParts() {
   ];
 }
 const coinsEarned = () => coinParts().reduce((a, x) => a + x.n * x.each, 0);
-const coinsSpent = () => Object.keys(S.owned || {}).reduce((a, id) => a + ((ITEM_BY.get(id) || {}).price || 0), 0); // ITEM_BY は js/shop.js
+const CHARM_PRICE = 50; // 連続日数のお守り(1日分)
+// 使い切る品(S.uses の値):おやつは品物の値段,お守りは CHARM_PRICE
+const usePrice = v => (String(v).startsWith("charm:") ? CHARM_PRICE : (ITEM_BY.get(v) || {}).price || 0);
+const coinsSpent = () => Object.keys(S.owned || {}).reduce((a, id) => a + ((ITEM_BY.get(id) || {}).price || 0), 0) // ITEM_BY は js/shop.js
+  + Object.values(S.uses || {}).reduce((a, v) => a + usePrice(v), 0);
 const coins = () => coinsEarned() - coinsSpent();
 const COIN_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/></svg>`;
 function renderCoin() { const b = $("#hdr-coin"); if (b) b.innerHTML = `${COIN_SVG}<span>${Math.max(0, coins())}</span>`; }

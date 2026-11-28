@@ -17,8 +17,11 @@ function seeded(str) {
   return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 // 難易度は作った人の見積もり(d0)で選ぶ(推定した難易度は人によって違うため)
+// 選び方:問題ごとに「日付・枠・id」から決まる値を出し,いちばん小さい問題を選ぶ(rendezvous hashing).
+// 一覧の何番目かで選ぶと,問題を足しただけでその日の5題が変わってしまう.この方法なら,足した問題がたまたま選ばれたときしか変わらない.
 function dailySet(k = dateKey(Date.now())) {
-  const rnd = seeded("eigo-judge:" + k), one = list => list[Math.floor(rnd() * list.length)];
+  let slot = 0;
+  const one = list => { const tag = `eigo-judge:${k}:${slot++}:`; let best = null, bv = 2; for (const q of list) { const v = seeded(tag + q.id)(); if (v < bv) { bv = v; best = q; } } return best; };
   const band = (list, lo, hi) => list.filter(q => q.d0 >= lo && q.d0 < hi);
   const short = READING.filter(p => !p.part6 && p.qs.length === 3 && p.s.length <= 9 && avg(p.qs.map(q => q.d0)) < 1100);
   return [
