@@ -165,6 +165,7 @@ function applyLook() {
   root.dataset.card = currentItem("card").slice(5);
   root.dataset.grass = currentItem("grass").slice(6);
   applyMotion(currentItem("motion"));
+  root.classList.toggle("has-motion", currentItem("motion") !== "motion:none");
 }
 function useItem(kind, id) {
   if (!ownsItem(id)) return;

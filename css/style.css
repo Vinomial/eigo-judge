@@ -768,3 +768,13 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 .okf { font-size: 2.2rem; font-weight: 700; color: #C0392B; writing-mode: horizontal-tb; letter-spacing: .2em; }
 .okres p { margin: 6px 0; }
 .coint td:nth-child(2) { white-space: nowrap; font-size: .82rem; }
+
+/* 背景の柄・動く背景を使っているとき,カードの外にじかに置いた文字が柄と重なって読みにくいので,
+   文字の周りに背景色のふちを付け,表はカードの面に載せる(カードの中は元のまま) */
+html[data-bg]:not([data-bg="none"]) #main, html.has-motion #main, html[data-bg]:not([data-bg="none"]) header, html.has-motion header {
+  text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard),
+html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard) { text-shadow: none; }
+html[data-bg]:not([data-bg="none"]) #main table, html.has-motion #main table { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
+html[data-bg]:not([data-bg="none"]) #main table th, html[data-bg]:not([data-bg="none"]) #main table td, html.has-motion #main table th, html.has-motion #main table td { padding-left: 8px; padding-right: 8px; }
