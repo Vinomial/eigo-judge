@@ -118,13 +118,20 @@ function coinParts() {
     { name: "本番", n: S.contests.length, each: COIN.contest },
     { name: `1日 ${GOAL} 問以上解いた日`, n: goalDays, each: COIN.goalDay },
     { name: "実績", n: Object.keys(S.badges).length, each: COIN.badge },
-    { name: "今日の問題を解き終えた日", n: Object.keys(S.daily || {}).length, each: COIN.daily }
-  ];
+    { name: "今日の問題を解き終えた日", n: Object.keys(S.daily || {}).length, each: COIN.daily },
+    { name: "ログインスタンプ(1個 5〜30)", n: stampDays().length, sum: stampCoins() },
+    { name: "新しい問題を初めて AC", n: firstACs(), each: 1 },
+    { name: "連続日数の節目(3・7・14・30・60・100・200・365日)", ...streakBonus() },
+    { name: "週の目標(AC 50問で15,100問でさらに15)", ...weekGoalCoins() },
+    { name: "おみくじの大吉・中吉", ...omikujiBack() }
+  ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }
-const coinsEarned = () => coinParts().reduce((a, x) => a + x.n * x.each, 0);
+const partCoins = x => (x.sum != null ? x.sum : x.n * x.each);
+const coinsEarned = () => coinParts().reduce((a, x) => a + partCoins(x), 0);
 const CHARM_PRICE = 50; // 連続日数のお守り(1日分)
 // 使い切る品(S.uses の値):おやつは品物の値段,お守りは CHARM_PRICE
-const usePrice = v => (String(v).startsWith("charm:") ? CHARM_PRICE : (ITEM_BY.get(v) || {}).price || 0);
+// disc:品物:枚数 は本日限定セールで引いた分(使った分から引く).omikuji:日付 はおみくじ
+const usePrice = v => { v = String(v); if (v.startsWith("charm:")) return CHARM_PRICE; if (v.startsWith("disc:")) return -(+v.split(":").pop() || 0); if (v.startsWith("omikuji:")) return OMIKUJI_PRICE; return (ITEM_BY.get(v) || {}).price || 0; };
 const coinsSpent = () => Object.keys(S.owned || {}).reduce((a, id) => a + ((ITEM_BY.get(id) || {}).price || 0), 0) // ITEM_BY は js/shop.js
   + Object.values(S.uses || {}).reduce((a, v) => a + usePrice(v), 0);
 const coins = () => coinsEarned() - coinsSpent();

@@ -15,26 +15,149 @@ const PETS = [
   { id: "pet:penguin", name: "ペンギン", desc: "まじめにコツコツ", price: 0 },
   { id: "pet:owl", name: "ふくろう", desc: "物知りで夜ふかし", price: 0 },
   { id: "pet:rabbit", name: "うさぎ", desc: "長い耳でよく聞く", price: 150 },
-  { id: "pet:hamster", name: "ハムスター", desc: "ほおぶくろに単語をためる", price: 150 }
+  { id: "pet:hamster", name: "ハムスター", desc: "ほおぶくろに単語をためる", price: 150 },
+  { id: "pet:dog", name: "いぬ", desc: "いつでもしっぽをふって待っている", price: 120 },
+  { id: "pet:chick", name: "ひよこ", desc: "まだ小さいけれど,毎日すくすく", price: 120 },
+  { id: "pet:bear", name: "くま", desc: "のんびり,でもコツコツ", price: 150 },
+  { id: "pet:fox", name: "きつね", desc: "かしこくて,ちょっといたずら好き", price: 200 },
+  { id: "pet:panda", name: "パンダ", desc: "笹より単語が好き", price: 250 },
+  // 季節の限定(その季節だけ迎えられる)
+  { id: "pet:sakuraneko", name: "さくらねこ", desc: "春だけ会える桜色のねこ", price: 300, season: "spring" },
+  { id: "pet:kingyo", name: "きんぎょ", desc: "夏祭りから来た金魚", price: 300, season: "summer" },
+  { id: "pet:ghost", name: "おばけ", desc: "ハロウィンの夜にだけ現れる", price: 300, season: "halloween" },
+  { id: "pet:snowman", name: "ゆきだるま", desc: "冬だけの,とけない友だち", price: 300, season: "winter" },
+  { id: "pet:sheep", name: "ひつじ", desc: "2027年の干支.お正月だけ", price: 300, season: "newyear" },
+  // 週替わりの限定(その週に並んだときだけ)
+  { id: "pet:kuroneko", name: "くろねこ", desc: "金色の目の黒いねこ", price: 350, weekly: true },
+  { id: "pet:shirokuma", name: "しろくま", desc: "北の国から来たしろくま", price: 350, weekly: true },
+  // スタンプカードのごほうび(買えない)
+  { id: "pet:dragon", name: "ドラゴン", desc: "スタンプカードを3枚ためた人だけの伝説の相棒", price: 0, reward: 3 }
+];
+// 口ぐせ(話す言葉の終わりにときどき付ける)
+const PET_VOICE = { cat: "にゃ", penguin: "ペン", owl: "ホー", rabbit: "ぴょん", hamster: "ハム", dog: "ワン", chick: "ピヨ", bear: "クマ", fox: "コン", panda: "パン", sakuraneko: "にゃ", kingyo: "ぷく", ghost: "ヒュ〜", snowman: "ゆき", sheep: "メェ", kuroneko: "にゃ", shirokuma: "クマ", dragon: "ガオ" };
+/* ---------------- 表情(ショップ.自動ならその日の学習で変わる) ---------------- */
+const FACES = [
+  { id: "face:auto", name: "自動", desc: "その日の学習で変わる(0問は眠い,目標達成でにっこり)", price: 0, mood: "" },
+  { id: "face:normal", name: "ふつう", desc: "いつもの顔", price: 0, mood: "normal" },
+  { id: "face:happy", name: "にっこり", desc: "いつも笑顔", price: 0, mood: "happy" },
+  { id: "face:wink", name: "ウインク", desc: "ぱちっと片目", price: 60, mood: "wink" },
+  { id: "face:surprise", name: "びっくり", desc: "目をまんまるに", price: 60, mood: "surprise" },
+  { id: "face:cool", name: "キリッ", desc: "本番前の真剣な顔", price: 80, mood: "cool" },
+  { id: "face:shy", name: "てれてれ", desc: "ほっぺを赤くして", price: 80, mood: "shy" },
+  { id: "face:cry", name: "うるうる", desc: "感動のなみだ", price: 100, mood: "cry" },
+  { id: "face:sparkle", name: "キラキラ", desc: "星の入った目", price: 120, mood: "sparkle" },
+  { id: "face:heart", name: "ハートの目", desc: "週替わりの限定", price: 150, mood: "heart", weekly: true }
 ];
 const PET_STAGES = [{ min: 0, name: "ちび" }, { min: 7, name: "こども" }, { min: 30, name: "おとな" }, { min: 100, name: "名人" }];
 const PET_SCALE = [0.74, 0.85, 0.94, 1];
 
 // 目(ふつう・にっこり・ねむい)
-function petEyes(mood, x1 = 41, x2 = 59, y = 44, r = 3.2) {
-  const ink = "#2B2622";
+function petEyes(mood, x1 = 41, x2 = 59, y = 44, r = 3.2, ink = "#2B2622") {
+  const dot = (x, rr = r) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${ink}"/><circle cx="${x + rr * 0.3}" cy="${y - rr * 0.38}" r="${rr * 0.32}" fill="#fff"/>`;
+  const arc = x => `<path d="M${x - 4} ${y + 1}q4 -5.5 8 0" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (mood === "wink") return arc(x1) + dot(x2);
+  if (mood === "surprise") return [x1, x2].map(x => `<circle cx="${x}" cy="${y}" r="${r * 1.5}" fill="#fff" stroke="${ink}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="${ink}"/>`).join("");
+  if (mood === "cool") return [x1, x2].map((x, i) => `<path d="M${x - 5} ${y - 6 + (i ? 2 : 0)}l10 ${i ? -2 : 2}" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>${dot(x, r * 0.9)}`).join("");
+  if (mood === "shy") return [x1, x2].map(x => arc(x) + `<path d="M${x - 5} ${y + 8}l2 -2M${x - 1} ${y + 8}l2 -2M${x + 3} ${y + 8}l2 -2" stroke="#E5677F" stroke-width="1.2" stroke-linecap="round"/>`).join("");
+  if (mood === "sparkle") return [x1, x2].map(x => `<circle cx="${x}" cy="${y}" r="${r * 1.35}" fill="${ink}"/><path transform="translate(${x + 1} ${y - 1}) scale(.5)" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" fill="#fff"/><circle cx="${x - 1.6}" cy="${y + 1.6}" r=".9" fill="#fff"/>`).join("");
+  if (mood === "heart") return [x1, x2].map(x => `<path transform="translate(${x} ${y})" d="M0 3.6L-3.6 0A2 2 0 0 1 0 -2.4A2 2 0 0 1 3.6 0Z" fill="#E5484D"/>`).join("");
+  if (mood === "cry") return [x1, x2].map(x => dot(x, r * 1.2) + `<path d="M${x + 2} ${y + 4}q2 4 0 6q-2 -2 0 -6z" fill="#8EC9F0"/>`).join("");
   if (mood === "happy") return [x1, x2].map(x => `<path d="M${x - 4} ${y + 1}q4 -5.5 8 0" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`).join("");
   if (mood === "sleepy") return [x1, x2].map(x => `<path d="M${x - 4} ${y + 1}h8" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`).join("");
   return [x1, x2].map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/><circle cx="${x + 1}" cy="${y - 1.2}" r="${r * 0.32}" fill="#fff"/>`).join("");
 }
 const petCheeks = (y = 52) => `<ellipse cx="33" cy="${y}" rx="4.5" ry="3" fill="#F28C9B" opacity=".55"/><ellipse cx="67" cy="${y}" rx="4.5" ry="3" fill="#F28C9B" opacity=".55"/>`;
 function petMouth(mood, y = 54) {
+  if (mood === "surprise") return `<ellipse cx="50" cy="${y + 1}" rx="2.6" ry="3.2" fill="#C8505A"/>`;
+  if (mood === "cool") return `<path d="M46 ${y}h8" stroke="#5A3A32" stroke-width="1.6" stroke-linecap="round"/>`;
+  if (mood === "cry") return `<path d="M46 ${y + 2}q4 -4 8 0" fill="none" stroke="#5A3A32" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (mood === "shy") return `<path d="M46 ${y}q1 1.5 2 0q1 -1.5 2 0q1 1.5 2 0q1 -1.5 2 0" fill="none" stroke="#5A3A32" stroke-width="1.3" stroke-linecap="round"/>`;
+  if (["wink", "sparkle", "heart"].includes(mood)) mood = "happy";
   if (mood === "happy") return `<path d="M45 ${y - 1}q5 7 10 0z" fill="#C8505A"/>`;
   if (mood === "sleepy") return `<circle cx="50" cy="${y}" r="1.6" fill="#7A4B4B"/>`;
   return `<path d="M46 ${y}q2 2.2 4 0q2 2.2 4 0" fill="none" stroke="#5A3A32" stroke-width="1.4" stroke-linecap="round"/>`;
 }
 // 相棒ごとの絵.face(mood) は顔の部品
 const PET_ART = {
+  dog: {
+    body: `<path d="M71 82q16 -4 14 -20" fill="none" stroke="#C8894F" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#E3B07A"/><ellipse cx="50" cy="82" rx="13" ry="11" fill="#FFF3E0"/>
+      <circle cx="50" cy="44" r="24" fill="#E3B07A"/><ellipse cx="28" cy="42" rx="7" ry="14" transform="rotate(18 28 42)" fill="#A86B3C"/><ellipse cx="72" cy="42" rx="7" ry="14" transform="rotate(-18 72 42)" fill="#A86B3C"/>
+      <ellipse cx="50" cy="54" rx="10" ry="7" fill="#FFF3E0"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<ellipse cx="50" cy="50" rx="3.2" ry="2.4" fill="#3A2A22"/>${petMouth(m, 56)}
+      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#FFF3E0"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#FFF3E0"/>`
+  },
+  chick: {
+    body: `<ellipse cx="26" cy="72" rx="6" ry="10" transform="rotate(25 26 72)" fill="#F7C948"/><ellipse cx="74" cy="72" rx="6" ry="10" transform="rotate(-25 74 72)" fill="#F7C948"/>
+      <ellipse cx="50" cy="74" rx="25" ry="21" fill="#FFD95A"/><circle cx="50" cy="45" r="23" fill="#FFD95A"/>
+      <path d="M46 23q2 -9 5 -1q3 -7 4 1" fill="none" stroke="#F2B705" stroke-width="2.5" stroke-linecap="round"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<path d="M45.5 50h9l-4.5 5.5z" fill="#F28C28"/>
+      <path d="M41 93l3 -4l3 4M53 93l3 -4l3 4" fill="none" stroke="#F28C28" stroke-width="2" stroke-linecap="round"/>`
+  },
+  bear: {
+    body: `<circle cx="30" cy="24" r="8" fill="#A8744F"/><circle cx="70" cy="24" r="8" fill="#A8744F"/><circle cx="30" cy="24" r="4" fill="#D9A77E"/><circle cx="70" cy="24" r="4" fill="#D9A77E"/>
+      <ellipse cx="50" cy="78" rx="24" ry="19" fill="#A8744F"/><ellipse cx="50" cy="82" rx="14" ry="12" fill="#E3C3A0"/>
+      <circle cx="50" cy="44" r="24" fill="#A8744F"/><ellipse cx="50" cy="53" rx="10" ry="7.5" fill="#E3C3A0"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<ellipse cx="50" cy="49.5" rx="3.4" ry="2.5" fill="#3A2A22"/>${petMouth(m, 55)}
+      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#E3C3A0"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#E3C3A0"/>`
+  },
+  fox: {
+    body: `<ellipse cx="80" cy="74" rx="8" ry="17" transform="rotate(35 80 74)" fill="#F08A3C"/><ellipse cx="87" cy="63" rx="4" ry="6" transform="rotate(35 87 63)" fill="#fff"/>
+      <ellipse cx="50" cy="78" rx="22" ry="18" fill="#F08A3C"/><ellipse cx="50" cy="82" rx="12" ry="11" fill="#FFF7EE"/>
+      <path d="M26 34L29 8L46 24ZM74 34L71 8L54 24Z" fill="#F08A3C"/><path d="M30 28L31.5 15L41 23ZM70 28L68.5 15L59 23Z" fill="#6B3A1E"/>
+      <circle cx="50" cy="44" r="24" fill="#F08A3C"/><path d="M27 47q8 18 23 18q15 0 23 -18q-10 7 -23 7q-13 0 -23 -7z" fill="#FFF7EE"/>`,
+    face: m => `${petEyes(m)}${petCheeks(51)}<ellipse cx="50" cy="52" rx="3" ry="2.3" fill="#2B2622"/>${petMouth(m, 57)}
+      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#5A3420"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#5A3420"/>`
+  },
+  panda: {
+    body: `<circle cx="31" cy="24" r="7.5" fill="#2B2B2B"/><circle cx="69" cy="24" r="7.5" fill="#2B2B2B"/>
+      <ellipse cx="27" cy="76" rx="6.5" ry="11" fill="#2B2B2B"/><ellipse cx="73" cy="76" rx="6.5" ry="11" fill="#2B2B2B"/>
+      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#FAFAF7" stroke="#D9D9D2" stroke-width="1.5"/>
+      <circle cx="50" cy="44" r="24" fill="#FAFAF7" stroke="#D9D9D2" stroke-width="1.5"/>
+      <ellipse cx="41" cy="45" rx="6" ry="7.5" transform="rotate(-20 41 45)" fill="#2B2B2B"/><ellipse cx="59" cy="45" rx="6" ry="7.5" transform="rotate(20 59 45)" fill="#2B2B2B"/>`,
+    face: m => `${petEyes(m, 41, 59, 44, 2.6, "#fff")}${petCheeks(54)}<ellipse cx="50" cy="51" rx="3" ry="2.2" fill="#2B2B2B"/>${petMouth(m, 56)}
+      <ellipse cx="41" cy="93" rx="6.5" ry="4" fill="#2B2B2B"/><ellipse cx="59" cy="93" rx="6.5" ry="4" fill="#2B2B2B"/>`
+  },
+  kingyo: {
+    body: `<path d="M50 74q-24 6 -22 22q12 -2 22 -12q10 10 22 12q2 -16 -22 -22z" fill="#F7A072" opacity=".9"/>
+      <ellipse cx="22" cy="54" rx="8" ry="5" transform="rotate(-30 22 54)" fill="#F7A072"/><ellipse cx="78" cy="54" rx="8" ry="5" transform="rotate(30 78 54)" fill="#F7A072"/>
+      <ellipse cx="50" cy="52" rx="27" ry="26" fill="#F2542D"/><ellipse cx="50" cy="62" rx="15" ry="11" fill="#FFD7C2"/>
+      <path d="M44 27q6 -6 12 0" fill="none" stroke="#FFB199" stroke-width="2" stroke-linecap="round"/>`,
+    face: m => `${petEyes(m, 40, 60, 46, 3.8)}${petCheeks(54)}${m === "happy" ? `<circle cx="50" cy="56" r="3" fill="#C8505A"/>` : `<circle cx="50" cy="56" r="2" fill="none" stroke="#7A2A1E" stroke-width="1.3"/>`}
+      <circle cx="80" cy="30" r="3" fill="none" stroke="#9FD3F0" stroke-width="1.2"/><circle cx="86" cy="22" r="2" fill="none" stroke="#9FD3F0" stroke-width="1.2"/>`
+  },
+  ghost: {
+    body: `<path d="M26 44a24 24 0 0 1 48 0v42l-6 -5l-6 5l-6 -5l-6 5l-6 -5l-6 5l-6 -5l-6 5z" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.5"/>
+      <ellipse cx="24" cy="62" rx="5" ry="8" transform="rotate(30 24 62)" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/><ellipse cx="76" cy="62" rx="5" ry="8" transform="rotate(-30 76 62)" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}${petMouth(m)}`
+  },
+  snowman: {
+    body: `<path d="M30 60l-16 -10M70 60l16 -10" stroke="#8A5A44" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="50" cy="78" r="20" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="50" cy="72" r="2" fill="#475569"/><circle cx="50" cy="82" r="2" fill="#475569"/>
+      <circle cx="50" cy="44" r="23" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<path d="M50 49l13 3l-13 3z" fill="#F28C28"/>${m === "happy" ? `<path d="M44 57q6 5 12 0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>` : ""}`
+  },
+  sheep: {
+    body: `<ellipse cx="50" cy="78" rx="25" ry="18" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.5"/>${[[30, 70], [40, 64], [52, 63], [63, 66], [72, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.2"/>`).join("")}
+      ${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<circle cx="${(50 + Math.cos(a) * 21).toFixed(1)}" cy="${(42 + Math.sin(a) * 19).toFixed(1)}" r="8" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.2"/>`; }).join("")}
+      <ellipse cx="50" cy="47" rx="15" ry="17" fill="#F2E3CF"/>
+      <path d="M35 36q-11 0 -9 11q2 6 8 3M65 36q11 0 9 11q-2 6 -8 3" fill="none" stroke="#C9A16B" stroke-width="4" stroke-linecap="round"/>`,
+    face: m => `${petEyes(m, 43, 57, 45, 2.8)}${petCheeks(54)}<path d="M48 52h4l-2 2z" fill="#B07A6A"/>${petMouth(m, 57)}
+      <rect x="39" y="88" width="5" height="8" rx="2" fill="#5A4A42"/><rect x="56" y="88" width="5" height="8" rx="2" fill="#5A4A42"/>`
+  },
+  dragon: {
+    body: `<path d="M70 84q20 2 22 -14l-5 3l1 -6l-5 3" fill="#6CC58A"/>
+      <path d="M28 66q-20 -12 -18 -30q10 8 22 14zM72 66q20 -12 18 -30q-10 8 -22 14z" fill="#4FA56E"/>
+      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#6CC58A"/><ellipse cx="50" cy="82" rx="13" ry="12" fill="#F4E7A1"/><path d="M42 76h16M42 82h16M43 88h14" stroke="#E2CF7A" stroke-width="1.2"/>
+      <path d="M36 25l-5 -14l11 9zM64 25l5 -14l-11 9z" fill="#F2C94C"/>
+      <circle cx="50" cy="44" r="24" fill="#6CC58A"/><ellipse cx="50" cy="54" rx="12" ry="8" fill="#8FD6A6"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<circle cx="46" cy="53" r="1.3" fill="#2F6B45"/><circle cx="54" cy="53" r="1.3" fill="#2F6B45"/>${petMouth(m, 58)}
+      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#4FA56E"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#4FA56E"/>`
+  },
+  // 色ちがい(base の絵の色を置きかえる.ink は目の色)
+  sakuraneko: { base: "cat", map: { "#F4B860": "#F7C1D4", "#E39B3F": "#EE9DBA", "#FCE6C4": "#FFF0F5", "#B9844A": "#D78AA6" } },
+  kuroneko: { base: "cat", map: { "#F4B860": "#3B3B46", "#E39B3F": "#2A2A33", "#FCE6C4": "#5B5B68", "#B9844A": "#9A9AA8" }, ink: "#F2D45C" },
+  shirokuma: { base: "bear", map: { "#A8744F": "#F4F1EA", "#D9A77E": "#E8DCCB", "#E3C3A0": "#FFFFFF" } },
   cat: {
     body: `<path d="M70 85q22 -2 16 -24" fill="none" stroke="#E39B3F" stroke-width="7" stroke-linecap="round"/>
       <ellipse cx="50" cy="78" rx="23" ry="18" fill="#F4B860"/><ellipse cx="50" cy="82" rx="13" ry="11" fill="#FCE6C4"/>
@@ -107,6 +230,16 @@ const WEARS = [
     art: `<path d="M32 65q18 8 36 0" fill="none" stroke="#E5484D" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="71" r="4.5" fill="#F2C94C" stroke="#C99A1E"/><path d="M48 72.5h4" stroke="#8A6A10" stroke-width="1"/>` },
   { id: "wear:glasses", slot: "face", name: "丸めがね", desc: "かしこそうに見える", price: 80,
     art: `<g fill="none" stroke="#3A2F28" stroke-width="1.8"><circle cx="41" cy="44" r="7.5"/><circle cx="59" cy="44" r="7.5"/><path d="M48.5 44h3"/></g>` },
+  // 週替わりの限定
+  { id: "wear:tiara", slot: "head", name: "ティアラ", desc: "きらきらの小さな冠", price: 180, weekly: true,
+    art: `<path d="M36 26l4 -8l5 6l5 -9l5 9l5 -6l4 8z" fill="#E8E8F0" stroke="#B8B8C8" stroke-width="1"/><circle cx="50" cy="17" r="2.2" fill="#E5677F"/><circle cx="40" cy="20" r="1.4" fill="#7FB3E6"/><circle cx="60" cy="20" r="1.4" fill="#7FB3E6"/>` },
+  { id: "wear:headphones", slot: "head", name: "ヘッドホン", desc: "英語を聞きながら", price: 160, weekly: true,
+    art: `<path d="M25 46q0 -28 25 -28q25 0 25 28" fill="none" stroke="#333" stroke-width="4"/><rect x="20" y="40" width="10" height="15" rx="4" fill="#E5484D"/><rect x="70" y="40" width="10" height="15" rx="4" fill="#E5484D"/>` },
+  // スタンプカードのごほうび(買えない)
+  { id: "wear:clover", slot: "neck", name: "四つ葉のバッジ", desc: "スタンプカード1枚目のごほうび", price: 0, reward: 1,
+    art: `<g transform="translate(62 69)">${[[-3, -3], [3, -3], [-3, 3], [3, 3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#43A047"/>`).join("")}<circle r="1.6" fill="#FFE07A"/></g>` },
+  { id: "wear:cape", slot: "neck", name: "勇者のマント", desc: "スタンプカード5枚目のごほうび", price: 0, reward: 5,
+    art: `<path d="M30 63q20 10 40 0l8 28q-28 8 -56 0z" fill="#8E2A20" opacity=".9"/><circle cx="50" cy="67" r="3.2" fill="#F2C94C"/>` },
   { id: "wear:shades", slot: "face", name: "サングラス", desc: "ちょっとワル", price: 100,
     art: `<path d="M32 40h16v5q-8 7 -16 0zM52 40h16v5q-8 7 -16 0z" fill="#222"/><path d="M48 41h4" stroke="#222" stroke-width="2"/>` }
 ];
@@ -114,8 +247,14 @@ const WEAR_BY = new Map(WEARS.map(w => [w.id, w]));
 const SPARKLE = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#F2C94C"/>`;
 
 // 相棒の絵.stage は育ち具合(0〜3),mood は normal / happy / sleepy,wear は { head, neck, face }
+// 相棒の絵(色ちがいは base の絵の色を置きかえる)
+function petArt(key) {
+  const a = PET_ART[key]; if (!a || !a.base) return a;
+  const b = PET_ART[a.base], re = s => Object.entries(a.map).reduce((t, [f, r]) => t.split(f).join(r), s);
+  return { body: re(b.body), face: m => { let f = re(b.face(m)); if (a.ink) f = f.split("#2B2622").join(a.ink); return f; } };
+}
 function petSVG(pet, { stage = 2, mood = "normal", wear = {}, cls = "", room = "" } = {}) {
-  const a = PET_ART[String(pet).replace(/^pet:/, "")];
+  const a = petArt(String(pet).replace(/^pet:/, ""));
   if (!a) return "";
   const sc = PET_SCALE[stage] || 1;
   const on = ["neck", "face", "head"].map(s => (WEAR_BY.get(wear[s]) || {}).art || "").join("");
@@ -144,10 +283,10 @@ function petLine(sk, mood) {
 function petCardHTML() {
   if (!petChosen()) return `<button class="petinv" data-go="shop" data-stab="pet">${petSVG("pet:cat", { stage: 0, mood: "happy" })}<span><b>マスコットを迎えよう(無料)</b><span class="small muted">学習した日数で育ち,コインで着せ替えられます →</span></span></button>`;
   if (!petOn()) return "";
-  const sk = streaks(), st = petStage(sk.total), mood = petMood(sk), next = PET_STAGES[st + 1];
+  const sk = streaks(), st = petStage(sk.total), mood = petMood(sk), next = PET_STAGES[st + 1], face = petFace();
   const lv = petLove(sk);
   return `<div class="petcard">
-    <button class="petbox${currentItem("room") !== "room:none" ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: petFedToday() ? "happy" : mood, wear: currentWear(), room: currentItem("room") })}</button>
+    <button class="petbox${currentItem("room") !== "room:none" ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: face || (petFedToday() ? "happy" : mood), wear: currentWear(), room: currentItem("room") })}</button>
     <div class="petinfo"><span class="bubble" id="pet-say">${esc(petFedToday() ? `${TREAT_BY.get(petFedToday()).name},おいしかった!${petLine(sk, mood).replace(/^zzz…/, "")}` : petLine(sk, mood))}</span>
       <span class="small muted"><b>${esc(petName())}</b> · ${PET_STAGES[st].name} · 学習 ${sk.total} 日${next ? `(${next.name}まであと ${next.min - sk.total} 日)` : ""}</span>
       <span class="love small" title="なかよし度(おやつと学習した日数でたまる)"><span class="hearts">${"♥".repeat(Math.min(5, lv.lv))}${"♡".repeat(Math.max(0, 5 - lv.lv))}</span><span class="nw">なかよし Lv.${lv.lv}</span><span class="pbar"><span style="width:${(100 * lv.into / LOVE_STEP).toFixed(0)}%"></span></span></span>
@@ -160,7 +299,7 @@ function petPop(note = "♪") {
   document.querySelectorAll(".petpop").forEach(e => e.remove());
   const el = document.createElement("div");
   el.className = "petpop"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = petSVG(currentPet(), { stage: petStage(), mood: "happy", wear: currentWear() }) + `<span class="note">${note}</span>`;
+  el.innerHTML = petSVG(currentPet(), { stage: petStage(), mood: petFace() || "happy", wear: currentWear() }) + `<span class="note">${note}</span>`;
   document.body.append(el);
   setTimeout(() => el.remove(), 1600);
 }
@@ -235,6 +374,59 @@ function petQuizWord() {
   const pool = weak.length ? weak : due.length ? due : seen.length ? seen : WORDS.filter(w => w.d0 < 600);
   return pool[Math.floor(Math.random() * pool.length)];
 }
+// 選んだ表情(自動なら "")
+function petFace() { const f = ITEM_BY.get(currentItem("face")); return f ? f.mood : ""; }
+/* 話す言葉:時間帯・季節・連続日数・今日の数・育ち具合・なかよし度・勉強のこつから選ぶ.ときどき口ぐせを付ける */
+const PET_TIPS = [
+  "Part 5 は1問20秒が目安だよ.迷ったら次へ進もう.",
+  "空所の前後だけで解ける問題も多いよ.まず品詞を見てみて.",
+  "動詞の形に迷ったら,まず主語が単数か複数かを見よう.",
+  "since があったら,現在完了を思い出してね.",
+  "単語は語根で覚えると,知らない単語も推測できるよ.",
+  "間違えた問題は,次の日に解き直すと忘れにくいんだって(忘却曲線).",
+  "わからないときは「わからない」を押していいよ.復習に回るから.",
+  "despite の後ろは名詞,although の後ろは文.ここはよく出るよ.",
+  "長文は先に設問を読むと,探す場所がわかりやすいよ.",
+  "当てずっぽうで当たると,復習から外れちゃう.正直がいちばん.",
+  "寝る前に覚えたことは,眠っている間に記憶に残りやすいんだって.",
+  "TOEIC のリスニングは公式問題集で練習しよう.ここは読む力をきたえる場所.",
+  "本番モードはレートが動くよ.緊張したら深呼吸.",
+  "1日20問を続けると,1か月で600問.けっこうすごいよね.",
+  "知らない単語は,つづり入力で書いてみると覚えやすいよ.",
+  "比較の文は than と as を見落とさないでね.",
+  "関係代名詞は,先行詞が人か物かをまず確かめよう.",
+  "if 節の中は,未来のことでも現在形.ひっかけに注意!",
+  "記録の「草」を見ると,続けた日がわかってうれしくなるよ.",
+  "今日の問題は全員同じ問題なんだって.友だちと答え合わせしてみて."
+];
+function petChatLines() {
+  const sk = streaks(), h = new Date().getHours(), m = new Date().getMonth() + 1, L = [];
+  if (h >= 5 && h < 10) L.push("おはよう!朝の1問で頭がすっきりするよ.", "朝ごはんは食べた?今日もいっしょにがんばろう.");
+  else if (h >= 10 && h < 17) L.push("お昼の休けいに1問どう?", "すき間時間の1問が,あとで効いてくるよ.");
+  else if (h >= 17 && h < 22) L.push("おつかれさま!今日はどんな日だった?", "夜の復習タイムにしよう.");
+  else L.push("夜ふかしはほどほどにね.", "眠くなったら,続きは明日にしよう.");
+  if (sk.today === 0) L.push("まずは1問だけ解いてみよう.1問できたら,もう1問.");
+  else if (sk.today < GOAL) L.push(`今日はもう ${sk.today} 問!あと ${GOAL - sk.today} 問で目標だよ.`);
+  else L.push(`今日は ${sk.today} 問も解いたね.すごい!`);
+  if (sk.cur >= 2) L.push(`${sk.cur} 日連続だね.この調子!`);
+  if (sk.max >= 7) L.push(`いちばん長い連続は ${sk.max} 日.記録を更新しよう!`);
+  const st = petStage(sk.total), next = PET_STAGES[st + 1];
+  L.push(next ? `あと ${next.min - sk.total} 日学習すると,${next.name}になれるんだ.` : "名人になれたのは,あなたのおかげだよ.");
+  L.push(`なかよし Lv.${petLove(sk).lv}.いつもありがとう.`);
+  if (coins() >= 50) L.push(`コインが ${Math.max(0, coins())} 枚あるよ.ショップをのぞいてみない?`);
+  if (!stampedToday()) L.push("今日のログインスタンプ,もう押した?");
+  const season = { 1: "あけましておめでとう!今年もよろしくね.", 3: "春はもうすぐ.桜の季節が楽しみ.", 4: "新しいことを始めるのにいい季節だね.", 7: "暑いね.水分をとってね.", 8: "夏休みは英語をのばすチャンス!", 10: "読書の秋.長文を1題読んでみよう.", 12: "今年もあと少し.よくがんばったね." }[m];
+  if (season) L.push(season);
+  return L.concat(PET_TIPS);
+}
+function petChat() {
+  const say = $("#pet-say"); if (!say) return;
+  const L = petChatLines(), voice = PET_VOICE[currentPet().slice(4)] || "";
+  let line = L[Math.floor(Math.random() * L.length)];
+  if (voice && Math.random() < 0.5) line = line.replace(/[.!?]$/, "") + voice + "!";
+  say.innerHTML = `${esc(line)}<span class="pq"><button class="btn ghost sm" id="pq-quiz">単語クイズ</button><button class="btn ghost sm" id="pq-more">もっと話す</button></span>`;
+  $("#pq-quiz").onclick = petTalk; $("#pq-more").onclick = petChat;
+}
 function petTalk() {
   const say = $("#pet-say"); if (!say) return;
   petQ = petQuizWord(); if (!petQ) return;
@@ -250,7 +442,8 @@ function bindPetQuiz() {
 // ホームのマスコットのカードの操作(nav.js の render から呼ぶ)
 function bindPet() {
   const t = $("#pet-tap"), r = $("#pet-rename");
-  if (t) t.onclick = () => { t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); petTalk(); };
+  if (t) t.onclick = () => { t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); petChat(); };
+  bindBonus();
   if (r) r.onclick = renamePet;
   const c = $("#charm-go");
   if (c) c.onclick = buyCharm;
@@ -269,6 +462,7 @@ const TREATS = [
   { id: "treat:kakigori", e: "🍧", name: "かき氷", desc: "夏だけ(なかよし +4)", price: 30, pt: 4, season: "summer" },
   { id: "treat:candy", e: "🍬", name: "ハロウィンのあめ", desc: "ハロウィンだけ(なかよし +4)", price: 30, pt: 4, season: "halloween" },
   { id: "treat:mikan", e: "🍊", name: "こたつのみかん", desc: "冬だけ(なかよし +4)", price: 30, pt: 4, season: "winter" },
+  { id: "treat:donut", e: "🍩", name: "限定ドーナツ", desc: "週替わりの限定(なかよし +6)", price: 35, pt: 6, weekly: true },
   { id: "treat:mochi", e: "🎍", name: "お雑煮", desc: "お正月だけ(なかよし +6)", price: 40, pt: 6, season: "newyear" }
 ];
 const TREAT_BY = new Map(TREATS.map(x => [x.id, x]));
@@ -316,6 +510,10 @@ const ROOMS = [
     art: `<rect width="100" height="100" fill="#14183A"/>${[[24, 22, "#FF8A65"], [76, 18, "#FFE07A"], [52, 34, "#81D4FA"]].map(([x, y, c]) => `<g stroke="${c}" stroke-width="1.6" stroke-linecap="round">${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${x + Math.cos(a) * 4} ${y + Math.sin(a) * 4}L${(x + Math.cos(a) * 11).toFixed(1)} ${(y + Math.sin(a) * 11).toFixed(1)}"/>`; }).join("")}</g>`).join("")}` },
   { id: "room:pumpkin", name: "かぼちゃ畑", desc: "ハロウィンだけの夕暮れ", price: 120, season: "halloween",
     art: `<rect width="100" height="100" fill="#4B2E6F"/><rect y="40" width="100" height="40" fill="#7A3E6F" opacity=".6"/><rect y="80" width="100" height="20" fill="#3B2A1E"/>${[[12, 84], [88, 86]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="7" fill="#FF8A2A"/><rect x="${x - 1}" y="${y - 10}" width="2" height="4" fill="#3E7A4B"/>`).join("")}` },
+  { id: "room:space", name: "宇宙", desc: "週替わりの限定.星と土星", price: 160, weekly: true,
+    art: `<rect width="100" height="100" fill="#0F0B1E"/><g fill="#fff">${[[10, 10], [24, 30], [44, 8], [86, 40], [70, 12], [8, 50], [92, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1"/>`).join("")}</g><circle cx="78" cy="24" r="9" fill="#E8B04B"/><ellipse cx="78" cy="24" rx="15" ry="4" fill="none" stroke="#F7DC8A" stroke-width="1.8" transform="rotate(-15 78 24)"/>` },
+  { id: "room:castle", name: "お城", desc: "スタンプカード2枚目のごほうび", price: 0, reward: 2,
+    art: `<rect width="100" height="100" fill="#D6ECFF"/><g fill="#B7A6D9"><rect x="14" y="30" width="16" height="50"/><rect x="70" y="30" width="16" height="50"/><rect x="26" y="44" width="48" height="36"/><path d="M12 30l10 -14l10 14zM68 30l10 -14l10 14z" fill="#7E6BB3"/></g><rect x="44" y="60" width="12" height="20" rx="6" fill="#7E6BB3"/><rect y="80" width="100" height="20" fill="#9BD48A"/>` },
   { id: "room:snow", name: "雪景色", desc: "冬だけの雪の日", price: 120, season: "winter",
     art: `<rect width="100" height="100" fill="#DDE9F5"/><ellipse cx="50" cy="104" rx="85" ry="32" fill="#fff"/><g fill="#fff">${[[10, 12], [28, 30], [46, 10], [70, 26], [88, 12], [16, 52], [84, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join("")}</g><path d="M80 78l6 -14l6 14z" fill="#3E7A4B"/>` }
 ];
@@ -334,7 +532,8 @@ const TITLES = [
   { id: "title:hero", name: "本番の勇者", desc: "本番を10回", price: 150, need: () => S.contests.length >= 10 },
   { id: "title:edu", name: "教養人", desc: "教養の長文を5題 AC", price: 200, need: () => eduAC() >= 5 },
   { id: "title:streak", name: "継続は力なり", desc: "30日連続で学習", price: 200, need: () => streaks().max >= 30 },
-  { id: "title:legend", name: "伝説の受験生", desc: "2000問を AC", price: 500, need: c => c.acTotal >= 2000 }
+  { id: "title:legend", name: "伝説の受験生", desc: "2000問を AC", price: 500, need: c => c.acTotal >= 2000 },
+  { id: "title:kaikin", name: "皆勤賞", desc: "スタンプカード4枚目のごほうび", price: 0, reward: 4, need: () => true }
 ];
 function titleChipHTML() {
   const id = currentItem("title");

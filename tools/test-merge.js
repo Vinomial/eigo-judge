@@ -180,6 +180,7 @@ const SAMPLE = {
   goal: t => ({ v: 600, t }),
   owned: t => ({ floss: t }),
   uses: t => ({ [t]: "treat:cookie" }),
+  stamps: t => ({ [require("../js/merge.js").dateKey(t)]: t }),
   daily: t => ({ [require("../js/merge.js").dateKey(t)]: { t, n: 5, ac: 4 } }),
   speed: t => [{ t, dom: "word", sec: 60, ac: 12, wa: 1 }],
   legacy: () => ({ ratings: { all: 900 }, history: [1] }),

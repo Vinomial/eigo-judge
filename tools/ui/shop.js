@@ -42,7 +42,8 @@ module.exports = T => {
       record(ALLQ[0][1].id, true, now + 5); // 同じ問題・同じ日の2回目の AC は数えない
       save(); return coinsEarned();
     });
-    assert.strictEqual(earned, 130 + 10, "コインの数え方が違う(AC 130 + 1日20問以上の日 10)");
+    // AC 130(問題ごとに1日1回)+ 1日20問以上の日 10 + 初めての AC 130 + 週の目標(50問で15,100問で15)
+    assert.strictEqual(earned, 130 + 10 + 130 + 30, "コインの数え方が違う");
     await p.evaluate(() => go("shop"));
     await p.click('[data-buy="floss"]');
     const r = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, owned: !!S.owned.floss, left: coins() - (coinsEarned() - 120), bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() }));

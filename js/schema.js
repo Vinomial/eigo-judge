@@ -22,6 +22,7 @@
     scores: { def: () => [], sync: true, clear: [], desc: "実際の TOEIC の点数 [{ t, score }]" },
     goal: { def: () => null, sync: true, clear: [], desc: "目標の点数 { v, t }" },
     owned: { def: () => ({}), sync: true, clear: [], desc: "ショップで買った品物 { id: 買った時刻 }" },
+    stamps: { def: () => ({}), sync: true, clear: [], desc: "ログインスタンプ { 日付: 押した時刻 }" },
     uses: { def: () => ({}), sync: true, clear: [], desc: "コインで使い切る品 { 使った時刻: \"treat:cookie\"(おやつ)| \"charm:2026-11-28\"(その日を守ったお守り) }" },
     daily: { def: () => ({}), sync: true, clear: ["results"], desc: "今日の問題 { 日付: { t, n, ac } }(解き終えた日)" },
     speed: { def: () => [], sync: true, clear: ["results"], desc: "早解きの記録 [{ t, dom, sec, ac, wa }]" },

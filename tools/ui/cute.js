@@ -150,7 +150,8 @@ module.exports = T => {
     assert.match(await p.textContent(".petcard"), /タマ/);
     // 話しかけると単語を聞き,答えを見られ,問題で解ける(WA の単語を先に聞く)
     const weak = await p.evaluate(() => { const w = WORDS[3000]; record(w.id, false); save(); go("home"); return w; });
-    await p.click("#pet-tap");
+    await p.click("#pet-tap"); // 押すと話しかけてくる → 単語クイズ
+    await p.click("#pq-quiz");
     assert.match(await p.textContent("#pet-say"), new RegExp(weak.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     await p.click("#pq-ans");
     assert.ok((await p.textContent("#pet-say")).includes(weak.m), "答えを見ても意味が出ない");
@@ -224,6 +225,83 @@ module.exports = T => {
     assert.strictEqual(r.reduce((a, x) => a + x[1], 0), await p.evaluate(() => READING.length), "種類別で数が合わない");
     assert.match(await p.textContent(".band .chip"), /[A-Z][a-z]/, "教養の長文に題が出ない");
     assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("ログインスタンプ:1日1回押せてコインが増え,7個でカードが満タンになり,3枚目でスタンプカード限定の相棒が届く", async () => {
+    const p = await open({ width: 375 });
+    assert.ok(await p.isVisible("#stamp-go"), "スタンプを押すボタンがない");
+    const c0 = await p.evaluate(() => coinsEarned());
+    await p.click("#stamp-go");
+    assert.deepStrictEqual(await p.evaluate(c0 => [stampedToday(), coinsEarned() - c0], c0), [true, 5]);
+    assert.strictEqual(await p.$("#stamp-go"), null, "同じ日に2回押せる");
+    // 20日分押してあれば,今日で21個=カード3枚 → ドラゴンが届く(買わなくても持っている)
+    const r = await p.evaluate(() => {
+      S.stamps = {}; for (let i = 1; i <= 20; i++) S.stamps[dateKey(Date.now() - i * DAY)] = Date.now() - i * DAY;
+      save(); go("home"); const before = ownsItem("pet:dragon");
+      document.getElementById("stamp-go").click();
+      return { before, after: ownsItem("pet:dragon"), cards: stampCards(), coins: stampCoins(), owned: !!S.owned["pet:dragon"] };
+    });
+    assert.deepStrictEqual(r, { before: false, after: true, cards: 3, coins: 70 * 3, owned: false });
+    await p.evaluate(() => { shopTab = "pet"; go("shop"); });
+    assert.strictEqual(await p.$('[data-buy="pet:dragon"]'), null, "ごほうびの相棒が買える");
+    assert.ok(await p.$('[data-use="pet:dragon"]'), "届いたドラゴンを選べない");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("限定品:週替わりは週ごとに3つだけ並び,本日限定セールは30%引きで買える(引いた分もコインの計算に入る)", async () => {
+    const p = await open();
+    await rich(p);
+    const r = await p.evaluate(() => {
+      SHOP_NOW = new Date(2026, 11, 2, 12).getTime();
+      const a = weeklyItems().map(x => x.id), b = weeklyItems(new Date(2026, 11, 6, 12).getTime()).map(x => x.id);
+      const weeks = new Set(Array.from({ length: 8 }, (_, i) => weeklyItems(new Date(2026, 11, 2 + i * 7, 12).getTime()).map(x => x.id).join()));
+      const out = [...ITEM_BY.values()].find(x => x.weekly && !a.includes(x.id));
+      return { n: a.length, sameWeek: a.join() === b.join(), weeks: weeks.size, outSale: onSale(out) };
+    });
+    assert.strictEqual(r.n, 3); assert.ok(r.sameWeek, "同じ週で並びが変わる"); assert.ok(r.weeks >= 3, "週が変わっても同じ品"); assert.strictEqual(r.outSale, false, "今週でない限定品が買える");
+    await p.evaluate(() => go("shop"));
+    assert.ok(await p.isVisible(".limited .lim"), "ショップの上に限定品がない");
+    const s = await p.evaluate(() => {
+      const x = saleItem(), price = priceNow(x), spent0 = coinsSpent();
+      buyItem(x.id);
+      return { list: x.price, price, spent: coinsSpent() - spent0, owned: ownsItem(x.id) };
+    });
+    assert.strictEqual(s.price, Math.max(5, Math.round(s.list * 0.7 / 5) * 5));
+    assert.deepStrictEqual([s.spent, s.owned], [s.price, true], "セールの値段でコインが減らない");
+    await p.done();
+  });
+
+  T.test("おみくじ:1日1回だけ引け,コインを使い,結果とことわざが出る.大吉・中吉はコインが戻る", async () => {
+    const p = await open();
+    await rich(p);
+    await p.evaluate(() => { shopTab = "omikuji"; go("shop"); });
+    await p.click("#omikuji-go");
+    const r = await p.evaluate(() => ({ t: omikujiToday(), n: omikujiDraws().length, spent: coinsSpent(), ok: FORTUNES.some(f => f.name === omikujiToday().f.name) }));
+    assert.ok(r.t && r.ok);
+    assert.strictEqual(r.spent, 10);
+    assert.match(await p.textContent(".okres"), new RegExp(r.t.f.name));
+    assert.strictEqual(await p.$("#omikuji-go"), null, "同じ日に2回引ける");
+    assert.strictEqual(await p.evaluate(() => { drawOmikuji(); return omikujiDraws().length; }), 1);
+    // 戻るコインの計算(同じ時刻なら同じ結果)
+    assert.ok(await p.evaluate(() => { let big = 0; for (let t = 0; t < 400; t++) { const x = omikujiResult(t); if (x.f.back) big++; if (JSON.stringify(x) !== JSON.stringify(omikujiResult(t))) return false; } return big > 60 && big < 180; }));
+    await p.done();
+  });
+
+  T.test("マスコット:表情を選べ(自動・にっこり・ウインクなど),話しかけるといろいろな言葉と単語クイズ", async () => {
+    const p = await open();
+    await rich(p);
+    await p.evaluate(() => { useItem("pet", "pet:cat"); shopTab = "face"; go("shop"); });
+    await p.click('[data-buy="face:wink"]');
+    await p.evaluate(() => go("home"));
+    const html = await p.evaluate(() => document.querySelector(".petbox svg").innerHTML);
+    assert.strictEqual(html, await p.evaluate(() => { const t = document.createElement("div"); t.innerHTML = petSVG("pet:cat", { stage: petStage(), mood: "wink", wear: currentWear(), room: currentItem("room") }); return t.querySelector("svg").innerHTML; }), "選んだ表情にならない");
+    const lines = new Set();
+    for (let i = 0; i < 12; i++) { await p.click("#pet-tap"); lines.add(await p.evaluate(() => document.getElementById("pet-say").firstChild.textContent)); }
+    assert.ok(lines.size >= 5, `話す言葉が少ない(${lines.size})`);
+    await p.click("#pq-quiz");
+    assert.match(await p.textContent("#pet-say"), /どういう意味/);
     await p.done();
   });
 };

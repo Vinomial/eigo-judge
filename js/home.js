@@ -68,6 +68,7 @@ function homeHTML() {
   </div>
   ${charmBarHTML()}
   ${petCardHTML()}
+  ${bonusHTML()}
   <h2>今日のメニュー</h2>
   <div class="tiles">
     ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main")}
