@@ -288,9 +288,9 @@ function itemHTML(item, st) {
     const ex = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), "<b>$1</b>");
     if (st.rev) { // 意味 → 英単語.例文の単語は空所にする
       const blank = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), '<span class="blank">&nbsp;</span>');
-      return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味から英単語を選ぶ</p><p class="word jm">${esc(q.m)}</p><p class="sentence en">${blank}</p><p class="small muted">この意味の英単語は?</p>` + choicesHTML(st.choices.map(id => WORD_BY.get(id).w), st, true);
+      return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味から英単語を選ぶ</p><p class="word jm">${esc(maskM(q.m, q))}</p><p class="sentence en">${blank}</p><p class="small muted">この意味の英単語は?</p>` + choicesHTML(st.choices.map(id => WORD_BY.get(id).w), st, true);
     }
-    return metaHTML("word", q.d) + `<p class="word en">${esc(q.w)}${speakBtn(q.w)}</p><p class="sentence en">${ex}</p><p class="small muted">この単語の意味は?</p>` + choicesHTML(st.choices, st, false);
+    return metaHTML("word", q.d) + `<p class="word en">${esc(q.w)}${speakBtn(q.w)}</p><p class="sentence en">${ex}</p><p class="small muted">この単語の意味は?</p>` + choicesHTML(st.choices.map(m => stripM(m)), st, false);
   }
   if (item.dom === "grammar") {
     return metaHTML("grammar", q.d) + `<p class="sentence en">${esc(q.q).replace("____", '<span class="blank">&nbsp;</span>')}</p>` + choicesHTML(q.c, st, true);

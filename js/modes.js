@@ -214,7 +214,7 @@ function startSpell(from = "modes") {
 function spellItemHTML(item, st) {
   const q = item.q;
   const blank = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), '<span class="blank">&nbsp;</span>');
-  return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味を見て英単語を打ち込む</p><p class="word jm">${esc(q.m)}</p>
+  return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味を見て英単語を打ち込む</p><p class="word jm">${esc(maskM(q.m, q))}</p>
     <p class="sentence en">${blank}</p><p class="en sphint" aria-label="ヒント">${esc(spellHint(q.w))} <span class="small muted">(${q.w.replace(/ /g, "").length} 文字)</span></p>
     <form class="spform" id="sp-form" autocomplete="off"><input id="sp-in" class="search en" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="英単語" value="${esc(st.ans || "")}"${st.done ? " disabled" : ""}>
     <button class="btn" id="sp-ok" type="submit"${st.done ? " disabled" : ""}>答える</button></form>

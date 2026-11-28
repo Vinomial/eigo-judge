@@ -94,4 +94,27 @@ module.exports = T => {
     assert.strictEqual(r.auto, await p.evaluate(() => GRAM[1].id), "おまかせの文法で復習の時期の問題が先に出ない");
     await p.done();
   });
+
+  T.test("単語:意味の中のその単語のつづり(be slated to で など)は,問題文にも選択肢にも出さない(答えがわかってしまうため)", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      const w = WORD_BY.get("v_slate"), out = {};
+      S.prefs.wdir = "ej"; startSolve("word", w.id, null);
+      out.ej = [...document.querySelectorAll("#qcard .choice .ct")].map(e => e.textContent).join("|");
+      S.prefs.wdir = "je"; startSolve("word", w.id, null);
+      out.je = document.querySelector("#qcard .word.jm").textContent;
+      // 判定は元の意味の文字列のまま
+      S.prefs.wdir = "ej"; startSolve("word", w.id, null);
+      const it = pState.item, st = pState.st; [...document.querySelectorAll("#qcard .choice")].find(b => +b.dataset.i >= 0 && wordRight(it, st, +b.dataset.i)).click();
+      out.ok = statusOf(w.id);
+      // ほかの語も:選択肢に出す形には,その語のつづりが入らない
+      out.leak = WORDS.filter(x => /[A-Za-z]/.test(x.m) && new RegExp("\\b" + x.w.split(/[\\s_-]+/)[0].slice(0, -1), "i").test(stripM(x.m))).map(x => x.w);
+      return out;
+    });
+    assert.ok(r.ej.includes("〜する予定である") && !/slat/i.test(r.ej), "選択肢に slated が出ている:" + r.ej);
+    assert.ok(!/slat/i.test(r.je) && r.je.includes("＿＿"), "問題文に slated が出ている:" + r.je);
+    assert.strictEqual(r.ok, "AC");
+    assert.deepStrictEqual(r.leak, [], "選択肢につづりが残る語がある");
+    await p.done();
+  });
 };

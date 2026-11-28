@@ -98,6 +98,21 @@ function newSt(item, contest) {
   // 文法・長文は選択肢の並び順を毎回変える(sel は元の添字のまま)
   return { sel: null, order: shuffle([0, 1, 2, 3]) };
 }
+/* 意味の中にその単語自身(のつづり)が入っていると答えがわかってしまう(「(be slated to で)〜する予定である」など).
+ * 問題文と選択肢に出すときだけ,その単語のつづりを ＿＿ に隠す(判定は元の文字列のまま.解説では隠さない). */
+const M_OWNER = new Map(WORDS.map(w => [w.m, w]));
+function maskM(m, w = M_OWNER.get(m)) {
+  if (!w || !/[A-Za-z]/.test(m)) return m;
+  const stems = w.w.split(/[\s_-]+/).filter(x => x.length > 2).map(x => x.slice(0, x.length > 4 ? -1 : x.length).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return stems.reduce((t, st) => t.replace(new RegExp("\\b" + st + "[a-z]*", "gi"), "＿＿"), m);
+}
+// 選択肢用:その単語のつづりを含むかっこ書きを取り除く(＿＿ を残すと,それが正解の目印になってしまうため)
+function stripM(m, w = M_OWNER.get(m)) {
+  const k = maskM(m, w);
+  if (k === m) return m;
+  const s = k.replace(/[((][^()()]*＿＿[^()()]*[))]/g, "").replace(/^・|・$/g, "").replace(/・・/g, "・").trim();
+  return s && !s.includes("＿＿") ? s : k;
+}
 const wordRight = (item, st, i) => (st.rev ? st.choices[i] === item.q.id : st.choices[i] === item.q.m);
 function isCorrect(item, st) {
   if (item.dom === "spell") return spellRight(item, st); // つづり入力(js/modes.js)
