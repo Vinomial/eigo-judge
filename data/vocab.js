@@ -3792,11 +3792,17 @@
     V("tiered", "a", "段階のある", 2100, "The gym offers a tiered membership plan.", "そのジムは段階別の会員制度を用意している.", "tier(段・層)+ -ed.tiered pricing(段階料金)."),
     V("tint", "n", "色合い", 2000, "The windows have a slight blue tint.", "窓にはうっすら青みがかかっている.", "動詞で「色を付ける」."),
     V("vessel", "n", "船舶・容器", 1800, "The vessel will arrive at the port on Monday.", "その船は月曜日に入港する.", "blood vessel(血管).ship の硬い語."),
-    V("worm", "n", "虫・ミミズ", 900, "Birds were looking for worms in the grass.", "鳥が芝生でミミズを探していた.", "足のない細長い虫.")
+    V("worm", "n", "虫・ミミズ", 900, "Birds were looking for worms in the grass.", "鳥が芝生でミミズを探していた.", "足のない細長い虫."),
+    V("backup", "n", "予備・控え", 1200, "Always keep a backup of important files.", "大事なファイルは必ず控えを取っておいてください.", "back up(支える・写しを取る)の名詞.backup plan(代わりの案)."),
+    V("die", "v", "死ぬ・(電池が)切れる", 400, "My phone battery died during the call.", "通話中に電話の電池が切れた.", "機械や電池にも使う.名詞は death."),
+    V("platter", "n", "大皿(料理)", 1700, "We ordered a cheese platter for the party.", "パーティー用にチーズの盛り合わせを頼んだ.", "仕出しの注文で出る."),
+    V("skylight", "n", "天窓", 1700, "The skylight lets in plenty of sunshine.", "天窓から日光がたっぷり入る.", "sky + light."),
+    V("subtotal", "n", "小計", 1400, "The subtotal does not include tax.", "小計には税が入っていない.", "sub(下の)+ total.請求書で頻出.")
   );
 
   // 語形 → 元の単語.不規則変化と,つづりの変わる派生形(長文に出てきた語を単語データと結びつけるために使う)
   window.IRREG = {
+    impressive: "impress", reviewers: "review", softer: "soft", uncomfortable: "comfort", dies: "die",
     amendment: "amend", analytical: "analysis", dependence: "depend", desirable: "desire", extraction: "extract", printings: "print", printing: "print", statistical: "statistics", unnoticed: "notice", unpopular: "popular", occasional: "occasion", geologists: "geology", geologist: "geology", worn: "wear", dirtiest: "dirty", inspectors: "inspect", scientific: "scientist", dictionaries: "dictionary", contaminated: "contaminate", contamination: "contaminate", barnacles: "barnacle", cardholders: "cardholder", fibers: "fiber", hulls: "hull", navies: "navy", vessels: "vessel", worms: "worm", lingered: "linger", linked: "link", spelled: "spell", shipbuilders: "shipbuilder", reread: "read", misread: "read",
     successfully: "succeed", consideration: "consider", travelers: "travel", traveler: "travel", modernized: "modern", modernize: "modern", growers: "grow", shippers: "ship", resistant: "resist", revision: "revise", uniformity: "uniform", bookings: "book", mobility: "mobile", cuttings: "cut", exceptions: "except", railways: "railroad", railway: "railroad", ripens: "ripen", decoded: "decode", spanning: "span", genetically: "genetic", waggling: "waggle",
     advertisements: "advertise", movers: "mover",

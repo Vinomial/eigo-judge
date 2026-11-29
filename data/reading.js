@@ -4389,5 +4389,211 @@ window.READING = [
       { id: "r198q2", q: "What is suggested about Japan's interest in methane hydrate?", c: ["It is linked to the country's dependence on imported energy.", "It is driven by concerns about climate change.", "It began after 2013.", "It is shared by every Asian country."], a: 0, ev: [4], d: 2400, why: "which imports most of its energy と,研究への投資を並べて書いている.輸入に頼るからこそ関心がある,と読める.", x: ["", "気候変動はむしろ心配の種として出てくる.", "2013年は取り出した年で,研究はそれより前から.", "ほかのアジアの国の話はない."] },
       { id: "r198q3", q: "What is NOT mentioned as an obstacle to commercial production?", c: ["High costs", "A lack of international agreements", "Possible effects on the climate", "The gas escaping during extraction"], a: 1, ev: [6], d: 2600, why: "国際的な取り決めがないことは書かれていない.費用・気候への影響・漏れは最後の文にある.", x: ["Extraction is expensive とある.", "", "accelerate climate change とある.", "methane escaping during the process とある."] }
     ]
+  },
+  {
+    id: "r199",
+    kind: "チャット",
+    title: "Online chat — Warehouse inventory",
+    target: 150,
+    s: [
+      "Lena Fischer [2:03 P.M.]: Paul, the system shows 40 boxes of size-M gloves, but I can only find 25 on the shelf.",
+      "Paul Okafor [2:04 P.M.]: Did you check the back room? A delivery came in this morning.",
+      "Lena Fischer [2:06 P.M.]: I found 10 more there. That still leaves 5 missing.",
+      "Paul Okafor [2:07 P.M.]: Those were probably the ones Ryan took to the Riverside store yesterday. He may not have entered the transfer yet.",
+      "Lena Fischer [2:08 P.M.]: That makes sense. I'll ask him to update the system before the end of the day.",
+      "Paul Okafor [2:09 P.M.]: Good. We need accurate numbers before Friday's order."
+    ],
+    ja: "レナ・フィッシャー:ポール,システムでは M サイズの手袋が40箱あるのに,棚には25箱しかない.ポール・オカフォー:奥の部屋は見た? 今朝配達があった.レナ:そこで10箱見つけた.それでも5箱足りない.ポール:たぶんライアンが昨日リバーサイド店に持っていった分だ.まだ移動を入力していないのかも.レナ:それなら分かる.今日中にシステムを直すよう彼に頼む.ポール:よかった.金曜日の発注の前に正確な数が要る.",
+    qs: [
+      { id: "r199q1", q: "What problem does Ms. Fischer report?", c: ["A delivery has not arrived.", "Some gloves are the wrong size.", "The number of items on the shelf does not match the system.", "The system is not working."], a: 2, ev: [0], d: 900, why: "システムは40箱,棚は25箱で,数が合わない.", x: ["配達は今朝来ている.", "サイズ違いの話ではない.", "", "システムが動かない話ではない."] },
+      { id: "r199q2", q: "At 2:08 P.M., what does Ms. Fischer mean when she writes, \"That makes sense\"?", c: ["She understands how to use the system.", "She agrees to visit the Riverside store.", "She thinks the order should be canceled.", "She accepts Mr. Okafor's explanation for the missing boxes."], a: 3, ev: [3, 4], d: 1300, why: "ライアンが持っていったという説明(2:07)を受けて,足りない5箱の理由に納得している.", x: ["システムの使い方の話ではない.", "店に行くとは言っていない.", "発注の取り消しの話ではない.", ""] },
+      { id: "r199q3", q: "What will Ms. Fischer most likely do next?", c: ["Contact a coworker", "Place an order", "Count the boxes again", "Visit the back room"], a: 0, ev: [4], d: 1100, why: "I'll ask him to update the system とあり,同僚のライアンに連絡する.", x: ["", "発注は金曜日の話.", "数え直すとは言っていない.", "奥の部屋はもう見た."] }
+    ]
+  },
+  {
+    id: "r200",
+    kind: "チャット",
+    title: "Text message chain — Conference booth",
+    target: 160,
+    s: [
+      "Carlos Ruiz [8:15 A.M.]: I'm at the convention center. Our booth is set up, but the banner didn't arrive with the other materials.",
+      "Mei Tan [8:17 A.M.]: The printer said it would be delivered directly to the center by 8:00.",
+      "Carlos Ruiz [8:18 A.M.]: I asked at the loading dock. Nothing has come for us.",
+      "Mei Tan [8:20 A.M.]: I just called the printer. Their van is stuck in traffic and should arrive by 9:30.",
+      "Carlos Ruiz [8:21 A.M.]: The doors open at 9:00, so we'll be without it for a while.",
+      "Mei Tan [8:22 A.M.]: Can you put the small table sign at the front for now? It has our logo on it.",
+      "Carlos Ruiz [8:23 A.M.]: Sure thing."
+    ],
+    ja: "カルロス・ルイス:会議場にいる.ブースは組み立てたが,横断幕がほかの資材と一緒に届いていない.メイ・タン:印刷会社は8時までに会場へ直接届けると言っていた.カルロス:搬入口で聞いたが,何も来ていない.メイ:今印刷会社に電話した.車が渋滞にはまっていて,9時半までに着くはず.カルロス:開場は9時だから,しばらくなしになる.メイ:とりあえず小さな卓上の看板を前に置いてくれる? ロゴが入っている.カルロス:もちろん.",
+    qs: [
+      { id: "r200q1", q: "Where most likely is Mr. Ruiz?", c: ["At a printing company", "At an event venue", "At a loading company's office", "In a delivery van"], a: 1, ev: [0], d: 900, why: "I'm at the convention center とある.", x: ["印刷会社にいるのではない.", "", "運送会社の事務所ではない.", "配送の車にいるのはドライバー."] },
+      { id: "r200q2", q: "Why is the banner late?", c: ["It was printed incorrectly.", "It was sent to the wrong address.", "A vehicle has been delayed.", "It was not ordered."], a: 2, ev: [3], d: 1100, why: "Their van is stuck in traffic とある.", x: ["印刷の誤りではない.", "住所違いではない.", "", "注文していないのではない."] },
+      { id: "r200q3", q: "At 8:23 A.M., what does Mr. Ruiz agree to do?", c: ["Call the printer", "Wait at the loading dock", "Delay the opening", "Display a smaller sign"], a: 3, ev: [5, 6], d: 1200, why: "メイの「卓上の看板を前に置いて」に Sure thing と答えている.", x: ["印刷会社にはメイが電話した.", "搬入口で待つとは言っていない.", "開場を遅らせる話はない.", ""] }
+    ]
+  },
+  {
+    id: "r201",
+    kind: "チャット",
+    title: "Online chat — Holiday schedule (4 participants)",
+    target: 200,
+    s: [
+      "Nadia Haddad [11:02 A.M.]: Hi all. I need to finalize the support schedule for the holiday week. Each day needs at least two people.",
+      "Tom Becker [11:03 A.M.]: I can work Monday and Tuesday, but I'm away from Wednesday.",
+      "Yuki Sato [11:05 A.M.]: I'm free all week except Thursday.",
+      "Priya Shah [11:06 A.M.]: I can cover Wednesday through Friday.",
+      "Nadia Haddad [11:08 A.M.]: Thanks. So Thursday only has Priya. I'll take Thursday myself, then.",
+      "Yuki Sato [11:09 A.M.]: Are you sure? You already have the year-end report due that day.",
+      "Nadia Haddad [11:10 A.M.]: It's mostly finished. I'll post the final schedule this afternoon."
+    ],
+    ja: "ナディア・ハダッド:皆さん.祝日の週の対応の当番表を確定したい.毎日少なくとも2人要る.トム・ベッカー:月曜と火曜は出られるが,水曜からはいない.ユキ・サトウ:木曜以外は1週間ずっと空いている.プリヤ・シャー:水曜から金曜まで出られる.ナディア:ありがとう.木曜はプリヤだけだね.では木曜は私が出る.ユキ:大丈夫? その日は年末の報告書の締切もあるでしょう.ナディア:ほとんど終わっている.午後に最終の当番表を出す.",
+    qs: [
+      { id: "r201q1", q: "What is the purpose of the discussion?", c: ["To arrange staff coverage", "To plan a holiday party", "To review a year-end report", "To choose vacation dates"], a: 0, ev: [0], d: 900, why: "support schedule ... Each day needs at least two people とあり,当番の割り振り.", x: ["", "パーティーの話ではない.", "報告書は話の一部に出るだけ.", "休暇の日を選ぶ話ではない."] },
+      { id: "r201q2", q: "Who will work on Wednesday?", c: ["Mr. Becker and Ms. Sato", "Ms. Sato and Ms. Shah", "Ms. Haddad and Ms. Shah", "Mr. Becker and Ms. Shah"], a: 1, ev: [2, 3, 4], d: 1500, why: "トムは水曜からいない.ユキは木曜以外空いていて,プリヤは水〜金.水曜はユキとプリヤ.", x: ["トムは水曜からいない.", "", "ナディアが出るのは木曜.", "トムは水曜からいない."] },
+      { id: "r201q3", q: "At 11:09 A.M., why does Ms. Sato write, \"Are you sure?\"", c: ["She thinks the schedule has an error.", "She wants to work on Thursday.", "She is concerned that Ms. Haddad has another deadline.", "She did not understand the request."], a: 2, ev: [5], d: 1400, why: "直後に You already have the year-end report due that day と理由を述べ,締切と重なることを心配している.", x: ["表の誤りを指摘しているのではない.", "ユキは木曜に出られない.", "", "依頼が分からなかったのではない."] }
+    ]
+  },
+  {
+    id: "r202",
+    kind: "求人広告",
+    title: "Job Opening — Front Desk Associate, Seaview Inn",
+    target: 150,
+    s: [
+      "Seaview Inn, a 60-room hotel on Coral Bay, is hiring a full-time front desk associate.",
+      "Duties include checking guests in and out, answering phone and e-mail inquiries, and recommending local tours and restaurants.",
+      "Applicants must be available to work weekends and at least two evening shifts per week.",
+      "Previous hotel experience is not required; full training will be provided.",
+      "The ability to speak a second language is a plus.",
+      "To apply, send a résumé to jobs@seaviewinn.com by June 15. Interviews will be held the following week."
+    ],
+    ja: "コーラル湾の60室のホテル,シービュー・インは,常勤のフロント係を募集している.仕事は,宿泊客のチェックインとチェックアウト,電話とメールの問い合わせへの対応,地元の観光とレストランの紹介など.応募者は週末と,週に少なくとも2回の夜の勤務に出られること.ホテルでの経験は要らず,研修をすべて行う.第二言語を話せると有利.応募は6月15日までに jobs@seaviewinn.com に履歴書を送ること.面接は翌週.",
+    qs: [
+      { id: "r202q1", q: "What is NOT mentioned as a duty of the position?", c: ["Checking guests in", "Answering e-mails", "Suggesting places to eat", "Cleaning guest rooms"], a: 3, ev: [1], d: 1100, why: "部屋の掃除は仕事に書かれていない.ほかの3つは2文目にある.", x: ["checking guests in とある.", "e-mail inquiries とある.", "recommending ... restaurants とある.", ""] },
+      { id: "r202q2", q: "What is a requirement for the job?", c: ["Being able to work on weekends", "Experience at a hotel", "Speaking two languages", "Owning a car"], a: 0, ev: [2], d: 1000, why: "must be available to work weekends とある.", x: ["", "経験は not required.", "第二言語は a plus(あれば有利)で必須ではない.", "車の話はない."] },
+      { id: "r202q3", q: "When will interviews most likely take place?", c: ["Before June 15", "In the week after June 15", "In July", "On weekends only"], a: 1, ev: [5], d: 1100, why: "締切が6月15日で,Interviews will be held the following week とある.", x: ["締切より前ではない.", "", "7月とは書かれていない.", "週末だけとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r203",
+    kind: "求人広告とメール",
+    title: "Part-time Library Assistant — Greenfield Public Library",
+    target: 230,
+    s: [
+      "Greenfield Public Library seeks a part-time assistant to work 20 hours per week.",
+      "Responsibilities include shelving books, helping visitors use computers, and supporting children's reading events on Saturday mornings.",
+      "Candidates should be comfortable with basic computer software and enjoy working with the public.",
+      "The hourly wage is $17. Applications are accepted until the position is filled.",
+      {"t": "doc", "title": "E-mail — From: Sam Pereira / To: Greenfield Public Library"},
+      "I would like to apply for the part-time assistant position.",
+      "I am a university student studying education, and I volunteered at a summer reading program last year.",
+      "My classes are on weekdays, so I could work evenings and weekends.",
+      "However, I will be away from August 3 to August 17 for a family event. I hope this will not be a problem."
+    ],
+    ja: "[求人] グリーンフィールド公共図書館は,週20時間の非常勤の補助員を探している.仕事は,本を棚に戻すこと,来館者のパソコンの利用を手伝うこと,土曜の午前の子ども向け読み聞かせの手伝いなど.基本的なソフトを使いこなせ,人と接するのが好きな人が望ましい.時給は17ドル.採用が決まるまで応募を受け付ける.[メール:サム・ペレイラから] 非常勤の補助員の職に応募したい.教育を学ぶ大学生で,昨年は夏の読書の催しでボランティアをした.授業は平日なので,夜と週末に働ける.ただ,8月3日から17日まで家族の行事で留守にする.問題にならなければよいのだが.",
+    qs: [
+      { id: "r203q1", q: "What is suggested about the position?", c: ["It is a full-time job.", "It requires a university degree.", "It has no fixed application deadline.", "It involves working only on weekdays."], a: 2, ev: [3], d: 1400, why: "Applications are accepted until the position is filled とあり,締切の日は決まっていない.", x: ["週20時間の非常勤.", "学位は条件にない.", "", "土曜の午前の仕事もある."] },
+      { id: "r203q2", q: "Why is Mr. Pereira likely suited to one of the responsibilities?", c: ["He has worked in a library.", "He studies computer science.", "He lives near the library.", "He has experience with a reading program."], a: 3, ev: [1, 6], d: 1600, why: "土曜の読み聞かせの手伝いが仕事にあり,彼は夏の読書の催しでボランティアをした.", x: ["図書館で働いたとは書かれていない.", "専攻は教育.", "家の場所の話はない.", ""] },
+      { id: "r203q3", q: "What does Mr. Pereira mention as a possible concern?", c: ["He will be unavailable for part of August.", "He cannot work on weekends.", "He wants a higher wage.", "He has never used a computer."], a: 0, ev: [8], d: 1200, why: "8月3日から17日まで留守にすると書き,問題にならないかと気にしている.", x: ["", "週末は働けると書いている.", "時給の話はしていない.", "パソコンを使ったことがないとは書いていない."] }
+    ]
+  },
+  {
+    id: "r204",
+    kind: "請求書",
+    title: "Invoice — Brightline Catering",
+    target: 180,
+    s: [
+      "Invoice No. 5521 / Event date: April 12",
+      "Client: Norwood Accounting, 210 Elm Avenue",
+      {"t": "table", "head": ["Item", "Quantity", "Unit price", "Total"], "rows": [["Sandwich platter", "6", "$45.00", "$270.00"], ["Fruit tray", "3", "$30.00", "$90.00"], ["Coffee (per person)", "40", "$2.50", "$100.00"], ["Delivery", "1", "$20.00", "$20.00"]]},
+      "Subtotal: $480.00 / Deposit paid: $100.00 / Amount due: $380.00",
+      "Payment is due within 30 days of the event.",
+      "Clients who pay within 10 days receive a 5 percent discount on the amount due."
+    ],
+    ja: "請求書 5521 番/催しの日:4月12日.顧客:ノーウッド会計事務所.[表:サンドイッチの大皿 6 × 45ドル = 270ドル/果物の盛り合わせ 3 × 30ドル = 90ドル/コーヒー(1人分)40 × 2.5ドル = 100ドル/配送 1 × 20ドル = 20ドル] 小計 480ドル/支払い済みの前金 100ドル/支払う額 380ドル.支払いは催しから30日以内.10日以内に払った客は,支払う額から5%引く.",
+    qs: [
+      { id: "r204q1", q: "How many people was coffee ordered for?", c: ["6", "40", "3", "30"], a: 1, ev: [[2, 2]], d: 1000, why: "表の Coffee (per person) の数量は40.", x: ["6はサンドイッチの大皿の数.", "", "3は果物の盛り合わせの数.", "30は果物の単価や支払いの日数."] },
+      { id: "r204q2", q: "What is indicated about Norwood Accounting?", c: ["It ordered lunch for 30 people.", "It will pick up the food itself.", "It has already made a partial payment.", "It has paid the full amount."], a: 2, ev: [3], d: 1300, why: "Deposit paid: $100.00 とあり,一部をすでに払っている.", x: ["コーヒーは40人分.", "Delivery の料金があるので配送してもらう.", "", "まだ380ドル残っている."] },
+      { id: "r204q3", q: "How much will Norwood pay if it pays within 10 days?", c: ["$380.00", "$456.00", "$480.00", "$361.00"], a: 3, ev: [3, 5], d: 1800, why: "支払う額380ドルの5%(19ドル)を引くので361ドル.", x: ["380ドルは割引前の額.", "456ドルは小計480ドルから5%引いた額で,前金を引いていない.", "480ドルは小計.", ""] }
+    ]
+  },
+  {
+    id: "r205",
+    kind: "請求書とメール",
+    title: "Invoice — Clearview Window Cleaning",
+    target: 240,
+    s: [
+      "Invoice No. 318 / Service date: May 6",
+      "Customer: Ms. Hannah Cole, 14 Birch Lane",
+      {"t": "table", "head": ["Service", "Price"], "rows": [["Exterior windows (12)", "$96.00"], ["Interior windows (12)", "$84.00"], ["Skylight cleaning", "$40.00"], ["Total", "$220.00"]]},
+      {"t": "doc", "title": "E-mail — From: Hannah Cole / To: Clearview Window Cleaning"},
+      "Thank you for the excellent work on May 6. The windows look wonderful.",
+      "However, I noticed that the invoice includes skylight cleaning.",
+      "My house does not have a skylight, so I believe this charge was added by mistake.",
+      "Could you please send me a corrected invoice? I will pay as soon as I receive it."
+    ],
+    ja: "[請求書] 318番/作業日:5月6日.顧客:ハンナ・コール.[表:外側の窓(12枚)96ドル/内側の窓(12枚)84ドル/天窓の掃除 40ドル/合計 220ドル] [メール:ハンナ・コールから] 5月6日はすばらしい仕事をありがとう.窓がとてもきれいだ.ただ,請求書に天窓の掃除が入っている.家に天窓はないので,誤って加えられたのだと思う.直した請求書を送ってもらえるか.受け取ったらすぐに払う.",
+    qs: [
+      { id: "r205q1", q: "Why did Ms. Cole write the e-mail?", c: ["To point out an error on a bill", "To complain about the quality of the work", "To book another cleaning", "To ask for a discount"], a: 0, ev: [5, 6], d: 1100, why: "家に天窓がないのに天窓の掃除が請求されている,と誤りを指摘している.", x: ["", "仕事の出来はほめている.", "次の予約の話ではない.", "値引きを求めているのではなく,誤りを直してほしい."] },
+      { id: "r205q2", q: "What amount should the corrected invoice show?", c: ["$220.00", "$180.00", "$140.00", "$96.00"], a: 1, ev: [[2, 2], [2, 3]], d: 1500, why: "合計220ドルから天窓の40ドルを引いて180ドル.", x: ["220ドルは誤りを含む今の合計.", "", "140ドルは窓の料金から40ドルを引いた数で,根拠がない.", "96ドルは外側の窓だけ."] },
+      { id: "r205q3", q: "What does Ms. Cole say she will do?", c: ["Pay the full amount now", "Call the company", "Pay after receiving a new invoice", "Clean the skylight herself"], a: 2, ev: [7], d: 1000, why: "I will pay as soon as I receive it とある.", x: ["今払うとは言っていない.", "電話するとは言っていない.", "", "天窓はない."] }
+    ]
+  },
+  {
+    id: "r206",
+    kind: "レビュー",
+    title: "Customer Reviews — Hartwell Noise-Canceling Headphones",
+    target: 190,
+    s: [
+      "★★★★★ — Dana P.: I use these on my daily train commute, and the noise canceling is excellent. The battery easily lasts a full week.",
+      "★★★☆☆ — Marcus L.: The sound quality is great, but they feel tight after about an hour. I wish the ear pads were softer.",
+      "★★★★☆ — Elif K.: Very comfortable and the battery life is impressive. My only complaint is that the carrying case is too large to fit in my bag.",
+      "★★☆☆☆ — Ravi S.: The left side stopped working after two months. Customer service replaced them quickly, though, so I'm adding a star for that."
+    ],
+    ja: "★5 ダナ:毎日の電車の通勤で使っていて,騒音を消す性能がすばらしい.電池は1週間楽にもつ.★3 マーカス:音質はとてもよいが,1時間ほどできつく感じる.耳当てがもっと柔らかければ.★4 エリフ:とても快適で,電池のもちも見事.唯一の不満は,持ち運び用のケースが大きすぎてかばんに入らないこと.★2 ラヴィ:2か月で左側が鳴らなくなった.ただ顧客窓口がすぐ交換してくれたので,その分★を1つ足す.",
+    qs: [
+      { id: "r206q1", q: "What feature do two reviewers praise?", c: ["The carrying case", "The ear pads", "The price", "The battery life"], a: 3, ev: [0, 2], d: 1200, why: "ダナ(1週間もつ)とエリフ(電池のもちが見事)が電池をほめている.", x: ["ケースはエリフの不満.", "耳当てはマーカスの不満.", "値段の話はない.", ""] },
+      { id: "r206q2", q: "What does Marcus L. dislike about the headphones?", c: ["They become uncomfortable over time.", "The sound quality is poor.", "The battery dies quickly.", "They are difficult to carry."], a: 0, ev: [1], d: 1100, why: "they feel tight after about an hour とあり,長く使うときつい.", x: ["", "音質は great と言っている.", "電池の話はしていない.", "持ち運びはエリフの不満."] },
+      { id: "r206q3", q: "Why did Ravi S. give more than one star?", c: ["The headphones were repaired for free.", "He received good customer service.", "The sound was better than expected.", "He got a discount."], a: 1, ev: [3], d: 1400, why: "Customer service replaced them quickly ... adding a star for that とある.修理ではなく交換.", x: ["修理ではなく交換(replaced).", "", "音のよさの話はしていない.", "値引きの話はない."] }
+    ]
+  },
+  {
+    id: "r207",
+    kind: "レビューと返信",
+    title: "Review of Olive Grove Bistro — and the Owner's Response",
+    target: 240,
+    s: [
+      "★★★☆☆ — Posted by Jenna R.: We celebrated my father's birthday at Olive Grove last Saturday.",
+      "The pasta was delicious and the staff were friendly, but we waited almost 40 minutes for our main courses.",
+      "We had made a reservation two weeks in advance, so I expected better.",
+      {"t": "doc", "title": "Response from the owner, Luca Bianchi"},
+      "Dear Jenna, thank you for your feedback, and happy birthday to your father.",
+      "Last Saturday, two of our kitchen staff were unexpectedly absent, which caused delays for many guests.",
+      "We have since added a backup cook to our weekend schedule.",
+      "I would like to invite your family back for dessert on us. Please mention this review when you book."
+    ],
+    ja: "[レビュー:ジェナ・R] 先週の土曜に父の誕生日をオリーブ・グローブで祝った.パスタはおいしく,店員も親切だったが,主菜を40分近く待った.2週間前に予約していたので,もっとよいと思っていた.[店主ルカ・ビアンキの返信] ご意見ありがとうございます,お父様お誕生日おめでとうございます.先週の土曜は,台所の係が2人急に休み,多くのお客様をお待たせしました.その後,週末の勤務に予備の料理人を加えました.ご家族をまたお招きし,デザートをごちそうしたいと思います.予約の際にこのレビューのことをお伝えください.",
+    qs: [
+      { id: "r207q1", q: "What was Jenna R. disappointed by?", c: ["The taste of the pasta", "The behavior of the staff", "The long wait for her food", "The lack of a reservation"], a: 2, ev: [1], d: 1000, why: "we waited almost 40 minutes for our main courses とある.", x: ["パスタはおいしかった.", "店員は親切だった.", "", "予約はしていた."] },
+      { id: "r207q2", q: "According to the owner, what caused the problem?", c: ["The restaurant had too many reservations.", "Some equipment broke down.", "A supplier delivered late.", "Staff members did not come to work."], a: 3, ev: [5], d: 1300, why: "two of our kitchen staff were unexpectedly absent とある.", x: ["予約が多すぎたとは書かれていない.", "機械の故障ではない.", "仕入れの遅れではない.", ""] },
+      { id: "r207q3", q: "What does Mr. Bianchi offer Jenna R.?", c: ["A free dessert on a future visit", "A refund for the meal", "A discount on her next booking", "A birthday cake for her father"], a: 0, ev: [7], d: 1300, why: "dessert on us は「デザートは店のおごり」.次に来たときに無料のデザート.", x: ["", "返金とは書かれていない.", "予約の割引ではない.", "誕生日のケーキではない."] }
+    ]
+  },
+  {
+    id: "r208",
+    kind: "Web ページ",
+    title: "Pinewood Fitness — Membership Options",
+    target: 200,
+    s: [
+      "Choose the membership that fits your schedule.",
+      {"t": "table", "head": ["Plan", "Monthly fee", "Hours", "Classes"], "rows": [["Basic", "$25", "6 A.M.–4 P.M.", "Not included"], ["Standard", "$40", "6 A.M.–10 P.M.", "4 per month"], ["Premium", "$60", "24 hours", "Unlimited"]]},
+      "All members may bring one guest per month free of charge.",
+      "Sign up before September 30 and pay no joining fee (normally $50).",
+      "Members who switch to a higher plan within their first three months pay only the difference in monthly fees."
+    ],
+    ja: "ご予定に合う会員の種類をお選びください.[表:ベーシック 月25ドル 午前6時〜午後4時 教室なし/スタンダード 40ドル 午前6時〜午後10時 月4回/プレミアム 60ドル 24時間 無制限] 会員は月に1人,無料で連れを招ける.9月30日までに申し込むと入会金(ふだんは50ドル)が要らない.最初の3か月以内に上の種類に替える会員は,月額の差額だけを払う.",
+    qs: [
+      { id: "r208q1", q: "Which plan is best for someone who wants to exercise after work at 7 P.M. and take two classes a month for the lowest price?", c: ["Basic", "Standard", "Premium", "None of the plans"], a: 1, ev: [[1, 1], [1, 2]], d: 1500, why: "午後7時に使え,教室があるのはスタンダードとプレミアム.安いのはスタンダード(月4回で2回に足りる).", x: ["ベーシックは午後4時までで教室もない.", "", "プレミアムも条件に合うが,高い.", "スタンダードが合う."] },
+      { id: "r208q2", q: "What is indicated about the joining fee?", c: ["It is $60.", "It is included in the monthly fee.", "It is waived for a limited time.", "Only Premium members pay it."], a: 2, ev: [3], d: 1300, why: "9月30日までに申し込めば入会金が要らない(期間限定で免除).", x: ["入会金はふだん50ドル.60ドルはプレミアムの月額.", "月額に含まれるとは書かれていない.", "", "種類による違いは書かれていない."] },
+      { id: "r208q3", q: "A Basic member upgrades to Premium in the second month. How much more will the member pay each month?", c: ["$60", "$20", "$50", "$35"], a: 3, ev: [[1, 0], [1, 2], 4], d: 1900, why: "最初の3か月以内なので差額だけ払う.60ドル − 25ドル = 35ドル.", x: ["60ドルはプレミアムの月額そのもの.", "20ドルはスタンダードとプレミアムの差.", "50ドルは入会金.", ""] }
+    ]
   }
 ];
