@@ -329,4 +329,38 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)));
     await p.done();
   });
+
+  T.test("限定品:週替わりのおやつ(限定ドーナツ)は限定品の枠から押すとあげられる(以前は押しても反応しなかった)", async () => {
+    const p = await open();
+    await rich(p);
+    const ok = await p.evaluate(() => {
+      useItem("pet", "pet:cat");
+      for (let w = 0; w < 200; w++) { const t = new Date(2026, 0, 5 + w * 7, 12).getTime(); if (weeklyItems(t).some(x => x.id === "treat:donut")) { SHOP_NOW = t; return true; } }
+      return false;
+    });
+    assert.ok(ok, "限定ドーナツが並ぶ週が見つからない");
+    await p.evaluate(() => { shopTab = "theme"; go("shop"); });
+    await p.click('.limited [data-feed="treat:donut"]');
+    assert.ok(await p.evaluate(() => Object.values(S.uses).includes("treat:donut")), "限定ドーナツをあげられない");
+    // buyItem に渡しても,おやつならあげる
+    await p.evaluate(() => buyItem("treat:donut"));
+    assert.strictEqual(await p.evaluate(() => Object.values(S.uses).filter(v => v === "treat:donut").length), 2);
+    await p.done();
+  });
+
+  T.test("ショップ:分類(見た目・演出・マスコット・そのほか)で種類を切り替え,品物は2列のカード.更新履歴は日付ごとのカード", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => { shopTab = "theme"; go("shop"); });
+    assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".sgroups button").length), 4);
+    await p.click('[data-sgroup="pet"]');
+    assert.deepStrictEqual(await p.evaluate(() => [shopTab, [...document.querySelectorAll(".shoptabs button")].map(b => b.dataset.stab).join()]), ["pet", "pet,face,wear,room,treat"]);
+    assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector(".items")).gridTemplateColumns.split(" ").length), 2, "品物が2列に並ばない");
+    await p.click("#coin-how");
+    assert.ok(await p.evaluate(() => document.getElementById("coinsec").open), "コインのもらい方が開かない");
+    assert.ok(!(await overflowX(p)));
+    await p.evaluate(() => go("log"));
+    assert.ok(await p.evaluate(() => document.querySelectorAll(".logday").length >= 1 && document.querySelectorAll(".logent").length === LOG.length), "更新履歴がカードで並ばない");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };

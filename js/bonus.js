@@ -68,8 +68,9 @@ function bonusHTML() {
   const wk = weekACs()[weekKey()] || 0, next = STREAK_BONUS.find(([d]) => sk.max < d);
   const row = (done, text, coin) => `<li class="${done ? "done" : ""}"><span class="bmark">${done ? "✓" : ""}</span><span>${text}</span><b>${coin}</b></li>`;
   const om = omikujiToday();
-  return `<section class="bonus"><h2>今日のボーナス <button class="linkbtn small" data-go="shop">コインの使い道 →</button></h2>
-    ${stampCardHTML()}
+  const goals = [!!(S.daily || {})[k], sk.today >= GOAL, todayFirst > 0, wk >= 50, wk >= 100, !!om];
+  // 今日のボーナスは折りたたむ(ホームが長くならないように).まだ達成していないものがあれば数を出す
+  return `<details class="bonus"${S.prefs.bonusOpen ? " open" : ""}><summary><span class="bh">🎁 今日のボーナス</span><span class="bcount">${goals.filter(Boolean).length}/${goals.length} 達成</span></summary>
     <ul class="blist">
       ${row(!!(S.daily || {})[k], "今日の問題を解き終える", "+5")}
       ${row(sk.today >= GOAL, `1日 ${GOAL} 問解く(今日 ${Math.min(sk.today, GOAL)}/${GOAL})`, "+10")}
@@ -79,10 +80,14 @@ function bonusHTML() {
       ${next ? row(false, `${next[0]} 日連続(あと ${next[0] - sk.cur > 0 ? next[0] - sk.cur : next[0]} 日)`, `+${next[1]}`) : ""}
       ${row(!!om, om ? `おみくじ:<b>${om.f.name}</b>` : "おみくじを引く(1日1回)", om ? (om.f.back ? `+${om.f.back}` : "") : `<button class="linkbtn small" data-go="shop" data-stab="omikuji">引く</button>`)}
     </ul>
-    <p class="small muted">AC(問題ごとに1日1回)+1,本番 +10,実績 +20 もあります.全部の内訳はショップの下にあります.</p>
-  </section>`;
+    <p class="small muted">AC(問題ごとに1日1回)+1,本番 +10,実績 +20 もあります.<button class="linkbtn small" data-go="shop">コインの使い道 →</button></p>
+  </details>`;
 }
-function bindBonus() { const b = $("#stamp-go"); if (b) b.onclick = pressStamp; }
+function bindBonus() {
+  const b = $("#stamp-go"); if (b) b.onclick = pressStamp;
+  const d = document.querySelector("details.bonus"); // 開いたかどうかを覚えておく(端末ごと)
+  if (d) d.ontoggle = () => { if (!!S.prefs.bonusOpen !== d.open) { S.prefs.bonusOpen = d.open; save(); } };
+}
 
 /* ---------------- 週替わりの限定品・本日限定セール ---------------- */
 const weeklyItems = (t = shopNow()) => pickBy("weekly:" + weekKey(t), [...ITEM_BY.values()].filter(x => x.weekly), 3);
@@ -94,12 +99,19 @@ function saleItem(t = shopNow()) {
 }
 // 今の値段(本日限定セールなら 30% 引き.5枚単位)
 function priceNow(x) { const s = saleItem(); return s && s.id === x.id ? Math.max(5, Math.round(x.price * (1 - SALE_OFF) / 5) * 5) : x.price; }
+// 限定品の枠のボタン.おやつは使い切り(あげる),ほかは買う
+function limitedAction(x, kind, own, price, have) {
+  const coin = `${COIN_SVG}${price !== x.price ? `<s>${x.price}</s> ` : ""}${price}`;
+  if (kind === "treat") return petOn() ? `<button class="btn sm" data-feed="${x.id}" ${have < price ? "disabled" : ""}>${coin} あげる</button>` : `<button class="btn ghost sm" data-go="shop" data-stab="pet">先に相棒を迎える</button>`;
+  if (own) return `<span class="tag on">購入済み</span>`;
+  return `<button class="btn sm" data-buy="${x.id}" ${have < price ? "disabled" : ""}>${coin}</button>`;
+}
 function limitedHTML() {
   const s = saleItem(), w = weeklyItems(), have = Math.max(0, coins());
   const card = (x, label, price) => {
     const kind = kindOf(x.id), own = ownsItem(x.id);
     return `<div class="lim"><span class="ltag">${label}</span>${previewHTML(kind, x)}<b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}</span>
-      ${own ? `<span class="tag on">購入済み</span>` : `<button class="btn sm" data-buy="${x.id}" ${have < price ? "disabled" : ""}>${COIN_SVG}${price !== x.price ? `<s>${x.price}</s> ` : ""}${price}</button>`}</div>`;
+      ${limitedAction(x, kind, own, price, have)}</div>`;
   };
   return `<section class="limited"><h2>限定品 <span class="small muted">今週はあと ${weekLeft()} 日</span></h2>
     <div class="lims">${s ? card(s, "本日限定 30%OFF", priceNow(s)) : ""}${w.map(x => card(x, "今週だけ", priceNow(x))).join("")}</div></section>`;

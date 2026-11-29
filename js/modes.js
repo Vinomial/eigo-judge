@@ -68,7 +68,7 @@ function dailyTick(id, ok) {
 function dailyCardHTML() {
   const k = dateKey(Date.now()), r = (S.daily || {})[k], sk = dailyStreak();
   const sub = r ? `解き終えました(${r.n} 問中 ${r.ac} 問 AC)· ${sk} 日連続` : `単語2・文法2・長文1 の5題 · 全員同じ問題${sk ? ` · ${sk} 日連続中` : ""}`;
-  return `<button class="tile daily${r ? " done" : ""}" data-go="daily"><b>${r ? "✓ " : ""}今日の問題</b><span>${sub}</span></button>`;
+  return `<button class="tile daily${r ? " done" : ""}" data-go="daily"><b><span class="ticon" aria-hidden="true">${r ? "✅" : "📅"}</span>今日の問題</b><span>${sub}</span></button>`;
 }
 
 /* ---------------- 早解き ---------------- */

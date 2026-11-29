@@ -56,7 +56,7 @@ function homeHTML() {
   const due = dueWords().length, sk = streaks(), wa = waQueue().length, gdue = dueQueue("grammar").length;
   const unseen = WORDS.filter(w => !S.srs[w.id]).length;
   const gLeft = GRAM.filter(q => statusOf(q.id) !== "AC").length, rLeft = READING.filter(p => passageStatus(p) !== "AC").length;
-  const tile = (attrs, title, sub, cls = "") => `<button class="tile ${cls}" ${attrs}><b>${title}</b><span>${sub}</span></button>`;
+  const tile = (attrs, title, sub, cls = "", icon = "") => `<button class="tile ${cls}" ${attrs}><b>${icon ? `<span class="ticon" aria-hidden="true">${icon}</span>` : ""}${title}</b><span>${sub}</span></button>`;
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
   return `
   ${titleChipHTML()}
@@ -67,19 +67,20 @@ function homeHTML() {
     <div class="pbar"><span style="width:${Math.min(100, 100 * sk.today / GOAL).toFixed(0)}%"></span></div>
   </div>
   ${charmBarHTML()}
-  ${petCardHTML()}
-  ${bonusHTML()}
+  ${stampCardHTML()}
   <h2>今日のメニュー</h2>
   <div class="tiles">
-    ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main")}
+    ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
     ${dailyCardHTML()}
-    ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習")}
-    ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習")}
-    ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習")}
-    ${tile('data-go="drill"', "解き直し・未挑戦", [wa ? `間違えた問題 ${wa}` : "", gdue ? `文法の復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "")}
-    ${tile('data-go="mock"', "ミニ模試", "TOEIC と同じ配分で50問・38分", "")}
-    ${tile('data-go="modes"', "早解き・語根・つづり", "時間との勝負,定義の確認,つづりを書く", "")}
+    ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習", "", "🔤")}
+    ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}
+    ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習", "", "📰")}
+    ${tile('data-go="drill"', "解き直し・未挑戦", [wa ? `間違えた問題 ${wa}` : "", gdue ? `文法の復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
+    ${tile('data-go="mock"', "ミニ模試", "TOEIC と同じ配分で50問・38分", "", "📝")}
+    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "", "⚡")}
   </div>
+  ${petCardHTML()}
+  ${bonusHTML()}
   <p class="small muted">練習ではレートは動きません.本番を解くとレートと推定スコアが変動します.</p>
   <h2>進捗(今 AC の問題)</h2>
   ${progressHTML()}
@@ -100,15 +101,21 @@ function newsHTML() {
     <span class="small" style="color:var(--accent)">更新履歴を見る →</span>
   </button>`;
 }
+// 更新履歴:日付ごとにまとめ,1件ずつカードにする.項目が多いものは最初の2つだけ見せて残りは折りたたむ
 function renderLog() {
+  const seen = S.prefs.seenLog || 0, byDate = new Map();
+  LOG.forEach(e => (byDate.get(e.date) || byDate.set(e.date, []).get(e.date)).push(e));
+  const entry = e => {
+    const head = e.items.slice(0, 2), rest = e.items.slice(2);
+    return `<article class="logent${seen < e.id ? " unread" : ""}">
+      <h3>${seen < e.id ? `<span class="newbadge">NEW</span>` : ""}${esc(e.title)}</h3>
+      <ul>${head.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${rest.length ? `<details><summary>続きを見る(あと ${rest.length} 件)</summary><ul>${rest.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+    </article>`;
+  };
   $("#main").innerHTML = `
-    <div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    <h2 style="margin-top:0">更新履歴</h2>
-    ${LOG.map(e => `<section class="logent">
-      <div class="small muted">${fmtYmd(e.date)}${(S.prefs.seenLog || 0) < e.id ? ` <span class="newbadge">NEW</span>` : ""}</div>
-      <h3>${esc(e.title)}</h3>
-      <ul>${e.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    </section>`).join("")}`;
+    <div class="loghead"><button class="btn ghost sm" data-go="home">← ホーム</button><h2>更新履歴</h2><span class="small muted">${LOG.length} 件</span></div>
+    <div class="logline">${[...byDate].map(([d, es]) => `<section class="logday"><div class="logdate"><span>${fmtYmd(d)}</span></div>${es.map(entry).join("")}</section>`).join("")}</div>`;
   // 開いた時点で既読にする(NEW は次に開いたときに消える)
   if (unreadLog()) { S.prefs.seenLog = LOG[0].id; save(); }
 }

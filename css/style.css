@@ -774,8 +774,8 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 html[data-bg]:not([data-bg="none"]) #main, html.has-motion #main, html[data-bg]:not([data-bg="none"]) header, html.has-motion header {
   text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
 }
-html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard),
-html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard) { text-shadow: none; }
+html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .item, .lim, .logent, .sgroups button, details.bonus),
+html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .item, .lim, .logent, .sgroups button, details.bonus) { text-shadow: none; }
 html[data-bg]:not([data-bg="none"]) #main table, html.has-motion #main table { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
 html[data-bg]:not([data-bg="none"]) #main table th, html[data-bg]:not([data-bg="none"]) #main table td, html.has-motion #main table th, html.has-motion #main table td { padding-left: 8px; padding-right: 8px; }
 
@@ -817,3 +817,81 @@ html[data-card="gold"] .hero { border-left-width: 6px; border-left-color: var(--
 @media (prefers-reduced-motion: reduce) { .mosw[data-k="aurora"] i, [data-k="fireworks"] i { animation: none !important; } }
 .theme .tinfo .luxtag { color: #5A3E00; }
 html[data-bg="diamond"] .app::before { opacity: .5; }
+
+/* ================= 見やすさの改善(ショップ・ホーム・更新履歴) ================= */
+/* ショップの上:コインとボタン */
+.shophead { align-items: center; padding: 10px 14px; position: sticky; top: 0; z-index: 3; }
+.shcoin { display: flex; align-items: center; gap: 10px; }
+.shcoin > svg { width: 34px; height: 34px; }
+.shcoin b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.shcoin .lab { font-size: .75rem; color: var(--muted); }
+.shbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+/* 限定品は横にすべらせて見る */
+.limited { padding: 4px 0 12px; }
+.limited > h2 { padding: 0 14px; }
+.lims { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 14px 6px; grid-template-columns: none; }
+.lim { flex: 0 0 148px; scroll-snap-align: start; }
+/* 分類(大きなタブ)と種類(小さなタブ) */
+.sgroups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.sgroups button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-height: 58px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--muted); font-size: .8rem; cursor: pointer; }
+.sgroups button .ge { font-size: 1.3rem; line-height: 1; }
+.sgroups button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.sgroups .sdot { position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--wa); }
+.shoptabs { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.shoptabs button { flex: none; }
+.shopnote { margin: 4px 0 10px; }
+/* 品物は2列のカード */
+.items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.item { display: flex; flex-direction: column; background: var(--surface); border: 2px solid transparent; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+.item.sel { border-color: var(--accent); }
+.item.lux { border-color: #D4AF37; background: linear-gradient(160deg, color-mix(in srgb, #F7E7A1 22%, var(--surface)), var(--surface) 55%); }
+.item.lux.sel { border-color: var(--accent); }
+.ipv { position: relative; background: var(--sunk); }
+.ipv .sw { width: 100%; height: 96px; border: 0; border-radius: 0; }
+.ipv .petsw .pet, .ipv .roomsw .pet { width: 84px; height: 84px; }
+.ipv .stksw { font-size: 2.6rem; }
+.rib { position: absolute; top: 6px; left: 6px; font-size: .64rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--wa); color: #fff; }
+.rib.lux { background: linear-gradient(135deg, #F7E7A1, #D4AF37 60%, #FFF3C4); color: #5A3E00; }
+.rib.sale { background: #D9363E; }
+.istate { position: absolute; top: 6px; right: 6px; font-size: .64rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--ac); color: #fff; }
+.istate.own { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.iinfo { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 4px; line-height: 1.4; min-width: 0; }
+.iinfo b { font-size: .92rem; }
+.idesc { font-size: .74rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.isub { font-size: .72rem; color: var(--muted); }
+.iact { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px 10px; align-items: center; }
+.iact .btn { flex: 1 1 auto; min-height: 36px; padding: 6px 8px; }
+.iact .tag { flex: 1 1 auto; text-align: center; }
+.iact .small { font-size: .72rem; line-height: 1.35; }
+.coinsec { margin-top: 14px; }
+.coinsec > summary { cursor: pointer; font-weight: 700; padding: 12px 0 6px; list-style: none; display: flex; gap: 8px; align-items: baseline; }
+.coinsec > summary::-webkit-details-marker { display: none; }
+.coinsec > summary::before { content: "▸"; color: var(--muted); }
+.coinsec[open] > summary::before { content: "▾"; }
+/* ホーム:アイコン付きのタイル,折りたためる今日のボーナス,小さめのスタンプ */
+.ticon { margin-right: 6px; }
+details.bonus > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-weight: 700; }
+details.bonus > summary::-webkit-details-marker { display: none; }
+details.bonus > summary .bcount { font-size: .8rem; font-weight: 700; color: var(--ac); background: var(--ac-bg); padding: 2px 10px; border-radius: 999px; }
+details.bonus > summary::after { content: "▾"; color: var(--muted); margin-left: 6px; }
+details.bonus[open] > summary::after { content: "▴"; }
+.stampcard { margin: 12px 0 4px; padding: 10px 12px; }
+.stampcard .scells { gap: 4px; }
+.stampbtn { min-height: 40px; margin-top: 8px; }
+/* 更新履歴:日付ごとのカード */
+.loghead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.loghead h2 { margin: 0; flex: 1; }
+.logline { position: relative; padding-left: 14px; border-left: 2px solid var(--line); margin-left: 6px; }
+.logday { margin-bottom: 14px; }
+.logdate { position: relative; margin: 0 0 6px -14px; }
+.logdate::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.logdate span { margin-left: 14px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.logent { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 8px; border: 0; }
+.logent.unread { border-left: 4px solid var(--wa); }
+.logent h3 { margin: 0 0 4px; font-size: .98rem; line-height: 1.45; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.logent ul { margin: 0; padding-left: 1.1em; }
+.logent li { font-size: .88rem; line-height: 1.6; margin: 2px 0; color: var(--ink); }
+.logent li::marker { color: var(--accent); }
+.logent details > summary { cursor: pointer; font-size: .82rem; color: var(--accent); margin: 4px 0; }
+.shcoin > svg { fill: none; stroke: #C9971C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.shcoin .lab { white-space: nowrap; }

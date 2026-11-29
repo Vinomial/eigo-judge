@@ -15,6 +15,17 @@ const { AFFIX, ROOT, WORDS, THM, GRAM, READING, IRREG, CONFUSE } = ctx.window;
 
 const errors = [];
 const err = (id, msg) => errors.push(`${id}: ${msg}`);
+// js/ のファイルは同じ大域の名前を共有するので,一番外側の宣言の名前が重なると読み込みで止まる(groupOf を2つの場所で宣言したことがある)
+{
+  const seen = new Map();
+  for (const f of fs.readdirSync(path.join(__dirname, "..", "js")).filter(f => f.endsWith(".js"))) {
+    const src = fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8");
+    for (const m of src.matchAll(/^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm)) {
+      if (seen.has(m[1])) err("js/" + f, `一番外側の名前 ${m[1]} が js/${seen.get(m[1])} と重なっている`);
+      else seen.set(m[1], f);
+    }
+  }
+}
 const dRange = (id, d) => { if (!(typeof d === "number" && d >= 100 && d <= 3200)) err(id, `難易度 d が不正 (${d})`); };
 const ids = new Set();
 const uniqueId = (id, re) => {
