@@ -4214,5 +4214,180 @@ window.READING = [
       { id: "r190q4", q: "What is included in every rental?", c: ["Lunch", "Microphones", "Parking", "A projector"], a: 3, ev: [1], d: 1300, why: "All rentals include Wi-Fi, a projector, and water service とある.", x: ["料理は追加料金.", "音響設備は条件つきで無料.どの貸し出しにも含まれるわけではない.", "駐車場の話はない.", ""] },
       { id: "r190q5", q: "What is Mr. Haddad asked to do?", c: ["Confirm the reservation by a certain date", "Choose a lunch menu", "Pay a deposit", "Visit the center before November"], a: 0, ev: [12], d: 1500, why: "Please confirm your booking by October 20 とある.", x: ["", "献立を選ぶようにとは書かれていない.", "前金の話はない.", "下見に来るようにとは書かれていない."] }
     ]
+  },
+  {
+    id: "r191",
+    kind: "記事(長文)",
+    title: "Retailer Rethinks Its Loyalty Program",
+    target: 300,
+    s: [
+      "For nearly a decade, Halvorsen Home Goods rewarded shoppers with a flat discount of 5 percent on every purchase made with its store card.",
+      "The program was popular, but an internal review found that it was doing little to change customer behavior: most cardholders were people who would have shopped at Halvorsen anyway.",
+      "Beginning in April, the company will replace the flat discount with a tiered system.",
+      "Members will earn points on each purchase, and those whose annual spending exceeds certain thresholds will unlock benefits such as free delivery and early access to seasonal sales.",
+      "Critics argue that the change amounts to a cut in rewards for occasional shoppers, who will no longer receive an automatic discount at the register.",
+      "Halvorsen counters that roughly 70 percent of its cardholders will be better off under the new system, a figure the company says it arrived at by applying the new rules to last year's purchase records.",
+      "Whether customers accept that reasoning may depend less on the arithmetic than on how the changes are communicated."
+    ],
+    ja: "ハルヴォーセン家庭用品は10年近く,店のカードでの買い物すべてに一律5%の割引を付けてきた.制度は人気だったが,社内の調べで,客の行動をほとんど変えていないことが分かった.カードを持つ人の大半は,どのみちハルヴォーセンで買い物をする人だった.4月から,同社は一律の割引を段階制に替える.会員は買い物ごとにポイントをため,年間の購入額が一定の基準を超えた人は,無料配送や季節のセールへの先行参加などの特典が使えるようになる.批判する人は,たまにしか買わない客への見返りを減らすに等しいと言う.その人たちはレジで自動的に割引されなくなるからだ.ハルヴォーセンは,カードを持つ人の約70%は新しい制度の方が得になると反論する.この数字は,昨年の購入記録に新しい規則を当てはめて出したという.客がその理屈を受け入れるかは,計算よりも,変更をどう伝えるかにかかっているかもしれない.",
+    qs: [
+      { id: "r191q1", q: "What did the internal review conclude about the old program?", c: ["It attracted too many new customers.", "It was too expensive to advertise.", "It mainly rewarded customers who would have shopped there regardless.", "It was unpopular with cardholders."], a: 2, ev: [1], d: 2100, why: "most cardholders were people who would have shopped at Halvorsen anyway とあり,行動を変えずに常連に割引していただけ,という結論.", x: ["新しい客を呼びすぎたのではなく,行動を変えていなかった.", "広告の費用の話ではない.", "", "The program was popular とあり,不人気ではない."] },
+      { id: "r191q2", q: "The word \"thresholds\" in line 4 is closest in meaning to", c: ["entrances", "deadlines", "discounts", "minimum levels"], a: 3, ev: [3], d: 2300, why: "spending exceeds certain thresholds は「購入額がある水準を超える」で,threshold はここでは「基準の値・下限」.", x: ["threshold には「戸口」の意味もあるが,spending が超えるものとしては合わない.", "期限の意味ではない.", "割引そのものではなく,特典を得る条件の値.", ""] },
+      { id: "r191q3", q: "What does the author suggest in the last sentence?", c: ["The way the change is explained may matter more than the numbers.", "The company's calculations are probably wrong.", "Most customers will cancel their cards.", "The new system will be withdrawn."], a: 0, ev: [6], d: 2500, why: "may depend less on the arithmetic than on how the changes are communicated は「計算より伝え方で決まるかもしれない」.", x: ["", "計算が誤りだとは言っていない.", "カードの解約が多いとは書かれていない.", "制度の撤回は予想していない."] }
+    ]
+  },
+  {
+    id: "r192",
+    kind: "教養の記事",
+    title: "The Myth of the Five-Second Rule",
+    target: 290,
+    s: [
+      "Many people believe that food dropped on the floor is safe to eat if it is picked up within five seconds.",
+      "A study published by researchers at a university in the United States put this belief to the test.",
+      "The team dropped watermelon, bread, gummy candy, and buttered bread onto four surfaces, including stainless steel and carpet, that had been contaminated with bacteria.",
+      "They then measured how many bacteria had transferred after periods ranging from less than one second to five minutes.",
+      "Contrary to the popular rule, bacteria began transferring almost instantly.",
+      "Time did matter, since longer contact generally meant more contamination, but moisture mattered more: watermelon picked up the most bacteria, while gummy candy picked up the least.",
+      "Somewhat surprisingly, carpet transferred fewer bacteria than steel or tile, possibly because food makes less contact with its fibers."
+    ],
+    ja: "床に落とした食べ物は,5秒以内に拾えば食べても安全だと多くの人が信じている.米国の大学の研究者たちは,この思い込みを試した.チームは,すいか,パン,グミ,バターを塗ったパンを,細菌で汚したステンレスやじゅうたんなど4種類の面に落とした.そして,1秒未満から5分までの時間で,どれだけの細菌が移ったかを測った.よく言われる決まりとは逆に,細菌はほぼ一瞬で移り始めた.時間は確かに関係し,長く触れるほど汚れは増える傾向にあったが,水分の方がより関係した.すいかが最も多く細菌を拾い,グミが最も少なかった.やや意外なことに,じゅうたんはステンレスやタイルより移る細菌が少なかった.食べ物が繊維に触れる面が小さいためかもしれない.",
+    qs: [
+      { id: "r192q1", q: "What was the main finding of the study?", c: ["Food is safe for five seconds.", "Bacteria can transfer to food immediately.", "Carpet is the dirtiest surface.", "Bread absorbs the most bacteria."], a: 1, ev: [4], d: 2000, why: "bacteria began transferring almost instantly とあり,5秒ルールは成り立たない.", x: ["これは研究が否定した思い込み.", "", "じゅうたんは移る細菌が少なかった.", "最も多いのはすいか."] },
+      { id: "r192q2", q: "Which factor was the most important?", c: ["How long the food stayed on the floor", "How heavy the food was", "How wet the food was", "What color the surface was"], a: 2, ev: [5], d: 2200, why: "moisture mattered more とあり,水分が時間より大きく関係した.すいかが最多.", x: ["時間も関係したが,水分の方が大きい.", "重さの話はない.", "", "色の話はない."] },
+      { id: "r192q3", q: "Why might carpet have transferred fewer bacteria?", c: ["It had been cleaned more often.", "It contained fewer bacteria at the start.", "It absorbs moisture from food.", "Food touches less of its surface."], a: 3, ev: [6], d: 2400, why: "possibly because food makes less contact with its fibers とある.", x: ["掃除の回数の話はない.", "4つの面は同じように汚してある.", "水分を吸うからとは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r193",
+    kind: "メール2通",
+    title: "Re: Proposal to Consolidate Suppliers",
+    target: 330,
+    s: [
+      "From: Daniel Osei / To: Akiko Mori",
+      "Akiko, I have reviewed your proposal to reduce our packaging suppliers from four to one.",
+      "I agree that a single contract would give us more leverage on price, and your estimate of a 12 percent saving seems reasonable.",
+      "My concern is resilience.",
+      "Last winter, when Brennan Packaging closed for two weeks after a fire, we kept production running only because our other suppliers could absorb the extra orders.",
+      "Could we instead consider two suppliers, with the larger one handling around 80 percent of our volume?",
+      {"t": "doc", "title": "From: Akiko Mori / To: Daniel Osei"},
+      "Daniel, that is a fair point, and I should have addressed it in the proposal.",
+      "I asked both of our main candidates what discount they would offer for 80 percent of our volume rather than all of it.",
+      "Coleridge Containers said its discount would fall only slightly, which would leave us with a saving of about 10 percent overall.",
+      "The other candidate would not offer any discount below full volume, so I suggest we proceed with Coleridge as the primary supplier and keep Brennan for the remainder."
+    ],
+    ja: "[メール1:ダニエル・オセイから森明子へ] 包装材の仕入れ先を4社から1社に減らす提案を読んだ.1つの契約にまとめれば値段の交渉力が増すことには同意するし,12%の節約という見積もりも妥当に思える.気になるのは,何かあったときに持ちこたえられるかだ.昨冬,ブレナン包装が火事で2週間閉まったとき,生産を続けられたのは,ほかの仕入れ先が追加の注文を引き受けられたからだった.代わりに2社にし,大きい方に量の約80%を任せることは考えられないか.[メール2:森からオセイへ] もっともな点で,提案の中で触れておくべきだった.主な候補2社に,全量ではなく80%なら値引きがどうなるかを尋ねた.コールリッジ容器は値引きが少し減るだけだと言い,全体で約10%の節約になる.もう1社は全量でなければ値引きしないとのことなので,コールリッジを主な仕入れ先にし,残りをブレナンに任せることを勧める.",
+    qs: [
+      { id: "r193q1", q: "What is implied about Brennan Packaging?", c: ["It will handle about 20 percent of the volume.", "It will become the primary supplier.", "It offered the largest discount.", "It will no longer be used."], a: 0, ev: [5, 10], d: 2400, why: "オセイが大きい方に約80%と提案し,森はコールリッジを主,残りをブレナンにすると答えている.残りは約20%.", x: ["", "主な仕入れ先はコールリッジ.", "値引きの大きさは書かれていない.", "残りを任せるので使い続ける."] },
+      { id: "r193q2", q: "Why will the company save less than originally estimated?", c: ["Brennan raised its prices after the fire.", "The main supplier will reduce its discount slightly.", "Production volume will decrease.", "Shipping costs have increased."], a: 1, ev: [2, 9], d: 2300, why: "当初は12%.コールリッジは80%なら discount would fall only slightly で,約10%になる.", x: ["ブレナンの値上げの話はない.", "", "生産量が減るとは書かれていない.", "送料の話はない."] },
+      { id: "r193q3", q: "In the first e-mail, the word \"absorb\" is closest in meaning to", c: ["soak up", "understand", "take on", "reduce"], a: 2, ev: [4], d: 2500, why: "could absorb the extra orders は「追加の注文を引き受けられた」.", x: ["soak up は液体を吸う意味で,注文には合わない.", "理解する意味ではない.", "", "減らす意味ではない."] }
+    ]
+  },
+  {
+    id: "r194",
+    kind: "教養の記事",
+    title: "How a Typo Became a Word",
+    target: 300,
+    s: [
+      "Dictionaries are usually seen as careful records of language, but they occasionally contain mistakes.",
+      "One famous example appeared in the 1934 edition of a major American dictionary, which included the word \"dord,\" defined as a term for density used in physics and chemistry.",
+      "In fact, no such word existed.",
+      "An editor had submitted a card reading \"D or d,\" meaning that the letter D, in either capital or small form, could be used as an abbreviation for density.",
+      "The card was misread, and the letters were combined into a single word.",
+      "The error went unnoticed for about five years, until an editor observed that the entry lacked any information about the word's origin.",
+      "\"Dord\" was removed from later printings, but by then it had already been copied into other reference books, where it lingered for years."
+    ],
+    ja: "辞書はふつう言葉の注意深い記録と見なされるが,ときに誤りを含む.有名な例が,米国の主要な辞書の1934年版に載った \"dord\" という語で,物理と化学で使う密度を表す語と定義された.実際にはそんな語はなかった.ある編集者が \"D or d\" と書いたカードを出していた.密度の略語として,大文字でも小文字でも D を使えるという意味だった.カードが読み違えられ,文字がつながって1語になった.誤りは約5年気づかれなかったが,ある編集者が,その見出しに語源の情報がまったくないことに気づいた.dord は後の刷りから消されたが,そのときにはすでにほかの参考書に写されていて,何年も残った.",
+    qs: [
+      { id: "r194q1", q: "What did the original card actually mean?", c: ["\"Dord\" was a new scientific term.", "Density should be spelled differently.", "The letter D was no longer used in chemistry.", "Either form of a letter could stand for density."], a: 3, ev: [3], d: 2200, why: "the letter D, in either capital or small form, could be used as an abbreviation for density とある.", x: ["新しい用語の意味ではなかった.", "つづりを変える話ではない.", "D を使わなくなった話ではない.", ""] },
+      { id: "r194q2", q: "How was the mistake discovered?", c: ["An editor noticed that the entry had no word history.", "A reader wrote a letter of complaint.", "A scientist pointed out the error.", "It was found when the card was reread."], a: 0, ev: [5], d: 2400, why: "an editor observed that the entry lacked any information about the word's origin とある.ほかの語にはある語源がなかったので気づいた.", x: ["", "読者の苦情とは書かれていない.", "科学者の指摘とは書かれていない.", "カードを読み直して気づいたとは書かれていない."] },
+      { id: "r194q3", q: "The word \"lingered\" in the last sentence is closest in meaning to", c: ["spread", "remained", "disappeared", "changed"], a: 1, ev: [6], d: 2600, why: "where it lingered for years は「何年も残った」.消された後もほかの本に残り続けたという流れ.", x: ["広まったのは copied into の部分で,lingered は「残る」.", "", "反対の意味.", "形が変わった話ではない."] }
+    ]
+  },
+  {
+    id: "r195",
+    kind: "記事",
+    title: "City Weighs Congestion Charge",
+    target: 300,
+    s: [
+      "The city council of Port Elmsworth will vote next month on a proposal to charge drivers a daily fee for entering the downtown area during weekday business hours.",
+      "Supporters say the charge, set at $9, would reduce traffic, speed up buses, and raise money for public transportation.",
+      "They point to cities abroad where similar fees cut traffic by up to 30 percent within a year.",
+      "Opponents, led by the downtown merchants' association, warn that shoppers may simply go to suburban malls instead.",
+      "To address those concerns, the proposal was amended last week.",
+      "Under the revised plan, the charge would not apply on weekends, and delivery vehicles serving downtown businesses would pay a reduced rate.",
+      "The council also added a provision requiring the policy to be reviewed after eighteen months, at which point it could be modified or ended."
+    ],
+    ja: "ポート・エルムズワース市議会は来月,平日の営業時間に中心街に入る車に1日の料金を課す案を採決する.支持する人は,9ドルのこの料金で交通量が減り,バスが速くなり,公共交通の資金も集まると言う.海外で似た料金が1年以内に交通量を最大30%減らした都市を例に挙げる.反対する人は,中心街の商店会を先頭に,買い物客が郊外のショッピングモールに行ってしまうだけだと警告する.その懸念に応えるため,先週案が修正された.修正案では,週末は料金がかからず,中心街の店に届ける配送車は割引の料金になる.議会は,18か月後に政策を見直し,その時点で変更や廃止ができるという条項も加えた.",
+    qs: [
+      { id: "r195q1", q: "Who is most likely to oppose the charge?", c: ["Bus drivers", "Residents of other countries", "Downtown store owners", "Delivery companies"], a: 2, ev: [3], d: 2000, why: "Opponents, led by the downtown merchants' association とあり,中心街の商店主が反対の中心.", x: ["バスの運転手が反対とは書かれていない.バスは速くなると言われている.", "海外の都市は支持の根拠として出てくる.", "", "配送車は割引になるが,反対の中心とは書かれていない."] },
+      { id: "r195q2", q: "What is NOT a change made in the revised plan?", c: ["No charge on weekends", "A reduced rate for some delivery vehicles", "A required review of the policy", "A lower daily fee for all drivers"], a: 3, ev: [5, 6], d: 2300, why: "料金を全員に対して下げるとは書かれていない.ほかの3つは修正案に入っている.", x: ["the charge would not apply on weekends とある.", "delivery vehicles ... would pay a reduced rate とある.", "reviewed after eighteen months とある.", ""] },
+      { id: "r195q3", q: "What can be inferred about the amendment?", c: ["It was intended to reduce the impact on businesses.", "It was demanded by bus companies.", "It raised the daily fee.", "It made the charge permanent."], a: 0, ev: [3, 4, 5], d: 2500, why: "商店会の懸念に応えるため(To address those concerns)修正し,週末を除き配送を割り引いた.店への影響を減らすため.", x: ["", "バス会社の要求とは書かれていない.", "料金を上げたのではない.", "18か月後に見直し・廃止できるので恒久ではない."] }
+    ]
+  },
+  {
+    id: "r196",
+    kind: "教養の記事",
+    title: "Why Ships Are Painted Red Below the Waterline",
+    target: 290,
+    s: [
+      "Look at almost any large ship in a dry dock and you will notice that the hull below the waterline is painted red.",
+      "The color itself is largely a matter of tradition.",
+      "For centuries, shipbuilders protected wooden hulls from worms and barnacles by covering them with copper, and copper-based paints, which have a reddish tint, later took the place of the metal sheets.",
+      "Modern antifouling paints no longer need to contain copper and can be produced in almost any color.",
+      "Nevertheless, many shipping companies continue to choose red, partly out of habit and partly because a contrasting color makes it easy for inspectors to see whether the coating has worn away.",
+      "Some naval vessels, by contrast, use dark gray or black to make them harder to spot."
+    ],
+    ja: "乾ドックの大きな船を見ると,ほぼどれも喫水線より下の船体が赤く塗られている.色そのものは大部分が伝統の問題だ.何世紀もの間,船大工は木の船体を銅で覆って虫やフジツボから守った.のちに,赤みを帯びた銅を含む塗料が金属の板に取って代わった.今の汚れ止めの塗料は銅を含む必要はなく,ほぼどんな色でも作れる.それでも多くの海運会社は赤を選び続けている.一つには習慣のため,一つには目立つ色だと検査官が塗装のはがれを見つけやすいためだ.対照的に,海軍の船の中には,見つかりにくくするため濃い灰色や黒を使うものもある.",
+    qs: [
+      { id: "r196q1", q: "Why were copper-based paints originally red?", c: ["Red was required by law.", "Copper gives paint a reddish color.", "Red paint was the cheapest.", "Red helped ships be seen at sea."], a: 1, ev: [2], d: 2100, why: "copper-based paints, which have a reddish tint とあり,銅のために赤みがあった.", x: ["法律の話はない.", "", "安さの話はない.", "海で見えやすくするためとは書かれていない."] },
+      { id: "r196q2", q: "What is suggested about modern antifouling paint?", c: ["It must contain copper.", "It is applied only to wooden ships.", "It does not have to be red.", "It wears away more slowly than before."], a: 2, ev: [3], d: 2200, why: "can be produced in almost any color とあり,赤でなくてもよい.", x: ["no longer need to contain copper とある.", "木の船だけとは書かれていない.", "", "はがれにくさの比較はない."] },
+      { id: "r196q3", q: "Why do some navies avoid red paint?", c: ["To follow an older tradition", "To lower maintenance costs", "To help inspectors find damage", "To make their ships less visible"], a: 3, ev: [5], d: 2000, why: "to make them harder to spot とある.", x: ["伝統に従うのは赤を選ぶ側.", "費用の話はない.", "検査官が見つけやすいのは赤を選ぶ理由.", ""] }
+    ]
+  },
+  {
+    id: "r197",
+    kind: "求人広告とメール",
+    title: "Senior Data Analyst — Ridgeway Health Partners",
+    target: 330,
+    s: [
+      "Ridgeway Health Partners is seeking a senior data analyst to join its planning department.",
+      "The successful candidate will build forecasting models, present findings to hospital managers, and mentor two junior analysts.",
+      "Requirements include at least five years of analytical experience and proficiency in a statistical programming language.",
+      "Experience in the healthcare sector is desirable but not essential.",
+      "The position is based in our Albany office, although staff may work remotely up to two days per week.",
+      {"t": "doc", "title": "E-mail — From: Grace Liu / To: Ridgeway Health Partners"},
+      "I am writing to apply for the senior data analyst position.",
+      "For the past six years, I have worked as an analyst at a logistics firm, where I developed models to predict seasonal demand.",
+      "Although I have not worked in healthcare, I recently completed an online course in hospital management.",
+      "I currently supervise one intern and would welcome the opportunity to lead a larger team.",
+      "I live in Albany, but I would be grateful to know whether the remote work policy could be extended to three days per week."
+    ],
+    ja: "[求人] リッジウェイ医療パートナーズは,計画部に加わる上級データ分析者を募集している.採用者は予測の模型を作り,病院の管理者に結果を説明し,2人の若手分析者を指導する.条件は,分析の経験が5年以上あることと,統計のプログラミング言語に習熟していること.医療分野の経験は望ましいが必須ではない.勤務地はオルバニーの事務所だが,週2日まで在宅で働ける.[メール:グレース・リウから] 上級データ分析者の職に応募する.この6年間,物流会社の分析者として,季節の需要を予測する模型を作ってきた.医療の分野で働いたことはないが,最近,病院経営のオンライン講座を終えた.今は研修生1人を指導していて,もっと大きなチームを率いる機会を歓迎する.オルバニーに住んでいるが,在宅勤務を週3日に広げられるか知りたい.",
+    qs: [
+      { id: "r197q1", q: "Which requirement does Ms. Liu clearly meet?", c: ["The amount of analytical experience", "Healthcare industry experience", "Experience managing two analysts", "A degree in statistics"], a: 0, ev: [2, 7], d: 2200, why: "条件は5年以上の分析経験で,彼女は6年.医療の経験はなく,指導しているのは研修生1人.", x: ["", "医療の経験はないと書いている(ただし必須ではない).", "指導しているのは研修生1人.", "統計の学位は条件にも手紙にもない."] },
+      { id: "r197q2", q: "What will Ms. Liu most likely need to discuss with the company?", c: ["Moving to Albany", "Working from home one more day than allowed", "Her salary at the logistics firm", "The size of the planning department"], a: 1, ev: [4, 10], d: 2400, why: "求人は在宅が週2日まで,彼女は週3日に広げられるかを尋ねている.オルバニーにはもう住んでいる.", x: ["オルバニーにすでに住んでいる.", "", "前の給与の話はない.", "部の大きさを尋ねてはいない."] },
+      { id: "r197q3", q: "In the advertisement, the word \"desirable\" is closest in meaning to", c: ["attractive", "required", "preferred", "rare"], a: 2, ev: [3], d: 2500, why: "desirable but not essential は「望ましいが必須ではない」で,preferred(あると望ましい)に近い.", x: ["attractive は人や物の魅力で,条件の書き方には合わない.", "not essential とあり,必須ではない.", "", "めずらしい意味ではない."] }
+    ]
+  },
+  {
+    id: "r198",
+    kind: "教養の記事",
+    title: "Ice That Burns",
+    target: 300,
+    s: [
+      "Deep beneath the ocean floor and in the frozen soils of the Arctic lies a substance that looks like ordinary ice but can be set on fire.",
+      "Known as methane hydrate, it consists of methane gas trapped inside a cage of frozen water molecules.",
+      "It forms only under specific conditions of low temperature and high pressure, and it quickly breaks down when brought to the surface.",
+      "Estimates vary widely, but some geologists believe that methane hydrate holds more energy than all other fossil fuels combined.",
+      "Japan, which imports most of its energy, has invested heavily in research and in 2013 became the first country to extract gas from offshore deposits.",
+      "Even so, commercial production remains distant.",
+      "Extraction is expensive, and scientists warn that methane escaping during the process could accelerate climate change, since methane traps far more heat than carbon dioxide over the short term."
+    ],
+    ja: "海の底深くや北極の凍った土の中に,ふつうの氷のように見えるのに火がつく物質がある.メタンハイドレートと呼ばれ,凍った水の分子のかごの中にメタンガスが閉じ込められている.低い温度と高い圧力という特定の条件でしかでき,地上に持ってくるとすぐ分解する.見積もりの幅は大きいが,メタンハイドレートはほかのすべての化石燃料を合わせたより多くのエネルギーを持つと考える地質学者もいる.エネルギーの大半を輸入する日本は研究に多額を投じ,2013年に沖合の鉱床からガスを取り出した最初の国になった.それでも,商業生産はまだ遠い.取り出すのに費用がかかり,作業中に漏れたメタンが気候変動を早めうると科学者は警告する.メタンは短い期間では二酸化炭素よりはるかに多くの熱をためるからだ.",
+    qs: [
+      { id: "r198q1", q: "Why is methane hydrate difficult to study at the surface?", c: ["It is too heavy to lift.", "It burns at room temperature.", "It is found only in Japan.", "It breaks down when it is removed from its environment."], a: 3, ev: [2], d: 2200, why: "it quickly breaks down when brought to the surface とある.", x: ["重さの話はない.", "室温で燃えるとは書かれていない.", "海底や北極にある.", ""] },
+      { id: "r198q2", q: "What is suggested about Japan's interest in methane hydrate?", c: ["It is linked to the country's dependence on imported energy.", "It is driven by concerns about climate change.", "It began after 2013.", "It is shared by every Asian country."], a: 0, ev: [4], d: 2400, why: "which imports most of its energy と,研究への投資を並べて書いている.輸入に頼るからこそ関心がある,と読める.", x: ["", "気候変動はむしろ心配の種として出てくる.", "2013年は取り出した年で,研究はそれより前から.", "ほかのアジアの国の話はない."] },
+      { id: "r198q3", q: "What is NOT mentioned as an obstacle to commercial production?", c: ["High costs", "A lack of international agreements", "Possible effects on the climate", "The gas escaping during extraction"], a: 1, ev: [6], d: 2600, why: "国際的な取り決めがないことは書かれていない.費用・気候への影響・漏れは最後の文にある.", x: ["Extraction is expensive とある.", "", "accelerate climate change とある.", "methane escaping during the process とある."] }
+    ]
   }
 ];
