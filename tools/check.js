@@ -8,13 +8,26 @@ const vm = require("vm");
 
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ["words.js", "vocab.js", "grammar.js", "reading.js"]) {
+for (const f of ["words.js", "vocab.js", "grammar.js", "reading.js", "usage.js"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "data", f), "utf8"), ctx, { filename: f });
 }
-const { AFFIX, ROOT, WORDS, THM, GRAM, READING, IRREG, CONFUSE } = ctx.window;
+const { AFFIX, ROOT, WORDS, THM, GRAM, READING, IRREG, CONFUSE, USAGE } = ctx.window;
 
 const errors = [];
 const err = (id, msg) => errors.push(`${id}: ${msg}`);
+// 語法の問題(data/usage.js):種類と答え,正しい文に見出しの語が入っているか,誤りの文があるか,id が重ならないか
+{
+  const ids = new Set(), ANS = { v: ["t", "i", "b"], n: ["c", "u", "b"] };
+  for (const x of USAGE || []) {
+    const id = `us_${x.k}_${String(x.w).toLowerCase().replace(/[^a-z]+/g, "_")}`;
+    if (ids.has(id)) err(id, "語法の問題が重なっている"); ids.add(id);
+    if (!ANS[x.k] || !ANS[x.k].includes(x.a)) err(id, "種類 k か答え a が正しくない");
+    if (!x.m || !x.ok || !x.n) err(id, "意味 m・正しい文 ok・覚え方 n のどれかがない");
+    if (x.a !== "b" && !x.ng) err(id, "誤りの文 ng がない(両方で使う語以外は必要)");
+    if (x.ok && !new RegExp("\\b" + x.w.split(" ").pop().slice(0, -1), "i").test(x.ok)) err(id, "正しい文に見出しの語が入っていない");
+    if (x.ng && x.ng === x.ok) err(id, "正しい文と誤りの文が同じ");
+  }
+}
 // js/ のファイルは同じ大域の名前を共有するので,一番外側の宣言の名前が重なると読み込みで止まる(groupOf を2つの場所で宣言したことがある)
 {
   const seen = new Map();

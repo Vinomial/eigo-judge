@@ -154,4 +154,32 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)), "つづり入力の画面がはみ出した");
     await p.done();
   });
+
+  T.test("語法の問題:自動詞と他動詞・数えられる名詞を答え,正しい英文を選ぶ問題もある.us_ の id で記録され,解説に○×の例文", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => go("modes"));
+    await p.click('[data-usage="v"]');
+    const r = await p.evaluate(() => {
+      const out = { n: pState.queue.length, allVerb: pState.queue.every(x => USAGE_BY.get(x.id).k === "v") };
+      const it = pState.item, st = pState.st;
+      [...document.querySelectorAll("#qcard .choice")].find(b => +b.dataset.i >= 0 && usageRight(it, st, +b.dataset.i)).click();
+      out.status = statusOf(it.q.id); out.id = it.q.id; out.ed = document.querySelector(".editorial").textContent;
+      return out;
+    });
+    assert.ok(r.n > 0 && r.allVerb, "動詞の問題が出ない");
+    assert.strictEqual(r.status, "AC");
+    assert.match(r.id, /^us_v_/);
+    assert.match(r.ed, /○/);
+    // 正しい英文を選ぶ問題(discuss about は誤り)
+    const s = await p.evaluate(() => {
+      startQueue([{ dom: "usage", id: "us_v_discuss" }], "usage", "us_v_discuss", "test", "modes");
+      pState.st = { sel: null, form: "sent", choices: ["We discussed about the budget yesterday.", "We discussed the budget yesterday."], ans: 1 }; renderSolve();
+      [...document.querySelectorAll("#qcard .choice")].find(b => b.dataset.i === "0").click();
+      return { status: statusOf("us_v_discuss"), ed: document.querySelector(".editorial").textContent };
+    });
+    assert.strictEqual(s.status, "WA", "誤りの文を選んだのに AC になった");
+    assert.match(s.ed, /×/);
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };

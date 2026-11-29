@@ -41,6 +41,7 @@ function setupItem() {
   S.prefs.notes = (S.prefs.notes || 0) + 1;
   pState.prev = dom === "spell" ? statusOf(SPELL(id)) : unitStatus(dom, id); // 開いた時点の結果(解いた後も「前回」として表示する)
   if (dom === "root") { const q = ROOTQ_BY.get(id); pState.item = { dom, q }; pState.st = rootSt(q); pState.done = false; return; }
+  if (dom === "usage") { const q = USAGE_BY.get(id); pState.item = { dom, q }; pState.st = usageSt(q); pState.done = false; return; }
   if (dom === "spell") { pState.item = { dom, q: WORD_BY.get(id) }; pState.st = { sel: null, ans: "", idk: false, done: false }; pState.done = false; return; }
   if (dom === "reading") {
     const p = PASS_BY.get(id);
@@ -283,6 +284,7 @@ const speakBtn = text => (SPEAK ? `<button class="speak" data-say="${esc(text)}"
 function itemHTML(item, st) {
   const q = item.q;
   if (item.dom === "root") return rootItemHTML(item, st);
+  if (item.dom === "usage") return usageItemHTML(item, st);
   if (item.dom === "spell") return spellItemHTML(item, st);
   if (item.dom === "word") {
     const ex = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), "<b>$1</b>");
@@ -302,6 +304,7 @@ function itemHTML(item, st) {
 function editorialHTML(item, st) { return editorialMain(item, st) + dHistHTML(itemId(item)); }
 function editorialMain(item, st) {
   if (item.dom === "root") return rootEditorialHTML(item);
+  if (item.dom === "usage") return usageEditorialHTML(item);
   if (item.dom === "spell") {
     const q = item.q, mine = st && normSpell(st.ans) && !spellRight(item, st) ? `<p class="small">あなたの解答:<span class="en down">${esc(st.ans)}</span></p>` : "";
     return `<div class="editorial"><h3>正しいつづり</h3><p class="word en">${esc(q.w)}${speakBtn(q.w)}</p>${mine}</div>` + editorialBody({ dom: "word", q });
@@ -348,7 +351,7 @@ function markChoices(root, item, st) {
   root.querySelectorAll(".choice").forEach(b => {
     const i = +b.dataset.i;
     b.disabled = true;
-    const right = i >= 0 && (item.dom === "word" ? wordRight(item, st, i) : item.dom === "root" ? rootRight(item, st, i) : i === item.q.a);
+    const right = i >= 0 && (item.dom === "word" ? wordRight(item, st, i) : item.dom === "root" ? rootRight(item, st, i) : item.dom === "usage" ? usageRight(item, st, i) : i === item.q.a);
     if (right) b.classList.add("right"); else if (i === st.sel) b.classList.add("wrong");
     // 単語:判定後,各選択肢がどの単語か(逆向きならその意味)を示す.誤答の選択肢もついでに覚えられる
     const w = item.dom === "word" && i >= 0 && (st.rev ? WORD_BY.get(st.choices[i]) : WORD_BY_M.get(st.choices[i]));

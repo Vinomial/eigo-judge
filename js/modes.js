@@ -222,12 +222,53 @@ function spellItemHTML(item, st) {
 }
 const spellRight = (item, st) => !st.idk && normSpell(st.ans) === normSpell(item.q.w);
 
+/* ---------------- 語法(自動詞と他動詞・数えられる名詞と数えられない名詞) ----------------
+ * data/usage.js の USAGE.2つの出し方:種類を答える(他動詞か自動詞か,数えられるか)/ 正しい英文を選ぶ(ok と ng).
+ * id は us_v_discuss のように種類とつづり.練習モードの dom "usage".記録・間隔反復は語根の問題と同じ. */
+const USAGE_Q = (window.USAGE || []).map(x => Object.assign({ id: `us_${x.k}_${x.w.toLowerCase().replace(/[^a-z]+/g, "_")}` }, x));
+const USAGE_BY = new Map(USAGE_Q.map(x => [x.id, x]));
+const USAGE_KIND = {
+  v: { name: "動詞", labels: { t: "他動詞(目的語を直接とる)", i: "自動詞(前置詞が要る)", b: "両方で使う" } },
+  n: { name: "名詞", labels: { c: "数えられる(a / -s を付ける)", u: "数えられない(a / -s を付けない)", b: "両方(意味で変わる)" } }
+};
+function usageSt(q) {
+  // 正しい文を選ぶ問題は,誤りの文(ng)があるものだけ.一度解いたものは半分ほどこちらで出す
+  const sent = q.ng && (S.srs[q.id] ? Math.random() < 0.5 : Math.random() < 0.3);
+  if (sent) { const order = shuffle([0, 1]); return { sel: null, form: "sent", choices: order.map(i => (i ? q.ng : q.ok)), ans: order.indexOf(0) }; }
+  const keys = Object.keys(USAGE_KIND[q.k].labels);
+  return { sel: null, form: "kind", choices: keys.map(k => USAGE_KIND[q.k].labels[k]), ans: keys.indexOf(q.a) };
+}
+const usageRight = (item, st, i) => i === st.ans;
+function usageQueue(kind) {
+  const list = USAGE_Q.filter(x => kind === "all" || x.k === kind), now = Date.now();
+  const due = list.filter(x => S.srs[x.id] && S.srs[x.id].due <= now);
+  const rest = shuffle(list.filter(x => !due.includes(x))).sort((a, b) => (statusOf(a.id) === "AC") - (statusOf(b.id) === "AC"));
+  return [...due, ...rest].slice(0, MODE_N).map(x => ({ dom: "usage", id: x.id }));
+}
+function startUsage(kind = "all", from = "modes") {
+  const q = usageQueue(kind);
+  startQueue(q, "usage", q[0].id, `語法の問題(${kind === "v" ? "自動詞と他動詞" : kind === "n" ? "数えられる名詞・数えられない名詞" : "動詞と名詞"})`, from);
+}
+function usageItemHTML(item, st) {
+  const q = item.q, K = USAGE_KIND[q.k];
+  if (st.form === "sent") return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(q.w)}</p><p class="small muted">${esc(q.m)}.正しい英文はどれ?</p>` + choicesHTML(st.choices, st, true);
+  return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(q.w)}</p><p class="small muted">${esc(q.m)}</p>
+    <p class="small muted">${q.k === "v" ? "この動詞は,目的語を直接とる(他動詞)? 前置詞が要る(自動詞)?" : "この名詞は数えられる?"}</p>` + choicesHTML(st.choices, st, false);
+}
+function usageEditorialHTML(item) {
+  const q = item.q, K = USAGE_KIND[q.k];
+  return `<div class="editorial"><h3>答え</h3><p class="derive"><b class="en">${esc(q.w)}</b>(${esc(q.m)})は <b>${K.labels[q.a]}</b></p>
+    <h3>例文</h3><p class="en">○ ${esc(q.ok)}</p>${q.ng ? `<p class="en muted">× <s>${esc(q.ng)}</s></p>` : ""}
+    <h3>覚え方</h3><p>${esc(q.n)}</p></div>`;
+}
+
 /* ---------------- 画面:いろいろな練習 ---------------- */
 function modesHTML() {
   const k = dateKey(Date.now()), r = (S.daily || {})[k];
   const last7 = Array.from({ length: 7 }, (_, i) => dateKey(Date.now() - (6 - i) * DAY));
   const rootAC = kind => ROOTQ.filter(x => x.kind === kind && statusOf(x.id) === "AC").length, rootN = kind => ROOTQ.filter(x => x.kind === kind).length;
   const spAC = WORDS.filter(w => statusOf(SPELL(w.id)) === "AC").length, due = spellDue();
+  const usageAC = k => USAGE_Q.filter(x => x.k === k && statusOf(x.id) === "AC").length, usageN = k => USAGE_Q.filter(x => x.k === k).length;
   const best = d => { const b = speedBest(d); return b > -Infinity ? `自己ベスト ${b} 点` : "まだ記録なし"; };
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">いろいろな練習</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
     <section class="rsec drill"><h2>今日の問題</h2><p class="small muted rnote">日付で決まる5題(単語2・文法2・長文1)を解きます.全員同じ問題です.解き終えた日は「記録」の草に印が付きます.</p>
@@ -237,6 +278,8 @@ function modesHTML() {
       <div class="dgrid">${Object.entries(SPEED).map(([d, x]) => `<button class="dbtn" data-speed="${d}"><b>${x.name}(${fmtSec(x.sec)})</b><span>${best(d)}</span></button>`).join("")}</div></section>
     <section class="rsec drill"><h2>語根の問題</h2><p class="small muted rnote">語根・接辞そのものの意味を答えます.単語を「導出」するための定義の確認です(1回 ${MODE_N} 問).</p>
       <div class="dgrid"><button class="dbtn" data-roots="r"><b>語根</b><span>AC ${rootAC("r")} / ${rootN("r")}</span></button><button class="dbtn" data-roots="a"><b>接辞</b><span>AC ${rootAC("a")} / ${rootN("a")}</span></button><button class="dbtn" data-roots="all"><b>混ぜる</b><span>語根と接辞</span></button></div></section>
+    <section class="rsec drill"><h2>語法(自動詞と他動詞・数えられない名詞)</h2><p class="small muted rnote">覚えにくい「前置詞が要るか」「a や -s を付けるか」を練習します.種類を答える問題と,正しい英文を選ぶ問題が出ます(1回 ${MODE_N} 問).</p>
+      <div class="dgrid"><button class="dbtn" data-usage="v"><b>自動詞と他動詞</b><span>AC ${usageAC("v")} / ${usageN("v")}</span></button><button class="dbtn" data-usage="n"><b>数えられる名詞・数えられない名詞</b><span>AC ${usageAC("n")} / ${usageN("n")}</span></button><button class="dbtn" data-usage="all"><b>混ぜる</b><span>動詞と名詞</span></button></div></section>
     <section class="rsec drill"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).</p>
       <div class="dgrid"><button class="dbtn" data-spell="1"><b>おまかせ</b><span>${due ? `復習 ${due} 語 · ` : ""}AC ${spAC} 語</span></button></div></section>`;
 }
@@ -244,4 +287,5 @@ function bindModes() {
   $$("[data-speed]").forEach(b => b.onclick = () => startSpeed(b.dataset.speed));
   $$("[data-roots]").forEach(b => b.onclick = () => startRoots(b.dataset.roots, "modes"));
   $$("[data-spell]").forEach(b => b.onclick = () => startSpell("modes"));
+  $$("[data-usage]").forEach(b => b.onclick = () => startUsage(b.dataset.usage, "modes"));
 }

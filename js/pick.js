@@ -118,6 +118,7 @@ function isCorrect(item, st) {
   if (item.dom === "spell") return spellRight(item, st); // つづり入力(js/modes.js)
   if (st.sel == null || st.sel < 0) return false; // 未解答・「わからない」は WA
   if (item.dom === "root") return rootRight(item, st, st.sel);
+  if (item.dom === "usage") return usageRight(item, st, st.sel);
   if (item.dom === "word") return wordRight(item, st, st.sel);
   return st.sel === item.q.a;
 }
