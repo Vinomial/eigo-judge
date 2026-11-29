@@ -3430,5 +3430,572 @@ window.READING = [
       { id: "r150q3", q: "(3)", c: ["As a result", "For instance", "In addition", "Even so"], a: 3, ev: [3, 4], d: 1400, why: "「鍵が手に入った」のに「20年以上かかった」ので,逆の流れをつなぐ Even so(それでも).", x: ["As a result(その結果)だと,鍵があったから時間がかかったことになり,意味が逆.", "For instance(たとえば)は例を挙げるときに使う.", "In addition(さらに)は同じ向きの情報を足すときに使う.", ""] },
       { id: "r150q4", q: "(4)", c: ["deciphered", "delivered", "declined", "deposited"], a: 0, ev: [5], d: 1500, why: "読めなかった文字の仕組みを「解読した」.decipher は de(はずす)+ cipher(暗号).", x: ["", "deliver は「届ける」.", "decline は「断る・減る」.", "deposit は「預ける・置く」."] }
     ]
+  },
+  {
+    id: "r151",
+    kind: "お知らせと表",
+    title: "City Library — Opening Hours",
+    target: 90,
+    s: [
+      "The City Library has new opening hours from April 1.",
+      {"t": "table", "cap": "Opening hours", "head": ["Day", "Hours"], "rows": [["Monday–Friday", "9:00 A.M.–8:00 P.M."], ["Saturday", "10:00 A.M.–5:00 P.M."], ["Sunday", "Closed"]]},
+      "Books may be borrowed for two weeks.",
+      "Please return books to the box by the front door when the library is closed."
+    ],
+    ja: "市立図書館は4月1日から開館時間が変わる.[表:月〜金 午前9時〜午後8時/土 午前10時〜午後5時/日 休館] 本は2週間借りられる.閉館中は,入口のそばの箱に本を返してください.",
+    qs: [
+      { id: "r151q1", q: "When is the library closed?", c: ["On Monday", "On Sunday", "On Friday", "On Saturday"], a: 1, ev: [[1, 2]], d: 200, why: "表の Sunday の行が Closed.", x: ["月曜日は午前9時から開いている.", "", "金曜日は午前9時から開いている.", "土曜日は午前10時から開いている."] },
+      { id: "r151q2", q: "What time does the library open on Saturday?", c: ["At 9:00 A.M.", "At 5:00 P.M.", "At 10:00 A.M.", "At 8:00 P.M."], a: 2, ev: [[1, 1]], d: 300, why: "表の Saturday の行は 10:00 A.M.–5:00 P.M.", x: ["午前9時は平日の開館時刻.", "午後5時は土曜日の閉館時刻.", "", "午後8時は平日の閉館時刻."] },
+      { id: "r151q3", q: "How long can people borrow books?", c: ["For one week", "For one month", "For two days", "For two weeks"], a: 3, ev: [2], d: 300, why: "may be borrowed for two weeks とある.", x: ["1週間とは書かれていない.", "1か月とは書かれていない.", "2日とは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r152",
+    kind: "メール",
+    title: "From: Tom Baker / To: Sales Team / Subject: Lunch on Friday",
+    target: 90,
+    s: [
+      "Hi everyone,",
+      "Let's have lunch together on Friday to welcome Amy Chen, our new team member.",
+      "We will meet at Rosa's Café at 12:30.",
+      "Please tell me by Wednesday if you can come.",
+      "Tom"
+    ],
+    ja: "皆さん,金曜日に,新しくチームに加わったエイミー・チェンさんを歓迎する昼食会をしましょう.12時30分にローザズ・カフェに集まります.来られるかどうか,水曜日までに知らせてください.トム",
+    qs: [
+      { id: "r152q1", q: "Why is Tom planning a lunch?", c: ["To welcome a new team member", "To celebrate a sales record", "To say goodbye to a coworker", "To discuss a new product"], a: 0, ev: [1], d: 300, why: "to welcome Amy Chen, our new team member とある.", x: ["", "売上記録の話はない.", "送別の話ではない.", "新製品の話はない."] },
+      { id: "r152q2", q: "Where will the team meet?", c: ["At the office", "At Rosa's Café", "At a hotel", "At Amy's home"], a: 1, ev: [2], d: 200, why: "We will meet at Rosa's Café とある.", x: ["事務所とは書かれていない.", "", "ホテルとは書かれていない.", "エイミーさんの家とは書かれていない."] },
+      { id: "r152q3", q: "By when should team members reply?", c: ["Friday", "Monday", "Wednesday", "Thursday"], a: 2, ev: [3], d: 300, why: "Please tell me by Wednesday とある.", x: ["金曜日は昼食会の日.", "月曜日とは書かれていない.", "", "木曜日とは書かれていない."] }
+    ]
+  },
+  {
+    id: "r153",
+    kind: "チャット",
+    title: "Kenji Sato and Lisa Gomez",
+    target: 90,
+    s: [
+      "Kenji Sato (9:02): Is the printer working? I need to print some reports.",
+      "Lisa Gomez (9:03): No, it's broken. I called the repair company this morning.",
+      "Kenji Sato (9:05): When will they come?",
+      "Lisa Gomez (9:06): This afternoon. You can use the printer on the third floor until then."
+    ],
+    ja: "佐藤ケンジ(9:02):プリンターは動いてる?報告書を印刷したいんだ.リサ・ゴメス(9:03):いいえ,壊れてる.今朝修理会社に電話したよ.佐藤(9:05):いつ来るの?ゴメス(9:06):今日の午後.それまでは3階のプリンターを使えるよ.",
+    qs: [
+      { id: "r153q1", q: "What is the problem?", c: ["A report is missing.", "The office is closed.", "A meeting was canceled.", "A printer is broken."], a: 3, ev: [1], d: 200, why: "it's broken とある.主語の it は the printer.", x: ["報告書がなくなった話ではない.", "事務所は閉まっていない.", "会議の話はない.", ""] },
+      { id: "r153q2", q: "When will the repair company come?", c: ["This afternoon", "This morning", "Tomorrow", "Next week"], a: 0, ev: [3], d: 300, why: "When will they come? への答えが This afternoon.", x: ["", "今朝は電話をかけた時間.", "明日とは書かれていない.", "来週とは書かれていない."] },
+      { id: "r153q3", q: "What does Ms. Gomez suggest?", c: ["Calling the repair company", "Using another printer", "Printing the reports later", "Buying a new printer"], a: 1, ev: [3], d: 400, why: "You can use the printer on the third floor(3階のプリンターを使える)と言っている.", x: ["修理会社にはもう電話した.", "", "あとで印刷するようにとは言っていない.", "新しいプリンターを買う話はない."] }
+    ]
+  },
+  {
+    id: "r154",
+    kind: "広告",
+    title: "Green Leaf Bakery — Grand Opening",
+    target: 90,
+    s: [
+      "Green Leaf Bakery will open its new shop on Main Street on May 1.",
+      "On opening day, you will get a free cup of coffee with any cake.",
+      "We are open from 7 A.M. to 7 P.M. every day except Monday."
+    ],
+    ja: "グリーンリーフ・ベーカリーは5月1日にメイン通りに新しい店を開く.開店日は,ケーキを1つ買うとコーヒーが1杯無料.月曜日以外は毎日,午前7時から午後7時まで営業.",
+    qs: [
+      { id: "r154q1", q: "What is being announced?", c: ["A cooking class", "A new menu", "A new shop", "A job opening"], a: 2, ev: [0], d: 200, why: "will open its new shop とある.", x: ["料理教室の話はない.", "新しいメニューの話はない.", "", "求人の話はない."] },
+      { id: "r154q2", q: "What will customers get free on May 1?", c: ["A cake", "A loaf of bread", "A gift card", "A cup of coffee"], a: 3, ev: [1], d: 300, why: "a free cup of coffee with any cake とある.ケーキは買う物.", x: ["ケーキは買う物で,無料ではない.", "パンが無料とは書かれていない.", "ギフトカードの話はない.", ""] },
+      { id: "r154q3", q: "On which day is the bakery closed?", c: ["Monday", "Sunday", "Saturday", "Friday"], a: 0, ev: [2], d: 300, why: "every day except Monday(月曜日以外は毎日)とある.", x: ["", "日曜日は開いている.", "土曜日は開いている.", "金曜日は開いている."] }
+    ]
+  },
+  {
+    id: "r155",
+    kind: "社内のお知らせ",
+    title: "Notice to All Staff — Elevator Check",
+    target: 90,
+    s: [
+      "The elevator will be checked on Tuesday from 9:00 to 11:00 A.M.",
+      "During this time, the elevator cannot be used.",
+      "Please use the stairs.",
+      "We are sorry for any trouble this may cause."
+    ],
+    ja: "エレベーターは火曜日の午前9時から11時まで点検する.その間,エレベーターは使えない.階段を使ってください.ご迷惑をおかけします.",
+    qs: [
+      { id: "r155q1", q: "What will happen on Tuesday?", c: ["The stairs will be painted.", "The elevator will be checked.", "The office will move.", "A new elevator will open."], a: 1, ev: [0], d: 200, why: "The elevator will be checked on Tuesday とある.", x: ["階段を塗る話はない.", "", "事務所の引っ越しの話はない.", "新しいエレベーターの話はない."] },
+      { id: "r155q2", q: "How long will the check take?", c: ["One hour", "Three hours", "Two hours", "All day"], a: 2, ev: [0], d: 400, why: "午前9時から11時までなので2時間.", x: ["9時から11時は2時間.", "9時から11時は2時間.", "", "1日中ではない."] },
+      { id: "r155q3", q: "What are staff asked to do?", c: ["Stay at home", "Call the front desk", "Leave early", "Use the stairs"], a: 3, ev: [2], d: 200, why: "Please use the stairs とある.", x: ["家にいるようにとは書かれていない.", "受付に電話するようにとは書かれていない.", "早く帰るようにとは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r156",
+    kind: "メール",
+    title: "From: Sunrise Hotel / To: David Lee / Subject: Your Reservation",
+    target: 100,
+    s: [
+      "Dear Mr. Lee,",
+      "Thank you for booking a room with us.",
+      "You have reserved a single room for two nights, from June 3 to June 5.",
+      "Check-in is from 3:00 P.M., and breakfast is included.",
+      "We look forward to seeing you."
+    ],
+    ja: "リー様,ご予約ありがとうございます.6月3日から5日まで2泊,シングルルームのご予約です.チェックインは午後3時からで,朝食付きです.お待ちしております.",
+    qs: [
+      { id: "r156q1", q: "How many nights will Mr. Lee stay?", c: ["Two", "One", "Three", "Five"], a: 0, ev: [2], d: 300, why: "for two nights とある.", x: ["", "1泊ではない.", "3泊ではない.", "5は日付(June 5)."] },
+      { id: "r156q2", q: "When can Mr. Lee check in?", c: ["From noon", "From 3:00 P.M.", "From 10:00 A.M.", "From 5:00 P.M."], a: 1, ev: [3], d: 300, why: "Check-in is from 3:00 P.M. とある.", x: ["正午とは書かれていない.", "", "午前10時とは書かれていない.", "午後5時とは書かれていない."] },
+      { id: "r156q3", q: "What is included in the price?", c: ["Dinner", "Parking", "Breakfast", "A city tour"], a: 2, ev: [3], d: 300, why: "breakfast is included とある.", x: ["夕食とは書かれていない.", "駐車場とは書かれていない.", "", "市内観光とは書かれていない."] }
+    ]
+  },
+  {
+    id: "r157",
+    kind: "予定表",
+    title: "New Staff Training Day",
+    target: 120,
+    s: [
+      "Welcome to our company!",
+      "Here is the schedule for your first day.",
+      {"t": "table", "cap": "Training schedule", "head": ["Time", "Event", "Place"], "rows": [["9:00", "Welcome talk", "Room A"], ["10:00", "Safety rules", "Room B"], ["12:00", "Lunch", "Cafeteria"], ["1:00", "Computer skills", "Room A"]]},
+      "Please bring a pen and your ID card."
+    ],
+    ja: "入社おめでとうございます.初日の予定です.[表:9:00 歓迎のあいさつ A室/10:00 安全の決まり B室/12:00 昼食 食堂/1:00 パソコンの使い方 A室] ペンと身分証を持ってきてください.",
+    qs: [
+      { id: "r157q1", q: "Where will lunch be?", c: ["In Room A", "In Room B", "At a restaurant", "In the cafeteria"], a: 3, ev: [[2, 3]], d: 300, why: "表の Lunch の行の Place は Cafeteria.", x: ["A室は歓迎のあいさつとパソコンの使い方の場所.", "B室は安全の決まりの場所.", "レストランとは書かれていない.", ""] },
+      { id: "r157q2", q: "What will happen at 10:00?", c: ["A talk about safety rules", "A welcome talk", "Lunch", "A computer lesson"], a: 0, ev: [[2, 2]], d: 300, why: "表の 10:00 の行は Safety rules.", x: ["", "歓迎のあいさつは9:00.", "昼食は12:00.", "パソコンの使い方は1:00."] },
+      { id: "r157q3", q: "What should new staff bring?", c: ["A computer", "A pen and an ID card", "Their lunch", "A safety helmet"], a: 1, ev: [3], d: 400, why: "Please bring a pen and your ID card とある.", x: ["パソコンを持ってくるようにとは書かれていない.", "", "昼食は食堂で出る.", "ヘルメットとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r158",
+    kind: "掲示",
+    title: "Lost and Found",
+    target: 70,
+    s: [
+      "A black umbrella was found in Meeting Room 3 on Monday.",
+      "If it is yours, please ask at the front desk.",
+      "Items will be kept for one month."
+    ],
+    ja: "黒い傘が月曜日に3番会議室で見つかった.持ち主は受付でお尋ねください.落とし物は1か月保管する.",
+    qs: [
+      { id: "r158q1", q: "What was found?", c: ["A bag", "A key", "An umbrella", "A phone"], a: 2, ev: [0], d: 200, why: "A black umbrella was found とある.", x: ["かばんではない.", "鍵ではない.", "", "電話ではない."] },
+      { id: "r158q2", q: "Where was it found?", c: ["At the front desk", "In the parking lot", "In the cafeteria", "In a meeting room"], a: 3, ev: [0], d: 200, why: "in Meeting Room 3 とある.", x: ["受付は問い合わせる場所.", "駐車場とは書かれていない.", "食堂とは書かれていない.", ""] },
+      { id: "r158q3", q: "How long will lost items be kept?", c: ["One month", "One week", "One year", "One day"], a: 0, ev: [2], d: 300, why: "Items will be kept for one month とある.", x: ["", "1週間ではない.", "1年ではない.", "1日ではない."] }
+    ]
+  },
+  {
+    id: "r159",
+    kind: "チャット",
+    title: "Online Store Chat — Order 5521",
+    target: 100,
+    s: [
+      "Customer (2:10): Hello. I ordered a desk lamp last week, but it hasn't arrived yet.",
+      "Store (2:11): I'm sorry about that. Let me check your order.",
+      "Store (2:13): Your lamp was sent yesterday. It will arrive tomorrow.",
+      "Customer (2:14): Great, thank you!"
+    ],
+    ja: "客(2:10):こんにちは.先週デスクライトを注文したのですが,まだ届きません.店(2:11):申し訳ありません.ご注文を確認します.店(2:13):ライトは昨日発送されました.明日届きます.客(2:14):よかった,ありがとう!",
+    qs: [
+      { id: "r159q1", q: "What did the customer order?", c: ["A desk", "A desk lamp", "A chair", "A book"], a: 1, ev: [0], d: 200, why: "I ordered a desk lamp とある.", x: ["机ではなくデスクライト.", "", "いすとは書かれていない.", "本とは書かれていない."] },
+      { id: "r159q2", q: "Why does the customer contact the store?", c: ["The lamp is broken.", "The price was wrong.", "The order has not arrived.", "She wants to cancel the order."], a: 2, ev: [0], d: 300, why: "it hasn't arrived yet(まだ届かない)とある.", x: ["壊れているとは言っていない.", "値段の話はない.", "", "取り消したいとは言っていない."] },
+      { id: "r159q3", q: "When will the lamp arrive?", c: ["Today", "Next week", "Yesterday", "Tomorrow"], a: 3, ev: [2], d: 300, why: "It will arrive tomorrow とある.", x: ["今日ではない.", "来週ではない.", "昨日は発送された日.", ""] }
+    ]
+  },
+  {
+    id: "r160",
+    kind: "広告",
+    title: "Summer Sale at Fashion Plaza",
+    target: 90,
+    s: [
+      "Fashion Plaza is having a summer sale from July 10 to July 20.",
+      "All shirts are 30 percent off.",
+      "Members of our Plaza Club get an extra 5 percent off.",
+      "Join the club at any register for free."
+    ],
+    ja: "ファッションプラザは7月10日から20日まで夏のセールを行う.シャツはすべて30%引き.プラザクラブの会員はさらに5%引き.クラブにはどのレジでも無料で入れる.",
+    qs: [
+      { id: "r160q1", q: "What is on sale?", c: ["Shirts", "Shoes", "Bags", "Coats"], a: 0, ev: [1], d: 200, why: "All shirts are 30 percent off とある.", x: ["", "靴とは書かれていない.", "かばんとは書かれていない.", "コートとは書かれていない."] },
+      { id: "r160q2", q: "Who gets an extra discount?", c: ["Students", "Club members", "New customers", "Store staff"], a: 1, ev: [2], d: 400, why: "Members of our Plaza Club get an extra 5 percent off とある.", x: ["学生とは書かれていない.", "", "新しい客とは書かれていない.", "店員とは書かれていない."] },
+      { id: "r160q3", q: "How can customers join the club?", c: ["On the Web site", "By phone", "At a register", "By mail"], a: 2, ev: [3], d: 500, why: "Join the club at any register とある.", x: ["Web サイトとは書かれていない.", "電話とは書かれていない.", "", "郵便とは書かれていない."] }
+    ]
+  },
+  {
+    id: "r161",
+    kind: "メール",
+    title: "From: Maria Ruiz / To: All Staff / Subject: Room Change",
+    target: 90,
+    s: [
+      "Hello everyone,",
+      "Tomorrow's meeting will be held in Room 5 instead of Room 2.",
+      "Room 2 is being cleaned.",
+      "The meeting will still start at 10:00 A.M.",
+      "Maria"
+    ],
+    ja: "皆さん,明日の会議は2号室ではなく5号室で行います.2号室は清掃中です.会議はこれまでどおり午前10時に始まります.マリア",
+    qs: [
+      { id: "r161q1", q: "What has changed?", c: ["The meeting time", "The meeting date", "The speaker", "The meeting room"], a: 3, ev: [1], d: 300, why: "in Room 5 instead of Room 2(2号室ではなく5号室で)とある.", x: ["時間は変わらない(still start at 10:00).", "日付は変わらない.", "話す人の話はない.", ""] },
+      { id: "r161q2", q: "Why can't Room 2 be used?", c: ["It is being cleaned.", "It is too small.", "It is being painted.", "It is reserved."], a: 0, ev: [2], d: 300, why: "Room 2 is being cleaned とある.", x: ["", "狭いとは書かれていない.", "塗装中とは書かれていない.", "予約済みとは書かれていない."] },
+      { id: "r161q3", q: "What time will the meeting start?", c: ["9:00 A.M.", "10:00 A.M.", "11:00 A.M.", "2:00 P.M."], a: 1, ev: [3], d: 200, why: "will still start at 10:00 A.M. とある.", x: ["午前9時ではない.", "", "午前11時ではない.", "午後2時ではない."] }
+    ]
+  },
+  {
+    id: "r162",
+    kind: "お知らせ",
+    title: "Notice to Residents — Water Service",
+    target: 80,
+    s: [
+      "The water will be turned off on Saturday from 1:00 to 4:00 P.M.",
+      "Workers will repair a pipe in the building.",
+      "Please save some water before 1:00 P.M."
+    ],
+    ja: "土曜日の午後1時から4時まで断水する.作業員が建物の配管を修理する.午後1時より前に水をためておいてください.",
+    qs: [
+      { id: "r162q1", q: "What will happen on Saturday?", c: ["The power will be turned off.", "The building will close.", "The water will be turned off.", "The elevator will stop."], a: 2, ev: [0], d: 200, why: "The water will be turned off on Saturday とある.", x: ["電気ではなく水.", "建物が閉まるとは書かれていない.", "", "エレベーターの話はない."] },
+      { id: "r162q2", q: "Why will this happen?", c: ["A window will be cleaned.", "A new floor will be added.", "The roof will be painted.", "A pipe will be repaired."], a: 3, ev: [1], d: 300, why: "Workers will repair a pipe とある.", x: ["窓の掃除ではない.", "階を増やす話はない.", "屋根の塗装ではない.", ""] },
+      { id: "r162q3", q: "What are residents asked to do?", c: ["Save some water", "Leave the building", "Call the workers", "Turn off the lights"], a: 0, ev: [2], d: 400, why: "Please save some water before 1:00 P.M. とある.", x: ["", "建物を出るようにとは書かれていない.", "作業員に電話するようにとは書かれていない.", "明かりを消すようにとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r163",
+    kind: "求人広告",
+    title: "Help Wanted — Part-Time Cashier",
+    target: 90,
+    s: [
+      "Corner Market is looking for a part-time cashier.",
+      "The job is on weekends only.",
+      "No experience is needed; we will train you.",
+      "Please apply in person at the store."
+    ],
+    ja: "コーナー・マーケットはアルバイトのレジ係を探している.仕事は週末だけ.経験は不要で,研修する.応募は店に直接来てください.",
+    qs: [
+      { id: "r163q1", q: "What job is being advertised?", c: ["Cook", "Cashier", "Driver", "Cleaner"], a: 1, ev: [0], d: 300, why: "a part-time cashier とある.", x: ["調理係ではない.", "", "運転手ではない.", "清掃員ではない."] },
+      { id: "r163q2", q: "When will the person work?", c: ["On weekdays", "At night", "On weekends", "Every day"], a: 2, ev: [1], d: 300, why: "on weekends only とある.", x: ["平日ではない.", "夜とは書かれていない.", "", "毎日ではない."] },
+      { id: "r163q3", q: "How should people apply?", c: ["By sending an e-mail", "By calling the store", "By filling out a form online", "By visiting the store"], a: 3, ev: [3], d: 500, why: "apply in person(直接来て応募する)とある.", x: ["メールとは書かれていない.", "電話とは書かれていない.", "オンラインとは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r164",
+    kind: "メニュー",
+    title: "Blue Sky Café — Lunch Menu",
+    target: 120,
+    s: [
+      "Our lunch sets are served from 11:30 A.M. to 2:00 P.M.",
+      {"t": "table", "cap": "Lunch sets", "head": ["Set", "Main dish", "Price"], "rows": [["A", "Chicken curry", "$9"], ["B", "Fish and rice", "$11"], ["C", "Vegetable pasta", "$8"]]},
+      "All sets come with a salad and a drink."
+    ],
+    ja: "ランチセットは午前11時30分から午後2時まで.[表:A チキンカレー 9ドル/B 魚とご飯 11ドル/C 野菜のパスタ 8ドル] どのセットにもサラダと飲み物が付く.",
+    qs: [
+      { id: "r164q1", q: "Which set is the cheapest?", c: ["Set C", "Set A", "Set B", "They are all the same."], a: 0, ev: [[1, 2]], d: 400, why: "表の値段は A 9ドル,B 11ドル,C 8ドルで,C がいちばん安い.", x: ["", "A は9ドルで,C より高い.", "B は11ドルでいちばん高い.", "値段は同じではない."] },
+      { id: "r164q2", q: "What comes with every set?", c: ["A dessert", "A salad and a drink", "Soup and bread", "A cup of coffee only"], a: 1, ev: [2], d: 300, why: "All sets come with a salad and a drink とある.", x: ["デザートとは書かれていない.", "", "スープとパンとは書かれていない.", "コーヒーだけではない."] },
+      { id: "r164q3", q: "What is the main dish of Set B?", c: ["Chicken curry", "Vegetable pasta", "Fish and rice", "Salad"], a: 2, ev: [[1, 1]], d: 300, why: "表の B の行は Fish and rice.", x: ["チキンカレーは A.", "野菜のパスタは C.", "", "サラダはどのセットにも付く物."] }
+    ]
+  },
+  {
+    id: "r165",
+    kind: "メール",
+    title: "From: Emma Jones / To: Paul Kim / Subject: Thank You",
+    target: 90,
+    s: [
+      "Dear Paul,",
+      "Thank you very much for the flowers.",
+      "They are beautiful, and they made me very happy.",
+      "I am feeling better now, and I will return to work on Monday.",
+      "Best wishes,",
+      "Emma"
+    ],
+    ja: "ポールさん,お花をありがとうございました.とてもきれいで,とてもうれしかったです.今は具合がよくなったので,月曜日に職場に戻ります.エマ",
+    qs: [
+      { id: "r165q1", q: "Why did Emma write the e-mail?", c: ["To invite Paul", "To ask for help", "To report a problem", "To thank Paul"], a: 3, ev: [1], d: 200, why: "Thank you very much for the flowers とある.", x: ["招待の話はない.", "助けを頼んではいない.", "問題の報告ではない.", ""] },
+      { id: "r165q2", q: "What did Paul send?", c: ["Flowers", "A book", "Some fruit", "A card"], a: 0, ev: [1], d: 200, why: "Thank you ... for the flowers とある.", x: ["", "本ではない.", "果物ではない.", "カードではない."] },
+      { id: "r165q3", q: "What is suggested about Emma?", c: ["She is moving.", "She was sick.", "She got a new job.", "She is on a trip."], a: 1, ev: [3], d: 500, why: "I am feeling better now(具合がよくなった)から,病気だったとわかる.", x: ["引っ越しの話はない.", "", "新しい仕事の話はない.", "旅行の話はない."] }
+    ]
+  },
+  {
+    id: "r166",
+    kind: "社内メモ",
+    title: "To: All Employees / From: Facilities Department / Re: Office Relocation",
+    target: 150,
+    s: [
+      "As announced last month, our office will move to the Westgate Building on March 15.",
+      "Movers will pack all furniture and equipment on March 13 and 14.",
+      "Employees are asked to pack their personal items in the boxes provided by March 12.",
+      "Each box should be labeled with your name and department.",
+      "The office will be closed on March 14, and employees should work from home that day.",
+      "Parking passes for the new building will be distributed at the front desk on March 15."
+    ],
+    ja: "先月お知らせしたとおり,事務所は3月15日にウエストゲート・ビルに移る.業者が3月13日と14日に家具と機器を梱包する.社員は3月12日までに,配られた箱に私物を詰めること.箱には名前と部署を書くこと.3月14日は事務所を閉めるので,社員はその日は在宅で働くこと.新しいビルの駐車券は3月15日に受付で配る.",
+    qs: [
+      { id: "r166q1", q: "What is the main purpose of the memo?", c: ["To announce a new parking policy", "To introduce a moving company", "To explain plans for an office move", "To ask for volunteers"], a: 2, ev: [0], d: 700, why: "事務所の移転の予定と,社員がすることを説明している.", x: ["駐車券は移転に関する一部の話.", "引っ越し業者を紹介してはいない.", "", "ボランティアは募っていない."] },
+      { id: "r166q2", q: "By when must employees pack their personal items?", c: ["March 13", "March 14", "March 15", "March 12"], a: 3, ev: [2], d: 800, why: "pack their personal items ... by March 12 とある.", x: ["13日は業者が梱包を始める日.", "14日は事務所が閉まる日.", "15日は移転の日.", ""] },
+      { id: "r166q3", q: "What will employees do on March 14?", c: ["Work from home", "Pick up parking passes", "Help the movers", "Visit the new building"], a: 0, ev: [4], d: 900, why: "employees should work from home that day とある.", x: ["", "駐車券は15日に配られる.", "業者を手伝うようにとは書かれていない.", "新しいビルを見に行く話はない."] }
+    ]
+  },
+  {
+    id: "r167",
+    kind: "メール",
+    title: "From: Accounting / To: All Staff / Subject: New Expense Report Procedure",
+    target: 160,
+    s: [
+      "Starting next month, all expense reports must be submitted through our new online system.",
+      "Paper forms will no longer be accepted.",
+      "Please attach a photo of each receipt when you submit a report.",
+      "Reports submitted by the fifth of each month will be paid on the fifteenth.",
+      "A short training session on the system will be held on Thursday at 3:00 P.M. in Room 210.",
+      "If you cannot attend, a recording will be available on the company intranet."
+    ],
+    ja: "来月から,経費の報告はすべて新しいオンラインの仕組みで出すこと.紙の用紙はもう受け付けない.報告を出すときは,領収書の写真をそれぞれ添付すること.毎月5日までに出した報告は15日に支払われる.仕組みの短い研修を木曜日の午後3時に210号室で行う.出られない人のために,社内サイトに録画を置く.",
+    qs: [
+      { id: "r167q1", q: "What will change next month?", c: ["How much employees are paid", "How expense reports are submitted", "When the office opens", "Who approves travel"], a: 1, ev: [0], d: 800, why: "経費の報告を新しいオンラインの仕組みで出すように変わる.", x: ["給与の額の話ではない.", "", "事務所の開く時間の話ではない.", "出張の承認者の話ではない."] },
+      { id: "r167q2", q: "What must employees include with a report?", c: ["A paper form", "Their manager's signature", "A photo of each receipt", "A bank statement"], a: 2, ev: [2], d: 900, why: "attach a photo of each receipt とある.", x: ["紙の用紙はもう受け付けない.", "上司の署名とは書かれていない.", "", "銀行の明細とは書かれていない."] },
+      { id: "r167q3", q: "What is suggested about employees who miss the training?", c: ["They must attend a later session.", "They cannot use the system.", "They should call the accounting department.", "They can watch a recording."], a: 3, ev: [5], d: 1000, why: "If you cannot attend, a recording will be available とある.", x: ["別の回に出るようにとは書かれていない.", "仕組みを使えないとは書かれていない.", "経理部に電話するようにとは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r168",
+    kind: "報告とグラフ",
+    title: "Customer Survey Results — Harbor View Hotel",
+    target: 180,
+    s: [
+      "Last month, 500 guests answered our survey about what we should improve.",
+      {"t": "bar", "cap": "What should we improve? (number of answers)", "items": [["Wi-Fi speed", 180], ["Breakfast menu", 120], ["Room cleaning", 90], ["Check-in time", 70], ["Parking", 40]]},
+      "Based on these results, we will upgrade our Wi-Fi system in May.",
+      "We will also add new dishes to the breakfast menu in June."
+    ],
+    ja: "先月,500人の宿泊客が,改善すべき点についての調査に答えた.[グラフ:Wi-Fi の速さ 180/朝食のメニュー 120/部屋の掃除 90/チェックインの時間 70/駐車場 40] この結果をもとに,5月に Wi-Fi を新しくする.6月には朝食のメニューに新しい料理も加える.",
+    qs: [
+      { id: "r168q1", q: "According to the chart, what did guests most want improved?", c: ["Wi-Fi speed", "Breakfast menu", "Room cleaning", "Parking"], a: 0, ev: [[1, 0]], d: 800, why: "グラフでいちばん多いのは Wi-Fi speed の180.", x: ["", "朝食のメニューは120で2番目.", "部屋の掃除は90.", "駐車場は40でいちばん少ない."] },
+      { id: "r168q2", q: "How many guests chose room cleaning?", c: ["70", "90", "120", "180"], a: 1, ev: [[1, 2]], d: 900, why: "グラフの Room cleaning は90.", x: ["70は Check-in time.", "", "120は Breakfast menu.", "180は Wi-Fi speed."] },
+      { id: "r168q3", q: "What will the hotel do in June?", c: ["Upgrade the Wi-Fi", "Build a parking lot", "Add new breakfast dishes", "Change check-in times"], a: 2, ev: [3], d: 900, why: "We will also add new dishes to the breakfast menu in June とある.", x: ["Wi-Fi は5月.", "駐車場を作る話はない.", "", "チェックインの時間を変える話はない."] }
+    ]
+  },
+  {
+    id: "r169",
+    kind: "お知らせ",
+    title: "Product Notice — Model K-200 Electric Kettle",
+    target: 160,
+    s: [
+      "Brightway Appliances has found a problem with some K-200 electric kettles sold between January and March.",
+      "In rare cases, the handle may become loose.",
+      "Customers who own one of these kettles should stop using it.",
+      "Brightway will replace the kettle free of charge.",
+      "To request a replacement, visit our Web site or call our customer service line."
+    ],
+    ja: "ブライトウェイ家電は,1月から3月に売った K-200 電気ケトルの一部に問題を見つけた.まれに取っ手がゆるむことがある.この製品を持っている客は,使うのをやめること.ケトルは無料で交換する.交換の申し込みは,Web サイトか顧客窓口の電話で.",
+    qs: [
+      { id: "r169q1", q: "What is the problem with the kettle?", c: ["It does not heat water.", "It is too heavy.", "Its cord is too short.", "The handle may become loose."], a: 3, ev: [1], d: 900, why: "the handle may become loose とある.", x: ["お湯が沸かないとは書かれていない.", "重すぎるとは書かれていない.", "コードの長さの話はない.", ""] },
+      { id: "r169q2", q: "What should customers do?", c: ["Stop using the kettle", "Return it to the store", "Repair the handle", "Wait for a letter"], a: 0, ev: [2], d: 800, why: "should stop using it とある.", x: ["", "店に返すようにとは書かれていない.", "自分で直すようにとは書かれていない.", "手紙を待つようにとは書かれていない."] },
+      { id: "r169q3", q: "What will Brightway do?", c: ["Refund half of the price", "Replace the kettle for free", "Send a repair kit", "Offer a discount on a new model"], a: 1, ev: [3], d: 900, why: "will replace the kettle free of charge とある.", x: ["半額の返金ではない.", "", "修理の道具を送る話ではない.", "新モデルの割引ではない."] }
+    ]
+  },
+  {
+    id: "r170",
+    kind: "メール",
+    title: "From: Ken Watanabe / To: Linda Hart / Subject: Paper Order",
+    target: 170,
+    s: [
+      "Dear Ms. Hart,",
+      "We would like to order 200 boxes of copy paper for our three offices.",
+      "Last year, you offered a 10 percent discount for orders of more than 100 boxes.",
+      "Could you tell me whether the same discount is still available?",
+      "We would also like the paper delivered by the end of this month, if possible.",
+      "Sincerely,",
+      "Ken Watanabe, Office Manager"
+    ],
+    ja: "ハート様,当社の3つの事務所用に,コピー用紙を200箱注文したいと思います.昨年は,100箱を超える注文で10%引きにしていただきました.同じ割引が今も使えるか教えていただけますか.できれば,今月末までに届けていただきたいです.事務所長 渡辺健",
+    qs: [
+      { id: "r170q1", q: "Why did Mr. Watanabe write the e-mail?", c: ["To complain about a late delivery", "To cancel an order", "To place an order and ask about a discount", "To ask for a job"], a: 2, ev: [1, 3], d: 900, why: "用紙を注文したいことと,割引がまだあるかを尋ねている.", x: ["遅れの苦情ではない.", "注文の取り消しではない.", "", "仕事を求めてはいない."] },
+      { id: "r170q2", q: "How many boxes does Mr. Watanabe want?", c: ["100", "300", "10", "200"], a: 3, ev: [1], d: 700, why: "200 boxes of copy paper とある.", x: ["100は割引の条件の数.", "3は事務所の数で,300ではない.", "10は割引の%.", ""] },
+      { id: "r170q3", q: "What is suggested about the order?", c: ["It may qualify for a discount.", "It was placed last year.", "It will be delivered next year.", "It is for one office only."], a: 0, ev: [2, 3], d: 1100, why: "100箱を超える注文に10%引きがあった.200箱なので,同じ割引が続いていれば当てはまる.", x: ["", "注文は今からするもの.", "今月末までの配達を望んでいる.", "3つの事務所用."] }
+    ]
+  },
+  {
+    id: "r171",
+    kind: "求人広告",
+    title: "Job Opening — Marketing Assistant",
+    target: 160,
+    s: [
+      "Lakeside Foods is looking for a full-time marketing assistant to join our team in Portland.",
+      "The successful candidate will help prepare advertisements and manage our social media accounts.",
+      "Applicants should have at least one year of marketing experience and strong writing skills.",
+      "Knowledge of Spanish is a plus but is not required.",
+      "To apply, send your résumé and a short writing sample to jobs@lakesidefoods.com by June 30."
+    ],
+    ja: "レイクサイド・フーズは,ポートランドのチームで働くフルタイムの販促アシスタントを探している.採用された人は広告づくりを手伝い,SNS のアカウントを管理する.応募者には1年以上の販促の経験と,高い文章力が求められる.スペイン語ができればなおよいが,必須ではない.応募は,履歴書と短い文章の見本を6月30日までに送ること.",
+    qs: [
+      { id: "r171q1", q: "What is one of the job duties?", c: ["Delivering food products", "Managing social media accounts", "Teaching Spanish", "Hiring new staff"], a: 1, ev: [1], d: 800, why: "manage our social media accounts とある.", x: ["食品の配達ではない.", "", "スペイン語を教える仕事ではない.", "採用の仕事ではない."] },
+      { id: "r171q2", q: "What is required for the position?", c: ["Knowledge of Spanish", "A driver's license", "Marketing experience", "A university degree"], a: 2, ev: [2, 3], d: 900, why: "at least one year of marketing experience が必要.スペイン語は必須ではない.", x: ["スペイン語は is not required.", "運転免許とは書かれていない.", "", "大学の学位とは書かれていない."] },
+      { id: "r171q3", q: "What should applicants send?", c: ["A photo and a résumé", "Two letters of reference", "A list of past advertisements", "A résumé and a writing sample"], a: 3, ev: [4], d: 900, why: "send your résumé and a short writing sample とある.", x: ["写真とは書かれていない.", "推薦状とは書かれていない.", "過去の広告の一覧とは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r172",
+    kind: "記事",
+    title: "Local Business News — Family Bakery Opens Second Store",
+    target: 170,
+    s: [
+      "Maple Street Bakery, a family business that has served the town of Clifton for 25 years, opened its second store last week.",
+      "The new store is located in the Riverside Shopping Center.",
+      "Owner Grace Park said the bakery decided to expand because many customers from the east side of town had asked for a closer location.",
+      "The new store offers the same breads and cakes as the original one, as well as a small café area.",
+      "Ms. Park plans to hire ten more employees by the end of the year."
+    ],
+    ja: "25年にわたりクリフトンの町で営業してきた家族経営のメープル通りベーカリーが,先週2号店を開いた.新しい店はリバーサイド・ショッピングセンターにある.店主のグレース・パークさんによると,町の東側の多くの客から近くに店がほしいと頼まれたので,広げることにした.新しい店は元の店と同じパンとケーキに加え,小さなカフェもある.パークさんは年末までにさらに10人を雇う予定だ.",
+    qs: [
+      { id: "r172q1", q: "What is the article mainly about?", c: ["A bakery opening a new store", "A shopping center closing", "A new café in town", "A baking contest"], a: 0, ev: [0], d: 700, why: "家族経営のベーカリーが2号店を開いた話.", x: ["", "ショッピングセンターが閉まる話ではない.", "カフェは新しい店の一部.", "コンテストの話はない."] },
+      { id: "r172q2", q: "Why did the bakery open a second store?", c: ["The first store was too small.", "Customers asked for a closer location.", "Rent was cheaper in the new area.", "The owner moved to the east side."], a: 1, ev: [2], d: 1000, why: "many customers ... had asked for a closer location とある.", x: ["最初の店が狭すぎたとは書かれていない.", "", "家賃の話はない.", "店主が引っ越した話はない."] },
+      { id: "r172q3", q: "What does the new store have that the original does not?", c: ["Different breads", "A larger kitchen", "A café area", "Longer hours"], a: 2, ev: [3], d: 1100, why: "as well as a small café area(さらに小さなカフェもある)とある.パンとケーキは同じ.", x: ["パンは元の店と同じ.", "台所の広さの話はない.", "", "営業時間の話はない."] }
+    ]
+  },
+  {
+    id: "r173",
+    kind: "お知らせ",
+    title: "Fairview Train Line — Schedule Change",
+    target: 150,
+    s: [
+      "Beginning on October 1, the Fairview Line will run on a new schedule.",
+      "Trains will leave every 10 minutes during rush hours instead of every 15 minutes.",
+      "However, the last train from Central Station will leave at 11:30 P.M., thirty minutes earlier than now.",
+      "New timetables are available at all stations and on our Web site."
+    ],
+    ja: "10月1日から,フェアビュー線は新しい時刻で走る.混雑する時間帯は,15分ごとではなく10分ごとに出る.ただし,セントラル駅の終電は今より30分早い午後11時30分になる.新しい時刻表はすべての駅と Web サイトで手に入る.",
+    qs: [
+      { id: "r173q1", q: "What will happen during rush hours?", c: ["Trains will be longer.", "Fares will rise.", "Some stations will close.", "Trains will run more often."], a: 3, ev: [1], d: 900, why: "every 10 minutes instead of every 15 minutes(15分ごとから10分ごとに)なので,本数が増える.", x: ["車両が長くなる話はない.", "運賃の話はない.", "駅が閉まる話はない.", ""] },
+      { id: "r173q2", q: "What time does the last train currently leave Central Station?", c: ["At midnight", "At 11:30 P.M.", "At 11:00 P.M.", "At 12:30 A.M."], a: 0, ev: [2], d: 1200, why: "新しい終電は午後11時30分で,今より30分早い.今の終電は午前0時.", x: ["", "11時30分は新しい終電の時刻.", "11時ではない.", "午前0時30分ではない."] },
+      { id: "r173q3", q: "Where can people get the new timetable?", c: ["Only at Central Station", "At stations and online", "By mail", "From train staff only"], a: 1, ev: [3], d: 800, why: "at all stations and on our Web site とある.", x: ["セントラル駅だけではない.", "", "郵便とは書かれていない.", "係員からだけではない."] }
+    ]
+  },
+  {
+    id: "r174",
+    kind: "旅程表とメール",
+    title: "Business Trip Itinerary — Mr. Hiro Tanaka",
+    target: 180,
+    s: [
+      "Please see your travel schedule below.",
+      {"t": "table", "cap": "Itinerary", "head": ["Date", "Plan", "Time"], "rows": [["May 8", "Flight to Seattle", "9:40 A.M."], ["May 9", "Meeting with Norton Inc.", "10:00 A.M."], ["May 10", "Factory tour", "1:00 P.M."], ["May 11", "Flight home", "4:15 P.M."]]},
+      "A car will pick you up at the airport on May 8.",
+      "Your hotel is within walking distance of Norton's office."
+    ],
+    ja: "旅行の予定は下のとおり.[表:5月8日 シアトルへの便 午前9時40分/9日 ノートン社との会議 午前10時/10日 工場見学 午後1時/11日 帰りの便 午後4時15分] 5月8日は空港に車が迎えに行く.ホテルはノートン社の事務所まで歩いて行ける.",
+    qs: [
+      { id: "r174q1", q: "When will Mr. Tanaka visit the factory?", c: ["On May 8", "On May 9", "On May 10", "On May 11"], a: 2, ev: [[1, 2]], d: 900, why: "表の Factory tour は May 10.", x: ["8日はシアトルへの移動.", "9日はノートン社との会議.", "", "11日は帰りの便."] },
+      { id: "r174q2", q: "What will happen on May 8?", c: ["Mr. Tanaka will tour a factory.", "Mr. Tanaka will fly home.", "Mr. Tanaka will meet Norton's staff.", "A car will meet Mr. Tanaka at the airport."], a: 3, ev: [[1, 0], 2], d: 900, why: "A car will pick you up at the airport on May 8 とある.", x: ["工場見学は10日.", "帰りの便は11日.", "会議は9日.", ""] },
+      { id: "r174q3", q: "What is suggested about the hotel?", c: ["It is close to Norton's office.", "It is next to the airport.", "It includes free meals.", "It was booked by Mr. Tanaka."], a: 0, ev: [3], d: 1000, why: "within walking distance of Norton's office(歩いて行ける距離)とある.", x: ["", "空港の隣とは書かれていない.", "食事の話はない.", "誰が予約したかは書かれていない."] }
+    ]
+  },
+  {
+    id: "r175",
+    kind: "メール",
+    title: "From: Rita Olsen / To: Greenway Supplies / Subject: Invoice No. 4471",
+    target: 170,
+    s: [
+      "Dear Greenway Supplies,",
+      "I am writing about invoice No. 4471, which we received yesterday.",
+      "The invoice charges us for 50 chairs, but we ordered and received only 40.",
+      "Could you please send us a corrected invoice?",
+      "We will pay the full amount as soon as we receive it.",
+      "Thank you,",
+      "Rita Olsen, Purchasing Department"
+    ],
+    ja: "グリーンウェイ・サプライ御中,昨日受け取った請求書4471号の件で連絡します.請求書ではいす50脚分を請求されていますが,注文して受け取ったのは40脚だけです.正しい請求書を送っていただけますか.届きしだい全額をお支払いします.購買部 リタ・オルセン",
+    qs: [
+      { id: "r175q1", q: "What is the problem with the invoice?", c: ["It was sent to the wrong address.", "It lists too many chairs.", "It has the wrong date.", "It was received late."], a: 1, ev: [2], d: 900, why: "50脚分を請求しているが,注文・受け取りは40脚.", x: ["宛先の誤りではない.", "", "日付の誤りではない.", "遅れて届いたのではない."] },
+      { id: "r175q2", q: "How many chairs did Ms. Olsen's company receive?", c: ["50", "10", "40", "4471"], a: 2, ev: [2], d: 800, why: "we ordered and received only 40 とある.", x: ["50は請求書の数.", "10は差.", "", "4471は請求書の番号."] },
+      { id: "r175q3", q: "What will Ms. Olsen's company do after getting a corrected invoice?", c: ["Return the chairs", "Order more chairs", "Cancel the order", "Pay the full amount"], a: 3, ev: [4], d: 900, why: "We will pay the full amount as soon as we receive it とある.", x: ["いすを返すとは書かれていない.", "追加の注文とは書かれていない.", "注文の取り消しではない.", ""] }
+    ]
+  },
+  {
+    id: "r176",
+    kind: "お知らせ",
+    title: "Westfield Fitness Club — Membership Renewal",
+    target: 150,
+    s: [
+      "Your annual membership will end on August 31.",
+      "If you renew before August 15, you will receive one month free.",
+      "You can renew online, by phone, or at the front desk.",
+      "Members who renew will also be able to join our new yoga classes, which start in September."
+    ],
+    ja: "年会員の期間は8月31日で終わる.8月15日より前に更新すると,1か月分が無料になる.更新はオンライン,電話,受付でできる.更新した会員は,9月に始まる新しいヨガのクラスにも参加できる.",
+    qs: [
+      { id: "r176q1", q: "What is the purpose of the notice?", c: ["To remind members to renew", "To announce a price increase", "To advertise a new gym", "To report a schedule change"], a: 0, ev: [0, 1], d: 800, why: "会員期間が終わるので,更新を勧めている.", x: ["", "値上げの話はない.", "新しいジムの宣伝ではない.", "予定の変更の話ではない."] },
+      { id: "r176q2", q: "What will members get if they renew early?", c: ["A free yoga mat", "One free month", "A discount on classes", "A gift card"], a: 1, ev: [1], d: 900, why: "renew before August 15, you will receive one month free とある.", x: ["ヨガマットとは書かれていない.", "", "クラスの割引とは書かれていない.", "ギフトカードとは書かれていない."] },
+      { id: "r176q3", q: "What will start in September?", c: ["A swimming course", "A new membership plan", "Yoga classes", "Online payments"], a: 2, ev: [3], d: 800, why: "new yoga classes, which start in September とある.", x: ["水泳の講座とは書かれていない.", "新しい会員の種類とは書かれていない.", "", "オンライン支払いはすでにできる."] }
+    ]
+  },
+  {
+    id: "r177", part6: true,
+    kind: "Part 6 お知らせ",
+    title: "Notice — Riverside Community Center",
+    target: 150,
+    s: [
+      "The Riverside Community Center will hold a free computer class for seniors every Tuesday in April.",
+      "The class is designed for people who have [1] used a computer before.",
+      "[2]",
+      "Each class lasts one hour and is [3] by a volunteer from Riverside College.",
+      "Space is limited, so please [4] at the front desk by March 25."
+    ],
+    ja: "リバーサイド市民センターは,4月の毎週火曜日に,高齢者向けの無料のパソコン教室を開く.この教室は,パソコンをほとんど使ったことのない人のためのものだ.[参加者はメールの送り方とインターネットの使い方を習う.] 授業は1回1時間で,リバーサイド大学のボランティアが教える.定員があるので,3月25日までに受付で申し込んでください.",
+    qs: [
+      { id: "r177q1", q: "(1)", c: ["often", "already", "usually", "rarely"], a: 3, ev: [1], d: 800, why: "「ほとんど使ったことのない人向け」なので rarely(めったに〜ない).", x: ["often では初心者向けの意味にならない.", "already は否定や経験の文でこの位置に合わない.", "usually では意味が通らない.", ""] },
+      { id: "r177q2", q: "(2)", c: ["Participants will learn how to send e-mails and use the Internet.", "The center will be closed for repairs in April.", "Volunteers are paid for their time.", "Seniors receive a discount at the café."], a: 0, ev: [1, 3], d: 1100, why: "教室の説明の流れで,何を習うかを足している.", x: ["", "4月に閉まると,教室が開けない.", "ボランティアの報酬の話は前後とつながらない.", "カフェの割引は前後とつながらない."] },
+      { id: "r177q3", q: "(3)", c: ["teaching", "taught", "teach", "teacher"], a: 1, ev: [3], d: 700, why: "授業は「教えられる」側.is + 過去分詞 taught.", x: ["-ing だと授業が教えることになる.", "", "is の後ろに原形は置けない.", "名詞では文が成り立たない."] },
+      { id: "r177q4", q: "(4)", c: ["registration", "registered", "register", "registering"], a: 2, ev: [4], d: 700, why: "please の後ろは動詞の原形.register(申し込む).", x: ["名詞は please の後ろに置けない.", "過去分詞は please の後ろに置けない.", "", "-ing は please の後ろに置けない."] }
+    ]
+  },
+  {
+    id: "r178", part6: true,
+    kind: "Part 6 メール",
+    title: "To: All Employees / Subject: Holiday Party",
+    target: 150,
+    s: [
+      "We are happy to announce that this year's holiday party [1] on Friday, December 18, at the Grand Hotel.",
+      "The party will begin at 6:00 P.M. with dinner, [2] by music and games.",
+      "Employees may bring one guest.",
+      "[3]",
+      "Please let Ms. Rivera know whether you will attend by December 4 so that we can [4] the final number of guests to the hotel."
+    ],
+    ja: "今年の年末パーティーは,12月18日(金)にグランドホテルで開かれることになりました.パーティーは午後6時に夕食で始まり,そのあと音楽とゲームがあります.社員は1人同伴できます.[同伴者がいる場合は,申し込みのときにその人の名前を書いてください.] ホテルに最終的な人数を伝えられるよう,12月4日までに出欠をリベラさんに知らせてください.",
+    qs: [
+      { id: "r178q1", q: "(1)", c: ["held", "is holding", "has held", "will be held"], a: 3, ev: [0], d: 800, why: "パーティーは「開かれる」側で,これからのこと.will be held.", x: ["過去形では未来の予定を表せない.", "能動の進行形で,パーティーが何かを開くことになる.", "能動の現在完了で,意味が合わない.", ""] },
+      { id: "r178q2", q: "(2)", c: ["followed", "following", "follows", "to follow"], a: 0, ev: [1], d: 1200, why: "「夕食のあとに音楽とゲームが続く」.〜, followed by …(そのあとに…が続く)の決まった形.", x: ["", "following by とは言わない.", "follows では文がつながらない.", "to follow では意味が通らない."] },
+      { id: "r178q3", q: "(3)", c: ["The hotel has a large parking lot.", "If you bring a guest, please include his or her name when you reply.", "Last year's party was held in a different city.", "Dinner will be served at 8:00 P.M."], a: 1, ev: [2, 4], d: 1300, why: "前の文(1人同伴できる)を受けて,同伴者の名前を知らせるよう頼んでいる.", x: ["駐車場の話は前後とつながらない.", "", "昨年の話は前後とつながらない.", "夕食は午後6時に始まるとあり,合わない."] },
+      { id: "r178q4", q: "(4)", c: ["attend", "arrive", "confirm", "reply"], a: 2, ev: [4], d: 1000, why: "ホテルに最終的な人数を「確定して伝える」.confirm A to B.", x: ["attend は「出席する」で,the number を目的語にとれない.", "arrive は自動詞で,目的語をとれない.", "", "reply は自動詞で,目的語をとれない."] }
+    ]
+  },
+  {
+    id: "r179",
+    kind: "複数の文書",
+    title: "Hillside Art Fair",
+    target: 320,
+    s: [
+      "Hillside Art Fair — Saturday, September 12, 10:00 A.M. to 5:00 P.M., Central Park",
+      "More than 60 local artists will sell paintings, pottery, and jewelry.",
+      "Artists who wish to have a booth must apply by August 20. Booth fee: $40.",
+      {"t": "doc", "title": "E-mail — From: Nora Price / To: Hillside Art Fair / Date: August 18"},
+      "I am a potter, and I would like to have a booth at this year's fair.",
+      "I have attached photos of my work and the application form.",
+      "Could I have a booth near the entrance? My pieces are heavy, and it would be easier to unload them there.",
+      {"t": "doc", "title": "E-mail — From: Hillside Art Fair / To: Nora Price / Date: August 21"},
+      "Thank you for your application. We are pleased to offer you a booth.",
+      "Unfortunately, the booths near the entrance are already taken, but we have given you Booth 14, which is next to the parking area.",
+      "Please pay the booth fee by September 1."
+    ],
+    ja: "[お知らせ] ヒルサイド・アートフェア 9月12日(土)午前10時〜午後5時 セントラル公園.60人を超える地元の作家が,絵・陶器・宝飾品を売る.出店したい作家は8月20日までに申し込むこと.出店料40ドル.[メール 8月18日 ノラ・プライスから] 陶芸家で,今年のフェアに出店したい.作品の写真と申込書を添付した.入口の近くの場所にしてもらえないか.作品が重いので,そこなら下ろしやすい.[返信 8月21日] お申し込みありがとう.出店していただけます.あいにく入口の近くはもう埋まっているが,駐車場の隣の14番の場所にした.9月1日までに出店料を払ってください.",
+    qs: [
+      { id: "r179q1", q: "What kind of art does Ms. Price make?", c: ["Paintings", "Jewelry", "Photographs", "Pottery"], a: 3, ev: [4], d: 800, why: "I am a potter(陶芸家)とある.", x: ["絵はほかの作家が売る物.", "宝飾品はほかの作家が売る物.", "写真は作品を見せるために添付した物.", ""] },
+      { id: "r179q2", q: "What is true about Ms. Price's application?", c: ["It was sent before the deadline.", "It was sent after the deadline.", "It did not include photos.", "It was rejected."], a: 0, ev: [2, 3], d: 1300, why: "締め切りは8月20日で,メールは8月18日.締め切り前に送っている.", x: ["", "8月18日は締め切り(20日)の前.", "写真は添付している.", "出店が認められている."] },
+      { id: "r179q3", q: "Why did Ms. Price ask for a booth near the entrance?", c: ["She wants more customers.", "Her work is heavy.", "She has a large booth.", "She will arrive late."], a: 1, ev: [6], d: 900, why: "My pieces are heavy, and it would be easier to unload them there とある.", x: ["客を増やしたいとは書かれていない.", "", "広い場所の話はない.", "遅れて来るとは書かれていない."] },
+      { id: "r179q4", q: "Why is Booth 14 probably convenient for Ms. Price?", c: ["It is near the entrance.", "It is the largest booth.", "It is close to where she can park.", "It has no fee."], a: 2, ev: [6, 9], d: 1600, why: "重い作品を下ろしたいという希望(1通目)と,14番は駐車場の隣(2通目)を合わせると,車から運びやすい.", x: ["入口の近くはもう埋まっている.", "広さの話はない.", "", "出店料は払う必要がある."] },
+      { id: "r179q5", q: "By what date must Ms. Price pay the fee?", c: ["August 20", "August 21", "September 12", "September 1"], a: 3, ev: [10], d: 900, why: "Please pay the booth fee by September 1 とある.", x: ["8月20日は申し込みの締め切り.", "8月21日は返信の日.", "9月12日はフェアの日.", ""] }
+    ]
+  },
+  {
+    id: "r180",
+    kind: "社内のお知らせ",
+    title: "Notice — Annual Health Checks",
+    target: 150,
+    s: [
+      "Annual health checks for all employees will take place on June 6 and 7 in the second-floor meeting rooms.",
+      "Each check takes about 30 minutes.",
+      "Please sign up for a time on the sheet outside the Human Resources office by May 30.",
+      "Employees should not eat anything for three hours before their check."
+    ],
+    ja: "社員全員の年1回の健康診断を,6月6日と7日に2階の会議室で行う.1人30分ほどかかる.5月30日までに,人事部の外にある表に時間を書いて申し込むこと.健診の前3時間は何も食べないこと.",
+    qs: [
+      { id: "r180q1", q: "Where will the health checks take place?", c: ["In meeting rooms", "At a hospital", "In the cafeteria", "At the Human Resources office"], a: 0, ev: [0], d: 800, why: "in the second-floor meeting rooms とある.", x: ["", "病院とは書かれていない.", "食堂とは書かれていない.", "人事部の外は申し込みの表がある場所."] },
+      { id: "r180q2", q: "How should employees choose a time?", c: ["By sending an e-mail", "By writing on a sign-up sheet", "By calling a doctor", "By asking their manager"], a: 1, ev: [2], d: 900, why: "sign up for a time on the sheet とある.", x: ["メールとは書かれていない.", "", "医師に電話するとは書かれていない.", "上司に頼むとは書かれていない."] },
+      { id: "r180q3", q: "What are employees told not to do?", c: ["Arrive early", "Leave the building", "Eat before their check", "Bring a friend"], a: 2, ev: [3], d: 800, why: "should not eat anything for three hours before their check とある.", x: ["早く来るなとは書かれていない.", "建物を出るなとは書かれていない.", "", "友人の話はない."] }
+    ]
   }
 ];
