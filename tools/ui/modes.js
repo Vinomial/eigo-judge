@@ -182,4 +182,39 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)));
     await p.done();
   });
+
+  T.test("語法の問題:to do と -ing・前置詞の組み合わせ.前置詞は答えを含む4つの前置詞から選び,解説に「見出し + 前置詞」", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => go("modes"));
+    assert.ok(await p.$('[data-usage="f"]') && await p.$('[data-usage="p"]'), "to do と -ing・前置詞のボタンがない");
+    await p.click('[data-usage="p"]');
+    const r = await p.evaluate(() => {
+      // 正しい英文を選ぶ形(2択)のときは,前置詞を選ぶ形に出し直す
+      while (pState.st.form !== "kind") pState.st = usageSt(pState.item.q);
+      renderSolve();
+      const it = pState.item, st = pState.st, q = it.q;
+      const out = { allP: pState.queue.every(x => USAGE_BY.get(x.id).k === "p"), choices: st.choices.slice(), a: q.a, head: document.querySelector("#qcard .word").textContent };
+      [...document.querySelectorAll("#qcard .choice")].find(b => +b.dataset.i >= 0 && usageRight(it, st, +b.dataset.i)).click();
+      out.status = statusOf(q.id); out.ed = document.querySelector(".editorial").textContent; out.w = q.w;
+      return out;
+    });
+    assert.ok(r.allP, "前置詞以外の問題が混じった");
+    assert.strictEqual(r.choices.length, 4);
+    assert.strictEqual(new Set(r.choices).size, 4, "選択肢が重なった");
+    assert.ok(r.choices.includes(r.a), "答えの前置詞が選択肢にない");
+    assert.match(r.head, /＿＿/);
+    assert.strictEqual(r.status, "AC");
+    assert.ok(r.ed.includes(`${r.w} ${r.a}`), "解説に「見出し + 前置詞」がない");
+    // to do と -ing:enjoy は -ing
+    const f = await p.evaluate(() => {
+      startQueue([{ dom: "usage", id: "us_f_enjoy" }], "usage", "us_f_enjoy", "test", "modes");
+      pState.st = { sel: null, form: "kind", choices: Object.values(USAGE_KIND.f.labels), ans: 1 }; renderSolve();
+      [...document.querySelectorAll("#qcard .choice")].find(b => b.dataset.i === "0").click();
+      return { status: statusOf("us_f_enjoy"), ed: document.querySelector(".editorial").textContent };
+    });
+    assert.strictEqual(f.status, "WA", "to do を選んだのに AC になった");
+    assert.match(f.ed, /-ing をとる/);
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };

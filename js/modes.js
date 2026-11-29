@@ -223,18 +223,30 @@ function spellItemHTML(item, st) {
 const spellRight = (item, st) => !st.idk && normSpell(st.ans) === normSpell(item.q.w);
 
 /* ---------------- 語法(自動詞と他動詞・数えられる名詞と数えられない名詞) ----------------
- * data/usage.js の USAGE.2つの出し方:種類を答える(他動詞か自動詞か,数えられるか)/ 正しい英文を選ぶ(ok と ng).
+ * data/usage.js の USAGE.2つの出し方:種類を答える(他動詞か自動詞か,数えられるか,to do か -ing か,どの前置詞か)/ 正しい英文を選ぶ(ok と ng).
+ * 前置詞(k = "p")は答え a が前置詞そのもので,選択肢は a と,alt(なければ USAGE_PREPS)から選んだ3つ.
  * id は us_v_discuss のように種類とつづり.練習モードの dom "usage".記録・間隔反復は語根の問題と同じ. */
 const USAGE_Q = (window.USAGE || []).map(x => Object.assign({ id: `us_${x.k}_${x.w.toLowerCase().replace(/[^a-z]+/g, "_")}` }, x));
 const USAGE_BY = new Map(USAGE_Q.map(x => [x.id, x]));
 const USAGE_KIND = {
   v: { name: "動詞", labels: { t: "他動詞(目的語を直接とる)", i: "自動詞(前置詞が要る)", b: "両方で使う" } },
-  n: { name: "名詞", labels: { c: "数えられる(a / -s を付ける)", u: "数えられない(a / -s を付けない)", b: "両方(意味で変わる)" } }
+  n: { name: "名詞", labels: { c: "数えられる(a / -s を付ける)", u: "数えられない(a / -s を付けない)", b: "両方(意味で変わる)" } },
+  f: { name: "動詞の後ろの形", labels: { to: "to do をとる", ing: "-ing をとる", b: "両方とる" } },
+  p: { name: "前置詞", labels: null }
 };
+const USAGE_PREPS = ["on", "in", "at", "for", "of", "to", "with", "about", "from", "by"];
+const USAGE_ASK = { v: "この動詞は,目的語を直接とる(他動詞)? 前置詞が要る(自動詞)?", n: "この名詞は数えられる?", f: "この動詞の後ろに動詞を続けるときの形は?", p: "＿＿ に入る前置詞は?" };
+const USAGE_TITLE = { v: "自動詞と他動詞", n: "数えられる名詞・数えられない名詞", f: "to do と -ing", p: "前置詞の組み合わせ", all: "混ぜる" };
+const usageHead = q => (q.k === "p" ? `${q.w} ＿＿` : q.w);
+const usageAns = q => (q.k === "p" ? q.a : USAGE_KIND[q.k].labels[q.a]);
 function usageSt(q) {
   // 正しい文を選ぶ問題は,誤りの文(ng)があるものだけ.一度解いたものは半分ほどこちらで出す
   const sent = q.ng && (S.srs[q.id] ? Math.random() < 0.5 : Math.random() < 0.3);
   if (sent) { const order = shuffle([0, 1]); return { sel: null, form: "sent", choices: order.map(i => (i ? q.ng : q.ok)), ans: order.indexOf(0) }; }
+  if (q.k === "p") {
+    const pool = shuffle((q.alt || USAGE_PREPS).filter(x => x !== q.a)).slice(0, 3), choices = shuffle([q.a, ...pool]);
+    return { sel: null, form: "kind", choices, ans: choices.indexOf(q.a) };
+  }
   const keys = Object.keys(USAGE_KIND[q.k].labels);
   return { sel: null, form: "kind", choices: keys.map(k => USAGE_KIND[q.k].labels[k]), ans: keys.indexOf(q.a) };
 }
@@ -247,17 +259,17 @@ function usageQueue(kind) {
 }
 function startUsage(kind = "all", from = "modes") {
   const q = usageQueue(kind);
-  startQueue(q, "usage", q[0].id, `語法の問題(${kind === "v" ? "自動詞と他動詞" : kind === "n" ? "数えられる名詞・数えられない名詞" : "動詞と名詞"})`, from);
+  startQueue(q, "usage", q[0].id, `語法の問題(${USAGE_TITLE[kind] || USAGE_TITLE.all})`, from);
 }
 function usageItemHTML(item, st) {
   const q = item.q, K = USAGE_KIND[q.k];
-  if (st.form === "sent") return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(q.w)}</p><p class="small muted">${esc(q.m)}.正しい英文はどれ?</p>` + choicesHTML(st.choices, st, true);
-  return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(q.w)}</p><p class="small muted">${esc(q.m)}</p>
-    <p class="small muted">${q.k === "v" ? "この動詞は,目的語を直接とる(他動詞)? 前置詞が要る(自動詞)?" : "この名詞は数えられる?"}</p>` + choicesHTML(st.choices, st, false);
+  if (st.form === "sent") return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}.正しい英文はどれ?</p>` + choicesHTML(st.choices, st, true);
+  return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}</p>
+    <p class="small muted">${USAGE_ASK[q.k]}</p>` + choicesHTML(st.choices, st, q.k === "p");
 }
 function usageEditorialHTML(item) {
-  const q = item.q, K = USAGE_KIND[q.k];
-  return `<div class="editorial"><h3>答え</h3><p class="derive"><b class="en">${esc(q.w)}</b>(${esc(q.m)})は <b>${K.labels[q.a]}</b></p>
+  const q = item.q;
+  return `<div class="editorial"><h3>答え</h3><p class="derive">${q.k === "p" ? `<b class="en">${esc(q.w)} ${esc(q.a)}</b>(${esc(q.m)})` : `<b class="en">${esc(q.w)}</b>(${esc(q.m)})は <b>${usageAns(q)}</b>`}</p>
     <h3>例文</h3><p class="en">○ ${esc(q.ok)}</p>${q.ng ? `<p class="en muted">× <s>${esc(q.ng)}</s></p>` : ""}
     <h3>覚え方</h3><p>${esc(q.n)}</p></div>`;
 }
@@ -278,8 +290,8 @@ function modesHTML() {
       <div class="dgrid">${Object.entries(SPEED).map(([d, x]) => `<button class="dbtn" data-speed="${d}"><b>${x.name}(${fmtSec(x.sec)})</b><span>${best(d)}</span></button>`).join("")}</div></section>
     <section class="rsec drill"><h2>語根の問題</h2><p class="small muted rnote">語根・接辞そのものの意味を答えます.単語を「導出」するための定義の確認です(1回 ${MODE_N} 問).</p>
       <div class="dgrid"><button class="dbtn" data-roots="r"><b>語根</b><span>AC ${rootAC("r")} / ${rootN("r")}</span></button><button class="dbtn" data-roots="a"><b>接辞</b><span>AC ${rootAC("a")} / ${rootN("a")}</span></button><button class="dbtn" data-roots="all"><b>混ぜる</b><span>語根と接辞</span></button></div></section>
-    <section class="rsec drill"><h2>語法(自動詞と他動詞・数えられない名詞)</h2><p class="small muted rnote">覚えにくい「前置詞が要るか」「a や -s を付けるか」を練習します.種類を答える問題と,正しい英文を選ぶ問題が出ます(1回 ${MODE_N} 問).</p>
-      <div class="dgrid"><button class="dbtn" data-usage="v"><b>自動詞と他動詞</b><span>AC ${usageAC("v")} / ${usageN("v")}</span></button><button class="dbtn" data-usage="n"><b>数えられる名詞・数えられない名詞</b><span>AC ${usageAC("n")} / ${usageN("n")}</span></button><button class="dbtn" data-usage="all"><b>混ぜる</b><span>動詞と名詞</span></button></div></section>
+    <section class="rsec drill"><h2>語法(自動詞と他動詞・数えられない名詞・to do と -ing・前置詞)</h2><p class="small muted rnote">覚えにくい「前置詞が要るか」「a や -s を付けるか」「to do か -ing か」「どの前置詞と組むか」を練習します.種類を答える問題と,正しい英文を選ぶ問題が出ます(1回 ${MODE_N} 問).</p>
+      <div class="dgrid">${["v", "n", "f", "p"].map(k => `<button class="dbtn" data-usage="${k}"><b>${USAGE_TITLE[k]}</b><span>AC ${usageAC(k)} / ${usageN(k)}</span></button>`).join("")}<button class="dbtn" data-usage="all"><b>混ぜる</b><span>全部の種類</span></button></div></section>
     <section class="rsec drill"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).</p>
       <div class="dgrid"><button class="dbtn" data-spell="1"><b>おまかせ</b><span>${due ? `復習 ${due} 語 · ` : ""}AC ${spAC} 語</span></button></div></section>`;
 }

@@ -17,11 +17,17 @@ const errors = [];
 const err = (id, msg) => errors.push(`${id}: ${msg}`);
 // 語法の問題(data/usage.js):種類と答え,正しい文に見出しの語が入っているか,誤りの文があるか,id が重ならないか
 {
-  const ids = new Set(), ANS = { v: ["t", "i", "b"], n: ["c", "u", "b"] };
+  const ids = new Set(), ANS = { v: ["t", "i", "b"], n: ["c", "u", "b"], f: ["to", "ing", "b"] };
+  const PREPS = ["on", "in", "at", "for", "of", "to", "with", "about", "from", "by", "into", "over", "under", "against", "between", "among", "through", "toward", "behind", "beyond", "during", "within", "without", "across", "after", "before"];
   for (const x of USAGE || []) {
     const id = `us_${x.k}_${String(x.w).toLowerCase().replace(/[^a-z]+/g, "_")}`;
     if (ids.has(id)) err(id, "語法の問題が重なっている"); ids.add(id);
-    if (!ANS[x.k] || !ANS[x.k].includes(x.a)) err(id, "種類 k か答え a が正しくない");
+    if (x.k === "p") {
+      // 前置詞:答えは前置詞.誤答の候補(alt か既定の一覧)に答えを除いて3つ以上ある.正しい文に「見出し + 前置詞」が入っている
+      if (!PREPS.includes(x.a)) err(id, "前置詞の答え a が前置詞の一覧にない");
+      if (x.alt && (x.alt.length < 3 || x.alt.includes(x.a) || x.alt.some(y => !PREPS.includes(y)))) err(id, "alt は答えを含まない前置詞3つ以上");
+      if (x.ok && !new RegExp("\\b" + x.a + "\\b", "i").test(x.ok)) err(id, "正しい文に答えの前置詞が入っていない");
+    } else if (!ANS[x.k] || !ANS[x.k].includes(x.a)) err(id, "種類 k か答え a が正しくない");
     if (!x.m || !x.ok || !x.n) err(id, "意味 m・正しい文 ok・覚え方 n のどれかがない");
     if (x.a !== "b" && !x.ng) err(id, "誤りの文 ng がない(両方で使う語以外は必要)");
     if (x.ok && !new RegExp("\\b" + x.w.split(" ").pop().slice(0, -1), "i").test(x.ok)) err(id, "正しい文に見出しの語が入っていない");
