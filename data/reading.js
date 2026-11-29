@@ -3997,5 +3997,222 @@ window.READING = [
       { id: "r180q2", q: "How should employees choose a time?", c: ["By sending an e-mail", "By writing on a sign-up sheet", "By calling a doctor", "By asking their manager"], a: 1, ev: [2], d: 900, why: "sign up for a time on the sheet とある.", x: ["メールとは書かれていない.", "", "医師に電話するとは書かれていない.", "上司に頼むとは書かれていない."] },
       { id: "r180q3", q: "What are employees told not to do?", c: ["Arrive early", "Leave the building", "Eat before their check", "Bring a friend"], a: 2, ev: [3], d: 800, why: "should not eat anything for three hours before their check とある.", x: ["早く来るなとは書かれていない.", "建物を出るなとは書かれていない.", "", "友人の話はない."] }
     ]
+  },
+  {
+    id: "r181",
+    kind: "記事",
+    title: "Logistics Firm Bets on Regional Hubs",
+    target: 260,
+    s: [
+      "Corvane Logistics announced on Tuesday that it would close two of its largest distribution centers and replace them with a network of eight smaller regional hubs.",
+      "The company argues that the change will shorten delivery times, since most parcels will no longer have to travel hundreds of kilometers before reaching a local van.",
+      "Analysts, however, are divided.",
+      "Some point out that operating eight facilities instead of two will substantially raise rent and staffing costs, at least in the short term.",
+      "Others note that rivals adopting a similar model have seen customer complaints fall by nearly a third.",
+      "Corvane's chief executive, Marta Lindqvist, acknowledged that the transition would be costly but insisted that the investment would pay for itself within four years.",
+      "The first three hubs are scheduled to open next spring; the remaining five will follow only if early results meet the company's targets."
+    ],
+    ja: "コーヴェイン物流は火曜日,最大級の配送センター2か所を閉め,小さな地域拠点8か所の網に置き換えると発表した.荷物の大半が地元の配送車に届くまでに何百キロも運ばれずに済むので,配達が早くなると同社は主張する.しかし分析家の意見は分かれる.2か所でなく8か所を運営すれば,少なくとも短期的には賃料と人件費がかなり上がると指摘する人もいる.似た方式を取り入れた競合では顧客の苦情が3分の1近く減ったと述べる人もいる.最高経営責任者のマルタ・リンドクヴィストは,移行に費用がかかることを認めたが,投資は4年以内に回収できると強調した.最初の3拠点は来春開く予定で,残りの5つは初期の結果が会社の目標を満たした場合にのみ続く.",
+    qs: [
+      { id: "r181q1", q: "Why does Corvane believe the change will benefit customers?", c: ["Delivery fees will be reduced.", "More drivers will be hired.", "Customers can pick up parcels at hubs.", "Packages will travel shorter distances."], a: 3, ev: [1], d: 1500, why: "most parcels will no longer have to travel hundreds of kilometers とあり,運ぶ距離が短くなるから早くなるという理屈.", x: ["配送料を下げるとは書かれていない.", "運転手を増やすとは書かれていない.", "拠点で受け取れるとは書かれていない.", ""] },
+      { id: "r181q2", q: "What concern do some analysts raise?", c: ["Running more sites will increase expenses.", "Smaller hubs cannot handle large parcels.", "Customers dislike regional services.", "The hubs will take a decade to build."], a: 0, ev: [3], d: 1600, why: "operating eight facilities ... will substantially raise rent and staffing costs とある.", x: ["", "大きな荷物を扱えないとは書かれていない.", "客が地域の拠点を嫌うとは書かれていない.", "建設に10年かかるとは書かれていない."] },
+      { id: "r181q3", q: "What is implied about the last five hubs?", c: ["They will open before the first three.", "Their opening depends on the performance of the first three.", "They have already been built.", "They will be operated by a rival company."], a: 1, ev: [6], d: 1900, why: "the remaining five will follow only if early results meet the company's targets とあり,最初の拠点の結果しだいで開くかが決まる.", x: ["最初の3つより先に開くのではない.", "", "すでに建ったとは書かれていない.", "競合が運営するとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r182",
+    kind: "教養の記事",
+    title: "Why Bananas Are All Alike",
+    target: 270,
+    s: [
+      "Nearly every banana sold in supermarkets around the world belongs to a single variety, the Cavendish.",
+      "Because commercial bananas are seedless, new plants are grown from cuttings rather than seeds, which means that each plant is essentially a genetic copy of its parent.",
+      "This uniformity is convenient for growers and shippers, since every bunch ripens at a predictable rate.",
+      "It also makes the crop extremely vulnerable: a disease that can infect one plant can infect them all.",
+      "This is not a hypothetical risk.",
+      "In the 1950s, a fungus nearly wiped out the Gros Michel, the variety that dominated the market before the Cavendish.",
+      "A new strain of the same fungus has been spreading through Cavendish farms since the 1990s, prompting scientists to search for resistant varieties."
+    ],
+    ja: "世界中のスーパーで売られるバナナのほぼすべてが,キャベンディッシュという1つの品種に属する.売り物のバナナには種がないので,新しい株は種ではなく挿し木で育てる.つまり,どの株も実質的に親の遺伝的な写しである.この均一さは,どの房も予測できる速さで熟すので,生産者と輸送業者には都合がよい.だが,作物を極めて弱くもする.1つの株にうつる病気は,すべてにうつりうる.これは仮の話ではない.1950年代,キャベンディッシュ以前に市場を占めていたグロス・ミシェルは,ある菌でほぼ全滅した.同じ菌の新しい型が1990年代からキャベンディッシュの農園に広がっており,科学者は耐性のある品種を探している.",
+    qs: [
+      { id: "r182q1", q: "Why are Cavendish bananas genetically similar?", c: ["They are grown in the same country.", "They are picked at the same time.", "They are grown from cuttings of other plants.", "They are treated with the same chemicals."], a: 2, ev: [1], d: 1600, why: "new plants are grown from cuttings ... each plant is essentially a genetic copy とある.", x: ["同じ国で育てるとは書かれていない.", "収穫の時期は遺伝とは関係ない.", "", "薬品の話はない."] },
+      { id: "r182q2", q: "What advantage of uniformity is mentioned?", c: ["The plants need less water.", "The fruit tastes sweeter.", "The plants grow faster.", "The fruit ripens in a predictable way."], a: 3, ev: [2], d: 1500, why: "every bunch ripens at a predictable rate とある.", x: ["水の量の話はない.", "甘さの話はない.", "育つ速さの話はない.", ""] },
+      { id: "r182q3", q: "What is indicated about the Gros Michel?", c: ["It was once the most common banana variety.", "It is resistant to the fungus.", "It replaced the Cavendish in the 1990s.", "It is grown from seeds."], a: 0, ev: [5], d: 1800, why: "the variety that dominated the market before the Cavendish とあり,かつて主流だった.", x: ["", "菌でほぼ全滅したので耐性はない.", "順番が逆.キャベンディッシュが後.", "種から育てるとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r183",
+    kind: "メール",
+    title: "From: Priya Natarajan / To: Board of Directors / Subject: Proposed Revision to Travel Policy",
+    target: 260,
+    s: [
+      "Dear Board Members,",
+      "Ahead of next week's meeting, I would like to outline the main points of the proposed revision to our travel policy.",
+      "At present, employees must obtain approval from both their manager and the finance department for any trip, regardless of its cost.",
+      "This two-step process frequently delays bookings, and as a result we often pay higher fares.",
+      "Under the proposal, trips costing less than $1,500 would require only a manager's approval, while more expensive trips would continue to follow the current procedure.",
+      "Finance would instead review a random sample of approved trips each quarter to ensure compliance.",
+      "I have attached an estimate suggesting that the change could reduce our annual airfare spending by roughly 8 percent.",
+      "I would be grateful if you could review it before the meeting."
+    ],
+    ja: "取締役の皆様.来週の会議に先立ち,出張規程の改定案の要点を説明します.現在は,出張の費用にかかわらず,上司と財務部の両方の承認が必要です.この2段階の手続きのため予約がしばしば遅れ,その結果,高い運賃を払うことが多くなっています.案では,1,500ドル未満の出張は上司の承認だけでよくし,それより高い出張は今の手続きのままにします.財務部は代わりに,四半期ごとに承認済みの出張から無作為に選んで,規程が守られているか確かめます.この変更で年間の航空運賃が約8%減りうるという見積もりを添付しました.会議の前にご覧いただければ幸いです.",
+    qs: [
+      { id: "r183q1", q: "What problem with the current policy does Ms. Natarajan describe?", c: ["Employees travel too often.", "Approval takes so long that tickets become more expensive.", "Managers do not understand the rules.", "The finance department loses receipts."], a: 1, ev: [3], d: 1600, why: "This two-step process frequently delays bookings, and as a result we often pay higher fares とある.", x: ["出張が多すぎるとは書かれていない.", "", "上司が規則を理解していないとは書かれていない.", "領収書をなくす話はない."] },
+      { id: "r183q2", q: "Under the proposal, what would a $2,000 trip require?", c: ["Approval from a manager only", "Approval from the board", "Approval from a manager and the finance department", "No approval at all"], a: 2, ev: [4], d: 1800, why: "1,500ドル以上の出張は would continue to follow the current procedure.今の手続きは上司と財務部の両方の承認(2文目).", x: ["上司だけでよいのは1,500ドル未満.", "取締役会の承認とは書かれていない.", "", "承認が要らないとは書かれていない."] },
+      { id: "r183q3", q: "How would the finance department check compliance?", c: ["By approving every trip in advance", "By interviewing all travelers", "By auditing managers once a year", "By examining selected trips every three months"], a: 3, ev: [5], d: 1700, why: "review a random sample of approved trips each quarter とある.quarter は3か月.", x: ["すべてを前もって承認するのは今のやり方.", "全員に聞き取りするとは書かれていない.", "年に1度上司を監査するとは書かれていない.", ""] }
+    ]
+  },
+  {
+    id: "r184",
+    kind: "教養の記事",
+    title: "The Long Road to Standard Time",
+    target: 270,
+    s: [
+      "Before the late nineteenth century, most towns set their clocks by the position of the sun, so noon in one city might be several minutes earlier than noon in a city just to the west.",
+      "For centuries, these small differences hardly mattered, because few people traveled fast enough to notice them.",
+      "Railways changed that.",
+      "Train companies had to publish timetables that passengers could rely on, yet each station along a route might be keeping a different local time.",
+      "In 1883, railroads in the United States and Canada adopted a system of standard time zones, each spanning roughly fifteen degrees of longitude.",
+      "The following year, an international conference in Washington, D.C., chose Greenwich, England, as the reference point for measuring longitude.",
+      "Remarkably, standard time was not written into U.S. federal law until 1918, decades after the railroads had made it part of daily life."
+    ],
+    ja: "19世紀の終わりより前は,たいていの町が太陽の位置で時計を合わせていたので,ある町の正午は,少し西の町の正午より数分早いこともあった.何世紀もの間,こうした小さなずれはほとんど問題にならなかった.ずれに気づくほど速く移動する人がほとんどいなかったからだ.鉄道がそれを変えた.鉄道会社は乗客が頼れる時刻表を出さなければならなかったが,路線の駅ごとに違う地方時を使っていることもあった.1883年,米国とカナダの鉄道は,それぞれ経度約15度にわたる標準時の帯の仕組みを採用した.翌年,ワシントンでの国際会議が,経度を測る基準点に英国のグリニッジを選んだ.驚いたことに,標準時が米国の連邦法に書かれたのは1918年で,鉄道がそれを日常にしてから何十年も後だった.",
+    qs: [
+      { id: "r184q1", q: "Why did local time differences rarely cause problems before railways?", c: ["People seldom traveled quickly between towns.", "All towns used the same clocks.", "Clocks were not accurate enough.", "Governments controlled the time."], a: 0, ev: [1], d: 1700, why: "few people traveled fast enough to notice them とある.", x: ["", "町ごとに時刻が違ったと書かれている.", "時計の精度の話ではない.", "政府が時刻を決めたとは書かれていない."] },
+      { id: "r184q2", q: "What happened in 1884?", c: ["Railroads adopted standard time zones.", "A reference point for longitude was selected.", "Standard time became federal law.", "The first railway timetable was published."], a: 1, ev: [5], d: 1800, why: "The following year(1883年の翌年)に Greenwich が基準点に選ばれた.", x: ["標準時の帯の採用は1883年.", "", "連邦法になったのは1918年.", "最初の時刻表の年は書かれていない."] },
+      { id: "r184q3", q: "What does the author find surprising?", c: ["The time zones were exactly equal in size.", "Railways opposed standard time.", "The law came long after the system was in use.", "Canada adopted standard time first."], a: 2, ev: [6], d: 1900, why: "Remarkably で始まり,法律になったのが鉄道が日常にしてから何十年も後だったと述べている.", x: ["帯は roughly fifteen degrees で,ちょうど同じとは書かれていない.", "鉄道が反対したのではなく,鉄道が取り入れた.", "", "カナダが先とは書かれていない."] }
+    ]
+  },
+  {
+    id: "r185",
+    kind: "お知らせ",
+    title: "Notice to Tenants — Elevator Modernization",
+    target: 240,
+    s: [
+      "Beginning on October 3, the building's two passenger elevators will be modernized, one at a time.",
+      "Each elevator will be out of service for approximately three weeks.",
+      "During the work, the remaining elevator will operate on a priority basis for tenants with mobility difficulties, deliveries of heavy items, and moving.",
+      "Tenants who wish to schedule a move during this period must reserve a time slot with the management office at least five business days in advance.",
+      "The freight elevator at the rear of the building will not be affected and may be used for deliveries upon request.",
+      "We apologize for the inconvenience and appreciate your patience while we improve the safety and reliability of the building."
+    ],
+    ja: "10月3日から,建物の乗客用エレベーター2基を1基ずつ新しくする.それぞれ約3週間止まる.工事の間,残りの1基は,体の不自由な入居者,重い品物の配達,引っ越しを優先して動かす.この期間に引っ越しを予定する入居者は,少なくとも5営業日前に管理事務所で時間枠を予約すること.建物の裏の荷物用エレベーターは影響を受けず,申し込めば配達に使える.ご不便をおわびし,建物の安全と信頼性を高める間のご辛抱に感謝します.",
+    qs: [
+      { id: "r185q1", q: "How long will the entire project probably last?", c: ["About three weeks", "Five business days", "About three months", "About six weeks"], a: 3, ev: [0, 1], d: 1700, why: "2基を one at a time で,それぞれ約3週間止まるので,全体ではおよそ6週間.", x: ["3週間は1基分.", "5営業日は予約の期限.", "3か月とは書かれていない.", ""] },
+      { id: "r185q2", q: "What must tenants do to move during the work?", c: ["Book a time with the management office in advance", "Use only the freight elevator", "Move on weekends", "Hire an approved moving company"], a: 0, ev: [3], d: 1500, why: "reserve a time slot with the management office at least five business days in advance とある.", x: ["", "荷物用エレベーターは配達に使えるが,引っ越しにそれだけを使えとは書かれていない.", "週末に限るとは書かれていない.", "認定業者の話はない."] },
+      { id: "r185q3", q: "What is stated about the freight elevator?", c: ["It will be modernized first.", "It will remain available.", "It is reserved for tenants.", "It will be closed for three weeks."], a: 1, ev: [4], d: 1400, why: "will not be affected and may be used for deliveries とある.", x: ["先に新しくするとは書かれていない.", "", "入居者専用とは書かれていない.", "止まるのは乗客用.荷物用は影響を受けない."] }
+    ]
+  },
+  {
+    id: "r186",
+    kind: "記事",
+    title: "Four-Day Week Trial Yields Mixed Results",
+    target: 280,
+    s: [
+      "Last year, the software company Fennick Labs let its 300 employees work four days a week for six months without any reduction in pay.",
+      "According to a report released this week, the trial produced encouraging but uneven results.",
+      "Staff surveys showed a sharp drop in reported stress, and the number of employees taking sick leave fell by 20 percent.",
+      "Output, measured by the number of completed projects, remained roughly unchanged overall.",
+      "However, the customer support team struggled to cover all hours with fewer working days, and response times to customer inquiries grew longer.",
+      "Fennick has decided to make the four-day week permanent for most departments while experimenting with staggered schedules for customer support, so that the team can maintain coverage five days a week."
+    ],
+    ja: "昨年,ソフトウェア会社フェニック研究所は,300人の社員に,給与を減らさずに6か月間週4日働かせた.今週公表された報告によると,試行の結果は心強いものの,ばらつきがあった.社員の調査では,感じる負担が大きく減り,病気休暇を取る社員の数は20%減った.完了した事業の数で測った成果は,全体としてほぼ変わらなかった.しかし,顧客対応の部署は,働く日が少ない中ですべての時間を受け持つのに苦労し,問い合わせへの返答が遅くなった.フェニックは,大半の部署で週4日を恒久化し,顧客対応では週5日の対応を保てるよう,時間をずらした勤務を試すことにした.",
+    qs: [
+      { id: "r186q1", q: "What is NOT mentioned as a result of the trial?", c: ["Lower stress", "Fewer sick days", "Higher salaries", "Unchanged project output"], a: 2, ev: [1, 2, 3], d: 1800, why: "給与は reduction in pay がないだけで,上がったとは書かれていない.ほかの3つは本文にある.", x: ["a sharp drop in reported stress とある.", "sick leave fell by 20 percent とある.", "", "remained roughly unchanged とある."] },
+      { id: "r186q2", q: "What problem did the customer support team face?", c: ["Staff refused to work four days.", "Projects were canceled.", "The team lost members.", "Customers waited longer for replies."], a: 3, ev: [4], d: 1600, why: "response times to customer inquiries grew longer とある.", x: ["社員が拒んだとは書かれていない.", "事業の中止の話はない.", "人が減ったとは書かれていない.", ""] },
+      { id: "r186q3", q: "What will Fennick do for customer support?", c: ["Try schedules that let staff work on different days", "Return to a five-day week for all staff", "Hire an outside support company", "Close support on Fridays"], a: 0, ev: [5], d: 1900, why: "experimenting with staggered schedules ... maintain coverage five days a week とある.staggered は「ずらした」.", x: ["", "大半の部署は週4日のまま.全員を5日に戻すのではない.", "外部の会社に任せるとは書かれていない.", "金曜日を閉めるのではなく週5日対応を保つ."] }
+    ]
+  },
+  {
+    id: "r187",
+    kind: "教養の記事",
+    title: "How Bees Tell Each Other Where Flowers Are",
+    target: 270,
+    s: [
+      "When a honeybee discovers a rich source of food, it returns to the hive and performs a movement known as the waggle dance.",
+      "The bee runs in a straight line while shaking its body, then circles back and repeats the run.",
+      "The direction of the straight run, relative to vertical, indicates the direction of the food relative to the sun.",
+      "The length of time the bee spends waggling indicates distance: the longer the waggle, the farther away the flowers.",
+      "Austrian scientist Karl von Frisch decoded this behavior in the mid-twentieth century and later shared a Nobel Prize for his work.",
+      "Remarkably, bees adjust the angle of the dance as the sun moves across the sky, so the information remains accurate even if the dance continues for some time."
+    ],
+    ja: "ミツバチは豊かな餌場を見つけると巣に戻り,8の字ダンスと呼ばれる動きをする.体を振りながらまっすぐ進み,回って戻ってまた進む.まっすぐ進む向きが,垂直に対してどの角度かで,太陽に対する餌の方向を表す.体を振る時間の長さが距離を表す.長く振るほど花は遠い.オーストリアの科学者カール・フォン・フリッシュは20世紀半ばにこの行動を解き明かし,のちにその業績でノーベル賞を共同で受けた.驚いたことに,ハチは太陽が空を動くにつれダンスの角度を直すので,ダンスがしばらく続いても情報は正確なままである.",
+    qs: [
+      { id: "r187q1", q: "What does the length of the waggle communicate?", c: ["How much food there is", "How far away the food is", "What kind of flower it is", "What time the food was found"], a: 1, ev: [3], d: 1500, why: "The length of time the bee spends waggling indicates distance とある.", x: ["量を表すとは書かれていない.", "", "花の種類を表すとは書かれていない.", "見つけた時刻を表すとは書かれていない."] },
+      { id: "r187q2", q: "What is indicated about Karl von Frisch?", c: ["He discovered a new species of bee.", "He kept bees as a hobby.", "He received an award for his research.", "He disagreed with other scientists."], a: 2, ev: [4], d: 1400, why: "later shared a Nobel Prize for his work とある.", x: ["新種を見つけたとは書かれていない.", "趣味の話はない.", "", "ほかの科学者と対立したとは書かれていない."] },
+      { id: "r187q3", q: "Why do bees change the angle of the dance?", c: ["To attract more bees", "To confuse other insects", "To show that the food is gone", "To account for the movement of the sun"], a: 3, ev: [5], d: 1800, why: "adjust the angle of the dance as the sun moves とあり,太陽の動きに合わせている.", x: ["仲間を多く集めるためとは書かれていない.", "ほかの虫を惑わすためではない.", "餌がなくなったことを示すのではない.", ""] }
+    ]
+  },
+  {
+    id: "r188", part6: true,
+    kind: "Part 6 社内メモ",
+    title: "MEMO — Revised Data Retention Guidelines",
+    target: 240,
+    s: [
+      "To comply with new regulations, the legal department has revised our guidelines for storing client records.",
+      "Effective immediately, electronic files containing personal information must be [1] after seven years unless a client has requested otherwise in writing.",
+      "Paper documents are subject to the same rule.",
+      "[2]",
+      "Department heads are responsible for confirming that their teams follow the guidelines, [3] they should report any exceptions to the legal department.",
+      "A short online course explaining the changes will be available next week, and all staff are expected to complete it by the end of the month.",
+      "[4] questions about specific cases should be directed to Hiroshi Tanaka in the legal department."
+    ],
+    ja: "新しい規制に従うため,法務部は顧客の記録の保管の指針を改めた.今すぐ,個人情報を含む電子ファイルは,顧客が書面で別の希望を出していない限り,7年後に [1] しなければならない.紙の書類も同じ規則に従う.[2] 部長は自分のチームが指針に従っているか確かめる責任があり,[3] 例外があれば法務部に報告すること.変更を説明する短いオンライン講座を来週用意し,全員が月末までに受けることになっている.個別の事例についての [4] 質問は法務部の田中ひろしに.",
+    qs: [
+      { id: "r188q1", q: "(1)", c: ["deleted", "deleting", "delete", "deletes"], a: 0, ev: [1], d: 1400, why: "must be のあとで「消される」という受け身なので過去分詞 deleted.", x: ["", "be deleting は進行形で「消している」となり,主語のファイルが消す側になる.", "be のあとに原形は置けない.", "be のあとに3人称単数の形は置けない."] },
+      { id: "r188q2", q: "(2)", c: ["Clients may request copies of their records at any time.", "These should be shredded rather than placed in ordinary recycling bins.", "The legal department will move to the fifth floor next month.", "Electronic files are easier to search than paper ones."], a: 1, ev: [2, 3], d: 1800, why: "直前で紙の書類も同じ規則とあり,紙の捨て方(シュレッダーにかける)を続けると自然.", x: ["写しの請求は保管期間の話とつながらない.", "", "法務部の移転は文脈と関係ない.", "検索のしやすさは規則の話からそれる."] },
+      { id: "r188q3", q: "(3)", c: ["but", "unless", "and", "so that"], a: 2, ev: [4], d: 1500, why: "「確かめる責任があり,そして例外を報告すること」と2つの務めを並べるので and.", x: ["but だと逆の内容が続くはずだが,どちらも務め.", "unless(〜でない限り)では意味が通らない.", "", "so that(〜するように)では,報告が確認の目的になり不自然."] },
+      { id: "r188q4", q: "(4)", c: ["Every", "Each", "Much", "Any"], a: 3, ev: [6], d: 1600, why: "複数形の questions の前に置けるのは any.「どんな質問でも」.", x: ["every は単数名詞の前に置く.", "each も単数名詞の前に置く.", "much は数えられない名詞に使う.", ""] }
+    ]
+  },
+  {
+    id: "r189", part6: true,
+    kind: "Part 6 お知らせ",
+    title: "Notice — Changes to the Riverside Arts Festival",
+    target: 230,
+    s: [
+      "After careful consideration, the organizing committee has decided to [1] the Riverside Arts Festival from June to September this year.",
+      "The decision was made in response to feedback from artists, many of whom found that the June dates conflicted with other major events.",
+      "[2]",
+      "Booth fees will remain the same, and artists who have already registered do not need to reapply.",
+      "However, those who can no longer participate on the new dates are entitled to a full refund, [3] they notify the committee by May 1.",
+      "We are confident that the change will make this year's festival the most [4] yet."
+    ],
+    ja: "慎重に検討した結果,運営委員会は今年のリバーサイド芸術祭を6月から9月に [1] ことにした.この決定は,6月の日程がほかの大きな催しと重なると感じた多くの芸術家の意見を受けたものだ.[2] 出展料は変わらず,すでに登録した芸術家は申し込み直す必要はない.ただし,新しい日程に参加できなくなった人は,5月1日までに委員会に知らせ [3],全額の払い戻しを受けられる.この変更で今年の芸術祭がこれまでで最も [4] ものになると確信している.",
+    qs: [
+      { id: "r189q1", q: "(1)", c: ["move", "remove", "cancel", "extend"], a: 0, ev: [0], d: 1300, why: "from June to September と日程を移すので move.", x: ["", "remove は「取り除く」で,from A to B と組まない.", "cancel では to September が続かない.", "extend は「延ばす」で,月を移す意味にならない."] },
+      { id: "r189q2", q: "(2)", c: ["Last year's festival was held indoors because of rain.", "The festival will also take place in a larger park with more space for booths.", "Artists must submit their work by June 1.", "Tickets for the June festival are now sold out."], a: 1, ev: [2, 3], d: 1900, why: "日程の変更に続いて,会場も広くなるという追加の変更を述べ,その後に出展料の話が続くので自然.", x: ["昨年の雨の話は今年の変更の流れと合わない.", "", "6月1日の締切は9月に移したことと合わない.", "6月の芸術祭はもうないので矛盾する."] },
+      { id: "r189q3", q: "(3)", c: ["even though", "as if", "provided that", "so"], a: 2, ev: [4], d: 1700, why: "「5月1日までに知らせるという条件で」払い戻しを受けられるので provided that.", x: ["even though(〜にもかかわらず)では条件にならない.", "as if(まるで〜のように)では意味が通らない.", "", "so(だから)では理由と結果が逆になる."] },
+      { id: "r189q4", q: "(4)", c: ["success", "successfully", "succeed", "successful"], a: 3, ev: [5], d: 1400, why: "the most のあとで名詞 festival を説明する形容詞が要るので successful.", x: ["名詞 success は the most のあとに形容詞として置けない.", "副詞 successfully は補語にならない.", "動詞 succeed は置けない.", ""] }
+    ]
+  },
+  {
+    id: "r190",
+    kind: "広告とメール2通",
+    title: "Lakemont Conference Center — Room Rental",
+    target: 380,
+    s: [
+      "Lakemont Conference Center offers flexible meeting spaces for groups of all sizes.",
+      "All rentals include Wi-Fi, a projector, and water service.",
+      "Catering can be arranged for an additional charge; groups that book catering for 30 or more people receive free use of our sound system.",
+      {"t": "table", "cap": "Room rates (per day)", "head": ["Room", "Capacity", "Rate"], "rows": [["Birch", "20", "$400"], ["Cedar", "40", "$650"], ["Maple Hall", "80", "$1,100"], ["Grand Hall", "150", "$1,800"]]},
+      {"t": "doc", "title": "E-mail — From: Omar Haddad / To: Lakemont Conference Center"},
+      "I am organizing a two-day training workshop for 35 employees of Delmar Insurance in early November.",
+      "We would like a room that can hold all participants, and we will need lunch for everyone on both days.",
+      "Our speakers will need microphones, so please let me know if there is an extra charge for the sound system.",
+      {"t": "doc", "title": "E-mail — From: Lakemont Conference Center / To: Omar Haddad"},
+      "Thank you for your inquiry.",
+      "The room best suited to your group is available on November 6 and 7.",
+      "Since you will be ordering lunch for your entire group, you will not be charged for the sound system.",
+      "Please confirm your booking by October 20 so that we can hold the room for you."
+    ],
+    ja: "[広告] レイクモント会議センターは,あらゆる規模の団体向けに使いやすい会議室を提供する.どの貸し出しにも Wi-Fi,プロジェクター,水の用意が含まれる.料理は追加料金で手配でき,30人以上の料理を予約した団体は音響設備を無料で使える.[表:部屋の料金(1日)バーチ 20人 400ドル/シーダー 40人 650ドル/メイプル・ホール 80人 1,100ドル/グランド・ホール 150人 1,800ドル] [メール1:オマール・ハダッドから] 11月初めに,デルマー保険の社員35人向けの2日間の研修を計画している.全員が入れる部屋がほしく,両日とも全員分の昼食が要る.講師がマイクを使うので,音響設備に追加料金がかかるか知らせてほしい.[メール2:センターから] お問い合わせありがとうございます.ご一行に最も合う部屋は11月6日と7日に空いている.全員分の昼食を注文されるので,音響設備の料金はかからない.部屋を確保できるよう,10月20日までに予約を確定してほしい.",
+    qs: [
+      { id: "r190q1", q: "Which room is most likely recommended to Mr. Haddad?", c: ["Cedar", "Birch", "Maple Hall", "Grand Hall"], a: 0, ev: [[3, 1], 5, 10], d: 1800, why: "35人が入る最も小さい部屋は定員40人のシーダー.バーチは20人で入らず,ほかは大きすぎる.", x: ["", "バーチは定員20人で35人が入らない.", "メイプル・ホールも入るが,「最も合う」のは定員の近いシーダー.", "グランド・ホールは150人用で大きすぎる."] },
+      { id: "r190q2", q: "How much will Mr. Haddad most likely pay for the room alone?", c: ["$650", "$1,300", "$800", "$2,200"], a: 1, ev: [[3, 1], 5], d: 2100, why: "シーダーは1日650ドルで,研修は2日間なので1,300ドル.", x: ["650ドルは1日分.", "", "800ドルはバーチの2日分.", "2,200ドルはメイプル・ホールの2日分."] },
+      { id: "r190q3", q: "Why will Mr. Haddad not pay for the sound system?", c: ["His company is a regular customer.", "He is booking for two days.", "He is ordering catering for more than 30 people.", "The speakers will bring their own microphones."], a: 2, ev: [2, 11], d: 1700, why: "広告に30人以上の料理を予約すると音響設備が無料とあり,彼は35人分の昼食を頼む.", x: ["常連客とは書かれていない.", "2日間の予約が理由ではない.", "", "講師はマイクが要ると書いている."] },
+      { id: "r190q4", q: "What is included in every rental?", c: ["Lunch", "Microphones", "Parking", "A projector"], a: 3, ev: [1], d: 1300, why: "All rentals include Wi-Fi, a projector, and water service とある.", x: ["料理は追加料金.", "音響設備は条件つきで無料.どの貸し出しにも含まれるわけではない.", "駐車場の話はない.", ""] },
+      { id: "r190q5", q: "What is Mr. Haddad asked to do?", c: ["Confirm the reservation by a certain date", "Choose a lunch menu", "Pay a deposit", "Visit the center before November"], a: 0, ev: [12], d: 1500, why: "Please confirm your booking by October 20 とある.", x: ["", "献立を選ぶようにとは書かれていない.", "前金の話はない.", "下見に来るようにとは書かれていない."] }
+    ]
   }
 ];
