@@ -7,6 +7,31 @@ const { open, overflowX } = require("./helpers");
 const rich = p => p.evaluate(() => { const now = Date.now(); for (let i = 0; i < 1500; i++) record(ALLQ[i][1].id, true, now - i); save(); });
 
 module.exports = T => {
+  T.test("ショップ:買ったあと「今すぐ使うか」を選べる.使わなければ見た目はそのままで,あとで「使う」から使える", async () => {
+    const p = await open();
+    await rich(p);
+    // 「今すぐ使いますか」だけ断る(買うかの確認は受ける)
+    await p.evaluate(() => { window.confirm = m => !/今すぐ/.test(m); shopTab = "bg"; go("shop"); });
+    await p.click('[data-buy="bg:heart"]');
+    let r = await p.evaluate(() => ({ owned: !!S.owned["bg:heart"], bg: document.documentElement.dataset.bg || "", pref: S.prefs.bg || "", use: !!document.querySelector('[data-use="bg:heart"]') }));
+    assert.ok(r.owned, "買えていない");
+    assert.notStrictEqual(r.bg, "heart", "断ったのに使われた");
+    assert.notStrictEqual(r.pref, "bg:heart");
+    assert.ok(r.use, "買ったあとに「使う」がない");
+    await p.click('[data-use="bg:heart"]');
+    r = await p.evaluate(() => document.documentElement.dataset.bg);
+    assert.strictEqual(r, "heart", "「使う」で使えない");
+    // 着せ替えも,断れば着ない
+    await p.evaluate(() => buyItem("wear:ribbon"));
+    r = await p.evaluate(() => ({ owned: !!S.owned["wear:ribbon"], worn: Object.values(S.prefs.wear || {}).includes("wear:ribbon") }));
+    assert.ok(r.owned && !r.worn, "断ったのに着せ替えを着た");
+    // 受ければすぐ使う
+    await p.evaluate(() => { window.confirm = () => true; shopTab = "card"; renderShop(); });
+    await p.click('[data-buy="card:pop"]');
+    assert.strictEqual(await p.evaluate(() => document.documentElement.dataset.card), "pop", "受けたのに使われない");
+    await p.done();
+  });
+
   T.test("ショップ:背景の柄・動く背景・カード・草を買うと画面に反映され,再読み込みしても残る.動きを減らす設定では止まる", async () => {
     const p = await open();
     await rich(p);

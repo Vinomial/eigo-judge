@@ -256,9 +256,15 @@ function buyItem(id) {
   S.owned = Object.assign({}, S.owned, { [id]: t });
   if (price < x.price) S.uses = Object.assign({}, S.uses, { [t]: `disc:${id}:${x.price - price}` });
   const kind = kindOf(id);
-  if (kind === "wear" && !petOn()) S.prefs.pet = S.prefs.pet && S.prefs.pet !== "pet:none" ? S.prefs.pet : "pet:cat"; // 着せる相手がいなければねこを迎える
-  useItem(kind, id);
-  toast(`<b>「${esc(x.name)}」を買いました</b><br><span class="small">${kind === "sticker" ? "記録の「実績」のステッカー帳に貼りました." : kind === "wear" ? "さっそく着ています." : "さっそく使っています."}</span>`);
+  // 買ったあと,すぐ使うかを選ぶ(今の見た目のままにしておきたいこともあるため).ステッカーは貼るだけなので聞かない
+  const usable = kind === "wear" || !!PREF_KEY[kind];
+  const useLabel = kind === "wear" ? "着る" : kind === "pet" ? "えらぶ" : "使う";
+  const now = usable && confirm(`「${x.name}」を買いました.今すぐ${kind === "wear" ? "着せ" : "使い"}ますか?\n「キャンセル」なら今のままにします(あとでショップの「${useLabel}」からいつでも使えます).`);
+  if (now) {
+    if (kind === "wear" && !petOn()) S.prefs.pet = S.prefs.pet && S.prefs.pet !== "pet:none" ? S.prefs.pet : "pet:cat"; // 着せる相手がいなければねこを迎える
+    useItem(kind, id);
+  } else save();
+  toast(`<b>「${esc(x.name)}」を買いました</b><br><span class="small">${kind === "sticker" ? "記録の「実績」のステッカー帳に貼りました." : now ? (kind === "wear" ? "さっそく着ています." : "さっそく使っています.") : `ショップの「${useLabel}」からいつでも使えます.`}</span>`);
   checkBadges();
   render();
 }
