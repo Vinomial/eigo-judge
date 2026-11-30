@@ -103,9 +103,10 @@ function evMap(evs) {
   return m;
 }
 // rows: 強調する行の Set(空なら全体を強調).undefined なら強調しない
-function blockHTML(b, rows) {
+// dict: 単語データにある語を押せるようにする(長文の辞書.js/marks.js の dictWrap)
+function blockHTML(b, rows, dict) {
   const hl = rows !== undefined, all = hl && !rows.size;
-  if (typeof b === "string") return `<p${hl ? ' class="ev"' : ""}>${esc(b)}</p>`;
+  if (typeof b === "string") return `<p${hl ? ' class="ev"' : ""}>${dict ? dictWrap(b) : esc(b)}</p>`;
   if (b.t === "doc") return `<div class="pdoc">${esc(b.title)}</div>`;
   const cap = b.cap ? `<div class="fcap">${esc(b.cap)}</div>` : "";
   if (b.t === "table") {

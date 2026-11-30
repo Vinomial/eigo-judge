@@ -27,6 +27,8 @@
     earn: { def: () => ({}), sync: true, clear: [], desc: "相棒の特技でもらったコイン { 時刻: \"skill:日付:条件:相棒:枚数\" }" },
     daily: { def: () => ({}), sync: true, clear: ["results"], desc: "今日の問題 { 日付: { t, n, ac } }(解き終えた日)" },
     speed: { def: () => [], sync: true, clear: ["results"], desc: "早解きの記録 [{ t, dom, sec, ac, wa }]" },
+    marks: { def: () => ({}), sync: true, clear: [], desc: "ブックマークとメモ { 問題 id: { on: 1 | 0, memo, t } }(外したものも t を残して,同期で他の端末に伝える)" },
+    profile: { def: () => null, sync: true, clear: [], desc: "ランキングに出す名前 { nick, on(出すか), t }" },
     legacy: { def: () => null, sync: true, clear: ["contests"], desc: "v1(Elo 方式)の旧レート" },
     wipe: { def: () => ({}), sync: true, clear: [], desc: "削除した時刻 { contests, results, all }(同期で他の端末に削除を伝える)" },
     del: { def: () => ({}), sync: true, clear: [], desc: "個別に消したもの { scores: [時刻] }" },

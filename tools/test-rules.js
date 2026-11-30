@@ -46,6 +46,38 @@ const { doc, getDoc, setDoc, deleteDoc, collection, getDocs } = require("firebas
   await t("stats:決まった項目以外は書けない(メールアドレスなど)", assertFails(setDoc(doc(alice, "stats/alice"), { ...st, email: "a@example.com" })));
   await t("stats:大きすぎれば書けない", assertFails(setDoc(doc(alice, "stats/alice"), { ...st, a: "x".repeat(200001) })));
   await t("stats:本人は自分の分を消せる", assertSucceeds(deleteDoc(doc(alice, "stats/alice"))));
+  // 問題の報告
+  const { addDoc } = require("firebase/firestore");
+  const rp = { id: "g1", why: "answer", text: "B も正解では", ver: 58, uid: "alice", t: Date.now() };
+  await t("reports:ログインしている人は報告を書ける", assertSucceeds(addDoc(collection(alice, "reports"), rp)));
+  await t("reports:他人の uid では書けない", assertFails(addDoc(collection(bob, "reports"), rp)));
+  await t("reports:ログインしていない人は書けない", assertFails(addDoc(collection(anon, "reports"), rp)));
+  await t("reports:決まった理由以外は書けない", assertFails(addDoc(collection(alice, "reports"), { ...rp, why: "spam" })));
+  await t("reports:長すぎる文は書けない", assertFails(addDoc(collection(alice, "reports"), { ...rp, text: "x".repeat(501) })));
+  await t("reports:報告は読めない(作者が管理画面で読む)", assertFails(getDocs(collection(alice, "reports"))));
+  // 週間コンテスト
+  const we = { nick: "たろう", ac: 7, n: 11, sec: 480, perf: 1020, t: Date.now() };
+  await t("weekly:自分の結果を書ける", assertSucceeds(setDoc(doc(alice, "weekly/2026-11-30/e/alice"), we)));
+  await t("weekly:同じ週の結果は直せない(1回だけ)", assertFails(setDoc(doc(alice, "weekly/2026-11-30/e/alice"), { ...we, ac: 11 })));
+  await t("weekly:他人の結果は書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/alice"), we)));
+  await t("weekly:ログインしている人は全員分を読める", assertSucceeds(getDocs(collection(bob, "weekly/2026-11-30/e"))));
+  await t("weekly:ログインしていない人は読めない", assertFails(getDocs(collection(anon, "weekly/2026-11-30/e"))));
+  await t("weekly:正解数が問題数を超えると書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, ac: 12 })));
+  await t("weekly:メールアドレスなどは書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, email: "b@example.com" })));
+  await t("weekly:長すぎる名前は書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, nick: "x".repeat(17) })));
+  await t("weekly:週の形でない場所には書けない", assertFails(setDoc(doc(bob, "weekly/abc/e/bob"), we)));
+  await t("weekly:他人の結果は消せない", assertFails(deleteDoc(doc(bob, "weekly/2026-11-30/e/alice"))));
+  await t("weekly:自分の結果は消せる", assertSucceeds(deleteDoc(doc(alice, "weekly/2026-11-30/e/alice"))));
+  // レートのランキング
+  const rk = { nick: "たろう", all: 812, word: 900, grammar: null, reading: 640, n: 5, updatedAt: Date.now() };
+  await t("ranks:自分の分を書ける", assertSucceeds(setDoc(doc(alice, "ranks/alice"), rk)));
+  await t("ranks:自分の分を直せる", assertSucceeds(setDoc(doc(alice, "ranks/alice"), { ...rk, all: 850 })));
+  await t("ranks:他人の分は書けない", assertFails(setDoc(doc(bob, "ranks/alice"), rk)));
+  await t("ranks:ログインしている人は一覧を読める", assertSucceeds(getDocs(collection(bob, "ranks"))));
+  await t("ranks:ログインしていない人は読めない", assertFails(getDocs(collection(anon, "ranks"))));
+  await t("ranks:レートが数でなければ書けない", assertFails(setDoc(doc(alice, "ranks/alice"), { ...rk, all: "812" })));
+  await t("ranks:決まった項目以外は書けない", assertFails(setDoc(doc(alice, "ranks/alice"), { ...rk, email: "a@example.com" })));
+  await t("ranks:自分の分は消せる", assertSucceeds(deleteDoc(doc(alice, "ranks/alice"))));
   await env.cleanup();
   console.log(`\n${n} 件のテストに合格しました`);
   process.exit(0);

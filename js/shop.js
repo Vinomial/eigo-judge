@@ -108,7 +108,10 @@ const STAMPS = [
   { id: "stamp:gold", name: "金賞", desc: "金色に輝く最高のはんこ", price: 2500, txt: "金賞", lux: true },
   { id: "stamp:perfect", name: "PERFECT", desc: "週替わりの限定スタンプ", price: 120, txt: "PERFECT!", weekly: true },
   { id: "stamp:daikichi", name: "大吉", desc: "お正月だけのおみくじ", price: 100, txt: "大吉", season: "newyear" },
-  { id: "stamp:sakura", name: "サクラサク", desc: "春だけの合格スタンプ", price: 100, txt: "サクラサク", season: "spring" }
+  { id: "stamp:sakura", name: "サクラサク", desc: "春だけの合格スタンプ", price: 100, txt: "サクラサク", season: "spring" },
+  { id: "stamp:great", name: "Great!", desc: "元気の出る英語のスタンプ", price: 60, txt: "Great!" },
+  { id: "stamp:bravo", name: "Bravo!", desc: "拍手のかわりに", price: 70, txt: "Bravo!" },
+  { id: "stamp:omigoto", name: "お見事", desc: "筆で書いたようなほめ言葉", price: 80, txt: "お見事" }
 ];
 
 /* ショップのタブ.PREF_KEY がある種類は「1つを選んで使う」.wear は部位ごとに1つ,sticker は買うだけ(ステッカー帳に貼る) */
@@ -121,13 +124,18 @@ const PREF_KEY = { theme: "theme", bg: "bg", motion: "motion", card: "card", gra
 const DEFAULT_ITEM = { theme: "auto", bg: "bg:none", motion: "motion:none", card: "card:std", grass: "grass:square", font: "font:std", icon: "icon:line", fx: "fx:none", stamp: "stamp:none", pet: "pet:none", face: "face:auto", room: "room:none", title: "title:none" };
 const CONSUMABLE = new Set(["treat", "charm"]); // 使い切り(S.uses に残る.S.owned には入らない)
 let shopTab = "theme";
+// 一覧の絞り込み(すべて / 持っていない / 持っている).端末ごとに覚える
+const SHOP_OWNF = { all: "すべて", no: "持っていない", own: "持っている" };
+const shopOwnF = () => (SHOP_OWNF[S.prefs.shopF] ? S.prefs.shopF : "all");
 
-const ownsItem = id => { const x = ITEM_BY.get(id); if (x && x.gacha) return ownsGacha(id); return !!x && (x.reward ? stampCards() >= x.reward : x.price === 0) || !!(x && S.owned && S.owned[id]); };
+// ガチャの品は引いた記録,イベントのごほうび(js/event.js)はイベントポイントから決まる
+const ownsItem = id => { const x = ITEM_BY.get(id); if (x && x.gacha) return ownsGacha(id); if (x && x.ev) return ownsEv(x); return !!x && (x.reward ? stampCards() >= x.reward : x.price === 0) || !!(x && S.owned && S.owned[id]); };
 const kindOf = id => Object.keys(ITEMS).find(k => ITEMS[k].some(x => x.id === id));
 // 季節の限定品は,その季節か,持っているときだけ並ぶ
-const onSale = x => (!x.reward && (!x.season || inSeason(x.season)) && (!x.weekly || inWeekly(x))) || ownsItem(x.id);
+// イベントの品:ごほうび(ev)は買えない.イベントのテーマ(evshop)はそのイベントの週だけ
+const onSale = x => (!x.reward && !x.ev && (!x.season || inSeason(x.season)) && (!x.weekly || inWeekly(x)) && (!x.evshop || eventOf().id === x.evshop)) || ownsItem(x.id);
 // ショップの一覧に出すもの(スタンプカードのごほうびは,まだ届いていなくても見せる)
-const listed = x => onSale(x) || !!x.reward;
+const listed = x => onSale(x) || !!x.reward || !!x.ev;
 const currentItem = kind => (ownsItem(S.prefs[PREF_KEY[kind]]) ? S.prefs[PREF_KEY[kind]] : DEFAULT_ITEM[kind]);
 
 // フォント:Google Fonts の CSS を1度だけ読み込み,画面の文字の変数を変える
@@ -245,11 +253,11 @@ function luxFxHTML(id) {
 /* ---------------- 買う ---------------- */
 function buyItem(id) {
   const x = ITEM_BY.get(id);
-  if (!x || x.reward || x.gacha) return; // ガチャ限定の品は買えない
+  if (!x || x.reward || x.gacha || x.ev) return; // ガチャ限定の品・イベントのごほうびは買えない
   if (kindOf(id) === "treat") { feedPet(id); return; } // おやつは使い切り(あげる)
   if (ownsItem(id) || CONSUMABLE.has(kindOf(id))) return;
   if (x.need && !x.need(badgeCtx())) { toast(`「${esc(x.name)}」の条件:${esc(x.desc)}`); return; }
-  if (!onSale(x)) { toast(`「${esc(x.name)}」は${SEASONS[x.season].name}だけ買えます.`); return; }
+  if (!onSale(x)) { toast(`「${esc(x.name)}」は${x.evshop ? EV_BY.get(x.evshop).name : SEASONS[x.season].name}だけ買えます.`); return; }
   const price = priceNow(x);
   if (coins() < price) { toast(`コインが ${price - Math.max(0, coins())} 枚足りません.`); return; }
   if (!confirm(`「${x.name}」を ${price} コインで買いますか?${price < x.price ? `(本日限定 ${x.price} → ${price})` : ""}`)) return;
@@ -299,6 +307,7 @@ function previewHTML(kind, x) {
 function shopAction(x, have) {
   const own = ownsItem(x.id), kind = shopTab;
   if (x.gacha && !own) return `<span class="small muted">ガチャで出る(${x.gacha})</span>`;
+  if (x.ev && !own) return `<span class="small muted">${EV_BY.get(x.ev).name}で ${x.ept} pt</span>`;
   const p = priceNow(x);
   const buy = x.reward ? `<span class="small muted">スタンプカード ${x.reward} 枚目のごほうび(今 ${stampCards()} 枚)</span>`
     : `<button class="btn sm" data-buy="${x.id}" ${have < p ? "disabled" : ""}>${COIN_SVG}${p < x.price ? `<s>${x.price}</s> ` : ""}${p}</button>`;
@@ -320,7 +329,7 @@ const SHOP_GROUPS = [
   { k: "etc", e: "🎁", name: "そのほか", tabs: ["title", "charm", "sticker", "omikuji"] }
 ];
 const shopGroupOf = tab => SHOP_GROUPS.find(g => g.tabs.includes(tab)) || SHOP_GROUPS[0];
-const hasLimited = k => ITEMS[k].some(x => ((x.season && inSeason(x.season)) || (x.weekly && inWeekly(x))) && !ownsItem(x.id));
+const hasLimited = k => ITEMS[k].some(x => ((x.season && inSeason(x.season)) || (x.weekly && inWeekly(x)) || (x.evshop && eventOf().id === x.evshop)) && !ownsItem(x.id));
 const SHOP_NOTE = {
   pet: "相棒はホームにいて,学習した日数で育ちます(ちび → こども 7日 → おとな 30日 → 名人 100日).その日の目標を達成するとにっこりします.",
   wear: "頭・首・顔に1つずつ着られます.着ている物をもう一度押すと外します.",
@@ -339,8 +348,8 @@ function itemCardHTML(x, have) {
   const own = ownsItem(x.id), cur = currentItem(PREF_KEY[shopTab] ? shopTab : "theme"), shownTheme = previewTheme || currentTheme();
   const sel = shopTab === "theme" ? x.id === shownTheme : shopTab === "wear" ? currentWear()[x.slot] === x.id : PREF_KEY[shopTab] ? x.id === cur : false;
   const usedN = CONSUMABLE.has(shopTab) ? Object.values(S.uses || {}).filter(v => shopTab === "charm" ? String(v).startsWith("charm:") : v === x.id).length : 0;
-  const sub = [shopTab === "wear" ? WEAR_SLOTS[x.slot] : "", CONSUMABLE.has(shopTab) ? `${shopTab === "charm" ? "使った" : "あげた"}回数 ${usedN}` : x.gacha ? (own ? "ガチャで出た" : "ガチャ限定") : x.reward ? (own ? "受け取り済み" : "スタンプカードのごほうび") : x.price ? (own ? "購入済み" : "") : "無料"].filter(Boolean).join(" · ");
-  const ribbon = x.gacha ? `<span class="rib gacha">ガチャ ${x.gacha}</span>` : x.lux ? `<span class="rib lux">ゴージャス</span>` : !own && saleItem() === x ? `<span class="rib sale">30%OFF</span>` : x.reward ? `<span class="rib">スタンプカード</span>` : x.weekly ? `<span class="rib">今週だけ</span>` : x.season ? `<span class="rib">${SEASONS[x.season].name}限定</span>` : "";
+  const sub = [shopTab === "wear" ? WEAR_SLOTS[x.slot] : "", CONSUMABLE.has(shopTab) ? `${shopTab === "charm" ? "使った" : "あげた"}回数 ${usedN}` : x.gacha ? (own ? "ガチャで出た" : "ガチャ限定") : x.ev ? (own ? "イベントでもらった" : "イベントのごほうび") : x.reward ? (own ? "受け取り済み" : "スタンプカードのごほうび") : x.price ? (own ? "購入済み" : "") : "無料"].filter(Boolean).join(" · ");
+  const ribbon = x.gacha ? `<span class="rib gacha">ガチャ ${x.gacha}</span>` : x.ev || x.evshop ? `<span class="rib event">${EV_BY.get(x.ev || x.evshop).name}</span>` : x.lux ? `<span class="rib lux">ゴージャス</span>` : !own && saleItem() === x ? `<span class="rib sale">30%OFF</span>` : x.reward ? `<span class="rib">スタンプカード</span>` : x.weekly ? `<span class="rib">今週だけ</span>` : x.season ? `<span class="rib">${SEASONS[x.season].name}限定</span>` : "";
   const state = sel ? `<span class="istate">使用中</span>` : own && x.price ? `<span class="istate own">持っている</span>` : "";
   return `<div class="item${sel ? " sel" : ""}${x.lux ? " lux" : ""}${own ? " owned" : ""}" data-item="${x.id}">
     <div class="ipv">${previewHTML(shopTab, x)}${ribbon}${state}</div>
@@ -351,7 +360,9 @@ function renderShop() {
   const m = $("#main"), have = Math.max(0, coins());
   if (shopTab === "font") FONTS.forEach(loadFont); // 見本を正しい文字で出すため
   const grp = shopGroupOf(shopTab);
-  const items = ITEMS[shopTab].filter(listed);
+  const allItems = ITEMS[shopTab].filter(listed), f = shopOwnF();
+  const items = allItems.filter(x => f === "all" || (f === "own") === ownsItem(x.id));
+  const plain = shopTab !== "omikuji" && shopTab !== "gacha";
   const now = Object.keys(SEASONS).filter(k => inSeason(k)).map(k => SEASONS[k].name);
   const ownedN = Object.keys(S.owned || {}).filter(id => ITEM_BY.has(id)).length;
   const dot = on => (on ? `<span class="sdot" aria-label="限定品あり"></span>` : "");
@@ -366,7 +377,8 @@ function renderShop() {
     ${now.length && hasLimited(shopTab) ? `<p class="small seasonnote">今は「${now.join("」「")}」の限定品が並んでいます.季節が過ぎると買えなくなります(買った品はずっと使えます).</p>` : ""}
     ${SHOP_NOTE[shopTab] ? `<p class="small muted shopnote">${SHOP_NOTE[shopTab]}</p>` : ""}
     ${previewTheme ? `<div class="banner">「${esc(THEME_BY.get(previewTheme).name)}」を試しています.ほかの画面に移ると元に戻ります.</div>` : ""}
-    ${shopTab === "omikuji" ? omikujiHTML() : shopTab === "gacha" ? gachaHTML() : `<div class="items">${items.map(x => itemCardHTML(x, have)).join("")}</div>`}
+    ${plain ? `<div class="seg sm ownf" role="group" aria-label="絞り込み">${Object.entries(SHOP_OWNF).map(([k, v]) => `<button data-ownf="${k}" aria-pressed="${f === k}">${v} <span class="small">${allItems.filter(x => k === "all" || (k === "own") === ownsItem(x.id)).length}</span></button>`).join("")}</div>` : ""}
+    ${shopTab === "omikuji" ? omikujiHTML() : shopTab === "gacha" ? gachaHTML() : items.length ? `<div class="items">${items.map(x => itemCardHTML(x, have)).join("")}</div>` : `<p class="small muted">${f === "own" ? "持っている品はまだありません." : "この種類の品はすべて持っています."}</p>`}
     <details class="rsec coinsec" id="coinsec"><summary>コインのもらい方と内訳 <span class="small muted">買った品物 ${ownedN} 個</span></summary>
     <table class="coint"><tbody>${coinParts().map(x => `<tr><td>${x.name}</td><td>${x.sum != null ? `${x.n} 回` : `${x.each} 枚 × ${x.n}`}</td><td><b>${partCoins(x)}</b></td></tr>`).join("")}
       <tr><td>買い物に使った分</td><td></td><td><b>−${coinsSpent()}</b></td></tr></tbody></table>
@@ -374,6 +386,7 @@ function renderShop() {
   const endTry = () => { if (previewTheme) { previewTheme = null; applyTheme(currentTheme()); } };
   m.querySelectorAll("[data-sgroup]").forEach(b => b.onclick = () => { const g = SHOP_GROUPS.find(x => x.k === b.dataset.sgroup); if (g !== grp) { shopTab = g.tabs[0]; endTry(); renderShop(); } });
   m.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { shopTab = b.dataset.stab; endTry(); renderShop(); });
+  m.querySelectorAll("[data-ownf]").forEach(b => b.onclick = () => { S.prefs.shopF = b.dataset.ownf; save(); renderShop(); });
   m.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { useItem(shopTab, b.dataset.use); render(); });
   m.querySelectorAll("[data-try]").forEach(b => b.onclick = () => { previewTheme = b.dataset.try; applyTheme(previewTheme); renderShop(); });
   m.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => playFx(b.dataset.fx));

@@ -139,9 +139,11 @@ function drillHTML() {
     ${row("new", "未挑戦の問題", "まだ一度も解いていない問題を,今の実力に近い難易度から出します.総合は単語2・文法2・長文1の割合で混ぜます.", ["all", "word", "grammar", "reading"], unseenCount)}
     ${rndHTML()}
     <section class="rsec drill"><h2>苦手な単語</h2><p class="small muted rnote">何度も間違えている単語を,取り違えやすい語と並べて解き直します.</p>
-      <div class="dgrid"><button class="dbtn" data-go="weak" ${weak ? "" : "disabled"}><b>苦手な単語</b><span>${weak} 語</span></button></div></section>`;
+      <div class="dgrid"><button class="dbtn" data-go="weak" ${weak ? "" : "disabled"}><b>苦手な単語</b><span>${weak} 語</span></button></div></section>
+    ${marksHTML()}`;
 }
 function bindDrill() {
   $$("[data-drill]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.drill.split(":"); startDrill(k, d, "drill"); });
   bindRnd();
+  bindMarks();
 }

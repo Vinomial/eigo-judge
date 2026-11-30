@@ -45,7 +45,7 @@ function setupItem() {
   if (dom === "spell") { pState.item = { dom, q: WORD_BY.get(id) }; pState.st = { sel: null, ans: "", idk: false, done: false }; pState.done = false; return; }
   if (dom === "reading") {
     const p = PASS_BY.get(id);
-    Object.assign(pState, { passage: p, sts: p.qs.map(q => newSt({ dom, q })), start: Date.now(), done: false, st: null, item: { dom, p } });
+    Object.assign(pState, { passage: p, sts: p.qs.map(q => newSt({ dom, q })), start: Date.now(), done: false, st: null, item: { dom, p }, dict: false, dictUsed: false, looked: null });
   } else {
     const q = dom === "word" ? WORD_BY.get(id) : GRAM_BY.get(id);
     pState.item = { dom, q }; pState.st = newSt(pState.item); pState.done = false;
@@ -195,9 +195,12 @@ function renderSolveReading() {
   const p = pState.passage, sts = pState.sts, card = $("#qcard");
   const done = pState.done;
   const evs = done ? p.qs.flatMap(q => q.ev) : [];
+  // 単語を調べる(辞書):解答中に入れると,この長文は全問 WA として記録する.判定後はいつでも押せる
+  const dict = done || !!pState.dict;
   card.innerHTML = `
     <div class="timebar"><span class="muted">${esc(p.kind)} · 目標 ${fmtSec(p.target)}</span><span class="timer" id="ptimer"></span></div>
-    ${passageHTML(p, evs, { fill: done, box: !done })}
+    ${done ? `<p class="small muted dictnote">本文の単語を押すと意味が出ます.</p>` : pState.dict ? `<p class="small dictnote on">📖 単語を調べています(本文の単語を押すと意味が出ます).この長文は全問 WA として記録します.</p>` : `<button class="linkbtn small dictbtn" id="dict-btn">📖 単語を調べる(この長文は WA になります)</button>`}
+    ${passageHTML(p, evs, { fill: done, box: !done, dict })}
     ${p.qs.map((q, k) => `<div class="rq" data-k="${k}">${metaHTML("reading", q.d)}<p class="qtext en">${qLabel(p, k)}</p>${choicesHTML(q.c, sts[k], true)}<div class="rres"></div></div>`).join("")}
     <div id="rsum"></div>
     <div class="row actions" id="actions"></div>`;
@@ -206,16 +209,22 @@ function renderSolveReading() {
     const sec = pState.elapsed;
     $("#ptimer").textContent = fmtSec(sec);
     let score = 0;
+    const used = !!pState.dictUsed;
     blocks.forEach((el, k) => {
       const item = { dom: "reading", p, q: p.qs[k] }, ok = isCorrect(item, sts[k]);
       if (ok) score++;
       markChoices(el, item, sts[k]);
       if (item.q.qj && !el.querySelector(".qj")) el.querySelector(".qtext").insertAdjacentHTML("afterend", `<p class="qj small muted">${esc(item.q.qj)}</p>`);
-      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span></p>` + editorialHTML(item);
+      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok && !used ? "ac" : "wa"}">${ok && !used ? "AC" : "WA"}</span>${used && ok ? ` <span class="small muted">答えは合っています(単語を調べたので WA)</span>` : ""}</p>` + editorialHTML(item);
     });
     const diff = sec - p.target;
-    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${score} / ${p.qs.length} 問正解 · 所要時間 ${fmtSec(sec)}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
-      <h3>本文の訳</h3><p>${p.ja}</p></div>${passageVocabHTML(p)}`;
+    const looked = [...(pState.looked || [])].map(id => WORD_BY.get(id)).filter(Boolean);
+    const lookedHTML = used ? `<h3>単語を調べたので,全問 WA として記録しました</h3><p class="small">選んだ答えは ${score} / ${p.qs.length} 問合っていました.${looked.length ? `調べた単語は復習に回します(10分後から).` : ""}</p>
+      ${looked.length ? `<div class="cwlist">${looked.map(w => `<div class="cwrow"><b class="en">${esc(w.w)}</b><span>${esc(stripM(w.m))}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="looked-go">調べた単語を練習する(${looked.length} 語)</button></div>` : ""}` : "";
+    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${used ? `WA(単語を調べた) · 選んだ答えは ${score} / ${p.qs.length} 問正解` : `${score} / ${p.qs.length} 問正解`} · 所要時間 ${fmtSec(sec)}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
+      ${lookedHTML}<h3>本文の訳</h3><p>${p.ja}</p></div>${passageVocabHTML(p)}`;
+    const lg = $("#looked-go");
+    if (lg) lg.onclick = () => { const q = looked.map(w => ({ dom: "word", id: w.id })); startQueue(q, "word", q[0].id, "長文で調べた単語", pState.from); };
     $("#actions").classList.add("stick");
     $("#actions").innerHTML = `<button class="btn grow" id="next-btn">${pState.queue ? "次の問題" : "次の長文"}</button><button class="btn ghost" id="list-btn">やめる</button>`;
     $("#next-btn").onclick = nextSolve;
@@ -223,6 +232,11 @@ function renderSolveReading() {
     return;
   }
   bindPbox(card);
+  const db = $("#dict-btn");
+  if (db) db.onclick = () => {
+    if (!confirm("単語を調べると,この長文は答えが合っていても全問 WA として記録します(練習なのでレートは動きません).\n調べますか?")) return;
+    pState.dict = true; renderSolveReading();
+  };
   blocks.forEach((el, k) => bindChoices(el, sts[k], refresh));
   $("#actions").innerHTML = `<button class="btn" id="submit-btn">提出する</button><span class="small muted" id="left"></span>`;
   function refresh() {
@@ -235,8 +249,11 @@ function renderSolveReading() {
     stopTimer();
     pState.elapsed = (Date.now() - pState.start) / 1000;
     pState.done = true;
-    p.qs.forEach((q, k) => { const ok = isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); });
-    if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
+    // 単語を調べたときは,答えが合っていても WA として記録する(調べて解いた AC でレートの推定や復習の間隔が狂わないように)
+    const used = pState.dictUsed = !!pState.dict;
+    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); });
+    if (used) (pState.looked || new Set()).forEach(id => updateSrs(id, false)); // 調べた単語は復習に回す
+    else if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
     (S.readTimes[p.id] = S.readTimes[p.id] || []).push(Math.round(pState.elapsed));
     save(); renderSolve(); checkBadges();
     const sum = $("#rsum"); if (sum) sum.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -260,7 +277,7 @@ function choicesHTML(list, st, en) {
 // opt.cur: 今の設問の空所(Part 6),opt.fill: 空所に正解を入れて表示する
 function passageHTML(p, evs, opt = {}) {
   const ev = evMap(evs);
-  let html = p.s.map((b, i) => blockHTML(b, ev.get(i))).join("");
+  let html = p.s.map((b, i) => blockHTML(b, ev.get(i), opt.dict)).join("");
   html = p6Blanks(html, p, opt);
   const body = `<div class="passage en${opt.box ? " pbox" : ""}"><div class="ptitle">${esc(p.kind)}:${esc(p.title)}</div>${html}</div>`;
   return opt.box ? `<div class="pwrap">${body}<button class="pmore" type="button" hidden>本文を広げる ▼</button></div>` : body;
@@ -305,7 +322,8 @@ function itemHTML(item, st) {
   return metaHTML("reading", q.d) + passageHTML(item.p, null, { cur: k + 1, box: true }) + `<p class="qtext en"><b>${qLabel(item.p, k)}</b></p>` + choicesHTML(q.c, st, true);
 }
 // 解説(問題ごとの難易度の推移を最後に付ける)
-function editorialHTML(item, st) { return editorialMain(item, st) + dHistHTML(itemId(item)); }
+// ブックマーク・メモ・報告の帯(js/marks.js)を解説のすぐ下に出す
+function editorialHTML(item, st) { return editorialMain(item, st) + markBarHTML(itemId(item)) + dHistHTML(itemId(item)); }
 function editorialMain(item, st) {
   if (item.dom === "root") return rootEditorialHTML(item);
   if (item.dom === "usage") return usageEditorialHTML(item);

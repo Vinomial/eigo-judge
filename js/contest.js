@@ -5,6 +5,7 @@
 
 /* ---------------- 本番モード ---------------- */
 function startContest(kind = "all") {
+  if (kind === "weekly") { startWeekly(); return; } // 週間コンテスト(js/weekly.js)
   const K = CONTESTS[kind];
   // 最近3回の本番に出た問題と,今 AC の問題を避ける
   const recent = new Set(S.contests.slice(-3).flatMap(c => c.items.map(x => x.id)));
@@ -45,7 +46,7 @@ function persistContest() {
   S.live = contestRunning() ? {
     items: cState.items.map(it => ({ dom: it.dom, id: it.q.id })),
     sts: cState.sts.map(s => ({ sel: s.sel, choices: s.choices, rev: s.rev, order: s.order })),
-    i: cState.i, end: cState.end, kind: cState.kind
+    i: cState.i, end: cState.end, kind: cState.kind, wk: cState.wk
   } : null;
   save();
 }
@@ -61,7 +62,7 @@ function restoreContest() {
       return { dom, q: p.qs.find(q => q.id === id), p };
     });
     if (items.some(it => !it.q)) throw new Error("missing");
-    cState = { kind: L.kind || "all", items, sts: L.sts.map(s => ({ sel: s.sel, choices: s.choices, rev: s.rev, order: s.order })), i: L.i || 0, end: L.end, done: false, confirming: false };
+    cState = { kind: L.kind || "all", items, sts: L.sts.map(s => ({ sel: s.sel, choices: s.choices, rev: s.rev, order: s.order })), i: L.i || 0, end: L.end, done: false, confirming: false, wk: L.wk };
     view = "contest";
     if (Date.now() >= L.end) { finishContest(); setTimeout(() => toast("前回の本番は時間切れだったので採点しました."), 300); }
     else timerId = setInterval(contestTick, 1000);
@@ -87,8 +88,12 @@ function finishContest() {
   const perf = { all: cState.kind === "all" ? Rating.performance(items) : null };
   Object.keys(DOMAINS).forEach(k => perf[k] = Rating.performance(items.filter(x => x.dom === k)));
   if (cState.kind === "mock") perf.mock = Rating.performance(items); // ミニ模試全体の出来(総合レートは動かさない)
+  if (cState.kind === "weekly") { Object.keys(perf).forEach(k => perf[k] = null); perf.weekly = Rating.performance(items); } // 週間コンテストはレートを動かさない
   items.forEach(x => { record(x.id, !!x.ok, t); if (x.dom !== "reading") updateSrs(x.id, !!x.ok); });
-  S.contests.push({ t, kind: cState.kind, items, perf });
+  const rec = { t, kind: cState.kind, items, perf };
+  if (cState.kind === "weekly") weeklyFinish(rec);
+  S.contests.push(rec);
+  cState.rec = rec;
   skillTick("contest");
   const after = {};
   Object.keys(SERIES).forEach(k => after[k] = ratingOf(k));
@@ -111,7 +116,7 @@ function renderContest() {
       <p style="margin-top:0"><b>本番モード</b>:今の実力に近い難易度から出題します.種類を選んでください.</p>
       <div class="kinds">${Object.entries(CONTESTS).map(([k, K]) => {
         const r = SERIES[k] ? ratingOf(k) : null;
-        const sub = SERIES[k] ? `${SERIES[k]}レート ${r == null ? "-" : r}` : "文法と長文のレートが動く";
+        const sub = K.weekly ? (weeklyRec() ? "今週は参加済み · 順位表を見る" : `今週(${weekRange(weekKey())})は未参加 · レートは動かない`) : SERIES[k] ? `${SERIES[k]}レート ${r == null ? "-" : r}` : "文法と長文のレートが動く";
         return `<button class="kind${k === "all" || k === "mock" ? " main" : ""}${k === "mock" ? " mock" : ""}" data-kind="${k}"><b>${K.name}</b><span>${K.desc}</span><span class="small">${sub}</span></button>`;
       }).join("")}</div>
       <p class="small muted">総合の本番は総合レートと各分野のレート,分野別の本番とミニ模試はその分野のレートだけが動きます.推定 TOEIC スコアは総合の本番から計算します.ミニ模試は時間配分の練習にどうぞ(1問あたり約45秒).</p>
@@ -121,7 +126,7 @@ function renderContest() {
   }
   if (cState.done) {
     m.innerHTML = contestResultHTML();
-    $("#again-btn").onclick = () => { const k = cState.kind; cState = null; startContest(k); };
+    $("#again-btn").onclick = () => { const k = cState.kind; cState = null; if (k === "weekly") go("rank"); else startContest(k); };
     $("#kinds-btn").onclick = () => { cState = null; renderContest(); };
     $$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
     return;
@@ -208,12 +213,13 @@ function contestResultHTML() {
   }).join("");
   return `${promoHTML}
     <p style="margin-top:0"><b>結果:${score} / ${c.items.length} 問正解</b></p>
-    <div style="overflow-x:auto"><table class="rtable"><thead><tr><th></th><th>パフォーマンス</th><th>レート</th><th>変動</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${c.kind === "weekly" && c.rec ? weeklyResultHTML(c.rec) : ""}
+    <div style="overflow-x:auto${rows ? "" : ";display:none"}"><table class="rtable"><thead><tr><th></th><th>パフォーマンス</th><th>レート</th><th>変動</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${perf.mock != null ? mockSummaryHTML(c, perf.mock) : ""}
-    ${perf.all != null ? `<p class="small">今回のパフォーマンス ${perf.all} は,TOEIC に換算すると <b>約 ${Math.max(10, Math.min(990, Rating.toeic(perf.all) + toeicOffset()))} 点</b>の出来です(目安).</p>` : c.kind === "mock" ? "" : `<p class="small muted">分野別の本番なので,${SERIES[c.kind]}レートだけが変動しました.</p>`}
+    ${c.kind === "weekly" ? "" : perf.all != null ? `<p class="small">今回のパフォーマンス ${perf.all} は,TOEIC に換算すると <b>約 ${Math.max(10, Math.min(990, Rating.toeic(perf.all) + toeicOffset()))} 点</b>の出来です(目安).</p>` : c.kind === "mock" ? "" : `<p class="small muted">分野別の本番なので,${SERIES[c.kind]}レートだけが変動しました.</p>`}
     <p class="small muted">パフォーマンスは「今回の出来をレートに換算した値」です.レートはパフォーマンスの平均に近づいていきます(参加回数が少ないうちは低めに出ます).</p>
     <h2>各問題の解説</h2>${det}
-    <div class="row" style="margin-top:20px"><button class="btn" id="again-btn">同じ種類でもう一度</button><button class="btn ghost" id="kinds-btn">種類を選ぶ</button><button class="btn ghost" data-go="record">記録を見る</button></div>`;
+    <div class="row" style="margin-top:20px"><button class="btn" id="again-btn">${c.kind === "weekly" ? "順位表を見る" : "同じ種類でもう一度"}</button><button class="btn ghost" id="kinds-btn">種類を選ぶ</button><button class="btn ghost" data-go="record">記録を見る</button></div>`;
 }
 
 // ミニ模試の結果:Part ごとの正解数と,全体の出来の換算

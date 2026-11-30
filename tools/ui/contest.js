@@ -4,7 +4,7 @@ const assert = require("assert");
 const { open } = require("./helpers");
 
 module.exports = T => {
-  T.test("本番:5種類(ミニ模試を含む)とも採点でき,レートが付く", async () => {
+  T.test("本番:6種類(ミニ模試・週間コンテストを含む)とも採点でき,レートが付く", async () => {
     const p = await open();
     const r = await p.evaluate(() => {
       const out = {};
@@ -15,8 +15,8 @@ module.exports = T => {
       }
       return { out, n: S.contests.length, all: ratingOf("all"), word: ratingOf("word") };
     });
-    assert.deepStrictEqual(Object.values(r.out), [true, true, true, true, true]);
-    assert.strictEqual(r.n, 5);
+    assert.deepStrictEqual(Object.values(r.out), [true, true, true, true, true, true]);
+    assert.strictEqual(r.n, 6);
     assert.ok(r.all != null && r.word != null, "レートが付かない");
     await p.done();
   });

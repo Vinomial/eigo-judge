@@ -62,6 +62,7 @@ function homeHTML() {
   ${titleChipHTML()}
   ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
+  ${eventHomeHTML()}
   ${heroHTML()}
   ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}
   <div class="today">
@@ -74,6 +75,7 @@ function homeHTML() {
   <h2>今日のメニュー</h2>
   <div class="tiles">
     ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
+    ${weeklyTileHTML()}
     ${dailyCardHTML()}
     ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習", "", "🔤")}
     ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}

@@ -24,6 +24,15 @@ const THEMES = [
   { id: "ocean", name: "海", desc: "青い海と白い砂浜", price: 100, tone: "light",
     c: { bg: "#EEF5FA", surface: "#FFFFFF", sunk: "#DFEBF4", ink: "#12283A", muted: "#56697A", line: "#CBDCE8", accent: "#1567A8", on: "#FFFFFF", ac: "#1D7F5C", wa: "#BE6A12", acBg: "#D8F0E5", waBg: "#F7E6D0", hl: "#FFF2B8",
       deco: "linear-gradient(180deg, #E4F1FB 0%, #F4F8FA 60%, #FAF6EC 100%)" } },
+  { id: "strawberry", name: "ストロベリー", desc: "いちごミルクのやさしい桃色", price: 150, tone: "light",
+    c: { bg: "#FFF1F3", surface: "#FFFFFF", sunk: "#FCE0E6", ink: "#3A1C24", muted: "#7E5A63", line: "#F5CCD6", accent: "#E0456B", on: "#FFFFFF", ac: "#2E7D52", wa: "#C2581F", acBg: "#DDF1E4", waBg: "#FBE3D4", hl: "#FFF0B3",
+      deco: "linear-gradient(180deg, #FFE4EA 0%, #FFF6F7 100%)" } },
+  { id: "neon", name: "ネオン", desc: "夜の街に光る看板の色", price: 220, tone: "dark",
+    c: { bg: "#0D0B1A", surface: "#17142B", sunk: "#201C3A", ink: "#F1EEFF", muted: "#A9A3CC", line: "#2E2952", accent: "#FF3EA5", on: "#0D0B1A", ac: "#3DF2B0", wa: "#FFB23E", acBg: "#123A31", waBg: "#45321A", hl: "#3A2D66",
+      deco: "radial-gradient(90% 60% at 15% 0%, #2A1550 0%, transparent 60%), radial-gradient(90% 60% at 90% 10%, #0E3B4F 0%, #0D0B1A 70%)" } },
+  { id: "beach", name: "砂浜", desc: "白い砂と浅い海の色", price: 180, tone: "light",
+    c: { bg: "#FBF6EC", surface: "#FFFFFF", sunk: "#F1E8D6", ink: "#20343A", muted: "#62767A", line: "#E6DAC2", accent: "#1C9AA8", on: "#FFFFFF", ac: "#2E7D52", wa: "#C26A21", acBg: "#DBF0E4", waBg: "#F8E4D0", hl: "#FFF0B0",
+      deco: "linear-gradient(180deg, #D9F2F4 0%, #FBF6EC 45%, #F6EAD3 100%)" } },
   { id: "rokusho", name: "緑青", desc: "青緑にさびた銅と,砂岩の色", price: 200, tone: "light",
     c: { bg: "#EEF4F1", surface: "#FFFFFF", sunk: "#DCE9E4", ink: "#16302C", muted: "#56706A", line: "#C5DBD4", accent: "#2A8578", on: "#FFFFFF", ac: "#2E7D52", wa: "#B0622A", acBg: "#D8EFE3", waBg: "#F5E2D1", hl: "#F2E4B6",
       deco: "linear-gradient(180deg, #DDEFEA 0%, #F1F6F3 55%, #F6EEE4 100%)" } },
@@ -138,6 +147,7 @@ function coinParts() {
     { name: "週の目標(AC 50問で15,100問でさらに15)", ...weekGoalCoins() },
     { name: "おみくじの大吉・中吉", ...omikujiBack() },
     { name: "相棒の特技", ...(typeof skillTotal === "function" ? skillTotal() : { n: 0, c: 0 }) },
+    { name: "イベントのごほうび", ...(typeof evCoins === "function" ? evCoins() : { n: 0, c: 0 }) },
     { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }

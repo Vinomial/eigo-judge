@@ -39,6 +39,8 @@ function render() {
   else if (view === "speed") renderSpeed();
   else if (view === "pastc") renderPastContest();
   else if (view === "closet") renderCloset();
+  else if (view === "rank") renderRank();
+  else if (view === "event") renderEvent();
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }

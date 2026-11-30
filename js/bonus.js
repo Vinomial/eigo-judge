@@ -78,6 +78,7 @@ function bonusHTML() {
       ${row(todayFirst > 0, `新しい問題を初めて AC(今日 ${todayFirst} 問)`, "+1ずつ")}
       ${row(wk >= 50, `今週 50 問 AC(${Math.min(wk, 50)}/50)`, "+15")}
       ${row(wk >= 100, `今週 100 問 AC(${Math.min(wk, 100)}/100)`, "+15")}
+      ${(() => { const ep = evPointsNow(), ns = EV_STEPS.find(s => s.coin && s.p > ep); return ns ? row(false, `${eventOf().name}で ${ns.p} pt(今 ${ep} pt)`, `+${ns.coin}`) : ""; })()}
       ${next ? row(false, `${next[0]} 日連続(あと ${next[0] - sk.cur > 0 ? next[0] - sk.cur : next[0]} 日)`, `+${next[1]}`) : ""}
       ${row(!!om, om ? `おみくじ:<b>${om.f.name}</b>` : "おみくじを引く(1日1回)", om ? (om.f.back ? `+${om.f.back}` : "") : `<button class="linkbtn small" data-go="shop" data-stab="omikuji">引く</button>`)}
     </ul>

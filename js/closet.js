@@ -13,7 +13,7 @@ const TITLE_PRE = [
   ...tparts("tpre", [
     ["futsu", "ふつうの"], ["ganbaru", "がんばる"],
     ["nemureru", "ねむれる", "N"], ["harapeko", "はらぺこの", "N"], ["asagayowai", "朝が弱い", "N"], ["mikka", "三日坊主の", "N"], ["mayonaka", "真夜中の", "N"],
-    ["jisho", "自称", "N"], ["uwasa", "うわさの", "N"], ["kotatsu", "こたつの", "N"], ["maigo", "迷子の", "N"], ["nekoze", "猫背の", "N"],
+    ["jisho", "自称", "N"], ["shumatsu", "週末だけの", "N"], ["amenohi", "雨の日の", "N"], ["oshaberi", "おしゃべりな", "N"], ["densha", "電車の中の", "N"], ["cafe", "カフェで学ぶ", "N"], ["bunbougu", "文房具好きの", "R"], ["uwasa", "うわさの", "N"], ["kotatsu", "こたつの", "N"], ["maigo", "迷子の", "N"], ["nekoze", "猫背の", "N"],
     ["neguse", "寝ぐせの", "N"], ["hareonna", "晴れを呼ぶ", "N"], ["toorisugari", "通りすがりの", "N"], ["minarai", "見習い", "N"], ["chotto", "ちょっとだけ", "N"],
     ["kimagure", "気まぐれな", "N"], ["hobo", "ほぼ毎日の", "N"], ["shimekiri", "締め切り前の", "N"], ["nidone", "二度寝の", "N"], ["ocha", "お茶好きの", "N"],
     ["oyatsu", "おやつ好きの", "N"], ["kinnikutsu", "筋肉痛の", "N"], ["asahi", "朝日を浴びる", "N"], ["maemuki", "前向きな", "N"],
@@ -31,7 +31,7 @@ const TITLE_SUF = [
     ["jagaimo", "じゃがいも", "N"], ["umeboshi", "梅干し", "N"], ["ikimono", "いきもの", "N"], ["kaishain", "会社員", "N"], ["sasurai", "さすらい人", "N"],
     ["bouken", "冒険者", "N"], ["ryourinin", "料理人", "N"], ["shijin", "詩人", "N"], ["doryoku", "努力家", "N"], ["yumemiru", "夢見る人", "N"],
     ["ouendan", "応援団", "N"], ["kenkyuin", "研究員", "N"], ["neko", "ねこ", "N"], ["panda", "パンダ", "N"], ["daifuku", "大福", "N"],
-    ["hamster", "ハムスター", "N"], ["sanposha", "散歩好き", "N"], ["dokushoka", "読書家", "N"], ["minaraisha", "見習い", "N"],
+    ["hamster", "ハムスター", "N"], ["coffee", "コーヒー係", "N"], ["nerochi", "寝落ち名人", "N"], ["hayakuchi", "早口言葉の達人", "R"], ["toshokan", "図書館の主", "R"], ["sanposha", "散歩好き", "N"], ["dokushoka", "読書家", "N"], ["minaraisha", "見習い", "N"],
     ["tango", "単語コレクター", "R"], ["bunpo", "文法オタク", "R"], ["chobun", "長文ランナー", "R"], ["ninja", "忍者", "R"], ["samurai", "侍", "R"],
     ["tetsugaku", "哲学者", "R"], ["mahou", "魔法使い", "R"], ["ace", "エース", "R"], ["kotowaza", "ことわざ博士", "R"],
     ["eiyu", "英雄", "SR"], ["tantei", "名探偵", "SR"], ["tatsujin", "達人", "SR"], ["uchujin", "宇宙人", "SR"], ["shujinko", "主人公", "SR"],
@@ -114,7 +114,7 @@ function closetTile(kind, x, sel) {
 }
 const ownedOf = kind => ITEMS[kind].filter(x => ownsItem(x.id) && (kind !== "title" || !x.need || x.need(badgeCtx()) || x.gacha || (S.owned || {})[x.id]));
 function closetMore(kind) {
-  const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward), have = all.filter(x => ownsItem(x.id)).length;
+  const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward || x.ev), have = all.filter(x => ownsItem(x.id)).length;
   return `<p class="small muted cmore">持っている ${have} / ${all.length} 個(無料の品をのぞく). <button class="linkbtn small" data-go="shop" data-stab="${kind}">ショップで探す →</button> <button class="linkbtn small" data-go="shop" data-stab="gacha">ガチャを引く →</button></p>`;
 }
 function closetBodyHTML() {

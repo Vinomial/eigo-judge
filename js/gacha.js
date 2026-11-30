@@ -135,7 +135,9 @@ const GACHA_STAMPS = [
   { id: "stamp:gmanten", name: "満点!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "満点!" },
   { id: "stamp:gbrilliant", name: "Brilliant!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "Brilliant!" },
   { id: "stamp:ggenius", name: "天才!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "天才!" },
-  { id: "stamp:gkami", name: "神!", desc: "ガチャで出る最高の正解スタンプ", price: 0, gacha: "SSR", txt: "神!" }
+  { id: "stamp:gkami", name: "神!", desc: "ガチャで出る最高の正解スタンプ", price: 0, gacha: "SSR", txt: "神!" },
+  { id: "stamp:gsuper", name: "Super!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "Super!" },
+  { id: "stamp:gyatta", name: "やったね!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "やったね!" }
 ];
 const GACHA_STICKERS = [
   ["clover", "🍀", "よつば", "N"], ["rainbow", "🌙", "おつきさま", "N"], ["dice", "🎲", "サイコロ", "N"], ["balloon", "🎈", "ふうせん", "N"],
@@ -148,7 +150,10 @@ const GACHA_STICKERS = [
   // 季節のガチャだけで出る
   ["kadomatsu", "🧧", "お年玉", "N", "newyear"], ["daruma", "🎎", "ひなにんぎょう", "R", "spring"], ["dango", "🎏", "こいのぼり", "N", "spring"],
   ["watermelon", "🌻", "ひまわり", "N", "summer"], ["furin", "🎐", "ふうりん", "R", "summer"], ["jack", "👻", "おばけ", "N", "halloween"],
-  ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "🧤", "てぶくろ", "N", "winter"], ["tree", "🎁", "プレゼント", "R", "winter"]
+  ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "🧤", "てぶくろ", "N", "winter"], ["tree", "🎁", "プレゼント", "R", "winter"],
+  // 追加(2026-12)
+  ["octopus", "🐙", "たこ", "N"], ["lemon", "🍋", "れもん", "N"], ["kite", "🪁", "たこあげ", "N"], ["parrot", "🦜", "おうむ", "R"],
+  ["carousel", "🎠", "メリーゴーランド", "R"], ["planet", "🪐", "わくせい", "SR"], ["volcano", "🌋", "かざん", "SR"], ["shooting", "💫", "ながれぼし", "SSR"]
 ].map(([k, e, name, r, banner]) => Object.assign({ id: "stk:g" + k, e, name, desc: banner ? `${SEASONS[banner].name}のガチャで出るステッカー` : "ガチャで出るステッカー", price: 0, gacha: r }, banner ? { banner } : {}));
 
 // ショップの一覧にも並べる(買えないが,持っていれば使える)
@@ -190,7 +195,8 @@ function bannerRun(t = shopNow()) {
   const d = new Date(t), s = SEASONS[k];
   return `${k}-${d.getFullYear() + (s.from > s.to && mmdd(t) >= s.from ? 1 : 0)}`;
 }
-const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => !x.banner || x.banner === k);
+// evg はイベントの週だけ出る品(js/event.js)
+const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => (!x.banner || x.banner === k) && (!x.evg || (typeof eventOf === "function" && eventOf(weekKey(shopNow())).id === x.evg)));
 const bannerPick = (k = bannerKey()) => ITEM_BY.get(BANNERS[k].pick);
 
 /* ---------------- 引いた記録 ---------------- */
@@ -292,7 +298,7 @@ function gachaCardHTML({ x, dup }) {
 function gachaHTML() {
   const have = Math.max(0, coins()), own = gachaOwned(), left = GACHA_PITY - sinceSSR();
   const k = bannerKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill();
-  const pool = bannerPool(k), limited = pool.filter(x => x.banner === k);
+  const pool = bannerPool(k), limited = pool.filter(x => x.banner === k || x.evg);
   const byR = Object.keys(RARITY).map(r => { const all = GACHA_POOL.filter(x => x.gacha === r); return `<span class="${RARITY[r].cls} gcount"><b>${r}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
   const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0), half = !dailyHalfUsed();
   return `<div class="gacha">
@@ -310,7 +316,7 @@ function gachaHTML() {
     </div>
     ${sk.gacha ? `<p class="small petskill">相棒の特技:${esc(skillText(sk))}</p>` : ""}
     ${gachaLast.length ? `<h3>結果</h3><div class="gres">${gachaLast.map(gachaCardHTML).join("")}</div><p class="small muted">出た品はショップのそれぞれの種類のタブで「使う」から使えます.</p>` : ""}
-    ${limited.length ? `<h3>このガチャだけの品</h3><div class="gres">${limited.map(x => gachaCardHTML({ x, dup: own.has(x.id) })).join("").replace(/ · ダブり\(コイン \+\d+\)| · NEW/g, "")}</div><p class="small muted">季節が過ぎると出なくなります(出た品はずっと使えます).</p>` : ""}
+    ${limited.length ? `<h3>このガチャだけの品</h3><div class="gres">${limited.map(x => gachaCardHTML({ x, dup: own.has(x.id) })).join("").replace(/ · ダブり\(コイン \+\d+\)| · NEW/g, "")}</div><p class="small muted">季節やイベントが過ぎると出なくなります(出た品はずっと使えます).</p>` : ""}
     <h3>集めた数</h3><div class="gcounts">${byR}</div>
     <details class="small"><summary>出る確率・天井・ダブり</summary>
       <p>${Object.entries(RARITY).map(([r, x]) => `${r} ${Math.round(1000 * x.w / total) / 10}%(ダブりはコイン ${x.back} 枚)`).join(" · ")}</p>

@@ -148,8 +148,53 @@
       const { db, F } = st.fb;
       await F.deleteDoc(F.doc(db, "users", st.user.uid));
       await F.deleteDoc(F.doc(db, "stats", st.user.uid)).catch(() => {});
+      await F.deleteDoc(F.doc(db, "ranks", st.user.uid)).catch(() => {});
     },
-    stats
+    stats,
+    /* みんなで使う場所(ログインしている人だけ).名前やメールアドレスは送らない(ランキングは自分で付けたニックネームだけ).
+     *   reports/{自動}          問題の報告 { id, why, text, ver, uid, t }(書くだけ.読むのは作者が管理画面で)
+     *   weekly/{週}/e/{uid}     週間コンテストの結果 { nick, ac, n, sec, perf, t }(1週に1回だけ書ける.全員が読める)
+     *   ranks/{uid}             レートのランキング { nick, all, word, grammar, reading, n, updatedAt } */
+    uid: () => (st.user ? st.user.uid : null),
+    async report(r) {
+      if (!st.fb || !st.user) throw new Error("not-signed-in");
+      const { db, F } = st.fb;
+      await F.addDoc(F.collection(db, "reports"), { id: String(r.id).slice(0, 40), why: r.why, text: String(r.text || "").slice(0, 500), ver: r.ver | 0, uid: st.user.uid, t: Date.now() });
+    },
+    async weeklySubmit(wk, e) {
+      if (!st.fb || !st.user) return false;
+      const { db, F } = st.fb;
+      await F.setDoc(F.doc(db, "weekly", wk, "e", st.user.uid), e);
+      return true;
+    },
+    async weeklyDelete(wk) {
+      if (!st.fb || !st.user) return;
+      const { db, F } = st.fb;
+      await F.deleteDoc(F.doc(db, "weekly", wk, "e", st.user.uid));
+    },
+    async weeklyList(wk) {
+      if (!st.fb || !st.user) return null;
+      const { db, F } = st.fb, out = [];
+      (await F.getDocs(F.collection(db, "weekly", wk, "e"))).forEach(d => out.push(Object.assign({ me: d.id === st.user.uid }, d.data())));
+      return out;
+    },
+    async rankSubmit(d) {
+      if (!st.fb || !st.user) return false;
+      const { db, F } = st.fb;
+      await F.setDoc(F.doc(db, "ranks", st.user.uid), d);
+      return true;
+    },
+    async rankDelete() {
+      if (!st.fb || !st.user) return;
+      const { db, F } = st.fb;
+      await F.deleteDoc(F.doc(db, "ranks", st.user.uid));
+    },
+    async rankList() {
+      if (!st.fb || !st.user) return null;
+      const { db, F } = st.fb, out = [];
+      (await F.getDocs(F.collection(db, "ranks"))).forEach(d => out.push(Object.assign({ me: d.id === st.user.uid }, d.data())));
+      return out;
+    }
   };
 
   /* みんなの解答:Firestore の stats/{uid} に { a: "id:正誤:実力,...", n, updatedAt, v } を置き,全員分を読んで難易度の推定に使う.
@@ -206,6 +251,7 @@
       App.applyState(merged, reason);
       st.last = Date.now(); remember({ last: st.last });
       stats(false); // みんなの解答(失敗しても同期には影響しない)
+      if (App.social) App.social(); // 週間コンテストの結果・ランキング(js/weekly.js.失敗しても同期には影響しない)
       if (st.err) setMsg("");
       return true;
     } catch (e) {

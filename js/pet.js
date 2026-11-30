@@ -350,7 +350,15 @@ const STICKERS = [
   { id: "stk:suika", e: "🍉", name: "すいか", desc: "夏だけ", price: 40, season: "summer" },
   { id: "stk:pumpkin", e: "🎃", name: "かぼちゃ", desc: "ハロウィンだけ", price: 40, season: "halloween" },
   { id: "stk:snowman", e: "⛄", name: "雪だるま", desc: "冬だけ", price: 40, season: "winter" },
-  { id: "stk:tree", e: "🎄", name: "ツリー", desc: "冬だけ", price: 40, season: "winter" }
+  { id: "stk:tree", e: "🎄", name: "ツリー", desc: "冬だけ", price: 40, season: "winter" },
+  { id: "stk:fox", e: "🦊", name: "きつね", desc: "こん", price: 30 },
+  { id: "stk:penguin", e: "🐧", name: "ペンギン", desc: "よちよち", price: 30 },
+  { id: "stk:turtle", e: "🐢", name: "かめ", desc: "ゆっくり着実に", price: 30 },
+  { id: "stk:butterfly", e: "🦋", name: "ちょうちょ", desc: "ひらひら", price: 35 },
+  { id: "stk:cactus", e: "🌵", name: "サボテン", desc: "水やりは少しで", price: 35 },
+  { id: "stk:burger", e: "🍔", name: "ハンバーガー", desc: "休けいのおともに", price: 35 },
+  { id: "stk:guitar", e: "🎸", name: "ギター", desc: "ロックに学ぶ", price: 40 },
+  { id: "stk:violin", e: "🎻", name: "バイオリン", desc: "優雅に学ぶ", price: 40 }
 ];
 function stickerBookHTML() {
   const c = badgeCtx(), sk = streaks();
@@ -472,7 +480,9 @@ const TREATS = [
   { id: "treat:candy", e: "🍬", name: "ハロウィンのあめ", desc: "ハロウィンだけ(なかよし +4)", price: 30, pt: 4, season: "halloween" },
   { id: "treat:mikan", e: "🍊", name: "こたつのみかん", desc: "冬だけ(なかよし +4)", price: 30, pt: 4, season: "winter" },
   { id: "treat:donut", e: "🍩", name: "限定ドーナツ", desc: "週替わりの限定(なかよし +6)", price: 35, pt: 6, weekly: true },
-  { id: "treat:mochi", e: "🎍", name: "お雑煮", desc: "お正月だけ(なかよし +6)", price: 40, pt: 6, season: "newyear" }
+  { id: "treat:mochi", e: "🎍", name: "お雑煮", desc: "お正月だけ(なかよし +6)", price: 40, pt: 6, season: "newyear" },
+  { id: "treat:juice", e: "🧃", name: "ジュース", desc: "ひと休みのジュース(なかよし +1)", price: 12, pt: 1 },
+  { id: "treat:pudding", e: "🍮", name: "プリン", desc: "ぷるぷるのプリン(なかよし +4)", price: 32, pt: 4 }
 ];
 const TREAT_BY = new Map(TREATS.map(x => [x.id, x]));
 const LOVE_STEP = 15;
