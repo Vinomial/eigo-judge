@@ -909,3 +909,44 @@ details.bonus[open] > summary::after { content: "▴"; }
 /* 長文の選択肢の訳(判定後) */
 .choice .cj { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; font-family: var(--font, inherit); font-style: normal; letter-spacing: 0; }
 .rq .qj { margin: 2px 0 8px; }
+
+/* ---- ガチャ(js/gacha.js) ---- */
+.gacha .gbanner { border-radius: 14px; padding: 16px; margin-bottom: 10px; color: #fff; background: linear-gradient(135deg, #6B4FBB, #C2549A 55%, #F2A541); }
+.gacha .gbanner .small { display: block; opacity: .9; margin-top: 4px; }
+.gtitle { font-size: 1.2rem; }
+.gbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gbtns .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; }
+.gbtns .btn svg { width: 14px; height: 14px; vertical-align: -2px; }
+.gres { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.gcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 12px; background: var(--surface); border: 2px solid var(--line); text-align: center; min-width: 0; }
+.gcard b { font-size: .85rem; overflow-wrap: anywhere; }
+.gpv { height: 64px; display: grid; place-items: center; overflow: hidden; }
+.gpv svg { width: 60px; height: 60px; }
+.gpv .sw { transform: scale(.8); }
+.gemo { font-size: 2.2rem; }
+.gapp svg, .gappsw svg { width: 44px; height: 44px; border-radius: 10px; }
+.grar { position: absolute; top: 4px; left: 6px; font-size: .7rem; font-weight: 700; }
+.gcard.rn { border-color: var(--line); }
+.gcard.rr { border-color: #6FA8DC; }
+.gcard.rsr { border-color: #B69CFF; box-shadow: 0 0 0 2px color-mix(in srgb, #B69CFF 30%, transparent); }
+.gcard.rssr { border-color: #E2B33C; box-shadow: 0 0 12px color-mix(in srgb, #E2B33C 60%, transparent); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #F2C94C 18%, var(--surface))); }
+.rr .grar, .gcount.rr b { color: #3D7EC2; }
+.rsr .grar, .gcount.rsr b { color: #7B5BD6; }
+.rssr .grar, .gcount.rssr b { color: #B8860B; }
+.gcounts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+.rib.gacha { background: linear-gradient(90deg, #6B4FBB, #C2549A); color: #fff; }
+.petskill { color: var(--accent); }
+/* 今日の問題の履歴・過去の本番 */
+.dhist { margin-top: 10px; }
+.dhist summary { cursor: pointer; font-size: .9rem; }
+.dhlist { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.dhrow { display: flex; align-items: center; gap: 10px; }
+.dhd { width: 3.2em; font-variant-numeric: tabular-nums; }
+.dhdots { display: flex; gap: 3px; flex: 1; }
+.dhdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--sunk); }
+.dhdots i.st-ac { background: var(--ac); }
+.dhdots i.st-wa { background: var(--wa); }
+.cl3 { margin-top: 4px; }
+.pastq { border-top: 1px solid var(--line); padding: 8px 0; }
+.pastq summary { cursor: pointer; }
+.gbtns .gp { display: inline-flex; align-items: center; gap: 3px; }

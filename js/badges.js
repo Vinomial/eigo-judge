@@ -284,6 +284,7 @@ const BADGES = [
   mkBadge("coin20000", "マスコット・ショップ", "大富豪", "コインを合計20000枚ためる", badgeN("earned", 20000))
 ];
 function checkBadges() {
+  if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
   if (!fresh.length) return;
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });

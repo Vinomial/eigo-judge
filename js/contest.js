@@ -79,7 +79,8 @@ function finishContest() {
   stopTimer();
   cState.done = true;
   const t = Date.now();
-  const items = cState.items.map((it, i) => ({ id: it.q.id, dom: it.dom, d: it.q.d, ok: isCorrect(it, cState.sts[i]) ? 1 : 0 }));
+  // s:選んだ答え(あとで「過去の本番」で見るため).単語は選んだ単語の id,文法・長文は元の並びの添字.-1 は「わからない」,null は未解答
+  const items = cState.items.map((it, i) => ({ id: it.q.id, dom: it.dom, d: it.q.d, ok: isCorrect(it, cState.sts[i]) ? 1 : 0, s: answerOf(it, cState.sts[i]) }));
   const before = {};
   Object.keys(SERIES).forEach(k => before[k] = ratingOf(k));
   // 総合の本番だけが総合レートを動かす.分野別の本番はその分野のパフォーマンスだけを持つ
@@ -88,6 +89,7 @@ function finishContest() {
   if (cState.kind === "mock") perf.mock = Rating.performance(items); // ミニ模試全体の出来(総合レートは動かさない)
   items.forEach(x => { record(x.id, !!x.ok, t); if (x.dom !== "reading") updateSrs(x.id, !!x.ok); });
   S.contests.push({ t, kind: cState.kind, items, perf });
+  skillTick("contest");
   const after = {};
   Object.keys(SERIES).forEach(k => after[k] = ratingOf(k));
   cState.res = items.map(x => !!x.ok);
@@ -216,4 +218,64 @@ function mockSummaryHTML(c, perf) {
   const parts = [5, 6, 7].map(n => { const ix = c.items.map((it, i) => (partOf(it) === n ? i : -1)).filter(i => i >= 0); return { n, all: ix.length, ok: ix.filter(i => c.res[i]).length }; });
   return `<div class="mocksum">${parts.map(x => `<div><span class="small muted">Part ${x.n}</span><b>${x.ok}<span class="small muted">/${x.all}</span></b><span class="small muted">${x.all ? Math.round(100 * x.ok / x.all) : 0}%</span></div>`).join("")}</div>
     <p class="small">ミニ模試全体のパフォーマンスは ${rateSpan(perf)}.TOEIC(合計点)に換算すると <b>約 ${Math.max(10, Math.min(990, Rating.toeic(perf) + toeicOffset()))} 点</b>の出来です(目安.リスニングは含まず,リーディングの出来から推定).</p>`;
+}
+
+/* ---------------- 過去の本番 ----------------
+ * 記録の「本番の履歴」から開く.問題・正解・解説を見直せる.選んだ答え(items の s)は,記録してある回だけ出す(以前の回には残っていない). */
+function answerOf(it, st) {
+  if (!st || st.sel == null) return null;
+  if (st.sel < 0) return -1;
+  if (it.dom !== "word") return st.sel;
+  const w = st.rev ? WORD_BY.get(st.choices[st.sel]) : WORD_BY_M.get(st.choices[st.sel]);
+  return w ? w.id : null;
+}
+let pastT = null;
+function openPastContest(t) { pastT = t; go("pastc"); }
+function pastItem(x) {
+  if (x.dom === "word") { const q = WORD_BY.get(x.id); return q ? { dom: "word", q } : null; }
+  if (x.dom === "grammar") { const q = GRAM_BY.get(x.id); return q ? { dom: "grammar", q } : null; }
+  const p = Q_PASSAGE.get(x.id);
+  return p ? { dom: "reading", p, q: p.qs.find(q => q.id === x.id) } : null;
+}
+// 解き直す単位(長文は1題にまとめる)
+function pastUnits(c) {
+  const units = [], seen = new Set();
+  c.items.forEach(x => {
+    const item = pastItem(x); if (!item) return;
+    const u = item.dom === "reading" ? { dom: "reading", id: item.p.id } : { dom: item.dom, id: x.id };
+    if (!seen.has(u.dom + u.id)) { seen.add(u.dom + u.id); units.push(u); }
+  });
+  return units;
+}
+function renderPastContest() {
+  const c = S.contests.find(x => x.t === pastT), m = $("#main");
+  if (!c) { go("record"); return; }
+  const k = c.kind || "all", ok = c.items.filter(x => x.ok).length, shown = new Set(), hasAns = c.items.some(x => "s" in x);
+  const det = c.items.map((x, i) => {
+    const item = pastItem(x); if (!item) return "";
+    const q = item.q, has = "s" in x;
+    let title, ans, yours = "", extra = "";
+    if (item.dom === "word") {
+      title = `<span class="en">${esc(q.w)}</span>`;
+      ans = `<span class="en">${esc(q.w)}</span>(${esc(q.m)})`;
+      const w = typeof x.s === "string" ? WORD_BY.get(x.s) : null;
+      if (has) yours = x.s == null ? "未解答" : x.s === -1 ? "わからない" : w ? `<span class="en">${esc(w.w)}</span>(${esc(w.m)})` : "";
+    } else {
+      title = item.dom === "reading" && item.p.part6 ? `<span class="en">${esc(item.p.title)}</span> の空所 (${item.p.qs.indexOf(q) + 1})` : `<span class="en">${esc(q.q)}</span>`;
+      ans = `<span class="en">${esc(q.c[q.a])}</span>`;
+      if (has) yours = x.s == null ? "未解答" : x.s === -1 ? "わからない" : `<span class="en">${esc(q.c[x.s] || "")}</span>`;
+    }
+    if (item.dom === "reading" && !shown.has(item.p.id)) {
+      shown.add(item.p.id);
+      extra = passageHTML(item.p, item.p.qs.flatMap(z => z.ev), { fill: true }) + `<p class="small muted">本文の訳:${item.p.ja}</p>`;
+    }
+    return `<details class="pastq"><summary><span class="verdict ${x.ok ? "ac" : "wa"}">${x.ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}</summary>
+      ${extra}<p class="small">${has ? `あなたの解答:${yours}<br>` : ""}正解:${ans}</p>${editorialHTML(item)}</details>`;
+  }).join("");
+  const perf = c.perf[k] != null ? c.perf[k] : c.perf.all;
+  m.innerHTML = `<div class="shophead"><div><div class="lab">過去の本番 · ${new Date(c.t).toLocaleString("ja-JP")}</div><b class="dtitle">${CONTESTS[k].name} ${ok} / ${c.items.length} 問</b></div><button class="btn ghost sm" data-go="record">← 記録</button></div>
+    <p class="small muted">パフォーマンス ${rateSpan(perf)}.${hasAns ? "" : "この回は選んだ答えを記録していないので,正誤と正解・解説だけを出します."}問題の難易度は今の値です.</p>
+    <div class="row"><button class="btn" id="pastc-redo">この回の問題を練習で解き直す</button></div>
+    <h2>各問題</h2>${det}`;
+  $("#pastc-redo").onclick = () => { const u = pastUnits(c); if (u.length) startQueue(u, u[0].dom, u[0].id, `過去の本番(${fmtDate(c.t)})の解き直し`, "record"); };
 }

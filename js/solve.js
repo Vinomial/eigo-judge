@@ -111,7 +111,9 @@ function judgeSingle(item, st) {
   record(id, ok);
   updateSrs(id, ok);
   dailyTick(id, ok);
-  save(); checkBadges();
+  save();
+  if (ok && (item.dom === "spell" || item.dom === "root")) skillTick(item.dom); // 相棒の特技
+  checkBadges();
   const se = $("#sess"); if (se) se.innerHTML = sessText();
   // 難易度の推定は,判定を出したあとに裏で行う(show の中.解答が多いと数十ミリ秒かかるため,押してすぐ判定を出す)
   st.dBefore = before; st.dId = id;

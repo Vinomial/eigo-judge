@@ -63,9 +63,25 @@ function dailyTick(id, ok) {
   const ac = Object.values(z.got).reduce((a, x) => a + x, 0);
   S.daily = Object.assign({}, S.daily, { [z.k]: { t: Date.now(), n: z.need.length, ac } });
   save();
+  skillTick("daily");
   toast(`<b>今日の問題を解き終えました</b><br><span class="small">${z.need.length} 問中 ${ac} 問 AC · ${dailyStreak()} 日連続</span>`);
 }
 // ホームの上に出す「今日の問題」.今日まだ解き終えていない日だけ出す(続けている人には,今日解かないと途切れることも書く)
+// これまでの今日の問題(直近14日).問題は日付から決まるので,あとから同じ5題を開ける(解き直しても,その日の「解き終えた」には数えない)
+const DAILY_HIST = 14;
+function dailyHistHTML() {
+  const days = Array.from({ length: DAILY_HIST }, (_, i) => dateKey(Date.now() - (i + 1) * DAY));
+  const md = k => `${+k.slice(5, 7)}/${+k.slice(8)}`;
+  return `<details class="dhist"><summary>これまでの今日の問題(直近${DAILY_HIST}日)</summary><div class="dhlist">${days.map(k => {
+    const r = (S.daily || {})[k], ids = dailyIds(dailySet(k));
+    const dots = ids.map(id => { const s = statusOf(id); return `<i class="${s ? "st-" + s.toLowerCase() : ""}"></i>`; }).join("");
+    return `<div class="dhrow"><span class="dhd">${md(k)}</span><span class="small ${r ? "up" : "muted"}">${r ? `済 ${r.ac}/${r.n}` : "未"}</span><span class="dhdots" aria-label="問題ごとの今の状態">${dots}</span><button class="btn ghost sm" data-dailyrev="${k}">見る</button></div>`;
+  }).join("")}</div><p class="small muted">「見る」で,その日の5題を練習で開きます(解説も読めます).解き直しても,その日の「解き終えた」には数えません.点は今の問題の状態(AC は緑,WA は橙).</p></details>`;
+}
+function reviewDaily(k) {
+  const set = dailySet(k);
+  startQueue(set, set[0].dom, set[0].id, `今日の問題(${+k.slice(5, 7)}/${+k.slice(8)})の振り返り`, "modes");
+}
 function dailyHomeHTML() {
   if ((S.daily || {})[dateKey(Date.now())]) return "";
   const sk = dailyStreak();
@@ -112,7 +128,7 @@ function finishSpeed() {
   S.speed = [...(S.speed || []), { t: Date.now(), dom: z.dom, sec: z.sec, ac: z.ac, wa: z.wa }];
   // 解いた問題の AC / WA を問題一覧などに反映する(「わからない」は WA).解答の履歴には入れない(recordQuick)
   z.res.forEach(([id, ok, t]) => recordQuick(id, !!ok, t));
-  save(); render(); checkBadges();
+  save(); skillTick("speed"); render(); checkBadges();
   if (score > best && best > -Infinity) toast(`<b>自己ベスト更新</b> ${SPEED[z.dom].name}の早解きで ${score} 点(前は ${best} 点)`);
 }
 function renderSpeed() {
@@ -291,7 +307,8 @@ function modesHTML() {
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">いろいろな練習</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
     <section class="rsec drill"><h2>今日の問題</h2><p class="small muted rnote">日付で決まる5題(単語2・文法2・長文1)を解きます.全員同じ問題です.解き終えた日は「記録」の草に印が付きます.</p>
       <div class="dlyweek" aria-label="直近7日">${last7.map(d => `<span class="${(S.daily || {})[d] ? "on" : ""}" title="${d}">${+d.slice(8)}</span>`).join("")}</div>
-      <div class="dgrid"><button class="dbtn" data-go="daily"><b>${r ? "もう一度解く" : "解く"}</b><span>${r ? `済み · ${r.ac}/${r.n} AC` : "未完"} · ${dailyStreak()} 日連続</span></button></div></section>
+      <div class="dgrid"><button class="dbtn" data-go="daily"><b>${r ? "もう一度解く" : "解く"}</b><span>${r ? `済み · ${r.ac}/${r.n} AC` : "未完"} · ${dailyStreak()} 日連続</span></button></div>
+      ${dailyHistHTML()}</section>
     <section class="rsec drill"><h2>早解き</h2><p class="small muted rnote">時間内にできるだけ多く解きます.AC で +1 点,WA で −1 点,「わからない」は0点です.当てずっぽうは損になります.記録は解答の履歴に入りません.</p>
       <div class="dgrid">${Object.entries(SPEED).map(([d, x]) => `<button class="dbtn" data-speed="${d}"><b>${x.name}(${fmtSec(x.sec)})</b><span>${best(d)}</span></button>`).join("")}</div></section>
     <section class="rsec drill"><h2>語根の問題</h2><p class="small muted rnote">語根・接辞そのものの意味を答えます.単語を「導出」するための定義の確認です(1回 ${MODE_N} 問).</p>

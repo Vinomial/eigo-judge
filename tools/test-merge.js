@@ -181,6 +181,7 @@ const SAMPLE = {
   owned: t => ({ floss: t }),
   uses: t => ({ [t]: "treat:cookie" }),
   stamps: t => ({ [require("../js/merge.js").dateKey(t)]: t }),
+  earn: t => ({ [t]: "skill:2026-11-01:stamp:cat:2" }),
   daily: t => ({ [require("../js/merge.js").dateKey(t)]: { t, n: 5, ac: 4 } }),
   speed: t => [{ t, dom: "word", sec: 60, ac: 12, wa: 1 }],
   legacy: () => ({ ratings: { all: 900 }, history: [1] }),

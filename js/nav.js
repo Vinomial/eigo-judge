@@ -37,6 +37,7 @@ function render() {
   else if (view === "drill") { $("#main").innerHTML = drillHTML(); bindDrill(); }
   else if (view === "modes") { $("#main").innerHTML = modesHTML(); bindModes(); }
   else if (view === "speed") renderSpeed();
+  else if (view === "pastc") renderPastContest();
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }
@@ -54,6 +55,9 @@ function bindGo() {
     else if (to === "thm") startTheorem(b.dataset.thm, from);
     else go(to);
   });
+  // 過去の本番を開く(記録)・過去の今日の問題を解き直す(いろいろな練習)
+  $$("[data-pastc]").forEach(b => b.onclick = () => openPastContest(+b.dataset.pastc));
+  $$("[data-dailyrev]").forEach(b => b.onclick = () => reviewDaily(b.dataset.dailyrev));
 }
 // 発音を聞く(端末の読み上げ機能)
 document.addEventListener("click", e => {

@@ -31,6 +31,7 @@ function pressStamp() {
   if (stampedToday()) return;
   const n = stampDays().length, pos = n % STAMP_CARD;
   S.stamps = Object.assign({}, S.stamps, { [dateKey(Date.now())]: Date.now() }); save();
+  skillTick("stamp");
   const full = pos === STAMP_CARD - 1, card = Math.floor((n + 1) / STAMP_CARD);
   const rw = full ? rewardItems().find(x => x.reward === card) : null;
   toast(`<b>スタンプ ${pos + 1} 個目!コイン +${STAMP_COIN[pos]}</b>${full ? `<br><span class="small">カード ${card} 枚目が満タンになりました${rw ? `.限定品「${esc(rw.name)}」が届きました!` : "."}</span>` : ""}`);
@@ -175,6 +176,7 @@ function drawOmikuji() {
   if (coins() < OMIKUJI_PRICE) { toast(`コインが ${OMIKUJI_PRICE - Math.max(0, coins())} 枚足りません.`); return; }
   const t = Date.now();
   S.uses = Object.assign({}, S.uses, { [t]: "omikuji:" + dateKey(t) }); save();
+  skillTick("omikuji");
   const r = omikujiResult(t);
   toast(`<b>おみくじ:${r.f.name}</b>${r.f.back ? `<br><span class="small">コイン +${r.f.back}</span>` : ""}`);
   render();

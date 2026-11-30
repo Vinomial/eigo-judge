@@ -67,6 +67,7 @@
       owned: knowsA ? obj(s.owned) : {},
       uses: knowsA ? obj(s.uses) : {},
       stamps: knowsA ? obj(s.stamps) : {},
+      earn: knowsA ? obj(s.earn) : {},
       scores: knowsA ? arr(s.scores) : [],
       goal: knowsA ? s.goal || null : null,
       del: obj(s.del)
@@ -157,6 +158,11 @@
     for (const [k, v] of Object.entries(a.stamps)) st[k] = st[k] ? Math.min(num(st[k]), num(v)) : v;
     out.stamps = st;
 
+    // 相棒の特技でもらったコイン:時刻で和集合(同じ時刻なら文字列の小さい方)
+    const er = Object.assign({}, b.earn);
+    for (const [k, v] of Object.entries(a.earn)) er[k] = er[k] && String(er[k]) < String(v) ? er[k] : v;
+    out.earn = er;
+
     // 実際の TOEIC の点数:時刻で和集合.消した点数(del.scores)は除く
     const gone = new Set([...arr(a.del.scores), ...arr(b.del.scores)]);
     const sc = new Map();
@@ -185,7 +191,7 @@
     return out;
   }
   // 合わせ方を書いた項目(js/schema.js の sync が true の項目と一致させる.tools/test-merge.js で確かめる)
-  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "daily", "speed", "legacy", "wipe", "del"];
+  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "earn", "daily", "speed", "legacy", "wipe", "del"];
 
   // 同期で送らない項目(その端末だけのもの)を除いたもの
   // updatedAt は保存のたびに変わるので送らない(中身が同じなら書き込まないため)

@@ -297,6 +297,7 @@ function petCardHTML() {
     <button class="petbox${currentItem("room") !== "room:none" ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: face || (petFedToday() ? "happy" : mood), wear: currentWear(), room: currentItem("room") })}</button>
     <div class="petinfo"><span class="bubble" id="pet-say">${esc(petFedToday() ? `${TREAT_BY.get(petFedToday()).name},おいしかった!${petLine(sk, mood).replace(/^zzz…/, "")}` : petLine(sk, mood))}</span>
       <span class="small muted"><b>${esc(petName())}</b> · ${PET_STAGES[st].name} · 学習 ${sk.total} 日${next ? `(${next.name}まであと ${next.min - sk.total} 日)` : ""}</span>
+      ${typeof skillLineHTML === "function" ? skillLineHTML() : ""}
       <span class="love small" title="なかよし度(おやつと学習した日数でたまる)"><span class="hearts">${"♥".repeat(Math.min(5, lv.lv))}${"♡".repeat(Math.max(0, 5 - lv.lv))}</span><span class="nw">なかよし Lv.${lv.lv}</span><span class="pbar"><span style="width:${(100 * lv.into / LOVE_STEP).toFixed(0)}%"></span></span></span>
       <span class="petlinks"><button class="linkbtn small" data-go="shop" data-stab="treat">おやつ</button><button class="linkbtn small" data-go="shop" data-stab="wear">着せ替え</button><button class="linkbtn small" data-go="shop" data-stab="room">部屋</button><button class="linkbtn small" id="pet-rename">名前</button></span></div>
   </div>`;

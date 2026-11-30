@@ -406,10 +406,10 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("ショップ:分類(見た目・演出・マスコット・そのほか)で種類を切り替え,品物は2列のカード.更新履歴は日付ごとのカード", async () => {
+  T.test("ショップ:分類(ガチャ・見た目・演出・マスコット・そのほか)で種類を切り替え,品物は2列のカード.更新履歴は日付ごとのカード", async () => {
     const p = await open({ width: 375 });
     await p.evaluate(() => { shopTab = "theme"; go("shop"); });
-    assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".sgroups button").length), 4);
+    assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".sgroups button").length), 5);
     await p.click('[data-sgroup="pet"]');
     assert.deepStrictEqual(await p.evaluate(() => [shopTab, [...document.querySelectorAll(".shoptabs button")].map(b => b.dataset.stab).join()]), ["pet", "pet,face,wear,room,treat"]);
     assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector(".items")).gridTemplateColumns.split(" ").length), 2, "品物が2列に並ばない");

@@ -94,7 +94,7 @@ const THEME_BY = new Map(THEMES.map(t => [t.id, t]));
 const VARS = { bg: "--bg", surface: "--surface", sunk: "--sunk", ink: "--ink", muted: "--muted", line: "--line", accent: "--accent", on: "--on-accent", ac: "--ac", wa: "--wa", acBg: "--ac-bg", waBg: "--wa-bg", hl: "--hl", deco: "--bg-deco" };
 let previewTheme = null; // ショップで「試す」中のテーマ(画面を離れると元に戻す)
 
-const ownsTheme = id => { const t = THEME_BY.get(id); return !!t && (t.price === 0 || !!(S.owned && S.owned[id])); };
+const ownsTheme = id => { const t = THEME_BY.get(id); if (t && t.gacha) return typeof ownsGacha === "function" && ownsGacha(id); return !!t && (t.price === 0 || !!(S.owned && S.owned[id])); }; // ガチャ限定のテーマはガチャで出たときだけ
 const currentTheme = () => (ownsTheme(S.prefs.theme) ? S.prefs.theme : "auto");
 // テーマを画面に当てる(保存はしない)
 function applyTheme(id) {
@@ -130,7 +130,9 @@ function coinParts() {
     { name: "新しい問題を初めて AC", n: firstACs(), each: 1 },
     { name: "連続日数の節目(3・7・14・30・60・100・200・365日)", ...streakBonus() },
     { name: "週の目標(AC 50問で15,100問でさらに15)", ...weekGoalCoins() },
-    { name: "おみくじの大吉・中吉", ...omikujiBack() }
+    { name: "おみくじの大吉・中吉", ...omikujiBack() },
+    { name: "相棒の特技", ...(typeof skillTotal === "function" ? skillTotal() : { n: 0, c: 0 }) },
+    { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }
 const partCoins = x => (x.sum != null ? x.sum : x.n * x.each);
@@ -138,7 +140,7 @@ const coinsEarned = () => coinParts().reduce((a, x) => a + partCoins(x), 0);
 const CHARM_PRICE = 50; // 連続日数のお守り(1日分)
 // 使い切る品(S.uses の値):おやつは品物の値段,お守りは CHARM_PRICE
 // disc:品物:枚数 は本日限定セールで引いた分(使った分から引く).omikuji:日付 はおみくじ
-const usePrice = v => { v = String(v); if (v.startsWith("charm:")) return CHARM_PRICE; if (v.startsWith("disc:")) return -(+v.split(":").pop() || 0); if (v.startsWith("omikuji:")) return OMIKUJI_PRICE; return (ITEM_BY.get(v) || {}).price || 0; };
+const usePrice = v => { v = String(v); if (v.startsWith("gacha:")) return +v.slice(v.lastIndexOf(":") + 1) || 0; if (v.startsWith("charm:")) return CHARM_PRICE; if (v.startsWith("disc:")) return -(+v.split(":").pop() || 0); if (v.startsWith("omikuji:")) return OMIKUJI_PRICE; return (ITEM_BY.get(v) || {}).price || 0; };
 const coinsSpent = () => Object.keys(S.owned || {}).reduce((a, id) => a + ((ITEM_BY.get(id) || {}).price || 0), 0) // ITEM_BY は js/shop.js
   + Object.values(S.uses || {}).reduce((a, v) => a + usePrice(v), 0);
 const coins = () => coinsEarned() - coinsSpent();

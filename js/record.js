@@ -14,7 +14,8 @@ function contestListHTML(H) {
     const k = c.kind || "all", e = H[k] && H[k].find(x => x.t === c.t), ok = c.items.filter(x => x.ok).length;
     return `<div class="crow"><div class="cl1"><span class="kindtag">${CONTESTS[k].name}</span><span class="small muted">${new Date(c.t).toLocaleDateString("ja-JP")}</span></div>
       <div class="cl2"><span><b>${ok}</b><span class="small muted">/${c.items.length} 問</span></span><span class="small muted">パフォーマンス</span>${rateSpan(c.perf[k])}
-      <span class="crate"><span class="small muted">レート</span> ${e ? rateSpan(e.rating) : ""} ${e && e.prev != null ? signed(e.rating - e.prev) : ""}</span></div></div>`;
+      <span class="crate"><span class="small muted">レート</span> ${e ? rateSpan(e.rating) : ""} ${e && e.prev != null ? signed(e.rating - e.prev) : ""}</span></div>
+      <div class="cl3"><button class="linkbtn small" data-pastc="${c.t}">問題と解説を見る →</button></div></div>`;
   }).join("")}</div>`;
 }
 // 実績:分類ごとに,進み具合(今の数 / 目標)と解除した日を出す
