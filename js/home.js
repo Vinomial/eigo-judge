@@ -81,6 +81,7 @@ function homeHTML() {
     ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習", "", "🔤")}
     ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}
     ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習", "", "📰")}
+    ${marksTileHTML()}
     ${tile('data-go="drill"', "解き直し・未挑戦", [wa ? `間違えた問題 ${wa}` : "", gdue ? `文法の復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
     ${tile('data-go="mock"', "ミニ模試", "TOEIC と同じ配分で50問・38分", "", "📝")}
     ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "", "⚡")}

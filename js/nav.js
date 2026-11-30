@@ -41,6 +41,7 @@ function render() {
   else if (view === "closet") renderCloset();
   else if (view === "rank") renderRank();
   else if (view === "event") renderEvent();
+  else if (view === "marks") renderMarks(); // ブックマークの画面(js/marks.js)
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }

@@ -1118,3 +1118,8 @@ details.bonus[open] > summary::after { content: "▴"; }
 .wkp .wkl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wkbar { height: 8px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
 .wkbar > span { display: block; height: 100%; background: var(--accent); }
+/* ブックマークの画面 */
+.mkseg { display: flex; margin: 0 0 8px; }
+.mkgo { margin: 6px 0 4px; }
+.mkbtns { display: flex; gap: 6px; align-items: center; }
+.mkoff { border: 0; background: transparent; color: #E0A800; font-size: 1.3rem; width: 36px; height: 36px; cursor: pointer; }

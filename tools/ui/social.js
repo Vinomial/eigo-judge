@@ -34,8 +34,9 @@ module.exports = T => {
     const d = await p.evaluate(() => { pState = null; go("drill"); return { rows: document.querySelectorAll(".mkrow").length, memo: document.querySelector(".mkrow .memo").textContent }; });
     assert.strictEqual(d.rows, 1); assert.match(d.memo, /a と an/);
     assert.ok(!(await overflowX(p)), "解き直しの画面が横にはみ出した");
-    await p.click("#marks-go");
-    assert.strictEqual(await p.evaluate(() => pState && pState.label), "ブックマーク");
+    await p.click('#marks [data-go="marks"]');
+    await p.click("#mk-go");
+    assert.strictEqual(await p.evaluate(() => pState && pState.label), "ブックマーク(1 問)");
     // 外すと t を残して on が 0 になる(同期で他の端末に伝える)
     const off = await p.evaluate(() => { setMark(GRAM[0].id, { on: 0 }); return [S.marks[GRAM[0].id].on, !!S.marks[GRAM[0].id].t, markedIds().length]; });
     assert.deepStrictEqual(off, [0, true, 1], "外したあともメモは残る");
@@ -271,6 +272,40 @@ module.exports = T => {
     assert.match(r.first, /100%/);
     assert.deepStrictEqual(r.rates, [{ ac: 2, n: 2 }, { ac: 1, n: 2 }, { ac: 0, n: 2 }]);
     assert.ok(!(await overflowX(p)), "順位表が横にはみ出した");
+    await p.done();
+  });
+
+  T.test("ブックマークの画面:上限なしで全部続けて解ける.分野・メモ・順番で絞れ,★で外せる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const t0 = Date.now();
+      WORDS.slice(0, 30).forEach((w, i) => { S.marks[w.id] = { on: 1, memo: "", t: t0 + i }; });
+      GRAM.slice(0, 15).forEach((q, i) => { S.marks[q.id] = { on: 1, memo: i < 3 ? "要注意" : "", t: t0 + 100 + i }; });
+      const ps = READING[0]; ps.qs.forEach((q, i) => { S.marks[q.id] = { on: 1, memo: "", t: t0 + 200 + i }; });
+      record(WORDS[29].id, true); record(WORDS[0].id, false);
+      save(); go("home");
+      const tile = !!document.querySelector('.tile[data-go="marks"]');
+      go("marks");
+      const all = marksUnits().length, rows = document.querySelectorAll(".mkrow").length;
+      S.prefs.mk = { dom: "word", order: "notac", tgt: "on" };
+      const words = marksUnits(), wordAcLast = words[words.length - 1].id === WORDS[29].id;
+      S.prefs.mk = { dom: "all", order: "new", tgt: "memo" };
+      const memo = marksUnits().length;
+      S.prefs.mk = { dom: "all", order: "new", tgt: "on" }; save(); renderMarks();
+      document.querySelector("#mk-go").click();
+      const q = pState.queue.length, label = pState.label;
+      pState = null; go("marks");
+      document.querySelector(`[data-mkoff="${WORDS[5].id}"]`).click(); // 長文は設問を1つ外しても,ほかの設問が残るので単語で確かめる
+      return { tile, all, rows, words: words.length, wordAcLast, memo, q, label, after: marksUnits().length };
+    });
+    assert.ok(r.tile, "ホームにブックマークのタイルが出ない");
+    assert.strictEqual(r.all, 46, "長文は1題にまとめて,全部で 30 + 15 + 1");
+    assert.strictEqual(r.rows, 30 + 15 + await p.evaluate(() => READING[0].qs.length));
+    assert.strictEqual(r.words, 30); assert.ok(r.wordAcLast, "未 AC を先にしていない");
+    assert.strictEqual(r.memo, 3);
+    assert.strictEqual(r.q, 46, "上限なしで全部出ない"); assert.match(r.label, /46 問/);
+    assert.strictEqual(r.after, 45, "★で外せない");
+    assert.ok(!(await overflowX(p)), "ブックマークの画面が横にはみ出した");
     await p.done();
   });
 };

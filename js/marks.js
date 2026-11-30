@@ -61,27 +61,64 @@ function editMemo(id) {
 }
 // ブックマークかメモのある問題(新しい順)
 const markedIds = () => Object.entries(S.marks || {}).filter(([id, m]) => m && (m.on || m.memo) && unitOfId(id)).sort((a, b) => b[1].t - a[1].t).map(([id]) => id);
-function startMarks(from = "drill") {
-  const seen = new Set(), q = [];
-  markedIds().filter(marked).forEach(id => { const u = unitOfId(id); const k = u.dom + u.id; if (!seen.has(k)) { seen.add(k); q.push(u); } });
-  if (!q.length) { toast("ブックマークした問題はありません."); return; }
-  startQueue(q.slice(0, DRILL_N), q[0].dom, q[0].id, "ブックマーク", from);
+/* ---------------- ブックマークの画面(view "marks") ----------------
+ * ブックマークした問題だけを,数の上限なしで全部続けて解く.分野・対象(ブックマーク / メモのある問題)・順番を選べる(S.prefs.mk.端末ごと). */
+const MK_DOMS = { all: "すべて", word: "単語", grammar: "文法", reading: "長文", other: "その他" };
+const MK_ORDER = { new: "新しい順", random: "ランダム", notac: "未 AC を先に", old: "古い順" };
+const MK_TGT = { on: "ブックマーク", memo: "メモのある問題" };
+const mkPref = () => Object.assign({ dom: "all", order: "new", tgt: "on" }, S.prefs.mk || {});
+const mkDomOf = u => (["word", "grammar", "reading"].includes(u.dom) ? u.dom : "other");
+// 条件に合う問題 id(新しい順)
+const mkIds = (p = mkPref()) => markedIds().filter(id => (p.tgt === "memo" ? !!markOf(id).memo : marked(id))).filter(id => p.dom === "all" || mkDomOf(unitOfId(id)) === p.dom);
+// 解く単位(長文は1題にまとめる)を,選んだ順番に並べる
+function marksUnits(p = mkPref()) {
+  const seen = new Set();
+  let us = [];
+  mkIds(p).forEach(id => { const u = unitOfId(id), k = u.dom + ":" + u.id; if (!seen.has(k)) { seen.add(k); us.push(u); } });
+  if (p.order === "old") us.reverse();
+  else if (p.order === "random") us = shuffle(us);
+  else if (p.order === "notac") us = us.map((u, i) => ({ u, i, ac: unitStatus(u.dom === "spell" ? "word" : u.dom, u.dom === "spell" ? SPELL(u.id) : u.id) === "AC" })).sort((x, y) => x.ac - y.ac || x.i - y.i).map(x => x.u);
+  return us;
 }
-// 解き直しの画面の「ブックマークとメモ」
+function startMarks(from = "marks") {
+  const q = marksUnits();
+  if (!q.length) { toast("当てはまるブックマークはありません."); return; }
+  startQueue(q, q[0].dom, q[0].id, `ブックマーク(${q.length} 問)`, from);
+}
+function mkRowHTML(id) {
+  const m = markOf(id), u = unitOfId(id), s = statusOf(id);
+  return `<div class="mkrow"><div class="mkl"><span class="small muted">${DOM_NAME[u.dom]}${s ? ` · <span class="verdict ${s.toLowerCase()} xs">${s}</span>` : ""}</span><span class="mkq">${markLabel(id)}</span>${m.memo ? `<span class="memo small">📝 ${esc(m.memo)}</span>` : ""}</div>
+    <div class="mkbtns"><button class="btn ghost sm" data-mkopen="${esc(id)}">解く</button>${m.on ? `<button class="mkoff" data-mkoff="${esc(id)}" aria-label="ブックマークを外す" title="ブックマークを外す">★</button>` : ""}</div></div>`;
+}
+// 解き直しの画面の「ブックマークとメモ」(最初の5件だけ.全部はブックマークの画面で)
 function marksHTML() {
   const ids = markedIds(), nOn = ids.filter(marked).length;
-  const rows = ids.slice(0, 60).map(id => {
-    const m = markOf(id), u = unitOfId(id), s = statusOf(id);
-    return `<div class="mkrow"><div class="mkl"><span class="small muted">${DOM_NAME[u.dom]}${m.on ? " · ★" : ""}${s ? ` · <span class="verdict ${s.toLowerCase()} xs">${s}</span>` : ""}</span><span class="mkq">${markLabel(id)}</span>${m.memo ? `<span class="memo small">📝 ${esc(m.memo)}</span>` : ""}</div>
-      <button class="btn ghost sm" data-mkopen="${esc(id)}">解く</button></div>`;
-  }).join("");
   return `<section class="rsec drill" id="marks"><h2>ブックマークとメモ</h2>
     <p class="small muted rnote">解説の下の「☆ ブックマーク」「📝 メモ」で付けた問題です.メモは自分だけが見られます(ログインすると端末どうしで共有).</p>
-    ${ids.length ? `<div class="row"><button class="btn grow" id="marks-go" ${nOn ? "" : "disabled"}>ブックマークを続けて解く(${nOn} 問)</button></div><div class="mklist">${rows}</div>` : `<p class="small muted">まだありません.問題を解いたあと,解説の下から付けられます.</p>`}</section>`;
+    ${ids.length ? `<div class="row"><button class="btn grow" data-go="marks">ブックマークの画面へ(${nOn} 問)</button></div><div class="mklist">${ids.slice(0, 5).map(mkRowHTML).join("")}</div>${ids.length > 5 ? `<p class="small muted">ほか ${ids.length - 5} 件はブックマークの画面で見られます.</p>` : ""}` : `<p class="small muted">まだありません.問題を解いたあと,解説の下から付けられます.</p>`}</section>`;
 }
 function bindMarks() {
-  const go = $("#marks-go"); if (go) go.onclick = () => startMarks("drill");
-  $$("[data-mkopen]").forEach(b => b.onclick = () => { const u = unitOfId(b.dataset.mkopen); startQueue([u], u.dom, u.id, "ブックマーク", "drill"); });
+  $$("[data-mkopen]").forEach(b => b.onclick = () => { const u = unitOfId(b.dataset.mkopen); startQueue([u], u.dom, u.id, "ブックマーク", view === "marks" ? "marks" : "drill"); });
+  $$("[data-mkoff]").forEach(b => b.onclick = () => { setMark(b.dataset.mkoff, { on: 0 }); toast("ブックマークを外しました."); render(); });
+}
+// ブックマークの画面
+function renderMarks() {
+  const p = mkPref(), all = markedIds(), ids = mkIds(p), units = marksUnits(Object.assign({}, p, { order: "new" }));
+  const cnt = d => mkIds(Object.assign({}, p, { dom: d })).length;
+  const seg = (k, list, counts) => `<div class="seg sm mkseg" role="group">${Object.entries(list).map(([v, t]) => `<button data-mk="${k}:${v}" aria-pressed="${p[k] === v}">${t}${counts ? ` <span class="small">${counts(v)}</span>` : ""}</button>`).join("")}</div>`;
+  $("#main").innerHTML = `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">★ ブックマーク</b></div><button class="btn ghost sm" data-go="drill">← 解き直し</button></div>
+    ${all.length ? `${seg("tgt", MK_TGT)}${seg("dom", MK_DOMS, cnt)}${seg("order", MK_ORDER)}
+    <div class="row mkgo"><button class="btn grow" id="mk-go" ${units.length ? "" : "disabled"}>${units.length ? `${units.length} 問を続けて解く` : "当てはまる問題がありません"}</button></div>
+    <p class="small muted">数の上限なく,最後まで続けて解けます(長文は1題で1問).途中でやめても,解いた分は記録されます.</p>
+    <div class="mklist">${ids.map(mkRowHTML).join("")}</div>` : `<p class="small muted">まだブックマークがありません.問題を解いたあと,解説の下の「☆ ブックマーク」から付けられます.</p>`}`;
+  $$("[data-mk]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.mk.split(":"); S.prefs.mk = Object.assign(mkPref(), { [k]: v }); save(); renderMarks(); });
+  const g = $("#mk-go"); if (g) g.onclick = () => startMarks("marks");
+  bindMarks(); bindGo();
+}
+// ホームのタイル(ブックマークがあるときだけ)
+function marksTileHTML() {
+  const n = markedIds().filter(marked).length;
+  return n ? `<button class="tile" data-go="marks"><b><span class="ticon" aria-hidden="true">★</span>ブックマーク</b><span>${n} 問を続けて解く</span></button>` : "";
 }
 
 /* ---------------- 問題の報告 ---------------- */
