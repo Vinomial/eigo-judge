@@ -1,74 +1,155 @@
 "use strict";
 /* 英語ジャッジ:ガチャと相棒の特技
- *   ガチャ:コインで引く.出た品は S.uses { 時刻: "gacha:品物の id:払った枚数" } に残す(同期する.出た結果をそのまま残すので,同期で結果が変わらない).
- *     ガチャ限定の品(品物に gacha: "N" | "R" | "SR" | "SSR")はショップでは買えず,ガチャで出たときだけ持てる(ownsItem が S.uses から判断する).
- *     ダブったら「かけら」としてコインが少し戻る(coinParts の「ガチャのダブり」.記録から数える).
- *     天井:SSR が出ないまま GACHA_PITY 回目になると SSR.10連は SR 以上が1つ確定.
- *   相棒の特技(PET_SKILL):相棒ごとに,条件を満たすとその日1回コインがもらえる(育つほど多い),またはガチャが安く・出やすくなる.
- *     もらったコインは S.earn { 時刻: "skill:日付:条件:相棒:枚数" } に残す(同期する).今の相棒で判断し,あとから相棒を替えても変わらない.
+ *   ガチャ:コインで引く.出た結果は S.uses にそのまま残す(同期する.同期で結果が変わらない).
+ *     記録の形:"gacha2:ガチャの回:払った枚数:品物の id"(品物の id に ":" を含むので最後に置く).前の版の "gacha:品物の id:枚数" も読む.
+ *     目玉との交換は "gachax:ガチャの回:品物の id",1日1回の半額は "gachad:日付"(どちらも0枚).
+ *   ガチャの回(BANNERS):季節(お正月・春・夏・ハロウィン・冬)の間はその季節のガチャ,それ以外は「いつものガチャ」.
+ *     季節のガチャには目玉(pick.SSR)と,その季節にしか出ない品(品物に banner)がある.目玉は SSR が出たときの半分.
+ *   珍しさ:N / R / SR / SSR(RARITY の重み).同じ珍しさの中では品物の重み gw(相棒は PET_GW で出にくい).
+ *   天井:SSR が出ないまま GACHA_PITY 回目は SSR 確定.さらに,同じ回で引いた回数が GACHA_SPARK たまると目玉と交換できる.
+ *   ダブりは珍しさに応じてコインが戻る(coinParts の「ガチャのダブり」).
+ *   ガチャ限定の品(品物に gacha: 珍しさ.値段 0)はショップでは買えず,ownsItem / ownsTheme が S.uses から判断する.
+ *   相棒の特技:種(ねこ・ペンギン …)ごとに特技の種類が決まり(SPECIES_SKILL),黄金や色ちがいは量が違う(PET_POWER).
+ *     もらったコインは S.earn { 時刻: "skill:日付:条件:相棒:枚数" } に残す(同期する).
  * js/ のファイルは index.html の順に読み込み,同じ大域の名前を共有する(ビルドなし).
  * 読み込んだ時点で動くのは宣言(と,先に読み込んだファイルの値を使う初期化)だけにし,起動の処理は main.js に置く. */
 
-/* ---------------- ガチャ限定の品 ---------------- */
+/* ---------------- 値段・確率・天井 ---------------- */
 const RARITY = {
-  N: { w: 55, back: 3, name: "N", cls: "rn" },
-  R: { w: 30, back: 8, name: "R", cls: "rr" },
-  SR: { w: 12, back: 25, name: "SR", cls: "rsr" },
-  SSR: { w: 3, back: 80, name: "SSR", cls: "rssr" }
+  N: { w: 50, back: 5, name: "N", cls: "rn" },
+  R: { w: 33, back: 12, name: "R", cls: "rr" },
+  SR: { w: 14, back: 40, name: "SR", cls: "rsr" },
+  SSR: { w: 3, back: 150, name: "SSR", cls: "rssr" }
 };
-const GACHA_PRICE = 60, GACHA_TEN = 540, GACHA_PITY = 60;
-// アプリのアイコン(ブラウザのタブに出る小さな絵).SVG をその場で作る
+const GACHA_PRICE = 100, GACHA_TEN = 900, GACHA_DAILY = 50; // 1回・10連(SR 以上1つ確定)・1日1回の半額
+const GACHA_PITY = 50, GACHA_SPARK = 100; // SSR 確定までの回数・目玉と交換できる回数
+const PET_GW = 0.35; // 相棒は同じ珍しさの中で出にくい
+const PICK_RATE = 0.5; // SSR のうち目玉になる割合
+
+/* ---------------- ガチャ限定の品 ---------------- */
 const appIconSVG = (bg, fg, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg}"/>${extra}<path d="M22 33l7 7 14-16" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const appIconPic = (bg, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg}"/>${body}</svg>`;
 const APPICONS = [
   { id: "appicon:std", name: "いつもの", desc: "青い四角に白いチェック", price: 0, svg: appIconSVG("#2C4895", "#FFFFFF") },
   { id: "appicon:sakura", name: "さくら", desc: "桜色のアイコン", price: 0, gacha: "R", svg: appIconSVG("#F4A7C0", "#FFFFFF", `<circle cx="50" cy="14" r="5" fill="#FFFFFF" opacity=".7"/>`) },
   { id: "appicon:mint", name: "ミント", desc: "さわやかな緑のアイコン", price: 0, gacha: "R", svg: appIconSVG("#3FB28A", "#FFFFFF") },
   { id: "appicon:night", name: "夜空", desc: "星の出た紺色のアイコン", price: 0, gacha: "R", svg: appIconSVG("#1B2340", "#F2D45C", `<circle cx="14" cy="14" r="2" fill="#FFF"/><circle cx="50" cy="12" r="1.6" fill="#FFF"/><circle cx="52" cy="50" r="1.8" fill="#FFF"/>`) },
+  { id: "appicon:ocean", name: "うみ", desc: "深い青のアイコン", price: 0, gacha: "R", svg: appIconSVG("#1F7FA8", "#FFFFFF", `<path d="M0 54q8-6 16 0t16 0t16 0t16 0V64H0Z" fill="#8FD3F0" opacity=".6"/>`) },
+  { id: "appicon:lemon", name: "レモン", desc: "明るい黄色のアイコン", price: 0, gacha: "R", svg: appIconSVG("#F2C94C", "#5A4500") },
+  { id: "appicon:grape", name: "ぶどう", desc: "紫のアイコン", price: 0, gacha: "R", svg: appIconSVG("#7B4FB8", "#FFFFFF") },
+  { id: "appicon:mono", name: "モノクロ", desc: "黒地に白のチェック", price: 0, gacha: "R", svg: appIconSVG("#1E1E22", "#FFFFFF") },
   { id: "appicon:cat", name: "ねこ", desc: "ねこの耳が生えたアイコン", price: 0, gacha: "SR", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M8 26L12 4L26 16ZM56 26L52 4L38 16Z" fill="#F4B860"/><rect y="10" width="64" height="54" rx="16" fill="#F4B860"/><circle cx="23" cy="34" r="4" fill="#2B2622"/><circle cx="41" cy="34" r="4" fill="#2B2622"/><path d="M27 44q5 4 10 0" fill="none" stroke="#2B2622" stroke-width="3" stroke-linecap="round"/></svg>` },
-  { id: "appicon:crown", name: "王冠", desc: "赤地に金の王冠", price: 0, gacha: "SR", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#B3261E"/><path d="M12 44L16 20L26 32L32 16L38 32L48 20L52 44Z" fill="#F2C94C"/><rect x="12" y="46" width="40" height="6" rx="2" fill="#F2C94C"/></svg>` },
-  { id: "appicon:gold", name: "黄金", desc: "金色に輝く最高のアイコン", price: 0, gacha: "SSR", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2B0"/><stop offset=".5" stop-color="#E2B33C"/><stop offset="1" stop-color="#A57A10"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M22 33l7 7 14-16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>` }
+  { id: "appicon:crown", name: "王冠", desc: "赤地に金の王冠", price: 0, gacha: "SR", svg: appIconPic("#B3261E", `<path d="M12 44L16 20L26 32L32 16L38 32L48 20L52 44Z" fill="#F2C94C"/><rect x="12" y="46" width="40" height="6" rx="2" fill="#F2C94C"/>`) },
+  { id: "appicon:star", name: "一番星", desc: "紺色の空に大きな星", price: 0, gacha: "SR", svg: appIconPic("#24305E", `<path transform="translate(32 33)" d="M0 -20L5.9 -6.5L20 -6.2L8.8 2.6L12.9 16.4L0 8.2L-12.9 16.4L-8.8 2.6L-20 -6.2L-5.9 -6.5Z" fill="#F2D45C"/>`) },
+  { id: "appicon:heart", name: "ハート", desc: "桃色の地に白いハート", price: 0, gacha: "SR", svg: appIconPic("#E86A92", `<path d="M32 50C18 40 12 32 12 24a10 10 0 0 1 20-3a10 10 0 0 1 20 3c0 8-6 16-20 26Z" fill="#FFFFFF"/>`) },
+  { id: "appicon:rainbow", name: "にじ", desc: "7色のしま模様", price: 0, gacha: "SSR", svg: appIconPic("#FFFFFF", ["#E53935", "#FB8C00", "#FDD835", "#43A047", "#1E88E5", "#3949AB", "#8E24AA"].map((c, i) => `<rect x="0" y="${i * 9.2}" width="64" height="9.4" fill="${c}"/>`).join("") + `<path d="M22 33l7 7 14-16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`) },
+  { id: "appicon:gold", name: "黄金", desc: "金色に輝く最高のアイコン", price: 0, gacha: "SSR", svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2B0"/><stop offset=".5" stop-color="#E2B33C"/><stop offset="1" stop-color="#A57A10"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M22 33l7 7 14-16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+  // 季節のガチャだけで出る
+  { id: "appicon:kagami", name: "鏡もち", desc: "お正月のアイコン", price: 0, gacha: "SR", banner: "newyear", svg: appIconPic("#C8102E", `<ellipse cx="32" cy="46" rx="20" ry="9" fill="#FFFFFF"/><ellipse cx="32" cy="34" rx="14" ry="7" fill="#FFFFFF"/><circle cx="32" cy="24" r="6" fill="#F2A541"/>`) },
+  { id: "appicon:yozakura", name: "夜桜", desc: "夜空に咲く桜(春)", price: 0, gacha: "SR", banner: "spring", svg: appIconPic("#2A2350", [[20, 22], [44, 18], [32, 40], [16, 46], [48, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#F7B8CF"/><circle cx="${x}" cy="${y}" r="2" fill="#E86A92"/>`).join("")) },
+  { id: "appicon:hanabi", name: "花火", desc: "夜空の打ち上げ花火(夏)", price: 0, gacha: "SR", banner: "summer", svg: appIconPic("#141A3A", Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="32" y1="30" x2="${(32 + 22 * Math.cos(a)).toFixed(1)}" y2="${(30 + 22 * Math.sin(a)).toFixed(1)}" stroke="${["#F2C94C", "#F06292", "#4FC3F7"][i % 3]}" stroke-width="3" stroke-linecap="round"/>`; }).join("")) },
+  { id: "appicon:pumpkin", name: "かぼちゃ", desc: "ハロウィンのかぼちゃ", price: 0, gacha: "SR", banner: "halloween", svg: appIconPic("#2B1B3D", `<ellipse cx="32" cy="38" rx="22" ry="18" fill="#F28C28"/><rect x="29" y="14" width="6" height="8" rx="2" fill="#4E7A2A"/><path d="M22 34l5-5 5 5ZM32 34l5-5 5 5ZM22 44q10 6 20 0" fill="#2B1B3D"/>`) },
+  { id: "appicon:snow", name: "雪の結晶", desc: "冬の雪の結晶", price: 0, gacha: "SR", banner: "winter", svg: appIconPic("#5B8FC7", Array.from({ length: 6 }, (_, i) => `<g transform="rotate(${i * 60} 32 32)"><line x1="32" y1="32" x2="32" y2="10" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><path d="M26 16l6 5l6-5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></g>`).join("")) }
 ];
 const GACHA_THEMES = [
   { id: "galaxy", name: "銀河", desc: "紫の夜空に星がまたたく", price: 0, gacha: "SR", tone: "dark",
     c: { bg: "#151229", surface: "#1F1A3A", sunk: "#29224A", ink: "#ECE8FF", muted: "#A79FCC", line: "#3A3263", accent: "#B69CFF", on: "#15122A", ac: "#6FD3A0", wa: "#F2B05E", acBg: "#1E3B33", waBg: "#43301A", hl: "#4B3F7A" } },
   { id: "sunrise", name: "朝焼け", desc: "オレンジと桃色のあたたかい朝", price: 0, gacha: "SR", tone: "light",
     c: { bg: "#FFF4EC", surface: "#FFFFFF", sunk: "#FCE4D6", ink: "#3B2620", muted: "#86685C", line: "#F3D3C2", accent: "#E0663A", on: "#FFFFFF", ac: "#2D8460", wa: "#C2541E", acBg: "#DDF2E7", waBg: "#FBE2D3", hl: "#FFE8A8" } },
+  { id: "matcha", name: "抹茶", desc: "落ち着いた緑と生成り", price: 0, gacha: "SR", tone: "light",
+    c: { bg: "#F3F2E7", surface: "#FFFFFF", sunk: "#E6E5D4", ink: "#25301F", muted: "#66705A", line: "#D6D5BF", accent: "#5D7B3A", on: "#FFFFFF", ac: "#2F7F4F", wa: "#B5651D", acBg: "#DDEFE2", waBg: "#F5E5D3", hl: "#F2EDB8" } },
+  { id: "midnight", name: "真夜中", desc: "黒に近い紺と青い光", price: 0, gacha: "SR", tone: "dark",
+    c: { bg: "#0B1220", surface: "#121B2E", sunk: "#1A2540", ink: "#E2E8F4", muted: "#8E9BB4", line: "#24304A", accent: "#5AA9FF", on: "#0B1220", ac: "#5AC489", wa: "#E6A24B", acBg: "#163327", waBg: "#3B2C18", hl: "#22355A" } },
   { id: "platinum", name: "プラチナ", desc: "白銀に輝く,ガチャでしか手に入らないテーマ", price: 0, gacha: "SSR", tone: "light",
-    c: { bg: "#F2F4F7", surface: "#FFFFFF", sunk: "#E4E8EE", ink: "#1E2530", muted: "#5F6B7A", line: "#D0D6DF", accent: "#6E7F96", on: "#FFFFFF", ac: "#2E8066", wa: "#B5651D", acBg: "#DCEFE7", waBg: "#F5E5D3", hl: "#E9EEF6" } }
+    c: { bg: "#F2F4F7", surface: "#FFFFFF", sunk: "#E4E8EE", ink: "#1E2530", muted: "#5F6B7A", line: "#D0D6DF", accent: "#6E7F96", on: "#FFFFFF", ac: "#2E8066", wa: "#B5651D", acBg: "#DCEFE7", waBg: "#F5E5D3", hl: "#E9EEF6" } },
+  { id: "pumpkin", name: "パンプキン", desc: "ハロウィンの紫とかぼちゃ色", price: 0, gacha: "SR", banner: "halloween", tone: "dark",
+    c: { bg: "#1D1428", surface: "#281C37", sunk: "#332446", ink: "#F6EBDD", muted: "#B9A6C9", line: "#43305A", accent: "#F28C28", on: "#1D1428", ac: "#7BD08F", wa: "#F2B05E", acBg: "#1F3A2A", waBg: "#45301A", hl: "#4E3466" } },
+  { id: "snowfield", name: "雪原", desc: "白と水色の冬の朝", price: 0, gacha: "SR", banner: "winter", tone: "light",
+    c: { bg: "#F1F6FB", surface: "#FFFFFF", sunk: "#E1ECF6", ink: "#1C2B3A", muted: "#5D7186", line: "#CFDDEA", accent: "#3D7DC2", on: "#FFFFFF", ac: "#2B8069", wa: "#B8641C", acBg: "#DAF0E6", waBg: "#F5E5D3", hl: "#E2F0FF" } }
 ];
+// 相棒の色ちがい(PET_ART の base を色だけ替える).相棒の種は base で決まり,特技も種で決まる
 const GACHA_PETS = [
-  { id: "pet:sorairo", name: "そらいろねこ", desc: "空の色をしたねこ.ガチャでしか会えない", price: 0, gacha: "SR" },
-  { id: "pet:momoguma", name: "ももいろくま", desc: "桃色のくま.ガチャでしか会えない", price: 0, gacha: "SR" },
-  { id: "pet:ginryu", name: "銀のドラゴン", desc: "銀色に輝く伝説の竜.ガチャの最高の当たり", price: 0, gacha: "SSR" }
+  { id: "pet:sorairo", name: "そらいろねこ", desc: "空の色をしたねこ", price: 0, gacha: "SR", art: { base: "cat", map: { "#F4B860": "#9CC9F0", "#E39B3F": "#6FA8DC", "#FCE6C4": "#EAF5FF", "#B9844A": "#4F7FAF" } } },
+  { id: "pet:shironeko", name: "しろねこ", desc: "ふわふわの白いねこ", price: 0, gacha: "SR", art: { base: "cat", map: { "#F4B860": "#F7F5F0", "#E39B3F": "#E3DED4", "#FCE6C4": "#FFFFFF", "#B9844A": "#C9C1B2" } } },
+  { id: "pet:momoguma", name: "ももいろくま", desc: "桃色のくま", price: 0, gacha: "SR", art: { base: "bear", map: { "#A8744F": "#E89AB4", "#D9A77E": "#F4C1D2", "#E3C3A0": "#FFE3EC" } } },
+  { id: "pet:kotei", name: "こうていペンギン", desc: "黒と金の大きなペンギン", price: 0, gacha: "SR", art: { base: "penguin", map: { "#33415A": "#23232B", "#3B4A66": "#33333D", "#F5A623": "#F2C94C" } } },
+  { id: "pet:shirofukurou", name: "しろふくろう", desc: "雪のように白いふくろう", price: 0, gacha: "SR", art: { base: "owl", map: { "#9C6B4E": "#E9EAF0", "#85593F": "#C9CBD6", "#EBD7BA": "#FFFFFF", "#B48A66": "#AEB3C2" } } },
+  { id: "pet:kurousagi", name: "くろうさぎ", desc: "つやつやの黒いうさぎ", price: 0, gacha: "SR", art: { base: "rabbit", map: { "#D9D0C7": "#4A4552", "#F4EFEA": "#6E6878" }, ink: "#F2D45C" } },
+  { id: "pet:goldenham", name: "ゴールデンハムスター", desc: "こがね色のハムスター", price: 0, gacha: "SR", art: { base: "hamster", map: { "#E9B97A": "#E2A33C" } } },
+  { id: "pet:kuroshiba", name: "くろしば", desc: "黒い毛の柴犬", price: 0, gacha: "SR", art: { base: "dog", map: { "#E3B07A": "#3B3533", "#A86B3C": "#1F1B1A", "#C8894F": "#2A2523" }, ink: "#F2E3C4" } },
+  { id: "pet:pinkpiyo", name: "ももいろひよこ", desc: "桃色のひよこ", price: 0, gacha: "SR", art: { base: "chick", map: { "#F7C948": "#F7B3C9", "#FFD95A": "#FFC9DA", "#F2B705": "#E88FAF" } } },
+  { id: "pet:gingitsune", name: "ぎんぎつね", desc: "銀色の毛並みのきつね", price: 0, gacha: "SR", art: { base: "fox", map: { "#F08A3C": "#C9CED8", "#5A3420": "#6B7280", "#6B3A1E": "#4B5563" } } },
+  { id: "pet:akapanda", name: "あかパンダ", desc: "赤茶色のパンダ", price: 0, gacha: "SR", art: { base: "panda", map: { "#2B2B2B": "#B5532A", "#FAFAF7": "#FFF3E8", "#D9D9D2": "#F2D1B8" } } },
+  { id: "pet:kuromeh", name: "くろひつじ", desc: "黒い毛のひつじ", price: 0, gacha: "SR", art: { base: "sheep", map: { "#FFFDF7": "#4A4552", "#E5DFD3": "#3A3540", "#F2E3CF": "#5B5566" } } },
+  { id: "pet:demekin", name: "くろでめきん", desc: "黒い金魚", price: 0, gacha: "SR", art: { base: "kingyo", map: { "#F7A072": "#3A3A46", "#F2542D": "#22222B", "#FFD7C2": "#6A6A78", "#FFB199": "#55556A" } } },
+  { id: "pet:ginryu", name: "銀のドラゴン", desc: "銀色に輝く伝説の竜", price: 0, gacha: "SSR", art: { base: "dragon", map: { "#6CC58A": "#C9D1DB", "#4FA56E": "#9AA6B5", "#8FD6A6": "#E6EBF1", "#F4E7A1": "#FFFFFF", "#E2CF7A": "#D8DEE6", "#2F6B45": "#4A5566", "#F2C94C": "#B9E2FF" }, glow: true } },
+  { id: "pet:enryu", name: "炎のドラゴン", desc: "赤く燃える伝説の竜", price: 0, gacha: "SSR", art: { base: "dragon", map: { "#6CC58A": "#E0533A", "#4FA56E": "#B5321E", "#8FD6A6": "#F59A7A", "#F4E7A1": "#FFE3A1", "#E2CF7A": "#F2B05E", "#2F6B45": "#6B1A10", "#F2C94C": "#FFD54F" }, glow: true } },
+  // 季節のガチャの目玉
+  { id: "pet:kohakuneko", name: "紅白ねこ", desc: "お正月だけの紅白のねこ", price: 0, gacha: "SSR", banner: "newyear", art: { base: "cat", map: { "#F4B860": "#FFFFFF", "#E39B3F": "#D63C3C", "#FCE6C4": "#FFF5F5", "#B9844A": "#B3261E" }, glow: true } },
+  { id: "pet:sakurausagi", name: "さくらうさぎ", desc: "春だけの桜色のうさぎ", price: 0, gacha: "SSR", banner: "spring", art: { base: "rabbit", map: { "#D9D0C7": "#F7C1D4", "#F4EFEA": "#FFF0F5" }, glow: true } },
+  { id: "pet:umipen", name: "うみいろペンギン", desc: "夏だけの海の色のペンギン", price: 0, gacha: "SSR", banner: "summer", art: { base: "penguin", map: { "#33415A": "#2E9CCA", "#3B4A66": "#1F7FA8" }, glow: true } },
+  { id: "pet:kabocha", name: "かぼちゃおばけ", desc: "ハロウィンだけのかぼちゃ色のおばけ", price: 0, gacha: "SSR", banner: "halloween", art: { base: "ghost", map: { "#FBFBFF": "#F7A541", "#D8D8E8": "#E07B1F" }, glow: true } },
+  { id: "pet:yukiusagi", name: "ゆきうさぎ", desc: "冬だけの真っ白なうさぎ", price: 0, gacha: "SSR", banner: "winter", art: { base: "rabbit", map: { "#D9D0C7": "#FFFFFF", "#F4EFEA": "#EEF4FA" }, ink: "#C62828", glow: true } }
 ];
-Object.assign(PET_ART, {
-  sorairo: { base: "cat", map: { "#F4B860": "#9CC9F0", "#E39B3F": "#6FA8DC", "#FCE6C4": "#EAF5FF", "#B9844A": "#4F7FAF" } },
-  momoguma: { base: "bear", map: { "#A8744F": "#E89AB4", "#D9A77E": "#F4C1D2", "#E3C3A0": "#FFE3EC" } },
-  ginryu: { base: "dragon", map: { "#6CC58A": "#C9D1DB", "#4FA56E": "#9AA6B5", "#8FD6A6": "#E6EBF1", "#F4E7A1": "#FFFFFF", "#E2CF7A": "#D8DEE6", "#2F6B45": "#4A5566", "#F2C94C": "#B9E2FF" }, glow: true }
-});
-Object.assign(PET_VOICE, { sorairo: "にゃ", momoguma: "クマ", ginryu: "ガオ" });
+GACHA_PETS.forEach(p => { PET_ART[p.id.slice(4)] = p.art; PET_VOICE[p.id.slice(4)] = PET_VOICE[p.art.base] || ""; });
 const GACHA_WEARS = [
   { id: "wear:gstar", slot: "head", name: "きらきら星", desc: "頭の上で光る星", price: 0, gacha: "R",
     art: `<path transform="translate(50 14)" d="M0 -9L2.6 -2.8L9 -2.8L3.9 1.2L5.8 7.8L0 3.8L-5.8 7.8L-3.9 1.2L-9 -2.8L-2.6 -2.8Z" fill="#F2C94C" stroke="#C99A1E" stroke-width="1"/>` },
   { id: "wear:gbowtie", slot: "neck", name: "ちょうネクタイ", desc: "首元に赤いちょうネクタイ", price: 0, gacha: "R",
     art: `<g transform="translate(50 68)"><path d="M0 0L-10 -6L-10 6ZM0 0L10 -6L10 6Z" fill="#D63C3C"/><circle r="2.6" fill="#9E2626"/></g>` },
+  { id: "wear:gflower", slot: "head", name: "花かざり", desc: "耳もとに黄色い花", price: 0, gacha: "R",
+    art: `<g transform="translate(68 26)">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="3.4" ry="5.5" transform="rotate(${a}) translate(0 -4.5)" fill="#FFD54F"/>`).join("")}<circle r="3" fill="#F28C28"/></g>` },
+  { id: "wear:gglasses", slot: "face", name: "まるめがね", desc: "まるい黒ぶちめがね", price: 0, gacha: "R",
+    art: `<g fill="none" stroke="#2B2622" stroke-width="2"><circle cx="41" cy="44" r="6.5"/><circle cx="59" cy="44" r="6.5"/><path d="M47.5 44h5"/></g>` },
+  { id: "wear:gscarf", slot: "neck", name: "しましまマフラー", desc: "赤と白のしまのマフラー", price: 0, gacha: "R",
+    art: `<g><rect x="30" y="64" width="40" height="8" rx="4" fill="#D63C3C"/><path d="M38 64v8M46 64v8M54 64v8M62 64v8" stroke="#FFFFFF" stroke-width="2.5"/><rect x="58" y="70" width="8" height="14" rx="3" fill="#D63C3C"/></g>` },
   { id: "wear:ghalo", slot: "head", name: "天使の輪", desc: "頭の上に浮かぶ金の輪", price: 0, gacha: "SR",
-    art: `<ellipse cx="50" cy="14" rx="15" ry="4.5" fill="none" stroke="#F2C94C" stroke-width="3.2"/>` }
+    art: `<ellipse cx="50" cy="14" rx="15" ry="4.5" fill="none" stroke="#F2C94C" stroke-width="3.2"/>` },
+  { id: "wear:gtiara", slot: "head", name: "ティアラ", desc: "宝石の付いた銀のティアラ", price: 0, gacha: "SR",
+    art: `<g><path d="M34 26L38 16L44 22L50 12L56 22L62 16L66 26Z" fill="#D8DEE6" stroke="#9AA6B5" stroke-width="1"/><circle cx="50" cy="19" r="2.6" fill="#E53970"/></g>` },
+  { id: "wear:gheadphone", slot: "head", name: "ヘッドホン", desc: "大きなヘッドホン", price: 0, gacha: "SR",
+    art: `<g><path d="M26 42a24 24 0 0 1 48 0" fill="none" stroke="#33415A" stroke-width="4"/><rect x="20" y="38" width="9" height="15" rx="4" fill="#5AA9FF"/><rect x="71" y="38" width="9" height="15" rx="4" fill="#5AA9FF"/></g>` },
+  { id: "wear:gmedal", slot: "neck", name: "金メダル", desc: "首から下げた金メダル", price: 0, gacha: "SR",
+    art: `<g><path d="M42 62L50 76L58 62" fill="none" stroke="#3D7DC2" stroke-width="3"/><circle cx="50" cy="80" r="6.5" fill="#F2C94C" stroke="#C99A1E" stroke-width="1.5"/></g>` },
+  { id: "wear:gkadomatsu", slot: "head", name: "しめかざり", desc: "お正月の紅白のかざり", price: 0, gacha: "SR", banner: "newyear",
+    art: `<g transform="translate(50 16)"><path d="M-10 0h20" stroke="#C8102E" stroke-width="4" stroke-linecap="round"/><path d="M-6 2v8M0 2v10M6 2v8" stroke="#FFFFFF" stroke-width="3"/></g>` },
+  { id: "wear:gsantahat", slot: "head", name: "サンタぼうし", desc: "冬だけの赤いぼうし", price: 0, gacha: "SR", banner: "winter",
+    art: `<g><path d="M30 26Q48 0 70 22Z" fill="#D63C3C"/><rect x="28" y="22" width="44" height="7" rx="3.5" fill="#FFFFFF"/><circle cx="70" cy="20" r="4" fill="#FFFFFF"/></g>` },
+  { id: "wear:gwitchhat", slot: "head", name: "まじょのぼうし", desc: "ハロウィンだけのとんがりぼうし", price: 0, gacha: "SR", banner: "halloween",
+    art: `<g><path d="M36 24L52 0L62 24Z" fill="#3A2350"/><ellipse cx="50" cy="24" rx="20" ry="4.5" fill="#3A2350"/><rect x="40" y="18" width="20" height="4" fill="#F28C28"/></g>` }
 ];
 const GACHA_TITLES = [
   { id: "title:gluck", name: "幸運の持ち主", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
   { id: "title:gcollector", name: "コレクター見習い", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
-  { id: "title:glegend", name: "伝説の引き手", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true }
+  { id: "title:galchemist", name: "単語の錬金術師", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gwizard", name: "文法の魔術師", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gtraveler", name: "長文の旅人", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gstar", name: "星を集める者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
+  { id: "title:gsage", name: "英語の賢者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
+  { id: "title:glegend", name: "伝説の引き手", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true },
+  { id: "title:gking", name: "ガチャの王", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true }
 ];
 const GACHA_STAMPS = [
   { id: "stamp:gperfect", name: "Perfect!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Perfect!" },
-  { id: "stamp:ggenius", name: "天才!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "天才!" }
+  { id: "stamp:gwonder", name: "Wonderful!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Wonderful!" },
+  { id: "stamp:gmanten", name: "満点!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "満点!" },
+  { id: "stamp:gbrilliant", name: "Brilliant!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "Brilliant!" },
+  { id: "stamp:ggenius", name: "天才!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "天才!" },
+  { id: "stamp:gkami", name: "神!", desc: "ガチャで出る最高の正解スタンプ", price: 0, gacha: "SSR", txt: "神!" }
 ];
 const GACHA_STICKERS = [
   ["clover", "🍀", "よつば", "N"], ["rainbow", "🌈", "にじ", "N"], ["dice", "🎲", "サイコロ", "N"], ["balloon", "🎈", "ふうせん", "N"],
   ["candy", "🍬", "あめ", "N"], ["sun", "🌞", "おひさま", "N"], ["rocket", "🚀", "ロケット", "N"], ["music", "🎵", "おんぷ", "N"],
-  ["gem", "💎", "宝石", "SR"], ["unicorn", "🦄", "ユニコーン", "SR"]
-].map(([k, e, name, r]) => ({ id: "stk:g" + k, e, name, desc: "ガチャで出るステッカー", price: 0, gacha: r }));
+  ["pencil", "✏️", "えんぴつ", "N"], ["book", "📚", "本", "N"], ["coffee", "☕", "コーヒー", "N"], ["bread", "🥐", "クロワッサン", "N"],
+  ["sushi", "🍣", "おすし", "N"], ["onigiri", "🍙", "おにぎり", "N"], ["leaf", "🍁", "もみじ", "N"], ["shell", "🐚", "かい", "N"],
+  ["globe", "🌏", "ちきゅう", "N"], ["bulb", "💡", "ひらめき", "N"], ["trophy", "🏆", "トロフィー", "R"], ["medal", "🥇", "金メダル", "R"],
+  ["crown", "👑", "おうかん", "R"], ["comet", "☄️", "すいせい", "R"], ["whale", "🐳", "くじら", "R"], ["dolphin", "🐬", "いるか", "R"],
+  ["gem", "💎", "宝石", "SR"], ["unicorn", "🦄", "ユニコーン", "SR"], ["dragon", "🐉", "りゅう", "SR"], ["phoenix", "🔥", "ふしちょう", "SR"],
+  // 季節のガチャだけで出る
+  ["kadomatsu", "🎍", "かどまつ", "N", "newyear"], ["daruma", "🎎", "ひなにんぎょう", "R", "spring"], ["dango", "🍡", "おだんご", "N", "spring"],
+  ["watermelon", "🍉", "すいか", "N", "summer"], ["furin", "🎐", "ふうりん", "R", "summer"], ["jack", "🎃", "ジャック・オー・ランタン", "N", "halloween"],
+  ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "⛄", "ゆきだるま", "N", "winter"], ["tree", "🎄", "ツリー", "R", "winter"]
+].map(([k, e, name, r, banner]) => Object.assign({ id: "stk:g" + k, e, name, desc: banner ? `${SEASONS[banner].name}のガチャで出るステッカー` : "ガチャで出るステッカー", price: 0, gacha: r }, banner ? { banner } : {}));
 
 // ショップの一覧にも並べる(買えないが,持っていれば使える)
 ITEMS.appicon = APPICONS;
@@ -90,92 +171,159 @@ SHOP_GROUPS.find(g => g.k === "look").tabs.push("appicon");
 SHOP_GROUPS.unshift({ k: "gacha", e: "🎰", name: "ガチャ", tabs: ["gacha"] });
 SHOP_NOTE.appicon = "ブラウザのタブに出る小さなアイコンが変わります(ホーム画面に追加したアイコンは,追加し直すまで変わりません).いつもの以外はガチャで出ます.";
 const GACHA_POOL = [...ITEM_BY.values()].filter(x => x.gacha);
+const gachaWeight = x => (kindOf(x.id) === "pet" ? PET_GW : 1);
+
+/* ---------------- ガチャの回(季節で目玉が変わる) ---------------- */
+const BANNERS = {
+  std: { name: "いつものガチャ", pick: "pet:enryu", note: "いつでも引けるガチャ" },
+  newyear: { name: "お正月ガチャ", pick: "pet:kohakuneko" },
+  spring: { name: "春のさくらガチャ", pick: "pet:sakurausagi" },
+  summer: { name: "夏の海ガチャ", pick: "pet:umipen" },
+  halloween: { name: "ハロウィンガチャ", pick: "pet:kabocha" },
+  winter: { name: "冬の雪ガチャ", pick: "pet:yukiusagi" }
+};
+const bannerKey = (t = shopNow()) => Object.keys(SEASONS).find(k => inSeason(k, t)) || "std";
+// 同じ季節でも年ごとに別の回(お正月は年をまたぐので,12月なら翌年の回)
+function bannerRun(t = shopNow()) {
+  const k = bannerKey(t);
+  if (k === "std") return "std";
+  const d = new Date(t), s = SEASONS[k];
+  return `${k}-${d.getFullYear() + (s.from > s.to && mmdd(t) >= s.from ? 1 : 0)}`;
+}
+const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => !x.banner || x.banner === k);
+const bannerPick = (k = bannerKey()) => ITEM_BY.get(BANNERS[k].pick);
 
 /* ---------------- 引いた記録 ---------------- */
-// [{ t, id, price }] 引いた順.値は "gacha:品物の id:払った枚数"(品物の id に ":" を含むので,最後の ":" で分ける)
 function gachaPulls() {
-  return Object.entries(S.uses || {}).filter(([, v]) => String(v).startsWith("gacha:")).map(([t, v]) => {
-    const s = String(v).slice(6), i = s.lastIndexOf(":");
-    return { t: +t, id: s.slice(0, i), price: +s.slice(i + 1) || 0 };
-  }).sort((a, b) => a.t - b.t);
+  const out = [];
+  for (const [t, v0] of Object.entries(S.uses || {})) {
+    const v = String(v0);
+    if (v.startsWith("gacha2:")) { const [, run, price, ...id] = v.split(":"); out.push({ t: +t, run, price: +price || 0, id: id.join(":") }); }
+    else if (v.startsWith("gacha:")) { const s = v.slice(6), i = s.lastIndexOf(":"); out.push({ t: +t, run: "std", price: +s.slice(i + 1) || 0, id: s.slice(0, i) }); }
+  }
+  return out.sort((a, b) => a.t - b.t);
 }
+const gachaSwaps = () => Object.values(S.uses || {}).filter(v => String(v).startsWith("gachax:")).map(v => { const [, run, ...id] = String(v).split(":"); return { run, id: id.join(":") }; });
 let gachaOwnCache = { key: "", set: new Set() };
 function gachaOwned() {
   const key = Object.keys(S.uses || {}).length + ":" + (S.updatedAt || 0);
-  if (gachaOwnCache.key !== key) gachaOwnCache = { key, set: new Set(gachaPulls().map(p => p.id)) };
+  if (gachaOwnCache.key !== key) gachaOwnCache = { key, set: new Set([...gachaPulls().map(p => p.id), ...gachaSwaps().map(s => s.id)]) };
   return gachaOwnCache.set;
 }
 const ownsGacha = id => gachaOwned().has(id);
 // ダブり:2回目以降に出た分は,珍しさに応じてコインが戻る
 function gachaBack() {
-  const seen = new Set(); let n = 0, c = 0;
+  const seen = new Set(gachaSwaps().map(s => s.id)); let n = 0, c = 0;
   for (const p of gachaPulls()) { if (seen.has(p.id)) { n++; c += RARITY[(ITEM_BY.get(p.id) || {}).gacha || "N"].back; } else seen.add(p.id); }
   return { n, c };
 }
-// 天井まであと何回(最後の SSR からの回数)
+// SSR 確定まであと何回(最後の SSR からの回数)
 function sinceSSR() { let n = 0; for (const p of gachaPulls()) n = (ITEM_BY.get(p.id) || {}).gacha === "SSR" ? 0 : n + 1; return n; }
+// 目玉と交換するための回数(この回で引いた回数 − 交換した分)
+const sparkPoints = (run = bannerRun()) => gachaPulls().filter(p => p.run === run).length - GACHA_SPARK * gachaSwaps().filter(s => s.run === run).length;
+const dailyHalfUsed = () => Object.values(S.uses || {}).some(v => v === "gachad:" + dateKey(Date.now()));
 
 /* ---------------- 引く ---------------- */
 function rollRarity(minSR) {
-  const luck = petSkill().gacha === "luck";
-  const ws = Object.entries(RARITY).map(([k, r]) => [k, k === "SSR" && luck ? r.w * 2 : r.w]).filter(([k]) => !minSR || k === "SR" || k === "SSR");
+  const luck = petSkill().gacha === "luck" ? petSkill().x : 1;
+  const ws = Object.entries(RARITY).map(([k, r]) => [k, k === "SSR" ? r.w * luck : r.w]).filter(([k]) => !minSR || k === "SR" || k === "SSR");
   let x = Math.random() * ws.reduce((a, [, w]) => a + w, 0);
   for (const [k, w] of ws) { if ((x -= w) < 0) return k; }
   return ws[ws.length - 1][0];
 }
-const gachaCost = n => { const base = n === 10 ? GACHA_TEN : GACHA_PRICE * n; return petSkill().gacha === "discount" ? Math.round(base * 0.9) : base; };
+function rollItem(r, k = bannerKey()) {
+  const pick = bannerPick(k);
+  if (r === "SSR" && pick && Math.random() < PICK_RATE) return pick;
+  const pool = bannerPool(k).filter(x => x.gacha === r && x !== pick);
+  let y = Math.random() * pool.reduce((a, x) => a + gachaWeight(x), 0);
+  for (const x of pool) { if ((y -= gachaWeight(x)) < 0) return x; }
+  return pool[pool.length - 1];
+}
+// 値段.half は1日1回の半額(1回だけ).きつねの特技なら割り引く
+function gachaCost(n, half = false) {
+  const base = half ? GACHA_DAILY : n === 10 ? GACHA_TEN : GACHA_PRICE * n;
+  const sk = petSkill();
+  return sk.gacha === "discount" ? Math.round(base * (1 - sk.x)) : base;
+}
 let gachaLast = [];
-function pullGacha(n) {
-  const cost = gachaCost(n);
+function pullGacha(n, half = false) {
+  if (half && (n !== 1 || dailyHalfUsed())) return;
+  const cost = gachaCost(n, half);
   if (coins() < cost) { toast(`コインが ${cost - Math.max(0, coins())} 枚足りません.`); return; }
-  const t0 = Date.now(), each = Math.round(cost / n), out = [];
+  const t0 = Date.now(), each = Math.round(cost / n), run = bannerRun(), out = [];
   let since = sinceSSR();
   for (let i = 0; i < n; i++) {
-    let r = since + 1 >= GACHA_PITY ? "SSR" : rollRarity(n === 10 && i === n - 1 && !out.some(x => x.gacha === "SR" || x.gacha === "SSR"));
-    const pool = GACHA_POOL.filter(x => x.gacha === r);
-    const x = pool[Math.floor(Math.random() * pool.length)];
+    const r = since + 1 >= GACHA_PITY ? "SSR" : rollRarity(n === 10 && i === n - 1 && !out.some(x => x.gacha === "SR" || x.gacha === "SSR"));
+    const x = rollItem(r);
     out.push(x);
     since = r === "SSR" ? 0 : since + 1;
   }
   const owned = new Set(gachaOwned()), add = {};
-  gachaLast = out.map((x, i) => { const dup = owned.has(x.id); owned.add(x.id); add[t0 + i] = `gacha:${x.id}:${i === n - 1 ? cost - each * (n - 1) : each}`; return { x, dup }; });
+  gachaLast = out.map((x, i) => { const dup = owned.has(x.id); owned.add(x.id); add[t0 + i] = `gacha2:${run}:${i === n - 1 ? cost - each * (n - 1) : each}:${x.id}`; return { x, dup }; });
+  if (half) add[t0 + n] = "gachad:" + dateKey(t0);
   S.uses = Object.assign({}, S.uses, add);
   save();
   const best = out.some(x => x.gacha === "SSR") ? "SSR" : out.some(x => x.gacha === "SR") ? "SR" : "";
   if (best === "SSR") playFx("fx:goldshower"); else if (best === "SR") playFx("fx:stars");
   checkBadges(); render();
 }
+// 天井:この回で GACHA_SPARK 回引いたら,目玉と交換できる
+function swapPick() {
+  const run = bannerRun(), pick = bannerPick();
+  if (!pick || sparkPoints(run) < GACHA_SPARK) return;
+  if (!confirm(`交換ポイントを ${GACHA_SPARK} 使って「${pick.name}」と交換しますか?`)) return;
+  S.uses = Object.assign({}, S.uses, { [Date.now()]: `gachax:${run}:${pick.id}` });
+  save();
+  gachaLast = [{ x: pick, dup: false }];
+  playFx("fx:goldshower");
+  toast(`<b>「${esc(pick.name)}」と交換しました</b>`);
+  checkBadges(); render();
+}
 
 /* ---------------- 画面(ショップの「ガチャ」タブ) ---------------- */
+function gachaPreview(x) {
+  const kind = kindOf(x.id);
+  return kind === "appicon" ? `<span class="gapp">${x.svg}</span>` : kind === "pet" ? petSVG(x.id, { stage: 2, mood: "happy" }) : kind === "sticker" ? `<span class="gemo">${x.e}</span>`
+    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : `<span class="gemo">🏷</span>`;
+}
 function gachaCardHTML({ x, dup }) {
   const r = RARITY[x.gacha], kind = kindOf(x.id);
-  const pv = kind === "appicon" ? `<span class="gapp">${x.svg}</span>` : kind === "pet" ? petSVG(x.id, { stage: 2, mood: "happy" }) : kind === "sticker" ? `<span class="gemo">${x.e}</span>`
-    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : `<span class="gemo">🏷</span>`;
-  return `<div class="gcard ${r.cls}"><span class="grar">${r.name}</span><div class="gpv">${pv}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${dup ? ` · ダブり(コイン +${r.back})` : " · NEW"}</span></div>`;
+  return `<div class="gcard ${r.cls}"><span class="grar">${r.name}</span><div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${dup ? ` · ダブり(コイン +${r.back})` : " · NEW"}</span></div>`;
 }
 function gachaHTML() {
   const have = Math.max(0, coins()), own = gachaOwned(), left = GACHA_PITY - sinceSSR();
-  const sk = petSkill();
-  const byR = Object.keys(RARITY).map(k => { const all = GACHA_POOL.filter(x => x.gacha === k); return `<span class="${RARITY[k].cls} gcount"><b>${k}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
-  const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0);
+  const k = bannerKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill();
+  const pool = bannerPool(k), limited = pool.filter(x => x.banner === k);
+  const byR = Object.keys(RARITY).map(r => { const all = GACHA_POOL.filter(x => x.gacha === r); return `<span class="${RARITY[r].cls} gcount"><b>${r}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
+  const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0), half = !dailyHalfUsed();
   return `<div class="gacha">
-    <div class="gbanner"><div><b class="gtitle">英語ジャッジ ガチャ</b><span class="small">ガチャでしか手に入らない相棒・テーマ・アプリのアイコン・着せ替え・称号・スタンプ・ステッカー</span></div></div>
+    <div class="gbanner b-${k}"><div class="gbt"><b class="gtitle">${esc(b.name)}</b><span class="small">${k === "std" ? esc(b.note) : esc(seasonLabel(k).replace("の限定品", "のガチャ"))}</span>
+      <span class="small">目玉:<b>${esc(pick.name)}</b>(SSR の半分はこれ)</span></div><div class="gpick">${gachaPreview(pick)}</div></div>
     <div class="gbtns">
+      ${half ? `<button class="btn gdaily" id="gacha-half" ${have < gachaCost(1, true) ? "disabled" : ""}><b>今日の1回</b><span class="gp">${COIN_SVG}${gachaCost(1, true)}</span><span class="small">1日1回 半額</span></button>` : ""}
       <button class="btn" id="gacha-1" ${have < gachaCost(1) ? "disabled" : ""}><b>1回</b><span class="gp">${COIN_SVG}${gachaCost(1)}</span></button>
       <button class="btn" id="gacha-10" ${have < gachaCost(10) ? "disabled" : ""}><b>10連</b><span class="gp">${COIN_SVG}${gachaCost(10)}</span><span class="small">SR 以上1つ確定</span></button>
     </div>
-    <p class="small muted">あと <b>${left}</b> 回で SSR 確定(天井 ${GACHA_PITY} 回)${sk.gacha ? ` · 相棒の特技:${esc(sk.desc)}` : ""}</p>
+    <div class="gpity">
+      <div><span class="small muted">SSR 確定まで</span><b>あと ${left} 回</b><span class="pbar"><span style="width:${(100 * (GACHA_PITY - left) / GACHA_PITY).toFixed(0)}%"></span></span></div>
+      <div><span class="small muted">交換ポイント(目玉と交換)</span><b>${Math.min(sp, GACHA_SPARK)} / ${GACHA_SPARK}</b><span class="pbar"><span style="width:${Math.min(100, 100 * sp / GACHA_SPARK).toFixed(0)}%"></span></span>
+        ${sp >= GACHA_SPARK ? `<button class="btn sm" id="gacha-swap">「${esc(pick.name)}」と交換</button>` : ""}</div>
+    </div>
+    ${sk.gacha ? `<p class="small petskill">相棒の特技:${esc(skillText(sk))}</p>` : ""}
     ${gachaLast.length ? `<h3>結果</h3><div class="gres">${gachaLast.map(gachaCardHTML).join("")}</div><p class="small muted">出た品はショップのそれぞれの種類のタブで「使う」から使えます.</p>` : ""}
+    ${limited.length ? `<h3>このガチャだけの品</h3><div class="gres">${limited.map(x => gachaCardHTML({ x, dup: own.has(x.id) })).join("").replace(/ · ダブり\(コイン \+\d+\)| · NEW/g, "")}</div><p class="small muted">季節が過ぎると出なくなります(出た品はずっと使えます).</p>` : ""}
     <h3>集めた数</h3><div class="gcounts">${byR}</div>
-    <details class="small"><summary>出る確率とダブったとき</summary>
-      <p>${Object.entries(RARITY).map(([k, r]) => `${k} ${Math.round(1000 * r.w / total) / 10}%(ダブりはコイン ${r.back} 枚)`).join(" · ")}</p>
-      <p class="muted">同じ珍しさの中では,どの品も同じ確率です.ダブった品はコインに替わります.引いた結果はログインした端末どうしで共有されます.</p></details>
+    <details class="small"><summary>出る確率・天井・ダブり</summary>
+      <p>${Object.entries(RARITY).map(([r, x]) => `${r} ${Math.round(1000 * x.w / total) / 10}%(ダブりはコイン ${x.back} 枚)`).join(" · ")}</p>
+      <p class="muted">SSR が出たときの半分は目玉の「${esc(pick.name)}」です.同じ珍しさの中では,相棒はほかの品より出にくくなっています.SSR が出ないまま ${GACHA_PITY} 回目は SSR が確定します.このガチャで ${GACHA_SPARK} 回引くと,交換ポイントで目玉と交換できます(季節のガチャのポイントは,その季節が過ぎると使えません).今このガチャで出る品は ${pool.length} 種類です.引いた結果はログインした端末どうしで共有されます.</p></details>
   </div>`;
 }
 function bindGacha() {
-  const b1 = $("#gacha-1"), b10 = $("#gacha-10");
-  if (b1) b1.onclick = () => pullGacha(1);
-  if (b10) b10.onclick = () => pullGacha(10);
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  on("#gacha-half", () => pullGacha(1, true));
+  on("#gacha-1", () => pullGacha(1));
+  on("#gacha-10", () => pullGacha(10));
+  on("#gacha-swap", swapPick);
 }
 
 /* ---------------- アプリのアイコン ---------------- */
@@ -185,54 +333,67 @@ function applyAppIcon(id = currentItem("appicon")) {
   link.href = id === "appicon:std" ? "icons/icon.svg" : "data:image/svg+xml," + encodeURIComponent(x.svg);
 }
 
-/* ---------------- 相棒の特技 ---------------- */
-// on: もらえる条件.c: もらえるコイン(育つほど増える).gacha: ガチャへの効果(discount 1割引き / luck SSR が2倍)
-const PET_SKILL = {
-  "pet:cat": { on: "stamp", c: 2, desc: "ログインスタンプを押すとコイン +2" },
-  "pet:penguin": { on: "daily", c: 3, desc: "今日の問題を解き終えるとコイン +3" },
-  "pet:owl": { on: "goal", c: 3, desc: `1日 ${GOAL} 問を達成するとコイン +3` },
-  "pet:rabbit": { on: "speed", c: 3, desc: "早解きを終えるとコイン +3" },
-  "pet:hamster": { on: "ac10", c: 3, desc: "その日 AC が10問になるとコイン +3" },
-  "pet:dog": { on: "contest", c: 5, desc: "本番を解くとコイン +5" },
-  "pet:chick": { on: "firstac", c: 2, desc: "その日最初の AC でコイン +2" },
-  "pet:bear": { on: "spell", c: 3, desc: "つづり入力で AC するとコイン +3" },
-  "pet:fox": { gacha: "discount", desc: "ガチャが1割引きになる" },
-  "pet:panda": { on: "root", c: 3, desc: "語根の問題で AC するとコイン +3" },
-  "pet:goldcat": { on: "stamp", c: 10, desc: "ログインスタンプを押すとコイン +10" },
-  "pet:golddragon": { gacha: "luck", desc: "ガチャの SSR が2倍出やすくなる" },
-  "pet:sakuraneko": { on: "daily", c: 5, desc: "今日の問題を解き終えるとコイン +5" },
-  "pet:kingyo": { on: "speed", c: 5, desc: "早解きを終えるとコイン +5" },
-  "pet:ghost": { on: "omikuji", c: 5, desc: "おみくじを引くとコイン +5" },
-  "pet:snowman": { on: "goal", c: 5, desc: `1日 ${GOAL} 問を達成するとコイン +5` },
-  "pet:sheep": { on: "stamp", c: 4, desc: "ログインスタンプを押すとコイン +4" },
-  "pet:kuroneko": { on: "firstac", c: 4, desc: "その日最初の AC でコイン +4" },
-  "pet:shirokuma": { on: "contest", c: 8, desc: "本番を解くとコイン +8" },
-  "pet:dragon": { on: "contest", c: 10, desc: "本番を解くとコイン +10" },
-  "pet:sorairo": { on: "stamp", c: 5, desc: "ログインスタンプを押すとコイン +5" },
-  "pet:momoguma": { on: "daily", c: 6, desc: "今日の問題を解き終えるとコイン +6" },
-  "pet:ginryu": { on: "goal", c: 10, desc: `1日 ${GOAL} 問を達成するとコイン +10` }
+/* ---------------- 相棒の特技 ----------------
+ * 種(PET_ART の base.base がなければその相棒自身)ごとに特技の種類が決まる.c は基本のコイン,x はガチャへの効果の強さ.
+ * 黄金・季節・ガチャの色ちがいは PET_POWER で同じ特技を強くする(倍率). */
+const SPECIES_SKILL = {
+  cat: { on: "stamp", c: 2, desc: "ログインスタンプを押すと" },
+  penguin: { on: "daily", c: 3, desc: "今日の問題を解き終えると" },
+  owl: { on: "goal", c: 3, desc: `1日 ${GOAL} 問を達成すると` },
+  rabbit: { on: "speed", c: 3, desc: "早解きを終えると" },
+  hamster: { on: "ac10", c: 3, desc: "その日 AC が10問になると" },
+  dog: { on: "contest", c: 5, desc: "本番を解くと" },
+  chick: { on: "firstac", c: 2, desc: "その日最初に AC すると" },
+  bear: { on: "spell", c: 3, desc: "つづり入力で AC すると" },
+  fox: { gacha: "discount", x: 0.1, desc: "ガチャが安くなる" },
+  panda: { on: "root", c: 3, desc: "語根の問題で AC すると" },
+  dragon: { gacha: "luck", x: 1.5, desc: "ガチャの SSR が出やすくなる" },
+  ghost: { on: "night", c: 4, desc: "夜(21時から)に AC すると" },
+  kingyo: { on: "usage", c: 4, desc: "語法の問題で AC すると" },
+  snowman: { on: "reading", c: 4, desc: "長文を1題まるごと AC すると" },
+  sheep: { on: "omikuji", c: 4, desc: "おみくじを引くと" }
 };
+// 同じ種の中での強さ(倍率).書いていない相棒は1倍
+const PET_POWER = {
+  "pet:goldcat": 3, "pet:sakuraneko": 1.5, "pet:kuroneko": 1.5, "pet:sorairo": 2, "pet:shironeko": 2, "pet:kohakuneko": 3,
+  "pet:shirokuma": 1.5, "pet:momoguma": 2, "pet:kotei": 2, "pet:umipen": 3, "pet:shirofukurou": 2, "pet:kurousagi": 2, "pet:sakurausagi": 3, "pet:yukiusagi": 3,
+  "pet:goldenham": 2, "pet:kuroshiba": 2, "pet:pinkpiyo": 2, "pet:gingitsune": 1.5, "pet:akapanda": 2, "pet:kuromeh": 2, "pet:demekin": 2, "pet:kabocha": 3,
+  "pet:golddragon": 1.35, "pet:ginryu": 1.25, "pet:enryu": 1.25
+};
+const speciesOf = id => { const k = id.slice(4), a = PET_ART[k]; return a && a.base ? a.base : k; };
+function skillOf(id) {
+  const base = SPECIES_SKILL[speciesOf(id)]; if (!base) return {};
+  const pw = PET_POWER[id] || 1;
+  return base.gacha ? Object.assign({}, base, { x: base.gacha === "discount" ? Math.min(0.3, Math.round(base.x * pw * 100) / 100) : Math.round(base.x * pw * 100) / 100 }) : Object.assign({}, base, { c: Math.round(base.c * pw) });
+}
 const SKILL_MULT = [1, 1.5, 2, 3]; // ちび・こども・おとな・名人
-const petSkill = () => (petOn() && PET_SKILL[currentPet()]) || {};
-const skillCoins = (sk = petSkill()) => (sk.c ? Math.round(sk.c * SKILL_MULT[petStage()]) : 0);
+const petSkill = () => (petOn() ? skillOf(currentPet()) : {});
+const skillCoins = (sk = petSkill(), stage = petStage()) => (sk.c ? Math.round(sk.c * SKILL_MULT[stage]) : 0);
+// 特技の説明.coin を渡すとその枚数で書く
+function skillText(sk, coin) {
+  if (sk.gacha === "discount") return `${sk.desc}(${Math.round(sk.x * 100)}% 引き)`;
+  if (sk.gacha === "luck") return `${sk.desc}(${sk.x} 倍)`;
+  return `${sk.desc}コイン +${coin != null ? coin : sk.c}${coin != null ? "" : "(育つと増える)"}`;
+}
 // ショップの相棒の説明に特技を書き足す
-ITEMS.pet.forEach(x => { const sk = PET_SKILL[x.id]; if (sk && !x.desc.includes("特技")) x.desc += `.特技:${sk.desc}${sk.c ? "(育つと増える)" : ""}`; });
+ITEMS.pet.forEach(x => { const sk = skillOf(x.id); if (sk.desc && !x.desc.includes("特技")) x.desc += `.特技:${skillText(sk)}`; });
 const skillEarns = () => Object.values(S.earn || {}).filter(v => String(v).startsWith("skill:")).map(v => { const [, day, on, pet, c] = String(v).split(":"); return { day, on, pet: "pet:" + pet, c: +c || 0 }; });
 function skillTotal() { const es = skillEarns(); return { n: es.length, c: es.reduce((a, e) => a + e.c, 0) }; }
-// 条件を満たしたら,その日1回だけコインをもらう.on が "progress" のときは,その日の数で決まる条件(goal / ac10 / firstac)をまとめて調べる
+// 条件を満たしたら,その日1回だけコインをもらう.on が "progress" のときは,その日の数で決まる条件(goal / ac10 / firstac / night)をまとめて調べる
 function skillTick(on) {
   const sk = petSkill();
   if (!sk.on) return;
-  if (on === "progress" ? !["goal", "ac10", "firstac"].includes(sk.on) : sk.on !== on) return;
-  const k = dateKey(Date.now()), n = S.days[k] || 0, ac = S.dayAc[k] || 0;
+  if (on === "progress" ? !["goal", "ac10", "firstac", "night"].includes(sk.on) : sk.on !== on) return;
+  const now = new Date(), k = dateKey(now.getTime()), n = S.days[k] || 0, ac = S.dayAc[k] || 0;
   if (sk.on === "goal" && n < GOAL) return;
   if (sk.on === "ac10" && ac < 10) return;
   if (sk.on === "firstac" && ac < 1) return;
+  if (sk.on === "night" && (now.getHours() < 21 || !S.att.some(([, t, ok]) => ok && t >= new Date(k + "T21:00:00").getTime()))) return;
   if (skillEarns().some(e => e.day === k && e.on === sk.on)) return;
   const c = skillCoins(sk);
   S.earn = Object.assign({}, S.earn, { [Date.now()]: `skill:${k}:${sk.on}:${currentPet().slice(4)}:${c}` });
   save();
-  toast(`<b>${esc(petName())}の特技!コイン +${c}</b><br><span class="small">${esc(sk.desc.replace(/コイン \+\d+/, "").trim())}</span>`);
+  toast(`<b>${esc(petName())}の特技!コイン +${c}</b><br><span class="small">${esc(sk.desc)}もらえます(1日1回)</span>`);
   if (typeof petPop === "function") petPop("+" + c);
 }
-const skillLineHTML = () => { const sk = petSkill(); return sk.desc ? `<span class="small petskill">特技:${esc(sk.desc.replace(/コイン \+\d+/, "コイン +" + skillCoins(sk)))}</span>` : ""; };
+const skillLineHTML = () => { const sk = petSkill(); return sk.desc ? `<span class="small petskill">特技:${esc(skillText(sk, sk.c ? skillCoins(sk) : null))}</span>` : ""; };

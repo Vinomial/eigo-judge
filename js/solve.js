@@ -112,7 +112,7 @@ function judgeSingle(item, st) {
   updateSrs(id, ok);
   dailyTick(id, ok);
   save();
-  if (ok && (item.dom === "spell" || item.dom === "root")) skillTick(item.dom); // 相棒の特技
+  if (ok && (item.dom === "spell" || item.dom === "root" || item.dom === "usage")) skillTick(item.dom); // 相棒の特技
   checkBadges();
   const se = $("#sess"); if (se) se.innerHTML = sessText();
   // 難易度の推定は,判定を出したあとに裏で行う(show の中.解答が多いと数十ミリ秒かかるため,押してすぐ判定を出す)
@@ -236,6 +236,7 @@ function renderSolveReading() {
     pState.elapsed = (Date.now() - pState.start) / 1000;
     pState.done = true;
     p.qs.forEach((q, k) => { const ok = isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); });
+    if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
     (S.readTimes[p.id] = S.readTimes[p.id] || []).push(Math.round(pState.elapsed));
     save(); renderSolve(); checkBadges();
     const sum = $("#rsum"); if (sum) sum.scrollIntoView({ block: "nearest", behavior: "smooth" });

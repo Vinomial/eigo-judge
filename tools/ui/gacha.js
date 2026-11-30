@@ -14,11 +14,11 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)), "ガチャの画面が横にはみ出した");
     const before = await p.evaluate(() => coinsSpent());
     await p.click("#gacha-10");
-    const r = await p.evaluate(() => ({ n: gachaPulls().length, spent: coinsSpent(), cards: document.querySelectorAll(".gres .gcard").length, hi: gachaLast.some(x => x.x.gacha === "SR" || x.x.gacha === "SSR"), owns: gachaLast.every(x => ownsItem(x.x.id)) }));
+    const r = await p.evaluate(() => ({ n: gachaPulls().length, spent: coinsSpent(), cards: document.querySelector(".gres").children.length, hi: gachaLast.some(x => x.x.gacha === "SR" || x.x.gacha === "SSR"), owns: gachaLast.every(x => ownsItem(x.x.id)) }));
     assert.strictEqual(r.n, 10); assert.strictEqual(r.cards, 10);
     assert.ok(r.hi, "10連で SR 以上が出ていない");
     assert.ok(r.owns, "出た品を持っていない");
-    assert.strictEqual(r.spent, before + 540, "10連で 540 枚使っていない");
+    assert.strictEqual(r.spent, before + await p.evaluate(() => GACHA_TEN), "10連の枚数を使っていない");
     // ガチャ限定の品は買えない
     const notBought = await p.evaluate(() => { const x = GACHA_POOL.find(x => !ownsItem(x.id)); if (!x) return true; buyItem(x.id); return !ownsItem(x.id); });
     assert.ok(notBought, "ガチャ限定の品が買えてしまった");
@@ -30,7 +30,7 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("ガチャ:天井(60回目は SSR)とアプリのアイコン", async () => {
+  T.test("ガチャ:SSR 確定の天井とアプリのアイコン", async () => {
     const p = await open();
     await giveCoins(p, 5000);
     const r = await p.evaluate(() => {
@@ -59,7 +59,7 @@ module.exports = T => {
     });
     assert.strictEqual(r.again, 0, "特技のコインが1日に2回もらえた");
     assert.ok(r.stamp >= 2 + 5, `スタンプと特技のコインが足りない(${r.stamp})`);
-    assert.strictEqual(r.fox, 54);
+    assert.strictEqual(r.fox, 90, "きつねの特技で1割引きにならない");
     assert.strictEqual(r.owl, 1, "1日の目標で特技が働かない");
     assert.ok(r.line >= 1, "ホームの相棒に特技が出ない");
     await p.done();
@@ -92,6 +92,51 @@ module.exports = T => {
     assert.match(await p.textContent("#main"), /記録していない/);
     await p.click("#pastc-redo");
     assert.match(await p.evaluate(() => pState.label), /過去の本番/);
+    await p.done();
+  });
+  T.test("ガチャの回:季節で目玉と限定品が変わり,目玉と交換でき(天井),今日の1回は半額で1日1回.相棒は出にくい", async () => {
+    const p = await open();
+    await giveCoins(p, 20000);
+    const r = await p.evaluate(() => {
+      SHOP_NOW = new Date("2027-04-01T12:00:00").getTime(); // 春
+      const spring = { key: bannerKey(), run: bannerRun(), pick: bannerPick().id, hasSpring: bannerPool().some(x => x.banner === "spring"), hasWinter: bannerPool().some(x => x.banner === "winter") };
+      SHOP_NOW = new Date("2027-12-28T12:00:00").getTime(); // お正月(年をまたぐので翌年の回)
+      const ny = bannerRun();
+      SHOP_NOW = new Date("2027-06-10T12:00:00").getTime(); // 季節の外
+      const std = bannerKey();
+      // 天井:この回で GACHA_SPARK 回引いたら交換できる
+      const u = {}, run = bannerRun(), n = GACHA_POOL.find(x => x.gacha === "N" && !x.banner);
+      for (let i = 0; i < GACHA_SPARK; i++) u[1000 + i] = `gacha2:${run}:100:${n.id}`;
+      S.uses = Object.assign({}, S.uses, u);
+      const before = sparkPoints();
+      window.confirm = () => true; swapPick();
+      const swapped = ownsItem(bannerPick().id), after = sparkPoints();
+      // 今日の1回(半額)
+      const c0 = coinsSpent(); pullGacha(1, true); const c1 = coinsSpent(); pullGacha(1, true); const c2 = coinsSpent();
+      const petShare = gachaWeight(GACHA_POOL.find(x => kindOf(x.id) === "pet")) < gachaWeight(GACHA_POOL.find(x => kindOf(x.id) === "sticker"));
+      SHOP_NOW = 0;
+      return { spring, ny, std, before, swapped, after, half: c1 - c0, again: c2 - c1, petShare };
+    });
+    assert.deepStrictEqual(r.spring, { key: "spring", run: "spring-2027", pick: "pet:sakurausagi", hasSpring: true, hasWinter: false });
+    assert.strictEqual(r.ny, "newyear-2028");
+    assert.strictEqual(r.std, "std");
+    assert.ok(r.before >= 100 && r.swapped && r.after === r.before - 100, `交換できない ${JSON.stringify(r)}`);
+    assert.strictEqual(r.half, 50); assert.strictEqual(r.again, 0, "半額が1日に2回引けた");
+    assert.ok(r.petShare, "相棒が出にくくなっていない");
+    await p.done();
+  });
+
+  T.test("相棒の特技:種で特技の種類が決まり,黄金や色ちがいは同じ種類で量が多い.すべての相棒に特技がある", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => ({
+      cat: skillOf("pet:cat"), gold: skillOf("pet:goldcat"), kuro: skillOf("pet:kuroneko"), sora: skillOf("pet:sorairo"),
+      dragon: skillOf("pet:dragon"), gdragon: skillOf("pet:golddragon"),
+      missing: ITEMS.pet.filter(x => x.id !== "pet:none" && !skillOf(x.id).desc).map(x => x.id)
+    }));
+    assert.deepStrictEqual([r.cat.on, r.gold.on, r.kuro.on, r.sora.on], ["stamp", "stamp", "stamp", "stamp"], "ねこの仲間の特技の種類がそろっていない");
+    assert.ok(r.gold.c > r.kuro.c && r.kuro.c > r.cat.c, "黄金のねこが強くない");
+    assert.ok(r.dragon.gacha === "luck" && r.gdragon.x > r.dragon.x, "黄金のドラゴンの方が SSR が出やすくない");
+    assert.deepStrictEqual(r.missing, [], "特技のない相棒がいる");
     await p.done();
   });
 };
