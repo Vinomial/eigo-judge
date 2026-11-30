@@ -94,6 +94,9 @@ function finishContest() {
   Object.keys(SERIES).forEach(k => after[k] = ratingOf(k));
   cState.res = items.map(x => !!x.ok);
   cState.sum = { before, after, perf };
+  // 色が上がったら,結果の画面に重ねて昇格の演出を出す
+  const ups = Object.keys(SERIES).filter(k => after[k] != null && tierOf(after[k]).min > tierOf(before[k] || 0).min);
+  if (ups.length) setTimeout(() => promoFx(ups.map(k => ({ k, r: after[k] }))), 300);
   S.live = null;
   save();
   renderHeader();
@@ -278,4 +281,27 @@ function renderPastContest() {
     <div class="row"><button class="btn" id="pastc-redo">この回の問題を練習で解き直す</button></div>
     <h2>各問題</h2>${det}`;
   $("#pastc-redo").onclick = () => { const u = pastUnits(c); if (u.length) startQueue(u, u[0].dom, u[0].id, `過去の本番(${fmtDate(c.t)})の解き直し`, "record"); };
+}
+
+
+/* ---------------- 昇格の演出 ----------------
+ * 本番でレートの色が上がったとき,新しい色の輪と称号を大きく出す(総合を先に).押すと閉じる. */
+function promoFx(list) {
+  const old = document.getElementById("pfx"); if (old) old.remove();
+  const ord = ["all", "word", "grammar", "reading"];
+  list = list.slice().sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k));
+  const main = list[0], t = tierOf(main.r);
+  const el = document.createElement("div");
+  el.id = "pfx"; el.className = "pfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "昇格");
+  el.innerHTML = `<div class="pfxbox" style="${rc(main.r)}">
+      <div class="pfxring"><span>${main.r}</span></div>
+      <div class="pfxtitle">昇格!</div>
+      <p><b>${SERIES[main.k]}レート</b>が <b class="pfxname">${t.name}色</b> になりました</p>
+      <p class="small">称号:${esc(t.title)}</p>
+      ${list.slice(1).map(x => `<p class="small" style="${rc(x.r)}">${SERIES[x.k]}も <b style="color:var(--rc)">${tierOf(x.r).name}色</b> に昇格</p>`).join("")}
+      <button class="btn" id="pfxok">やった!</button></div>`;
+  document.body.append(el);
+  const close = () => el.remove();
+  el.onclick = e => { if (e.target === el || e.target.id === "pfxok") close(); };
+  if (typeof playFx === "function") playFx("fx:fireworks");
 }

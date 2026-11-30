@@ -187,4 +187,37 @@ module.exports = T => {
     assert.deepStrictEqual(r.dup, [], "ガチャの中で同じ名前の品がある");
     await p.done();
   });
+  T.test("ガチャの演出:引くとカプセルが出て,押すと飛ばしてカードが並び,OK で閉じる.SR・SSR はときどき昇格演出(色が段階的に上がる)", async () => {
+    const p = await open({ width: 375 });
+    await giveCoins(p, 5000);
+    await p.evaluate(() => { shopTab = "gacha"; go("shop"); });
+    await p.click("#gacha-10");
+    assert.ok(await p.isVisible("#gfx .gcap"), "カプセルが出ない");
+    await p.click("#gfx");
+    assert.strictEqual(await p.evaluate(() => document.querySelectorAll("#gfx .gflip").length), 10, "カードが10枚並ばない");
+    await p.click("#gfxok");
+    assert.strictEqual(await p.evaluate(() => !!document.getElementById("gfx")), false, "OK で閉じない");
+    const steps = await p.evaluate(() => { const r = Math.random; Math.random = () => 0.1; const a = gfxSteps("SSR"), b = gfxSteps("SR"), c = gfxSteps("N"); Math.random = () => 0.9; const d = gfxSteps("SSR"); Math.random = r; return { a, b, c, d }; });
+    assert.deepStrictEqual(steps, { a: ["R", "SR", "SSR"], b: ["R", "SR"], c: ["N"], d: ["SSR"] });
+    // 演出は待たずに自動でもカードまで進む
+    await p.evaluate(() => pullGacha(1));
+    await p.waitForSelector("#gfx .gflip", { timeout: 5000 });
+    await p.done();
+  });
+
+  T.test("昇格の演出:本番でレートの色が上がると,新しい色と称号を大きく出す", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => new Promise(res => {
+      const orig = Rating.rating; Rating.rating = () => 850; // 本番のあとのレートを緑色にする
+      go("contest"); startContest("all"); cState.sts.forEach(s => { s.sel = 0; }); finishContest();
+      Rating.rating = orig;
+      setTimeout(() => res({ on: !!document.getElementById("pfx"), text: (document.getElementById("pfx") || {}).textContent || "" }), 600);
+    }));
+    assert.ok(r.on, "昇格の演出が出ない");
+    assert.match(r.text, /昇格[\s\S]*緑色/);
+    assert.ok(!(await p.evaluate(() => { const b = document.querySelector(".pfxbox").getBoundingClientRect(); return b.right > innerWidth; })), "演出が画面からはみ出した");
+    await p.click("#pfxok");
+    assert.strictEqual(await p.evaluate(() => !!document.getElementById("pfx")), false);
+    await p.done();
+  });
 };

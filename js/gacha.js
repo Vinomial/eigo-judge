@@ -263,9 +263,8 @@ function pullGacha(n, half = false) {
   if (half) add[t0 + n] = "gachad:" + dateKey(t0);
   S.uses = Object.assign({}, S.uses, add);
   save();
-  const best = out.some(x => x.gacha === "SSR") ? "SSR" : out.some(x => x.gacha === "SR") ? "SR" : "";
-  if (best === "SSR") playFx("fx:goldshower"); else if (best === "SR") playFx("fx:stars");
   checkBadges(); render();
+  gachaFx(gachaLast); // 演出(結果は先に保存してあるので,途中で閉じても失われない)
 }
 // 天井:この回で GACHA_SPARK 回引いたら,目玉と交換できる
 function swapPick() {
@@ -275,9 +274,9 @@ function swapPick() {
   S.uses = Object.assign({}, S.uses, { [Date.now()]: `gachax:${run}:${pick.id}` });
   save();
   gachaLast = [{ x: pick, dup: false }];
-  playFx("fx:goldshower");
   toast(`<b>「${esc(pick.name)}」と交換しました</b>`);
   checkBadges(); render();
+  gachaFx(gachaLast);
 }
 
 /* ---------------- 画面(ショップの「ガチャ」タブ) ---------------- */
@@ -397,3 +396,55 @@ function skillTick(on) {
   if (typeof petPop === "function") petPop("+" + c);
 }
 const skillLineHTML = () => { const sk = petSkill(); return sk.desc ? `<span class="small petskill">特技:${esc(skillText(sk, sk.c ? skillCoins(sk) : null))}</span>` : ""; };
+
+/* ---------------- ガチャの演出 ----------------
+ * 画面いっぱいにカプセルを出し,揺れて光ってから結果のカードを1枚ずつめくる.
+ * カプセルの色は一番良い結果の珍しさ.SR・SSR のときは,ときどき低い色から始めて「昇格!」で色が上がる(昇格演出).
+ * 画面を押すと飛ばせる.動きを減らす設定(prefers-reduced-motion)ではすぐにカードを出す. */
+const GFX_ORDER = ["N", "R", "SR", "SSR"];
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let gfxTimers = [];
+function closeGachaFx() { gfxTimers.forEach(clearTimeout); gfxTimers = []; const el = document.getElementById("gfx"); if (el) el.remove(); }
+// 昇格演出の段階.best が SR / SSR のとき,ときどき下の色から始める
+function gfxSteps(best) {
+  const i = GFX_ORDER.indexOf(best);
+  if (i < 2) return [best];
+  const r = Math.random(), from = best === "SSR" ? (r < 0.25 ? 1 : r < 0.55 ? 2 : 3) : (r < 0.4 ? 1 : 2);
+  return GFX_ORDER.slice(from, i + 1);
+}
+function gachaFx(results) {
+  closeGachaFx();
+  const best = results.reduce((b, { x }) => (GFX_ORDER.indexOf(x.gacha) > GFX_ORDER.indexOf(b) ? x.gacha : b), "N");
+  const steps = gfxSteps(best);
+  const el = document.createElement("div");
+  el.id = "gfx"; el.className = "gfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "ガチャの結果");
+  el.innerHTML = `<div class="gstage"><div class="gcap r-${steps[0]}" id="gcap"><span class="gcap-top"></span><span class="gcap-band"></span></div><div class="gup" id="gup" hidden>昇格!</div></div>
+    <div class="gfxcards${results.length > 1 ? " many" : ""}" id="gfxcards" hidden></div>
+    <p class="gskip small" id="gskip">押すと飛ばせます</p>
+    <button class="btn gfxok" id="gfxok" hidden>OK</button>`;
+  document.body.append(el);
+  const cap = el.querySelector("#gcap"), up = el.querySelector("#gup");
+  let shown = false;
+  const reveal = () => {
+    if (shown) return; shown = true;
+    gfxTimers.forEach(clearTimeout); gfxTimers = [];
+    el.querySelector(".gstage").hidden = true; el.querySelector("#gskip").hidden = true;
+    const box = el.querySelector("#gfxcards");
+    box.innerHTML = results.map((r, i) => `<div class="gflip" style="--i:${i}">${gachaCardHTML(r)}</div>`).join("");
+    box.hidden = false;
+    el.querySelector("#gfxok").hidden = false;
+    if (best === "SSR") playFx("fx:goldshower"); else if (best === "SR") playFx("fx:stars");
+  };
+  el.querySelector("#gfxok").onclick = e => { e.stopPropagation(); closeGachaFx(); };
+  el.onclick = () => reveal();
+  if (reduceMotion()) { reveal(); return; }
+  // 揺れる → (昇格のたびに光って色が上がる) → はじけてカード
+  let t = 900;
+  cap.classList.add("shake");
+  steps.slice(1).forEach(r => {
+    gfxTimers.push(setTimeout(() => { cap.className = `gcap r-${r} shake up`; up.hidden = false; up.classList.remove("pop"); void up.offsetWidth; up.classList.add("pop"); }, t));
+    t += 800;
+  });
+  gfxTimers.push(setTimeout(() => { cap.classList.add("burst"); }, t));
+  gfxTimers.push(setTimeout(reveal, t + 450));
+}

@@ -979,3 +979,50 @@ details.bonus[open] > summary::after { content: "▴"; }
 .crar { position: absolute; top: 3px; right: 6px; font-size: .62rem; font-weight: 700; }
 .crar.rr { color: #3D7EC2; } .crar.rsr { color: #7B5BD6; } .crar.rssr { color: #B8860B; } .crar.rn { color: var(--muted); }
 .cmore { margin-top: 0; }
+
+/* ---- ガチャの演出(js/gacha.js の gachaFx) ---- */
+.gfx { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: radial-gradient(circle at 50% 40%, rgba(40, 30, 80, .92), rgba(8, 8, 20, .96)); animation: gfxin .25s ease-out; overflow-y: auto; }
+@keyframes gfxin { from { opacity: 0; } to { opacity: 1; } }
+.gstage { position: relative; display: grid; place-items: center; min-height: 220px; }
+.gcap { --c1: #E9EEF4; --c2: #B8C2CF; position: relative; width: 130px; height: 130px; border-radius: 50%; background: linear-gradient(180deg, var(--c1) 0 50%, #FFFFFF 50% 100%); box-shadow: 0 0 0 4px rgba(255, 255, 255, .15), 0 0 40px var(--c2); transition: box-shadow .3s, background .3s; }
+.gcap-top { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, .8), transparent 40%); }
+.gcap-band { position: absolute; left: 0; right: 0; top: 60px; height: 10px; background: var(--c2); }
+.gcap.r-N { --c1: #E9EEF4; --c2: #B8C2CF; }
+.gcap.r-R { --c1: #6FA8DC; --c2: #3D7EC2; }
+.gcap.r-SR { --c1: #B69CFF; --c2: #7B5BD6; }
+.gcap.r-SSR { --c1: #F2C94C; --c2: #E2B33C; box-shadow: 0 0 0 4px rgba(255, 230, 150, .5), 0 0 70px #F2C94C, 0 0 140px rgba(242, 201, 76, .6); }
+.gcap.shake { animation: gshake .45s ease-in-out infinite; }
+@keyframes gshake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) translateY(-3px); } 75% { transform: rotate(9deg) translateY(-3px); } }
+.gcap.up { animation: gshake .45s ease-in-out infinite, gflash .5s ease-out; }
+@keyframes gflash { 0% { filter: brightness(2.4); } 100% { filter: brightness(1); } }
+.gcap.burst { animation: gburst .45s ease-in forwards; }
+@keyframes gburst { 0% { transform: scale(1); opacity: 1; filter: brightness(1); } 60% { transform: scale(1.5); filter: brightness(3); } 100% { transform: scale(2.2); opacity: 0; filter: brightness(4); } }
+.gup { position: absolute; top: -10px; font-size: 1.8rem; font-weight: 800; color: #FFE27A; text-shadow: 0 0 12px rgba(255, 210, 80, .9); letter-spacing: .08em; }
+.gup.pop { animation: gup .7s ease-out; }
+@keyframes gup { 0% { transform: scale(.4); opacity: 0; } 40% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+.gskip { color: rgba(255, 255, 255, .6); }
+.gfxcards { display: grid; grid-template-columns: minmax(0, 220px); gap: 8px; width: 100%; max-width: 560px; justify-content: center; }
+.gfxcards.many { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.gflip { opacity: 0; transform: rotateY(90deg) scale(.9); animation: gflip .45s ease-out forwards; animation-delay: calc(var(--i) * .12s); }
+@keyframes gflip { to { opacity: 1; transform: none; } }
+.gflip .gcard.rssr { animation: grainbow 2.4s linear infinite; }
+@keyframes grainbow { 0% { box-shadow: 0 0 14px #F2C94C; } 33% { box-shadow: 0 0 14px #F06292; } 66% { box-shadow: 0 0 14px #5AA9FF; } 100% { box-shadow: 0 0 14px #F2C94C; } }
+.gfxok { min-width: 140px; }
+
+/* ---- 昇格の演出(js/contest.js の promoFx) ---- */
+.pfx { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 16px; background: rgba(8, 10, 20, .78); animation: gfxin .25s ease-out; }
+.pfxbox { width: min(340px, 100%); text-align: center; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 22px 18px; box-shadow: 0 0 0 3px var(--rc), 0 0 50px color-mix(in srgb, var(--rc) 70%, transparent); animation: pfxin .6s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pfxin { 0% { transform: scale(.5); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.pfxring { width: 120px; height: 120px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; border: 10px solid var(--rc); box-shadow: 0 0 30px var(--rc); animation: pfxspin 1.2s ease-out; }
+.pfxring span { font-size: 1.7rem; font-weight: 800; color: var(--rc); }
+@keyframes pfxspin { 0% { transform: rotate(-200deg) scale(.6); } 100% { transform: none; } }
+.pfxtitle { font-size: 2rem; font-weight: 800; color: var(--rc); letter-spacing: .1em; }
+.pfxname { color: var(--rc); font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) {
+  .gfx, .pfx, .pfxbox, .pfxring, .gflip, .gup.pop, .gcap.shake, .gcap.up, .gcap.burst, .gflip .gcard.rssr { animation: none !important; }
+  .gflip { opacity: 1; transform: none; }
+}
+/* 10連のカードが画面より高いときも上が切れないように(中央寄せは余白の auto で行う) */
+.gfx { justify-content: flex-start; }
+.gfx > :first-child { margin-top: auto; }
+.gfx > :last-child { margin-bottom: auto; }
