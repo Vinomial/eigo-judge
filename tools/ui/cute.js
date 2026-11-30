@@ -7,6 +7,26 @@ const { open, overflowX } = require("./helpers");
 const rich = p => p.evaluate(() => { const now = Date.now(); for (let i = 0; i < 1500; i++) record(ALLQ[i][1].id, true, now - i); save(); });
 
 module.exports = T => {
+  T.test("おみくじ:今日まだ引いていなければホームの上に出て,その場で引ける.引いたあとは結果とことわざを出し,押すとショップのおみくじへ", async () => {
+    const p = await open({ width: 375 });
+    // コインがないうちは押せない
+    await p.evaluate(() => go("home"));
+    assert.ok(await p.evaluate(() => { const b = document.querySelector("#omikuji-home"); return b && b.disabled; }), "コインがないのに引ける(または出ていない)");
+    await rich(p);
+    await p.evaluate(() => go("home"));
+    const top = await p.evaluate(() => { const o = document.querySelector(".okhome.todo"), h = document.querySelector(".hero, .hero0, .today"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+    assert.ok(top, "引いていないおみくじが上に出ない");
+    await p.click("#omikuji-home");
+    const r = await p.evaluate(() => ({ drawn: !!omikujiToday(), todo: !!document.querySelector(".okhome.todo"), done: (document.querySelector(".okhome.done") || {}).textContent || "" }));
+    assert.ok(r.drawn, "引けていない");
+    assert.ok(!r.todo, "引いたのに「引く」が残っている");
+    assert.match(r.done, /今日のおみくじ:/);
+    assert.ok(!(await overflowX(p)), "横にはみ出した");
+    await p.click(".okhome.done");
+    assert.ok(await p.evaluate(() => view === "shop" && shopTab === "omikuji" && !!document.querySelector(".okres")), "ショップのおみくじに移らない");
+    await p.done();
+  });
+
   T.test("ショップ:買ったあと「今すぐ使うか」を選べる.使わなければ見た目はそのままで,あとで「使う」から使える", async () => {
     const p = await open();
     await rich(p);

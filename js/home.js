@@ -60,6 +60,7 @@ function homeHTML() {
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
   return `
   ${titleChipHTML()}
+  ${omikujiHomeHTML(true)}
   ${heroHTML()}
   ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}
   <div class="today">
@@ -68,6 +69,7 @@ function homeHTML() {
   </div>
   ${charmBarHTML()}
   ${stampCardHTML()}
+  ${omikujiHomeHTML(false)}
   <h2>今日のメニュー</h2>
   <div class="tiles">
     ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}

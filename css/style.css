@@ -774,8 +774,8 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 html[data-bg]:not([data-bg="none"]) #main, html.has-motion #main, html[data-bg]:not([data-bg="none"]) header, html.has-motion header {
   text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
 }
-html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .item, .lim, .logent, .sgroups button, details.bonus),
-html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .item, .lim, .logent, .sgroups button, details.bonus) { text-shadow: none; }
+html[data-bg]:not([data-bg="none"]) :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .okhome, .item, .lim, .logent, .sgroups button, details.bonus),
+html.has-motion :is(.card, .rsec, .tile, .kind, .news, .hero0, .hero, .ratings, .toeic, .chip, .choice, .theme, .shophead, .petcard, .bonus, .limited, .omikuji, .band, .btn, .seg, .shoptabs button, .toast, .passage, .wrow, .stampcard, .okhome, .item, .lim, .logent, .sgroups button, details.bonus) { text-shadow: none; }
 html[data-bg]:not([data-bg="none"]) #main table, html.has-motion #main table { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); }
 html[data-bg]:not([data-bg="none"]) #main table th, html[data-bg]:not([data-bg="none"]) #main table td, html.has-motion #main table th, html.has-motion #main table td { padding-left: 8px; padding-right: 8px; }
 
@@ -895,3 +895,13 @@ details.bonus[open] > summary::after { content: "▴"; }
 .logent details > summary { cursor: pointer; font-size: .82rem; color: var(--accent); margin: 4px 0; }
 .shcoin > svg { fill: none; stroke: #C9971C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .shcoin .lab { white-space: nowrap; }
+
+/* ホームのおみくじ(まだ引いていなければ上に出す) */
+.okhome { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border-radius: 14px; padding: 10px 12px; margin: 8px 0; flex-wrap: wrap; font: inherit; color: inherit; }
+.okhome.todo { background: color-mix(in srgb, #D62C2C 9%, var(--surface)); border: 1.5px solid color-mix(in srgb, #D62C2C 45%, transparent); }
+.okhome.done { background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
+.okhome .okic { font-size: 26px; line-height: 1; }
+.okhome .okt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.okhome .okt .en { overflow-wrap: anywhere; }
+.okhome .okname { color: #D62C2C; }
+.okhome .okneed { flex-basis: 100%; text-align: right; }

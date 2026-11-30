@@ -85,6 +85,7 @@ function bonusHTML() {
 }
 function bindBonus() {
   const b = $("#stamp-go"); if (b) b.onclick = pressStamp;
+  const om = $("#omikuji-home"); if (om) om.onclick = drawOmikuji;
   const d = document.querySelector("details.bonus"); // 開いたかどうかを覚えておく(端末ごと)
   if (d) d.ontoggle = () => { if (!!S.prefs.bonusOpen !== d.open) { S.prefs.bonusOpen = d.open; save(); } };
 }
@@ -177,6 +178,18 @@ function drawOmikuji() {
   const r = omikujiResult(t);
   toast(`<b>おみくじ:${r.f.name}</b>${r.f.back ? `<br><span class="small">コイン +${r.f.back}</span>` : ""}`);
   render();
+}
+// ホームのおみくじ.今日まだ引いていなければ上の方に「引く」を出し(その場で引ける),引いたあとは結果とことわざを小さく出す
+function omikujiHomeHTML(top) {
+  const r = omikujiToday();
+  if (top) {
+    if (r) return "";
+    const have = Math.max(0, coins()), ok = have >= OMIKUJI_PRICE;
+    return `<div class="okhome todo"><span class="okic" aria-hidden="true">🎋</span><div class="okt"><b>今日のおみくじ</b><span class="small muted">まだ引いていません.大吉ならコイン +30,中吉なら +10</span></div>
+      <button class="btn sm" id="omikuji-home" ${ok ? "" : "disabled"}>${COIN_SVG}${OMIKUJI_PRICE} で引く</button>${ok ? "" : `<span class="small muted okneed">コインが ${OMIKUJI_PRICE - have} 枚足りません</span>`}</div>`;
+  }
+  if (!r) return "";
+  return `<button class="okhome done" data-go="shop" data-stab="omikuji"><span class="okic" aria-hidden="true">🎋</span><div class="okt"><b>今日のおみくじ:<span class="okname">${r.f.name}</span>${r.f.back ? ` <span class="small">コイン +${r.f.back}</span>` : ""}</b><span class="small en">${esc(r.en)}</span><span class="small muted">${esc(r.ja)}</span></div></button>`;
 }
 function omikujiHTML() {
   const r = omikujiToday(), have = Math.max(0, coins());
