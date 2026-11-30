@@ -38,6 +38,7 @@ function render() {
   else if (view === "modes") { $("#main").innerHTML = modesHTML(); bindModes(); }
   else if (view === "speed") renderSpeed();
   else if (view === "pastc") renderPastContest();
+  else if (view === "closet") renderCloset();
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }
@@ -46,7 +47,8 @@ function bindGo() {
   const from = view === "list" ? "list" : view;
   $$("[data-go]").forEach(b => b.onclick = () => {
     const to = b.dataset.go;
-    if (b.dataset.stab) shopTab = b.dataset.stab; // ショップの開くタブ(マスコットの「着せ替え」など)
+    if (b.dataset.stab) shopTab = b.dataset.stab; // ショップの開くタブ
+    if (b.dataset.ctab) closetTab = b.dataset.ctab; // 相棒の部屋の開くタブ(着せ替え・部屋・称号など)
     if (to === "auto") startSolve(b.dataset.dom || LIST.dom, null, null, "", from);
     else if (to === "wa") go("drill");
     else if (to === "mock") go("contest"); // 種類の選択から(ミニ模試は目立つ位置に出る)

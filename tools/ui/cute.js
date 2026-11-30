@@ -124,11 +124,11 @@ module.exports = T => {
 
   T.test("マスコット:迎えるとホームにいて,学習日数で育ち,今日の数で表情が変わる.着せ替えは部位ごとに1つ.AC で顔を出し,スタンプが押される", async () => {
     const p = await open({ width: 375 });
-    // まだ選んでいなければ案内が出て,押すとショップのマスコットのタブが開く
+    // まだ選んでいなければ案内が出て,押すと相棒の部屋(相棒を選ぶタブ)が開く
     assert.ok(await p.isVisible(".petinv"), "マスコットを迎える案内がない");
     await p.click(".petinv");
-    assert.deepStrictEqual(await p.evaluate(() => [view, shopTab]), ["shop", "pet"]);
-    await p.click('[data-use="pet:penguin"]');
+    assert.deepStrictEqual(await p.evaluate(() => [view, closetTab]), ["closet", "pet"]);
+    await p.click('[data-cuse="pet|pet:penguin"]');
     await p.evaluate(() => go("home"));
     assert.ok(await p.isVisible(".petcard svg.pet"), "ホームにマスコットがいない");
     assert.match(await p.textContent(".petcard"), /ペンギン · ちび · 学習 0 日/);

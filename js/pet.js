@@ -289,7 +289,7 @@ function petLine(sk, mood) {
 }
 // ホームのマスコットのカード.まだ選んでいなければ,迎える案内を出す
 function petCardHTML() {
-  if (!petChosen()) return `<button class="petinv" data-go="shop" data-stab="pet">${petSVG("pet:cat", { stage: 0, mood: "happy" })}<span><b>マスコットを迎えよう(無料)</b><span class="small muted">学習した日数で育ち,コインで着せ替えられます →</span></span></button>`;
+  if (!petChosen()) return `<button class="petinv" data-go="closet" data-ctab="pet">${petSVG("pet:cat", { stage: 0, mood: "happy" })}<span><b>マスコットを迎えよう(無料)</b><span class="small muted">学習した日数で育ち,コインで着せ替えられます →</span></span></button>`;
   if (!petOn()) return "";
   const sk = streaks(), st = petStage(sk.total), mood = petMood(sk), next = PET_STAGES[st + 1], face = petFace();
   const lv = petLove(sk);
@@ -299,7 +299,7 @@ function petCardHTML() {
       <span class="small muted"><b>${esc(petName())}</b> · ${PET_STAGES[st].name} · 学習 ${sk.total} 日${next ? `(${next.name}まであと ${next.min - sk.total} 日)` : ""}</span>
       ${typeof skillLineHTML === "function" ? skillLineHTML() : ""}
       <span class="love small" title="なかよし度(おやつと学習した日数でたまる)"><span class="hearts">${"♥".repeat(Math.min(5, lv.lv))}${"♡".repeat(Math.max(0, 5 - lv.lv))}</span><span class="nw">なかよし Lv.${lv.lv}</span><span class="pbar"><span style="width:${(100 * lv.into / LOVE_STEP).toFixed(0)}%"></span></span></span>
-      <span class="petlinks"><button class="linkbtn small" data-go="shop" data-stab="treat">おやつ</button><button class="linkbtn small" data-go="shop" data-stab="wear">着せ替え</button><button class="linkbtn small" data-go="shop" data-stab="room">部屋</button><button class="linkbtn small" id="pet-rename">名前</button></span></div>
+      <span class="petlinks"><button class="linkbtn small" data-go="shop" data-stab="treat">おやつ</button><button class="linkbtn small" data-go="closet" data-ctab="wear">着せ替え</button><button class="linkbtn small" data-go="closet" data-ctab="room">部屋</button><button class="linkbtn small" data-go="closet" data-ctab="pet">相棒の部屋</button><button class="linkbtn small" id="pet-rename">名前</button></span></div>
   </div>`;
 }
 // 練習で AC したとき,相棒が画面の隅から顔を出す
@@ -547,9 +547,10 @@ const TITLES = [
   { id: "title:tycoon", name: "大富豪", desc: "ゴージャス.持っているだけで一目置かれる", price: 50000, lux: true, need: () => true },
   { id: "title:kaikin", name: "皆勤賞", desc: "スタンプカード4枚目のごほうび", price: 0, reward: 4, need: () => true }
 ];
+// 称号(1つの称号か,上の句・下の句の組み合わせ.js/closet.js の titleText).押すと相棒の部屋の称号を開く
 function titleChipHTML() {
-  const id = currentItem("title");
-  return id === "title:none" ? "" : `<div class="titlechip" data-go="shop" data-stab="title">🏷 <b>${esc(ITEM_BY.get(id).name)}</b></div>`;
+  const t = typeof titleText === "function" ? titleText() : (currentItem("title") === "title:none" ? "" : ITEM_BY.get(currentItem("title")).name);
+  return t ? `<div class="titlechip" data-go="closet" data-ctab="title">🏷 <b>${esc(t)}</b></div>` : "";
 }
 
 /* ---------------- 連続日数のお守り ----------------

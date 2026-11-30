@@ -58,14 +58,14 @@ const GACHA_THEMES = [
     c: { bg: "#FFF4EC", surface: "#FFFFFF", sunk: "#FCE4D6", ink: "#3B2620", muted: "#86685C", line: "#F3D3C2", accent: "#E0663A", on: "#FFFFFF", ac: "#2D8460", wa: "#C2541E", acBg: "#DDF2E7", waBg: "#FBE2D3", hl: "#FFE8A8" } },
   { id: "matcha", name: "抹茶", desc: "落ち着いた緑と生成り", price: 0, gacha: "SR", tone: "light",
     c: { bg: "#F3F2E7", surface: "#FFFFFF", sunk: "#E6E5D4", ink: "#25301F", muted: "#66705A", line: "#D6D5BF", accent: "#5D7B3A", on: "#FFFFFF", ac: "#2F7F4F", wa: "#B5651D", acBg: "#DDEFE2", waBg: "#F5E5D3", hl: "#F2EDB8" } },
-  { id: "midnight", name: "真夜中", desc: "黒に近い紺と青い光", price: 0, gacha: "SR", tone: "dark",
+  { id: "midnight", name: "深海", desc: "深い海の底の青い光", price: 0, gacha: "SR", tone: "dark",
     c: { bg: "#0B1220", surface: "#121B2E", sunk: "#1A2540", ink: "#E2E8F4", muted: "#8E9BB4", line: "#24304A", accent: "#5AA9FF", on: "#0B1220", ac: "#5AC489", wa: "#E6A24B", acBg: "#163327", waBg: "#3B2C18", hl: "#22355A" } },
   { id: "platinum", name: "プラチナ", desc: "白銀に輝く,ガチャでしか手に入らないテーマ", price: 0, gacha: "SSR", tone: "light",
     c: { bg: "#F2F4F7", surface: "#FFFFFF", sunk: "#E4E8EE", ink: "#1E2530", muted: "#5F6B7A", line: "#D0D6DF", accent: "#6E7F96", on: "#FFFFFF", ac: "#2E8066", wa: "#B5651D", acBg: "#DCEFE7", waBg: "#F5E5D3", hl: "#E9EEF6" } },
-  { id: "pumpkin", name: "パンプキン", desc: "ハロウィンの紫とかぼちゃ色", price: 0, gacha: "SR", banner: "halloween", tone: "dark",
+  { id: "pumpkin", name: "黒猫の夜", desc: "ハロウィンだけの,黒猫と月の夜", price: 0, gacha: "SR", banner: "halloween", tone: "dark",
     c: { bg: "#1D1428", surface: "#281C37", sunk: "#332446", ink: "#F6EBDD", muted: "#B9A6C9", line: "#43305A", accent: "#F28C28", on: "#1D1428", ac: "#7BD08F", wa: "#F2B05E", acBg: "#1F3A2A", waBg: "#45301A", hl: "#4E3466" } },
-  { id: "snowfield", name: "雪原", desc: "白と水色の冬の朝", price: 0, gacha: "SR", banner: "winter", tone: "light",
-    c: { bg: "#F1F6FB", surface: "#FFFFFF", sunk: "#E1ECF6", ink: "#1C2B3A", muted: "#5D7186", line: "#CFDDEA", accent: "#3D7DC2", on: "#FFFFFF", ac: "#2B8069", wa: "#B8641C", acBg: "#DAF0E6", waBg: "#F5E5D3", hl: "#E2F0FF" } }
+  { id: "snowfield", name: "ポインセチア", desc: "冬だけの赤と緑のテーマ", price: 0, gacha: "SR", banner: "winter", tone: "light",
+    c: { bg: "#FBF5F2", surface: "#FFFFFF", sunk: "#F3E4DE", ink: "#2A1F1C", muted: "#7A6560", line: "#E8D3CB", accent: "#B3261E", on: "#FFFFFF", ac: "#2E7D4F", wa: "#B8641C", acBg: "#DCEFE2", waBg: "#F5E5D3", hl: "#FFE7A8" } }
 ];
 // 相棒の色ちがい(PET_ART の base を色だけ替える).相棒の種は base で決まり,特技も種で決まる
 const GACHA_PETS = [
@@ -95,42 +95,42 @@ GACHA_PETS.forEach(p => { PET_ART[p.id.slice(4)] = p.art; PET_VOICE[p.id.slice(4
 const GACHA_WEARS = [
   { id: "wear:gstar", slot: "head", name: "きらきら星", desc: "頭の上で光る星", price: 0, gacha: "R",
     art: `<path transform="translate(50 14)" d="M0 -9L2.6 -2.8L9 -2.8L3.9 1.2L5.8 7.8L0 3.8L-5.8 7.8L-3.9 1.2L-9 -2.8L-2.6 -2.8Z" fill="#F2C94C" stroke="#C99A1E" stroke-width="1"/>` },
-  { id: "wear:gbowtie", slot: "neck", name: "ちょうネクタイ", desc: "首元に赤いちょうネクタイ", price: 0, gacha: "R",
-    art: `<g transform="translate(50 68)"><path d="M0 0L-10 -6L-10 6ZM0 0L10 -6L10 6Z" fill="#D63C3C"/><circle r="2.6" fill="#9E2626"/></g>` },
-  { id: "wear:gflower", slot: "head", name: "花かざり", desc: "耳もとに黄色い花", price: 0, gacha: "R",
-    art: `<g transform="translate(68 26)">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="3.4" ry="5.5" transform="rotate(${a}) translate(0 -4.5)" fill="#FFD54F"/>`).join("")}<circle r="3" fill="#F28C28"/></g>` },
-  { id: "wear:gglasses", slot: "face", name: "まるめがね", desc: "まるい黒ぶちめがね", price: 0, gacha: "R",
-    art: `<g fill="none" stroke="#2B2622" stroke-width="2"><circle cx="41" cy="44" r="6.5"/><circle cx="59" cy="44" r="6.5"/><path d="M47.5 44h5"/></g>` },
-  { id: "wear:gscarf", slot: "neck", name: "しましまマフラー", desc: "赤と白のしまのマフラー", price: 0, gacha: "R",
-    art: `<g><rect x="30" y="64" width="40" height="8" rx="4" fill="#D63C3C"/><path d="M38 64v8M46 64v8M54 64v8M62 64v8" stroke="#FFFFFF" stroke-width="2.5"/><rect x="58" y="70" width="8" height="14" rx="3" fill="#D63C3C"/></g>` },
+  { id: "wear:gbowtie", slot: "neck", name: "星のブローチ", desc: "首元に光る星のブローチ", price: 0, gacha: "R",
+    art: `<g transform="translate(50 68)"><path d="M0 -6L1.8 -1.9L6 -1.9L2.6 0.8L3.9 5.2L0 2.6L-3.9 5.2L-2.6 0.8L-6 -1.9L-1.8 -1.9Z" fill="#F2C94C" stroke="#C99A1E" stroke-width=".8"/></g>` },
+  { id: "wear:gflower", slot: "head", name: "ひまわりのかみかざり", desc: "耳もとに大きなひまわり", price: 0, gacha: "R",
+    art: `<g transform="translate(68 26)">${Array.from({ length: 10 }, (_, i) => `<ellipse rx="2.4" ry="5" transform="rotate(${i * 36}) translate(0 -5)" fill="#FFC928"/>`).join("")}<circle r="3.6" fill="#7A4A1E"/></g>` },
+  { id: "wear:gglasses", slot: "face", name: "ハートのめがね", desc: "ハートの形の赤いめがね", price: 0, gacha: "R",
+    art: `<g fill="none" stroke="#E53970" stroke-width="2">${[41, 59].map(x => `<path transform="translate(${x} 44)" d="M0 5C-6 1 -7 -2 -7 -4a3.5 3.5 0 0 1 7 -1a3.5 3.5 0 0 1 7 1c0 2 -1 5 -7 9Z"/>`).join("")}<path d="M48 43h4"/></g>` },
+  { id: "wear:gscarf", slot: "neck", name: "水玉のスカーフ", desc: "首に巻いた水玉のスカーフ", price: 0, gacha: "R",
+    art: `<g><path d="M32 64q18 8 36 0l-6 12l-12 -4l-12 4Z" fill="#3D7DC2"/>${[[40, 67], [50, 70], [60, 67], [46, 74], [55, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#FFFFFF"/>`).join("")}</g>` },
   { id: "wear:ghalo", slot: "head", name: "天使の輪", desc: "頭の上に浮かぶ金の輪", price: 0, gacha: "SR",
     art: `<ellipse cx="50" cy="14" rx="15" ry="4.5" fill="none" stroke="#F2C94C" stroke-width="3.2"/>` },
-  { id: "wear:gtiara", slot: "head", name: "ティアラ", desc: "宝石の付いた銀のティアラ", price: 0, gacha: "SR",
-    art: `<g><path d="M34 26L38 16L44 22L50 12L56 22L62 16L66 26Z" fill="#D8DEE6" stroke="#9AA6B5" stroke-width="1"/><circle cx="50" cy="19" r="2.6" fill="#E53970"/></g>` },
-  { id: "wear:gheadphone", slot: "head", name: "ヘッドホン", desc: "大きなヘッドホン", price: 0, gacha: "SR",
-    art: `<g><path d="M26 42a24 24 0 0 1 48 0" fill="none" stroke="#33415A" stroke-width="4"/><rect x="20" y="38" width="9" height="15" rx="4" fill="#5AA9FF"/><rect x="71" y="38" width="9" height="15" rx="4" fill="#5AA9FF"/></g>` },
+  { id: "wear:gtiara", slot: "head", name: "銀の髪かざり", desc: "宝石の付いた銀の髪かざり(頭の横)", price: 0, gacha: "SR",
+    art: `<g transform="translate(66 22) rotate(25)"><rect x="-9" y="-2" width="18" height="4" rx="2" fill="#D8DEE6" stroke="#9AA6B5" stroke-width=".8"/><circle r="3" fill="#5AA9FF"/><circle cx="-6" r="1.6" fill="#E53970"/><circle cx="6" r="1.6" fill="#E53970"/></g>` },
+  { id: "wear:gheadphone", slot: "head", name: "うさみみ", desc: "ぴんと立った白いうさぎの耳", price: 0, gacha: "SR",
+    art: `<g><ellipse cx="40" cy="10" rx="5" ry="14" fill="#FFFFFF" stroke="#D8D0C7"/><ellipse cx="60" cy="10" rx="5" ry="14" fill="#FFFFFF" stroke="#D8D0C7"/><ellipse cx="40" cy="10" rx="2.4" ry="10" fill="#F7B3BE"/><ellipse cx="60" cy="10" rx="2.4" ry="10" fill="#F7B3BE"/><path d="M28 30q22 -14 44 0" fill="none" stroke="#D8D0C7" stroke-width="3"/></g>` },
   { id: "wear:gmedal", slot: "neck", name: "金メダル", desc: "首から下げた金メダル", price: 0, gacha: "SR",
     art: `<g><path d="M42 62L50 76L58 62" fill="none" stroke="#3D7DC2" stroke-width="3"/><circle cx="50" cy="80" r="6.5" fill="#F2C94C" stroke="#C99A1E" stroke-width="1.5"/></g>` },
   { id: "wear:gkadomatsu", slot: "head", name: "しめかざり", desc: "お正月の紅白のかざり", price: 0, gacha: "SR", banner: "newyear",
     art: `<g transform="translate(50 16)"><path d="M-10 0h20" stroke="#C8102E" stroke-width="4" stroke-linecap="round"/><path d="M-6 2v8M0 2v10M6 2v8" stroke="#FFFFFF" stroke-width="3"/></g>` },
-  { id: "wear:gsantahat", slot: "head", name: "サンタぼうし", desc: "冬だけの赤いぼうし", price: 0, gacha: "SR", banner: "winter",
-    art: `<g><path d="M30 26Q48 0 70 22Z" fill="#D63C3C"/><rect x="28" y="22" width="44" height="7" rx="3.5" fill="#FFFFFF"/><circle cx="70" cy="20" r="4" fill="#FFFFFF"/></g>` },
-  { id: "wear:gwitchhat", slot: "head", name: "まじょのぼうし", desc: "ハロウィンだけのとんがりぼうし", price: 0, gacha: "SR", banner: "halloween",
-    art: `<g><path d="M36 24L52 0L62 24Z" fill="#3A2350"/><ellipse cx="50" cy="24" rx="20" ry="4.5" fill="#3A2350"/><rect x="40" y="18" width="20" height="4" fill="#F28C28"/></g>` }
+  { id: "wear:gsantahat", slot: "head", name: "トナカイのつの", desc: "冬だけの茶色いつの", price: 0, gacha: "SR", banner: "winter",
+    art: `<g stroke="#8A5A44" stroke-width="3" stroke-linecap="round" fill="none"><path d="M38 24L32 8M34 14l-6 -2M35 18l-5 2"/><path d="M62 24L68 8M66 14l6 -2M65 18l5 2"/></g>` },
+  { id: "wear:gwitchhat", slot: "head", name: "こうもりのはね", desc: "ハロウィンだけの小さなこうもりのはね", price: 0, gacha: "SR", banner: "halloween",
+    art: `<g fill="#3A2350"><path d="M50 20q-8 -10 -20 -6q4 4 2 8q-4 -2 -8 0q8 6 26 -2Z"/><path d="M50 20q8 -10 20 -6q-4 4 -2 8q4 -2 8 0q-8 6 -26 -2Z"/></g>` },
 ];
 const GACHA_TITLES = [
   { id: "title:gluck", name: "幸運の持ち主", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
   { id: "title:gcollector", name: "コレクター見習い", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
   { id: "title:galchemist", name: "単語の錬金術師", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
   { id: "title:gwizard", name: "文法の魔術師", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
-  { id: "title:gtraveler", name: "長文の旅人", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gtraveler", name: "長文の冒険家", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
   { id: "title:gstar", name: "星を集める者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
   { id: "title:gsage", name: "英語の賢者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
   { id: "title:glegend", name: "伝説の引き手", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true },
   { id: "title:gking", name: "ガチャの王", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true }
 ];
 const GACHA_STAMPS = [
-  { id: "stamp:gperfect", name: "Perfect!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Perfect!" },
+  { id: "stamp:gperfect", name: "Nice!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Nice!" },
   { id: "stamp:gwonder", name: "Wonderful!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Wonderful!" },
   { id: "stamp:gmanten", name: "満点!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "満点!" },
   { id: "stamp:gbrilliant", name: "Brilliant!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "Brilliant!" },
@@ -138,17 +138,17 @@ const GACHA_STAMPS = [
   { id: "stamp:gkami", name: "神!", desc: "ガチャで出る最高の正解スタンプ", price: 0, gacha: "SSR", txt: "神!" }
 ];
 const GACHA_STICKERS = [
-  ["clover", "🍀", "よつば", "N"], ["rainbow", "🌈", "にじ", "N"], ["dice", "🎲", "サイコロ", "N"], ["balloon", "🎈", "ふうせん", "N"],
-  ["candy", "🍬", "あめ", "N"], ["sun", "🌞", "おひさま", "N"], ["rocket", "🚀", "ロケット", "N"], ["music", "🎵", "おんぷ", "N"],
+  ["clover", "🍀", "よつば", "N"], ["rainbow", "🌙", "おつきさま", "N"], ["dice", "🎲", "サイコロ", "N"], ["balloon", "🎈", "ふうせん", "N"],
+  ["candy", "🧁", "カップケーキ", "N"], ["sun", "🌞", "おひさま", "N"], ["rocket", "🛸", "UFO", "N"], ["music", "🎵", "おんぷ", "N"],
   ["pencil", "✏️", "えんぴつ", "N"], ["book", "📚", "本", "N"], ["coffee", "☕", "コーヒー", "N"], ["bread", "🥐", "クロワッサン", "N"],
-  ["sushi", "🍣", "おすし", "N"], ["onigiri", "🍙", "おにぎり", "N"], ["leaf", "🍁", "もみじ", "N"], ["shell", "🐚", "かい", "N"],
+  ["sushi", "🍣", "おすし", "N"], ["onigiri", "🍜", "ラーメン", "N"], ["leaf", "🍁", "もみじ", "N"], ["shell", "🐚", "かい", "N"],
   ["globe", "🌏", "ちきゅう", "N"], ["bulb", "💡", "ひらめき", "N"], ["trophy", "🏆", "トロフィー", "R"], ["medal", "🥇", "金メダル", "R"],
   ["crown", "👑", "おうかん", "R"], ["comet", "☄️", "すいせい", "R"], ["whale", "🐳", "くじら", "R"], ["dolphin", "🐬", "いるか", "R"],
-  ["gem", "💎", "宝石", "SR"], ["unicorn", "🦄", "ユニコーン", "SR"], ["dragon", "🐉", "りゅう", "SR"], ["phoenix", "🔥", "ふしちょう", "SR"],
+  ["gem", "🔮", "すいしょう玉", "SR"], ["unicorn", "🌌", "ぎんが", "SR"], ["dragon", "🐉", "りゅう", "SR"], ["phoenix", "🔥", "ふしちょう", "SR"],
   // 季節のガチャだけで出る
-  ["kadomatsu", "🎍", "かどまつ", "N", "newyear"], ["daruma", "🎎", "ひなにんぎょう", "R", "spring"], ["dango", "🍡", "おだんご", "N", "spring"],
-  ["watermelon", "🍉", "すいか", "N", "summer"], ["furin", "🎐", "ふうりん", "R", "summer"], ["jack", "🎃", "ジャック・オー・ランタン", "N", "halloween"],
-  ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "⛄", "ゆきだるま", "N", "winter"], ["tree", "🎄", "ツリー", "R", "winter"]
+  ["kadomatsu", "🧧", "お年玉", "N", "newyear"], ["daruma", "🎎", "ひなにんぎょう", "R", "spring"], ["dango", "🎏", "こいのぼり", "N", "spring"],
+  ["watermelon", "🌻", "ひまわり", "N", "summer"], ["furin", "🎐", "ふうりん", "R", "summer"], ["jack", "👻", "おばけ", "N", "halloween"],
+  ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "🧤", "てぶくろ", "N", "winter"], ["tree", "🎁", "プレゼント", "R", "winter"]
 ].map(([k, e, name, r, banner]) => Object.assign({ id: "stk:g" + k, e, name, desc: banner ? `${SEASONS[banner].name}のガチャで出るステッカー` : "ガチャで出るステッカー", price: 0, gacha: r }, banner ? { banner } : {}));
 
 // ショップの一覧にも並べる(買えないが,持っていれば使える)

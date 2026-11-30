@@ -964,3 +964,18 @@ details.bonus[open] > summary::after { content: "▴"; }
 .gpity { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .gpity > div { display: flex; flex-direction: column; gap: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .gpity .btn { margin-top: 4px; }
+
+/* ---- 相棒の部屋(js/closet.js) ---- */
+.closethead { display: flex; align-items: center; gap: 12px; }
+.cbig { flex: 0 0 120px; height: 120px; border-radius: 16px; overflow: hidden; background: var(--sunk); display: grid; place-items: center; }
+.cbig svg { width: 120px; height: 120px; }
+.cinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cname { font-size: 1.15rem; }
+.ctiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.ctile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; cursor: pointer; min-width: 0; }
+.ctile b { font-size: .8rem; overflow-wrap: anywhere; text-align: center; }
+.ctile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ctile .sw { transform: scale(.85); }
+.crar { position: absolute; top: 3px; right: 6px; font-size: .62rem; font-weight: 700; }
+.crar.rr { color: #3D7EC2; } .crar.rsr { color: #7B5BD6; } .crar.rssr { color: #B8860B; } .crar.rn { color: var(--muted); }
+.cmore { margin-top: 0; }

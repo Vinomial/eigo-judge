@@ -139,4 +139,52 @@ module.exports = T => {
     assert.deepStrictEqual(r.missing, [], "特技のない相棒がいる");
     await p.done();
   });
+  T.test("相棒の部屋:ホームから開け,持っている品だけが並び,相棒・着せ替え・称号(上の句と下の句の組み合わせ)を選べる", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); go("home"); });
+    await p.click('[data-go="closet"][data-ctab="wear"]');
+    assert.strictEqual(await p.evaluate(() => [view, closetTab].join()), "closet,wear");
+    assert.ok(!(await overflowX(p)), "相棒の部屋が横にはみ出した");
+    const r = await p.evaluate(() => {
+      // 持っていない品は並ばない
+      const notOwned = [...document.querySelectorAll("[data-cuse]")].map(b => b.dataset.cuse.split("|")[1]).filter(id => !ownsItem(id));
+      // ガチャで上の句・下の句・着せ替えが出たことにする
+      S.uses = Object.assign({}, S.uses, { 11: "gacha2:std:100:tpre:nemureru", 12: "gacha2:std:100:tsuf:tango", 13: "gacha2:std:100:wear:gnekomimi" });
+      closetTab = "wear"; renderCloset();
+      document.querySelector('[data-cuse="wear|wear:gnekomimi"]').click();
+      const wore = currentWear().head;
+      closetTab = "title"; renderCloset();
+      document.querySelector('[data-cuse="tpre|tpre:nemureru"]').click();
+      document.querySelector('[data-cuse="tsuf|tsuf:tango"]').click();
+      const combo = titleText(), chip = titleChipHTML();
+      document.querySelector('[data-cuse="title|title:none"]').click();
+      const after = [S.prefs.tpre, S.prefs.tsuf].join();
+      closetTab = "pet"; renderCloset();
+      document.querySelector('[data-cuse="pet|pet:penguin"]').click();
+      return { notOwned, wore, combo, chip: /ねむれる 単語コレクター/.test(chip), after, pet: currentPet() };
+    });
+    assert.deepStrictEqual(r.notOwned, [], "持っていない品が並んだ");
+    assert.strictEqual(r.wore, "wear:gnekomimi");
+    assert.strictEqual(r.combo, "ねむれる 単語コレクター");
+    assert.ok(r.chip, "ホームの称号に組み合わせが出ない");
+    assert.strictEqual(r.after, "tpre:none,tsuf:none", "1つの称号を選んでも組み合わせが外れない");
+    assert.strictEqual(r.pet, "pet:penguin");
+    await p.done();
+  });
+
+  T.test("ガチャの品は,同じ種類のショップの品と名前も絵も重ならない(サンタの帽子などを2つ作らない)", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      // 同じ種類(着せ替えどうし・部屋どうしなど)で名前が重なるもの.称号は,1つの称号と上の句・下の句を同じ種類とみなす
+      const kindKey = x => { const k = kindOf(x.id); return k === "tpre" || k === "tsuf" ? "title" : k; };
+      const all = [...ITEM_BY.values()], shopNames = new Set(all.filter(x => !x.gacha).map(x => kindKey(x) + ":" + x.name));
+      const shopEmoji = new Set(all.filter(x => !x.gacha && x.e).map(x => x.e));
+      return { names: GACHA_POOL.filter(x => shopNames.has(kindKey(x) + ":" + x.name)).map(x => x.id + " " + x.name), emoji: GACHA_POOL.filter(x => x.e && shopEmoji.has(x.e)).map(x => x.id + " " + x.e),
+        dup: GACHA_POOL.filter((x, i) => GACHA_POOL.findIndex(y => y.name === x.name && kindOf(y.id) === kindOf(x.id)) !== i).map(x => x.id) };
+    });
+    assert.deepStrictEqual(r.names, [], "ショップの品と同じ名前のガチャの品がある");
+    assert.deepStrictEqual(r.emoji, [], "ショップの品と同じ絵のガチャのステッカーがある");
+    assert.deepStrictEqual(r.dup, [], "ガチャの中で同じ名前の品がある");
+    await p.done();
+  });
 };
