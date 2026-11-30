@@ -141,6 +141,11 @@ for (const r of READING) {
     uniqueId(q.id, new RegExp(`^${r.id}q${k + 1}$`));
     dRange(q.id, q.d);
     choices4(q.id, q.c, q.a);
+    // 選択肢の訳 cj(c と同じ並びの4つ)と設問の訳 qj.判定後に見せる.Part 6 は文を入れる空所だけ(語の形を選ぶ空所には要らない)
+    const needJ = !r.part6 || q.c.every(c => c.split(" ").length >= 4);
+    if (needJ && (!Array.isArray(q.cj) || q.cj.length !== 4 || q.cj.some(t => !t))) err(q.id, "選択肢の訳 cj(c と同じ並びの4つ)がない");
+    if (q.cj && (!Array.isArray(q.cj) || q.cj.length !== 4)) err(q.id, "cj は選択肢と同じ4つにする");
+    if (!r.part6 && !q.qj) err(q.id, "設問の訳 qj がない");
     if (!Array.isArray(q.ev) || !q.ev.length) err(q.id, "根拠 ev がない");
     else q.ev.forEach(e => {
       const [i, row] = Array.isArray(e) ? e : [e];

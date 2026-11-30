@@ -906,3 +906,6 @@ details.bonus[open] > summary::after { content: "▴"; }
 .okhome .okname { color: #D62C2C; }
 .okhome .okneed { flex-basis: 100%; text-align: right; }
 .okhome.daily-todo { cursor: pointer; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+/* 長文の選択肢の訳(判定後) */
+.choice .cj { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; font-family: var(--font, inherit); font-style: normal; letter-spacing: 0; }
+.rq .qj { margin: 2px 0 8px; }

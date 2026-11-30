@@ -50,7 +50,7 @@ if (kind === "grammar") {
     ],
     ja: "",
     qs: [
-${slots.map((a, k) => `      { id: "r${id}q${k + 1}", q: "${type === "part6" ? `(${k + 1})` : ""}", c: [${q4}], a: ${a}, d: 1000, ev: [0], why: "", x: [${q4}] }`).join(",\n")}
+${slots.map((a, k) => `      { id: "r${id}q${k + 1}", q: "${type === "part6" ? `(${k + 1})` : ""}", c: [${q4}], a: ${a},${type === "part6" ? "" : ' qj: "",'} cj: [${q4}], d: 1000, ev: [0], why: "", x: [${q4}] }`).join(",\n")}
     ]
   },`);
   console.log(`  // 正解の位置:${slots.map(a => "ABCD"[a]).join(" ")}.ev は根拠の文の添字(表の行は [添字, 行]).`);

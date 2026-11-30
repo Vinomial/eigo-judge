@@ -208,6 +208,7 @@ function renderSolveReading() {
       const item = { dom: "reading", p, q: p.qs[k] }, ok = isCorrect(item, sts[k]);
       if (ok) score++;
       markChoices(el, item, sts[k]);
+      if (item.q.qj && !el.querySelector(".qj")) el.querySelector(".qtext").insertAdjacentHTML("afterend", `<p class="qj small muted">${esc(item.q.qj)}</p>`);
       el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span></p>` + editorialHTML(item);
     });
     const diff = sec - p.target;
@@ -356,6 +357,9 @@ function markChoices(root, item, st) {
     // 単語:判定後,各選択肢がどの単語か(逆向きならその意味)を示す.誤答の選択肢もついでに覚えられる
     const w = item.dom === "word" && i >= 0 && (st.rev ? WORD_BY.get(st.choices[i]) : WORD_BY_M.get(st.choices[i]));
     if (w && !b.querySelector(".cw")) b.insertAdjacentHTML("beforeend", choiceWordHTML(w, st.rev));
+    // 長文:判定後,各選択肢の訳を出す(選んだ選択肢が何を言っていたか分かるように)
+    const cj = item.dom === "reading" && i >= 0 && item.q.cj && item.q.cj[i];
+    if (cj && !b.querySelector(".cj")) (b.querySelector(".ct") || b).insertAdjacentHTML("beforeend", `<span class="cj">${esc(cj)}</span>`);
     // 正解と自分の解答を文字でも示す(色だけに頼らない)
     if (!b.querySelector(".cmark") && (right || i === st.sel)) {
       b.insertAdjacentHTML("beforeend", `<span class="cmark ${right ? "ok" : "ng"}">${right ? "正解" : "あなたの解答"}</span>`);

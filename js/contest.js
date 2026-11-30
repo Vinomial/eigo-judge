@@ -189,13 +189,15 @@ function contestResultHTML() {
       extra = `<p class="small muted" style="margin:8px 0 0">選択肢の単語</p>` + choiceWordsHTML(item, st);
     } else {
       title = item.dom === "reading" && item.p.part6 ? `<span class="en">${esc(item.p.title)}</span> の空所 (${item.p.qs.indexOf(q) + 1})` : `<span class="en">${esc(q.q)}</span>`;
-      yours = st.sel == null ? "未解答" : st.sel < 0 ? "わからない" : `<span class="en">${esc(q.c[st.sel])}</span>`;
-      ans = `<span class="en">${esc(q.c[q.a])}</span>`;
+      const cj = i => (q.cj && q.cj[i] ? `<span class="muted">(${esc(q.cj[i])})</span>` : "");
+      yours = st.sel == null ? "未解答" : st.sel < 0 ? "わからない" : `<span class="en">${esc(q.c[st.sel])}</span>${cj(st.sel)}`;
+      ans = `<span class="en">${esc(q.c[q.a])}</span>${cj(q.a)}`;
       if (item.dom === "reading" && !shown.has(item.p.id)) {
         shown.add(item.p.id);
         extra = passageHTML(item.p, item.p.qs.flatMap(x => x.ev), { fill: true }) + `<p class="small muted">本文の訳:${item.p.ja}</p>` + passageVocabHTML(item.p);
       }
     }
+    if (item.dom === "reading" && q.qj) extra += `<p class="small muted" style="margin:8px 0 0">設問の訳:${esc(q.qj)}</p>`;
     return `<details><summary><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}</summary>
       ${extra}<p class="small">あなたの解答:${yours}<br>正解:${ans}</p>${editorialHTML(item)}</details>`;
   }).join("");

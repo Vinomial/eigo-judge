@@ -1,7 +1,7 @@
 // 画面のテスト:練習モード.tools/test-ui.js から読み込む
 "use strict";
 const assert = require("assert");
-const { open } = require("./helpers");
+const { open, overflowX } = require("./helpers");
 
 module.exports = T => {
   T.test("単語の選択肢:全単語・両方向で4つそろい,同じ意味の語が並ばない(取り違えやすい語の組は除く)", async () => {
@@ -68,6 +68,25 @@ module.exports = T => {
     await p.evaluate(() => document.querySelectorAll(".rq").forEach(el => el.querySelector(".choice").click()));
     await p.click("#submit-btn");
     assert.ok(await p.isVisible("#rsum"), "提出しても結果が出ない");
+    await p.done();
+  });
+
+  T.test("長文:判定後,各選択肢の下に訳(選んだ選択肢も),設問の下に設問の訳が出る.解く前は出ない", async () => {
+    const p = await open({ width: 375 });
+    const before = await p.evaluate(() => { startSolve("reading", "r1", null); return document.querySelectorAll(".choice .cj, .qj").length; });
+    assert.strictEqual(before, 0, "解く前に訳が見えている");
+    // 1問目は誤答を選ぶ(選んだ選択肢の訳が見えること)
+    await p.evaluate(() => document.querySelectorAll(".rq").forEach((el, k) => { const q = pState.passage.qs[k]; el.querySelector(`.choice[data-i="${k === 0 ? (q.a + 1) % 4 : q.a}"]`).click(); }));
+    await p.click("#submit-btn");
+    const r = await p.evaluate(() => {
+      const el = document.querySelector(".rq"), q = READING[0].qs[0], wrong = (q.a + 1) % 4;
+      const btn = i => el.querySelector(`.choice[data-i="${i}"]`);
+      return { n: el.querySelectorAll(".choice .cj").length, picked: (btn(wrong).querySelector(".cj") || {}).textContent, want: q.cj[wrong], qj: (el.querySelector(".qj") || {}).textContent, wantQ: q.qj };
+    });
+    assert.strictEqual(r.n, 4, "選択肢の訳が4つ出ない");
+    assert.strictEqual(r.picked, r.want, "選んだ選択肢の下の訳が違う");
+    assert.strictEqual(r.qj, r.wantQ, "設問の訳が出ない");
+    assert.ok(!(await overflowX(p)), "横にはみ出した");
     await p.done();
   });
 
