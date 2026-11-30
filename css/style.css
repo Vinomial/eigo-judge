@@ -905,3 +905,4 @@ details.bonus[open] > summary::after { content: "▴"; }
 .okhome .okt .en { overflow-wrap: anywhere; }
 .okhome .okname { color: #D62C2C; }
 .okhome .okneed { flex-basis: 100%; text-align: right; }
+.okhome.daily-todo { cursor: pointer; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }

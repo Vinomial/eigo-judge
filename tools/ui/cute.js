@@ -7,6 +7,19 @@ const { open, overflowX } = require("./helpers");
 const rich = p => p.evaluate(() => { const now = Date.now(); for (let i = 0; i < 1500; i++) record(ALLQ[i][1].id, true, now - i); save(); });
 
 module.exports = T => {
+  T.test("今日の問題:解き終えていない日はホームの上に出て,押すと今日の問題が始まる.解き終えると消える", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => go("home"));
+    const top = await p.evaluate(() => { const o = document.querySelector(".daily-todo"), h = document.querySelector(".hero, .hero0, .today"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+    assert.ok(top, "解いていない今日の問題が上に出ない");
+    await p.click(".daily-todo");
+    assert.ok(await p.evaluate(() => !!(pState && pState.daily)), "押しても今日の問題が始まらない");
+    await p.evaluate(() => { S.daily = Object.assign({}, S.daily, { [dateKey(Date.now())]: { t: Date.now(), n: 5, ac: 5 } }); save(); go("home"); });
+    assert.strictEqual(await p.$(".daily-todo"), null, "解き終えたのにまだ出ている");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
   T.test("おみくじ:今日まだ引いていなければホームの上に出て,その場で引ける.引いたあとは結果とことわざを出し,押すとショップのおみくじへ", async () => {
     const p = await open({ width: 375 });
     // コインがないうちは押せない

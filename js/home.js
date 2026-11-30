@@ -60,6 +60,7 @@ function homeHTML() {
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
   return `
   ${titleChipHTML()}
+  ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
   ${heroHTML()}
   ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}

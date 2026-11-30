@@ -65,6 +65,12 @@ function dailyTick(id, ok) {
   save();
   toast(`<b>今日の問題を解き終えました</b><br><span class="small">${z.need.length} 問中 ${ac} 問 AC · ${dailyStreak()} 日連続</span>`);
 }
+// ホームの上に出す「今日の問題」.今日まだ解き終えていない日だけ出す(続けている人には,今日解かないと途切れることも書く)
+function dailyHomeHTML() {
+  if ((S.daily || {})[dateKey(Date.now())]) return "";
+  const sk = dailyStreak();
+  return `<button class="okhome todo daily-todo" data-go="daily"><span class="okic" aria-hidden="true">📅</span><div class="okt"><b>今日の問題をまだ解いていません</b><span class="small muted">単語2・文法2・長文1 の5題 · 解き終えるとコイン +5${sk ? ` · <b>${sk} 日連続中</b>(今日解くとつながります)` : ""}</span></div><span class="btn sm">解く</span></button>`;
+}
 function dailyCardHTML() {
   const k = dateKey(Date.now()), r = (S.daily || {})[k], sk = dailyStreak();
   const sub = r ? `解き終えました(${r.n} 問中 ${r.ac} 問 AC)· ${sk} 日連続` : `単語2・文法2・長文1 の5題 · 全員同じ問題${sk ? ` · ${sk} 日連続中` : ""}`;
