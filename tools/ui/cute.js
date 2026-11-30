@@ -27,10 +27,10 @@ module.exports = T => {
     assert.ok(await p.evaluate(() => { const b = document.querySelector("#omikuji-home"); return b && b.disabled; }), "コインがないのに引ける(または出ていない)");
     await rich(p);
     await p.evaluate(() => go("home"));
-    const top = await p.evaluate(() => { const o = document.querySelector(".okhome.todo"), h = document.querySelector(".hero, .hero0, .today"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+    const top = await p.evaluate(() => { const o = document.querySelector(".okhome.todo:not(.daily-todo)"), h = document.querySelector(".hero, .hero0, .today"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
     assert.ok(top, "引いていないおみくじが上に出ない");
     await p.click("#omikuji-home");
-    const r = await p.evaluate(() => ({ drawn: !!omikujiToday(), todo: !!document.querySelector(".okhome.todo"), done: (document.querySelector(".okhome.done") || {}).textContent || "" }));
+    const r = await p.evaluate(() => ({ drawn: !!omikujiToday(), todo: !!document.querySelector("#omikuji-home"), done: (document.querySelector(".okhome.done") || {}).textContent || "" }));
     assert.ok(r.drawn, "引けていない");
     assert.ok(!r.todo, "引いたのに「引く」が残っている");
     assert.match(r.done, /今日のおみくじ:/);
