@@ -64,6 +64,39 @@ function startDrill(kind, dom = "all", from = "drill") {
   if (!q.length) { toast(D.empty); return; }
   startQueue(q, q[0].dom, q[0].id, `${D.name}(${DRILL_DOMS[dom]})`, from);
 }
+/* ---------------- 今日のおすすめ(15分) ----------------
+ * 復習の時期が来た問題(単語・文法)→ 苦手な定理のまだ AC でない問題 → 未挑戦(単語・文法・長文1題)の順に1つの流れにする.
+ * 足りなければ間違えた問題で埋める.平日の15分(約15〜18問)に合わせる. */
+const MENU = { due: 8, weak: 4, word: 3, gram: 2, read: 1, min: 12 };
+// 苦手な定理:解いた回数が3回以上で,正答率の低い順(記録の「苦手な定理」と同じ)
+function weakTheorems(n = 5) {
+  return Object.keys(THM).map(k => {
+    let ac = 0, wa = 0;
+    GRAM.forEach(q => { const r = q.t === k && S.res[q.id]; if (r) { ac += r.ac; wa += r.wa; } });
+    return { k, n: ac + wa, rate: ac + wa ? ac / (ac + wa) : 1 };
+  }).filter(x => x.n >= 3 && x.rate < 0.8).sort((a, b) => a.rate - b.rate || b.n - a.n).slice(0, n);
+}
+function menuQueue() {
+  const q = [], seen = new Set(), parts = { due: 0, weak: 0, new: 0, wa: 0 };
+  const add = (u, part) => { const k = u.dom + ":" + u.id; if (seen.has(k)) return; seen.add(k); q.push({ dom: u.dom, id: u.id }); parts[part]++; };
+  dueQueue("all").slice(0, MENU.due).forEach(u => add(u, "due"));
+  const wt = weakTheorems(1)[0];
+  if (wt) GRAM.filter(x => x.t === wt.k && statusOf(x.id) !== "AC").sort((a, b) => a.d - b.d).slice(0, MENU.weak).forEach(x => add({ dom: "grammar", id: x.id }, "weak"));
+  unseenQueue("word").slice(0, MENU.word).forEach(u => add(u, "new"));
+  unseenQueue("grammar").slice(0, MENU.gram).forEach(u => add(u, "new"));
+  unseenQueue("reading").slice(0, MENU.read).forEach(u => add(u, "new"));
+  if (q.length < MENU.min) waQueue("all").filter(u => u.dom !== "reading").slice(0, MENU.min - q.length).forEach(u => add(u, "wa"));
+  return { q, parts, thm: wt ? THM[wt.k].name : null };
+}
+function startMenu(from = "home") {
+  const m = menuQueue();
+  if (!m.q.length) { toast("今日のおすすめにする問題がありません."); return; }
+  startQueue(m.q, m.q[0].dom, m.q[0].id, "今日のおすすめ", from);
+}
+function menuTileText() {
+  const { q, parts, thm } = menuQueue();
+  return [parts.due ? `復習 ${parts.due}` : "", parts.weak ? `苦手な定理「${thm}」${parts.weak}` : "", parts.new ? `未挑戦 ${parts.new}` : "", parts.wa ? `解き直し ${parts.wa}` : ""].filter(Boolean).join(" · ") + `(${q.length} 問)`;
+}
 // 互換:前のホームの「WA を解き直す」
 function startWaReview(dom = "all") { startDrill("wa", dom, "home"); }
 

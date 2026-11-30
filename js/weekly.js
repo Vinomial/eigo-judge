@@ -78,7 +78,8 @@ async function socialPush() {
     const m = memo(), uid = Sync.uid(), sentWk = (m.wk && m.uid === uid) ? m.wk : {};
     const wk = weekKey(), c = weeklyRec(wk);
     if (c && !sentWk[wk]) {
-      const e = { nick: S.profile.nick, ac: c.items.filter(x => x.ok).length, n: c.items.length, sec: c.sec | 0, perf: c.perf.weekly | 0, t: c.t };
+      // r:問題ごとの正誤("1" が AC.問題の並びは weeklySet と同じ).問題ごとの正答率に使う
+      const e = { nick: S.profile.nick, ac: c.items.filter(x => x.ok).length, n: c.items.length, sec: c.sec | 0, perf: c.perf.weekly | 0, t: c.t, r: c.items.map(x => (x.ok ? 1 : 0)).join("") };
       await Sync.weeklySubmit(wk, e).catch(err => { if (!/permission/i.test(String(err && (err.code || err.message)))) throw err; }); // 送り済み(直せない)なら送らない
       memoSocial({ uid, wk: { [wk]: 1 } });
     }
@@ -91,6 +92,32 @@ async function socialPush() {
   socialBusy = false;
 }
 window.App.social = () => socialPush();
+
+/* ---------------- 問題ごとの正答率(参加者の結果の r から) ---------------- */
+function weeklyRates(list) {
+  const out = [];
+  (list || []).forEach(e => { if (typeof e.r !== "string") return; [...e.r].forEach((v, i) => { const o = out[i] || (out[i] = { ac: 0, n: 0 }); o.n++; if (v === "1") o.ac++; }); });
+  return out;
+}
+const rateText = o => (o && o.n ? `参加者の ${Math.round(100 * o.ac / o.n)}% が AC(${o.ac}/${o.n} 人)` : "");
+function weeklyProblemsHTML(wk, list) {
+  const rates = weeklyRates(list), set = weeklySet(wk), mine = weeklyRec(wk);
+  if (!rates.length) return "";
+  return `<h3>問題ごとの正答率</h3><div class="wkprob">${set.map((it, i) => {
+    const o = rates[i], pct = o && o.n ? Math.round(100 * o.ac / o.n) : 0, my = mine && mine.items[i];
+    const label = it.dom === "word" ? `<span class="en">${esc(it.q.w)}</span>` : it.dom === "grammar" ? `文法 ${i - 3}` : `長文 (${it.p.qs.indexOf(it.q) + 1})`;
+    return `<div class="wkp"><span class="wkn">${i + 1}</span><span class="wkl">${DOMAINS[it.dom]} · ${label}</span>${my ? `<span class="verdict ${my.ok ? "ac" : "wa"} xs">${my.ok ? "AC" : "WA"}</span>` : ""}<span class="wkbar"><span style="width:${pct}%"></span></span><span class="small">${o && o.n ? `${pct}%` : "-"}</span></div>`;
+  }).join("")}</div><p class="small muted">${mine ? "自分の解説は「問題と解説を見る」から読めます." : "参加すると,問題と解説を見られます."}正答率は,問題ごとの結果を送った人の分だけで数えます.</p>`;
+}
+// 過去の本番(週間コンテスト)の解説に,参加者の正答率を書き足す(js/contest.js の renderPastContest から呼ぶ)
+async function weeklyPastRates(c) {
+  if (c.kind !== "weekly" || !window.Sync || !Sync.state().user) return;
+  try {
+    const rates = weeklyRates(await Sync.weeklyList(c.wk));
+    if (view !== "pastc") return;
+    document.querySelectorAll(".pastq > summary").forEach((s, i) => { const t = rateText(rates[i]); if (t && !s.querySelector(".wkrate")) s.insertAdjacentHTML("beforeend", ` <span class="small muted wkrate">${t}</span>`); });
+  } catch (e) { /* 読めなくても解説は見られる */ }
+}
 
 /* ---------------- 画面:ランキング ---------------- */
 let rankTab = "week", rankData = { k: "", list: null, err: "" };
@@ -127,7 +154,7 @@ function renderRank() {
   else if (rankData.err) body = `<p class="small down">${rankData.err}</p>`;
   else if (!rankData.list || rankData.k !== k) body = `<p class="small muted">読み込んでいます…</p>`;
   else if (!rankData.list.length) body = `<p class="small muted">${rankTab === "rate" ? "まだだれも載っていません." : "この週の参加者はまだいません."}</p>`;
-  else body = rankTab === "rate" ? rateTable(rankData.list) : weeklyTable(rankData.list);
+  else body = rankTab === "rate" ? rateTable(rankData.list) : weeklyTable(rankData.list) + weeklyProblemsHTML(k, rankData.list);
   m.innerHTML = `<div class="shophead"><div><div class="lab">週間コンテスト · ${weekRange(wk)}</div><b class="dtitle">ランキング</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
     <div class="wkhero">${mine ? `<p>今週は <b>${mine.items.filter(x => x.ok).length} / ${mine.items.length} 問</b>(${fmtSec(mine.sec)})で参加済みです.来週の月曜に新しい問題が出ます.</p><button class="btn ghost sm" data-pastc="${mine.t}">問題と解説を見る →</button>`
       : `<p>今週の問題はまだ解いていません.全員が同じ問題を12分で解きます(1週に1回).</p><button class="btn grow" id="wk-go">今週の週間コンテストに参加する</button>`}</div>

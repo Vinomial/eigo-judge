@@ -65,6 +65,8 @@ const { doc, getDoc, setDoc, deleteDoc, collection, getDocs } = require("firebas
   await t("weekly:正解数が問題数を超えると書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, ac: 12 })));
   await t("weekly:メールアドレスなどは書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, email: "b@example.com" })));
   await t("weekly:長すぎる名前は書けない", assertFails(setDoc(doc(bob, "weekly/2026-11-30/e/bob"), { ...we, nick: "x".repeat(17) })));
+  await t("weekly:問題ごとの正誤 r を書ける", assertSucceeds(setDoc(doc(bob, "weekly/2026-12-07/e/bob"), { ...we, r: "10110011101" })));
+  await t("weekly:r が 0 と 1 以外なら書けない", assertFails(setDoc(doc(alice, "weekly/2026-12-07/e/alice"), { ...we, r: "10x" })));
   await t("weekly:週の形でない場所には書けない", assertFails(setDoc(doc(bob, "weekly/abc/e/bob"), we)));
   await t("weekly:他人の結果は消せない", assertFails(deleteDoc(doc(bob, "weekly/2026-11-30/e/alice"))));
   await t("weekly:自分の結果は消せる", assertSucceeds(deleteDoc(doc(alice, "weekly/2026-11-30/e/alice"))));

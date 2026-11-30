@@ -56,7 +56,8 @@ service cloud.firestore {
     match /weekly/{wk}/e/{uid} {
       function validEntry() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['nick', 'ac', 'n', 'sec', 'perf', 't'])
+        return d.keys().hasOnly(['nick', 'ac', 'n', 'sec', 'perf', 't', 'r'])
+          && (!('r' in d) || (d.r is string && d.r.size() <= 40 && d.r.matches('[01]*')))
           && d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 16
           && d.ac is int && d.n is int && d.ac >= 0 && d.ac <= d.n && d.n <= 40
           && d.sec is int && d.sec >= 0 && d.sec <= 3600

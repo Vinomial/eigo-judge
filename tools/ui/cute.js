@@ -221,7 +221,8 @@ module.exports = T => {
       shopTab = "treat"; go("shop"); document.querySelector('[data-feed="treat:cake"]').click();
       return { spent: coinsSpent() - c0, love: petLove().p - l0, uses: Object.values(S.uses), owned: !!S.owned["treat:cake"] };
     });
-    assert.deepStrictEqual(r, { spent: 40, love: 5, uses: ["treat:cake"], owned: false });
+    // 最初はおなかがからっぽ(ぺこぺこ)なので,なかよしは2倍の +10
+    assert.deepStrictEqual(r, { spent: 40, love: 10, uses: ["treat:cake"], owned: false });
     await p.evaluate(() => go("home"));
     assert.match(await p.textContent(".petcard .bubble"), /おいしかった/);
     // 同期:おやつの記録は合わせても消えず,コインの使った分も一致する

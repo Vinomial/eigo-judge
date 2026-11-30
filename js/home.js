@@ -74,6 +74,7 @@ function homeHTML() {
   ${omikujiHomeHTML(false)}
   <h2>今日のメニュー</h2>
   <div class="tiles">
+    ${tile('data-go="menu"', "今日のおすすめ(15分)", menuTileText(), "main", "⏳")}
     ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
     ${weeklyTileHTML()}
     ${dailyCardHTML()}

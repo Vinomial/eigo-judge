@@ -187,4 +187,90 @@ module.exports = T => {
     assert.strictEqual(r.pref, "no");
     await p.done();
   });
+
+  T.test("おやつ:おなかはおやつで増え,時間と AC で減る.まんぷくだとあげられず,ぺこぺこのときはなかよしが2倍", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      S.prefs.pet = "pet:cat"; S.earn = { 1: "skill:2000-01-01:stamp:cat:3000" }; save();
+      const now = Date.now(), H = 3600000;
+      const love0 = petLove().p;
+      // 10時間前にパフェ(100)→ 今は 100 − 50 = 50.その間に AC 10問で −10 → 40
+      S.uses = { [now - 10 * H]: "treat:parfait" };
+      for (let i = 0; i < 10; i++) record(WORDS[i].id, true, now - 5 * H + i);
+      const b1 = petBelly(now).now;
+      // からっぽのときにあげたパフェは,なかよしが2倍(10 のおまけ)
+      const bonus = petBelly(now).bonus;
+      // まんぷくならあげられない
+      S.uses = { [now - 60000]: "treat:parfait" }; save();
+      const full = petBelly().now, before = Object.keys(S.uses).length;
+      feedPet("treat:cookie");
+      const blocked = Object.keys(S.uses).length === before;
+      // 24時間たつとからっぽ.ホームにおなかとおやつのボタンが出る
+      S.uses = { [now - 24 * H]: "treat:cookie" }; save(); go("home");
+      const empty = petBelly().now, bar = !!document.querySelector(".petcard .belly"), quick = document.querySelectorAll(".petcard [data-feed]").length;
+      return { b1, bonus, love0, full, blocked, empty, bar, quick };
+    });
+    assert.strictEqual(r.b1, 40, `おなかの計算が違う(${r.b1})`);
+    assert.strictEqual(r.bonus, 10, "ぺこぺこのときのおまけがない");
+    assert.ok(r.full >= 90 && r.blocked, "まんぷくなのにあげられた");
+    assert.strictEqual(r.empty, 0);
+    assert.ok(r.bar && r.quick === 3, "ホームにおなかとおやつが出ない");
+    assert.ok(!(await overflowX(p)), "ホームが横にはみ出した");
+    await p.done();
+  });
+
+  T.test("今日のおすすめ:復習の時期 → 苦手な定理 → 未挑戦の順に1つの流れにして,ボタン1つで始まる", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      const t0 = Date.now() - 3 * DAY;
+      // 単語を間違えて復習の時期にする.定理 T1 を3回以上間違えて苦手にする
+      WORDS.slice(0, 3).forEach((w, i) => { record(w.id, false, t0 + i); S.srs[w.id] = { box: 0, due: t0, t: t0 }; });
+      GRAM.filter(q => q.t === "T1").slice(0, 4).forEach((q, i) => record(q.id, false, t0 + 10 + i));
+      save(); go("home");
+      const tile = document.querySelector('[data-go="menu"]').textContent;
+      document.querySelector('[data-go="menu"]').click();
+      const q = pState.queue;
+      const firstDue = q.slice(0, 3).every(u => u.dom === "word" && WORDS.slice(0, 3).some(w => w.id === u.id));
+      const weak = q.filter(u => u.dom === "grammar" && GRAM_BY.get(u.id).t === "T1").length;
+      return { tile, n: q.length, firstDue, weak, label: pState.label, read: q.filter(u => u.dom === "reading").length, uniq: new Set(q.map(u => u.dom + u.id)).size === q.length };
+    });
+    assert.match(r.tile, /復習 3/); assert.match(r.tile, /苦手な定理/);
+    assert.ok(r.firstDue, "復習の時期の問題が最初に来ない");
+    assert.ok(r.weak >= 1, "苦手な定理の問題が入らない");
+    assert.ok(r.n >= 12 && r.n <= 20, `問題数が ${r.n}`);
+    assert.strictEqual(r.read, 1); assert.ok(r.uniq);
+    assert.strictEqual(r.label, "今日のおすすめ");
+    await p.done();
+  });
+
+  T.test("実績:週間コンテスト・イベント・ブックマーク・メモ・ランキング・おやつの実績とステッカーがある", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      go("contest"); startContest("weekly"); cState.sts.forEach((s, i) => { s.sel = cState.items[i].dom === "word" ? null : cState.items[i].q.a; }); finishContest(); cState = null;
+      GRAM.slice(0, 10).forEach(q => setMark(q.id, { on: 1 }));
+      GRAM.slice(0, 5).forEach(q => setMark(q.id, { memo: "メモ" }));
+      setProfile("たろう", true);
+      checkBadges();
+      const b = S.badges;
+      return { wk1: !!b.wk1, mark10: !!b.mark10, memo5: !!b.memo5, rank1: !!b.rank1, wkac: !!b.wkac, stk: STICKERS_EARN.filter(x => ["e_weekly", "e_mark"].includes(x.id)).map(x => { const [n, m] = x.p(badgeCtx(), streaks()); return n >= m; }) };
+    });
+    assert.ok(r.wk1 && r.mark10 && r.memo5 && r.rank1, JSON.stringify(r));
+    assert.ok(!r.wkac, "全問 AC でないのに全完の実績が付いた");
+    assert.deepStrictEqual(r.stk, [true, true], "ステッカーが届かない");
+    await p.done();
+  });
+
+  T.test("週間コンテスト:結果に問題ごとの正誤 r を付けて送り,順位表に問題ごとの正答率を出す", async () => {
+    const p = await open({ width: 375 });
+    await fakeLogin(p, { weekly: [{ me: false, nick: "はなこ", ac: 2, n: 11, sec: 400, perf: 900, t: 1, r: "11000000000" }, { me: false, nick: "じろう", ac: 1, n: 11, sec: 500, perf: 800, t: 2, r: "10000000000" }, { me: false, nick: "古い版", ac: 5, n: 11, sec: 300, perf: 1000, t: 3 }] });
+    await p.evaluate(() => { setProfile("たろう", true); go("contest"); startContest("weekly"); cState.sts.forEach((s, i) => { s.sel = i === 0 ? cState.items[0].dom === "word" ? null : 0 : -1; }); finishContest(); cState = null; go("rank"); });
+    await sleep(200);
+    const r = await p.evaluate(() => ({ r: window.SENT.weekly[0][1].r, rows: document.querySelectorAll(".wkp").length, first: document.querySelector(".wkp").textContent, rates: weeklyRates([{ r: "110" }, { r: "100" }, {}]) }));
+    assert.match(r.r, /^[01]{11,}$/, "問題ごとの正誤を送っていない");
+    assert.ok(r.rows >= 11, "問題ごとの正答率が出ない");
+    assert.match(r.first, /100%/);
+    assert.deepStrictEqual(r.rates, [{ ac: 2, n: 2 }, { ac: 1, n: 2 }, { ac: 0, n: 2 }]);
+    assert.ok(!(await overflowX(p)), "順位表が横にはみ出した");
+    await p.done();
+  });
 };

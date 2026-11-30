@@ -40,11 +40,7 @@ function renderRecord() {
   const scores = (S.scores || []).slice().sort((a, b) => b.t - a.t);
   const scoreRows = scores.map(x => { const e = Rating.toeicEstimate(allPerfs(x.t + DAY)); return `<tr><td>${new Date(x.t).toLocaleDateString("ja-JP")}</td><td><b>${x.score}</b></td><td>${e ? e.score : "-"}</td><td>${e ? signed(x.score - e.score) : ""}</td><td><button class="btn ghost sm danger" data-sdel="${x.t}">削除</button></td></tr>`; }).join("");
   // 苦手な定理:解いた回数が3回以上で,正答率の低い順
-  const weak = Object.keys(THM).map(k => {
-    let ac = 0, wa = 0;
-    GRAM.forEach(q => { const r = q.t === k && S.res[q.id]; if (r) { ac += r.ac; wa += r.wa; } });
-    return { k, n: ac + wa, rate: ac + wa ? ac / (ac + wa) : 1 };
-  }).filter(x => x.n >= 3 && x.rate < 0.8).sort((a, b) => a.rate - b.rate || b.n - a.n).slice(0, 5);
+  const weak = weakTheorems(5);
   const weakHTML = weak.length ? `<div class="weak">${weak.map(x => `<div class="wrow"><span class="wn">${esc(THM[x.k].name)}</span><span class="small muted">正答率 ${Math.round(100 * x.rate)}%(${x.n}回)</span><button class="btn ghost sm" data-go="thm" data-thm="${x.k}">練習</button></div>`).join("")}</div>`
     : `<p class="muted small">文法を解いていくと,正答率の低い定理がここに出ます(3回以上解いた定理が対象).</p>`;
   const sec = (title, body, note) => `<section class="rsec"><h2>${title}</h2>${note ? `<p class="small muted rnote">${note}</p>` : ""}${body}</section>`;

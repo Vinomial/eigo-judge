@@ -287,6 +287,7 @@ function renderPastContest() {
     <div class="row"><button class="btn" id="pastc-redo">この回の問題を練習で解き直す</button></div>
     <h2>各問題</h2>${det}`;
   $("#pastc-redo").onclick = () => { const u = pastUnits(c); if (u.length) startQueue(u, u[0].dom, u[0].id, `過去の本番(${fmtDate(c.t)})の解き直し`, "record"); };
+  weeklyPastRates(c); // 週間コンテストなら,参加者の正答率を書き足す(js/weekly.js)
 }
 
 

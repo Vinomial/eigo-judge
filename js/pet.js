@@ -295,9 +295,10 @@ function petCardHTML() {
   const lv = petLove(sk);
   return `<div class="petcard">
     <button class="petbox${currentItem("room") !== "room:none" ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: face || (petFedToday() ? "happy" : mood), wear: currentWear(), room: currentItem("room") })}</button>
-    <div class="petinfo"><span class="bubble" id="pet-say">${esc(petFedToday() ? `${TREAT_BY.get(petFedToday()).name},おいしかった!${petLine(sk, mood).replace(/^zzz…/, "")}` : petLine(sk, mood))}</span>
+    <div class="petinfo"><span class="bubble" id="pet-say">${esc(petBelly().now >= BELLY_FULL ? `おなかいっぱい!${petLine(sk, mood).replace(/^zzz…/, "")}` : petBelly().now < BELLY_HUNGRY && sk.today > 0 ? `おなかすいた…いっしょに勉強したからかな.${petLine(sk, mood)}` : petFedToday() ? `${TREAT_BY.get(petFedToday()).name},おいしかった!${petLine(sk, mood).replace(/^zzz…/, "")}` : petLine(sk, mood))}</span>
       <span class="small muted"><b>${esc(petName())}</b> · ${PET_STAGES[st].name} · 学習 ${sk.total} 日${next ? `(${next.name}まであと ${next.min - sk.total} 日)` : ""}</span>
       ${typeof skillLineHTML === "function" ? skillLineHTML() : ""}
+      ${bellyHTML()}
       <span class="love small" title="なかよし度(おやつと学習した日数でたまる)"><span class="hearts">${"♥".repeat(Math.min(5, lv.lv))}${"♡".repeat(Math.max(0, 5 - lv.lv))}</span><span class="nw">なかよし Lv.${lv.lv}</span><span class="pbar"><span style="width:${(100 * lv.into / LOVE_STEP).toFixed(0)}%"></span></span></span>
       <span class="petlinks"><button class="linkbtn small" data-go="shop" data-stab="treat">おやつ</button><button class="linkbtn small" data-go="closet" data-ctab="wear">着せ替え</button><button class="linkbtn small" data-go="closet" data-ctab="room">部屋</button><button class="linkbtn small" data-go="closet" data-ctab="pet">相棒の部屋</button><button class="linkbtn small" id="pet-rename">名前</button></span></div>
   </div>`;
@@ -334,7 +335,11 @@ const STICKERS_EARN = [
   { id: "e_spell", e: "✏️", name: "つづり名人", desc: "つづり入力で50語 AC", p: c => [c.spellAC, 50] },
   { id: "e_feed10", e: "🧁", name: "おやつ係", desc: "おやつを10回あげる", p: () => [treatsEaten().length, 10] },
   { id: "e_love5", e: "💕", name: "大のなかよし", desc: "なかよし Lv.5", p: (c, sk) => [petLove(sk).lv, 5] },
-  { id: "e_edu5", e: "🎓", name: "教養の扉", desc: "教養の長文を5題 AC", p: () => [eduAC(), 5] }
+  { id: "e_edu5", e: "🎓", name: "教養の扉", desc: "教養の長文を5題 AC", p: () => [eduAC(), 5] },
+  { id: "e_weekly", e: "🏁", name: "週間コンテスト", desc: "週間コンテストに参加", p: c => [c.weekly, 1] },
+  { id: "e_event", e: "🎪", name: "イベント完走", desc: "イベントで 360 pt", p: c => [c.evMax, 360] },
+  { id: "e_mark", e: "📌", name: "しおり", desc: "ブックマーク10問", p: c => [c.marks, 10] },
+  { id: "e_hungry", e: "🍽️", name: "ごはん係", desc: "ぺこぺこの相棒に5回おやつ", p: c => [c.hungryFeeds, 5] }
 ];
 const STICKERS = [
   { id: "stk:cake", e: "🍰", name: "ケーキ", desc: "がんばったごほうび", price: 30 },
@@ -464,11 +469,15 @@ function bindPet() {
   if (r) r.onclick = renamePet;
   const c = $("#charm-go");
   if (c) c.onclick = buyCharm;
+  $$(".petcard [data-feed]").forEach(b => b.onclick = () => feedPet(b.dataset.feed)); // おなかの横のおやつ
 }
 
 /* ---------------- おやつとなかよし度 ----------------
  * おやつはコインで買って,その場であげる(使い切り.S.uses に「使った時刻: id」で残る).
- * なかよし度 = あげたおやつの pt の合計 + 学習した日数.LOVE_STEP ごとにレベルが上がる. */
+ * なかよし度 = あげたおやつの pt の合計 + 学習した日数 + おなかがすいているときにあげたおまけ.LOVE_STEP ごとにレベルが上がる.
+ * おなか(0〜100):おやつで増え(BELLY_FILL),時間で減り(1時間に BELLY_DECAY),いっしょに勉強すると減る(AC 1問で 1).
+ *   記録(S.uses のおやつと att の AC)から毎回計算するので保存しない.BELLY_FULL 以上は「おなかいっぱい」であげられない.
+ *   BELLY_HUNGRY 未満(ぺこぺこ)のときにあげると,なかよしが2倍. */
 const TREATS = [
   { id: "treat:cookie", e: "🍪", name: "クッキー", desc: "さくさくのクッキー(なかよし +1)", price: 10, pt: 1 },
   { id: "treat:strawberry", e: "🍓", name: "いちご", desc: "あまいいちご(なかよし +2)", price: 18, pt: 2 },
@@ -487,9 +496,37 @@ const TREATS = [
 const TREAT_BY = new Map(TREATS.map(x => [x.id, x]));
 const LOVE_STEP = 15;
 const treatsEaten = () => Object.entries(S.uses || {}).filter(([, v]) => TREAT_BY.has(v));
+const BELLY_DECAY = 5, BELLY_FULL = 90, BELLY_HUNGRY = 25;
+const BELLY_FILL = x => Math.min(100, 10 + x.pt * 10); // クッキー 20 … パフェ 100
+let BELLY_CACHE = { k: "", v: null };
+// おなかの今の値と,ぺこぺこのときにあげたおまけの合計(おやつと AC を時刻順にたどる)
+function petBelly(now = Date.now()) {
+  const eaten = treatsEaten(), k = `${eaten.map(e => e[0]).join()}:${S.att.length}:${Math.floor(now / 60000)}`;
+  if (BELLY_CACHE.k === k) return BELLY_CACHE.v;
+  const ev = eaten.map(([t, id]) => [+t, TREAT_BY.get(id)]);
+  if (ev.length) { const t0 = Math.min(...ev.map(e => e[0])); for (const [, t, ok] of S.att) if (ok && t >= t0) ev.push([t, null]); }
+  ev.sort((a, b) => a[0] - b[0]);
+  let f = 0, last = ev.length ? ev[0][0] : now, bonus = 0, hungryFeeds = 0;
+  for (const [t, x] of ev) {
+    f = Math.max(0, f - BELLY_DECAY * (t - last) / 3600000); last = t;
+    if (x) { if (f < BELLY_HUNGRY) { bonus += x.pt; hungryFeeds++; } f = Math.min(100, f + BELLY_FILL(x)); }
+    else f = Math.max(0, f - 1);
+  }
+  f = Math.max(0, f - BELLY_DECAY * Math.max(0, now - last) / 3600000);
+  const v = { now: Math.round(f), bonus, hungryFeeds };
+  BELLY_CACHE = { k, v };
+  return v;
+}
+const bellyLabel = f => (f >= BELLY_FULL ? "まんぷく" : f >= 60 ? "まんぞく" : f >= BELLY_HUNGRY ? "ふつう" : f > 0 ? "ぺこぺこ" : "からっぽ");
 function petLove(sk = streaks()) {
-  const p = treatsEaten().reduce((a, [, v]) => a + TREAT_BY.get(v).pt, 0) + sk.total;
+  const p = treatsEaten().reduce((a, [, v]) => a + TREAT_BY.get(v).pt, 0) + sk.total + petBelly().bonus;
   return { p, lv: 1 + Math.floor(p / LOVE_STEP), into: p % LOVE_STEP };
+}
+// ホームの相棒のカードの「おなか」と,すぐあげられるおやつ(安い順に3つ)
+function bellyHTML() {
+  const f = petBelly().now, quick = TREATS.filter(x => onSale(x)).sort((a, b) => a.price - b.price).slice(0, 3);
+  return `<span class="belly small"><span class="nw">おなか</span><span class="pbar b-${f < BELLY_HUNGRY ? "low" : f >= BELLY_FULL ? "full" : "mid"}"><span style="width:${f}%"></span></span><span class="nw">${bellyLabel(f)}</span></span>
+    ${f < BELLY_FULL ? `<span class="quickfeed">${quick.map(x => `<button class="btn ghost sm" data-feed="${x.id}" title="${esc(x.name)}">${x.e}<span class="small">${x.price}</span></button>`).join("")}</span>` : ""}`;
 }
 // 今日あげた最後のおやつ(なければ null)
 function petFedToday() {
@@ -500,13 +537,16 @@ function feedPet(id) {
   const x = TREAT_BY.get(id);
   if (!x || !onSale(x)) return;
   if (!petOn()) { toast("先にマスコットを迎えてください."); return; }
+  const belly = petBelly().now;
+  if (belly >= BELLY_FULL) { toast(`<b>${esc(petName())}はおなかいっぱいです</b><br><span class="small">いっしょに勉強するとおなかがすきます(AC 1問で −1,1時間で −${BELLY_DECAY}).</span>`); return; }
   if (coins() < x.price) { toast(`コインが ${x.price - Math.max(0, coins())} 枚足りません.`); return; }
-  if (!confirm(`${x.e} ${x.name}を ${x.price} コインで買って,${petName()}にあげますか?`)) return;
+  const hungry = belly < BELLY_HUNGRY;
+  if (!confirm(`${x.e} ${x.name}を ${x.price} コインで買って,${petName()}にあげますか?${hungry ? "\n(おなかがすいているので,なかよしが2倍になります)" : ""}`)) return;
   const before = petLove().lv;
   S.uses = Object.assign({}, S.uses, { [Date.now()]: id }); save();
-  const after = petLove().lv;
+  const after = petLove().lv, now = petBelly().now;
   petPop(x.e);
-  toast(`<b>${esc(petName())}が${esc(x.name)}を食べました</b><br><span class="small">${after > before ? `なかよし Lv.${after} になりました!` : `なかよし +${x.pt}`}</span>`);
+  toast(`<b>${esc(petName())}が${esc(x.name)}を食べました</b><br><span class="small">${after > before ? `なかよし Lv.${after} になりました!` : `なかよし +${hungry ? x.pt * 2 : x.pt}${hungry ? "(ぺこぺこだったので2倍)" : ""}`} · おなか ${bellyLabel(now)}</span>`);
   checkBadges(); render();
 }
 

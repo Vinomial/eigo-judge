@@ -56,6 +56,7 @@ function bindGo() {
     else if (to === "mock") go("contest"); // 種類の選択から(ミニ模試は目立つ位置に出る)
     else if (to === "weak") startWeakWords();
     else if (to === "daily") startDaily(from);
+    else if (to === "menu") startMenu(from); // 今日のおすすめ(js/drill.js)
     else if (to === "thm") startTheorem(b.dataset.thm, from);
     else go(to);
   });
