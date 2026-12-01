@@ -170,6 +170,7 @@ function drillHTML() {
     ${row("wa", "間違えた問題", `最後の結果が WA の問題を,古いものから解き直します(1回 ${DRILL_N} 問まで).総合は全分野を混ぜます.`, ["all", "word", "grammar", "reading"], d => waQueue(d).length)}
     ${row("due", "復習の時期が来た問題", "単語と文法は,間違えた問題を10分後,正解した問題を1・2・4・8・16・32日後にもう一度出します.", ["all", "word", "grammar"], d => dueQueue(d).length)}
     ${row("new", "未挑戦の問題", "まだ一度も解いていない問題を,今の実力に近い難易度から出します.総合は単語2・文法2・長文1の割合で混ぜます.", ["all", "word", "grammar", "reading"], unseenCount)}
+    <section class="rsec drill"><h2>弱点の地図</h2><p class="small muted rnote">定理・品詞・難易度・長文の種類ごとの正答率を色で並べます.苦手なマスを押すと,そこだけを解けます.</p><div class="dgrid"><button class="dbtn" data-go="weakmap"><b>弱点の地図</b><span>色で見る</span></button></div></section>
     ${rndHTML()}
     <section class="rsec drill"><h2>苦手な単語</h2><p class="small muted rnote">何度も間違えている単語を,取り違えやすい語と並べて解き直します.</p>
       <div class="dgrid"><button class="dbtn" data-go="weak" ${weak ? "" : "disabled"}><b>苦手な単語</b><span>${weak} 語</span></button></div></section>

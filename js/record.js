@@ -63,7 +63,7 @@ function renderRecord() {
     ${sec("進捗(今 AC の問題)", progressHTML())}
     ${sec("苦手な定理", weakHTML)}`;
   else if (recTab === "badge") body = stickerBookHTML() + badgesHTML();
-  else if (recTab === "est") body = sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
+  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
   else body = `
     ${sec("端末間の同期", `<div id="sync-box">${syncHTML()}</div>`)}
     ${sec("データの引き継ぎ", `<div class="row"><button class="btn ghost" id="exp-btn">書き出す</button><label class="btn ghost" for="imp-file">読み込む</label><input type="file" id="imp-file" accept="application/json,.json" hidden></div>`, "進捗はこの端末のブラウザに保存されます.ログインしない場合は,書き出したファイルを別の端末で読み込むと,その端末の記録と合わせられます.")}

@@ -28,6 +28,7 @@ function render() {
   refreshEst();
   renderHeader();
   renderCoin();
+  renderBell(); // お知らせの数(js/notify.js)
   if (view === "home") { $("#main").innerHTML = homeHTML(); bindPet(); }
   else if (view === "list") renderList();
   else if (view === "contest") renderContest();
@@ -41,7 +42,8 @@ function render() {
   else if (view === "closet") renderCloset();
   else if (view === "rank") renderRank();
   else if (view === "event") renderEvent();
-  else if (view === "marks") renderMarks(); // ブックマークの画面(js/marks.js)
+  else if (view === "marks") renderMarks();
+  else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js) // ブックマークの画面(js/marks.js)
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }

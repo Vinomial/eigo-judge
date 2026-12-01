@@ -1123,3 +1123,42 @@ details.bonus[open] > summary::after { content: "▴"; }
 .mkgo { margin: 6px 0 4px; }
 .mkbtns { display: flex; gap: 6px; align-items: center; }
 .mkoff { border: 0; background: transparent; color: #E0A800; font-size: 1.3rem; width: 36px; height: 36px; cursor: pointer; }
+
+/* ---------------- 弱点の地図(js/weakmap.js) ---------------- */
+.wmc { --wm: var(--sunk); background: var(--wm); color: var(--ink); border: 1px solid color-mix(in srgb, var(--wm) 70%, var(--line)); border-radius: 8px; cursor: pointer; }
+.wmc.wl0 { --wm: var(--sunk); color: var(--muted); }
+.wmc.wl1 { --wm: color-mix(in srgb, #E5484D 55%, var(--surface)); }
+.wmc.wl2 { --wm: color-mix(in srgb, #F2A541 50%, var(--surface)); }
+.wmc.wl3 { --wm: color-mix(in srgb, #C8D84A 45%, var(--surface)); }
+.wmc.wl4 { --wm: color-mix(in srgb, #3DAA6B 40%, var(--surface)); }
+.wmc.none { background: transparent; border: 0; cursor: default; }
+.wmlegend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 12px; font-size: .8rem; color: var(--muted); }
+.wmlegend span { display: inline-flex; align-items: center; gap: 4px; }
+.wmlegend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.wmthms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.wmthms .wmc { display: grid; gap: 2px; text-align: left; padding: 8px 10px; min-height: 52px; }
+.wmthms .wmc b { font-size: .85rem; overflow-wrap: anywhere; }
+.wmscroll { overflow-x: auto; }
+.wmtable { border-collapse: separate; border-spacing: 3px; width: 100%; }
+.wmtable th { font-size: .72rem; font-weight: 500; color: var(--muted); white-space: nowrap; text-align: center; }
+.wmtable tbody th { text-align: left; padding-right: 4px; }
+.wmtable td { padding: 0; }
+.wmtable .wmc { width: 100%; min-width: 30px; height: 34px; font-size: .75rem; padding: 0; }
+
+/* ---------------- お知らせ(js/notify.js) ---------------- */
+.bell { position: relative; border: 0; background: transparent; width: 36px; height: 36px; padding: 6px; cursor: pointer; color: var(--ink); }
+.bell svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.nbadge { position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
+.nbadge.urgent { background: #E5484D; color: #fff; }
+.ntp { position: fixed; inset: 0; z-index: 880; background: rgba(8, 10, 20, .45); display: flex; justify-content: center; align-items: flex-start; padding: 56px 12px 12px; }
+.ntbox { width: min(440px, 100%); max-height: calc(100vh - 80px); overflow: auto; background: var(--surface); color: var(--ink); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: pop .25s ease-out; box-sizing: border-box; }
+.nthead { display: flex; align-items: center; margin-bottom: 8px; }
+.nthead .wpx { margin-left: auto; }
+.ntlist { display: grid; gap: 6px; }
+.ntrow { display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 10px; cursor: pointer; font: inherit; }
+.ntrow.new { border-color: var(--accent); }
+.ntrow.urgent { border-color: #E5484D; background: color-mix(in srgb, #E5484D 8%, var(--surface)); }
+.nte { font-size: 1.3rem; }
+.ntset { margin-top: 12px; }
+.ntset .row { margin: 6px 0; align-items: center; gap: 8px; }
+.ntset input[type=time] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
