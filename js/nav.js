@@ -21,8 +21,11 @@ function renderHeader() {
   $("#hdr-rate").innerHTML = r == null ? "" : `<span class="pill" style="${rc(r)}">総合 ${r}</span>`;
 }
 function go(to) { view = to; pendingNav = null; render(); toTop(); }
+// 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "home", closet: "home", log: "home", features: "home", weakmap: "home", train: "home", rank: "contest", pastc: "record" };
 function render() {
-  $$("#nav button").forEach(b => b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"));
+  const tab = PARENT_TAB[view] || view;
+  $$("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); b.classList.toggle("parent", b.dataset.v === tab && tab !== view); });
   endPreview();
   if (view !== "speed") stopSpeed(); // 早解きの途中で画面を移ったら止める(記録しない)
   refreshEst();
@@ -43,7 +46,9 @@ function render() {
   else if (view === "rank") renderRank();
   else if (view === "event") renderEvent();
   else if (view === "marks") renderMarks();
-  else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js) // ブックマークの画面(js/marks.js)
+  else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
+  else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
+  else if (view === "features") renderFeatures(); // すべての機能(js/features.js)
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }
@@ -54,6 +59,9 @@ function bindGo() {
     const to = b.dataset.go;
     if (b.dataset.stab) shopTab = b.dataset.stab; // ショップの開くタブ
     if (b.dataset.ctab) closetTab = b.dataset.ctab; // 相棒の部屋の開くタブ(着せ替え・部屋・称号など)
+    if (b.dataset.rtab) recTab = b.dataset.rtab; // 記録の開くタブ
+    if (b.dataset.ldom) { LIST.dom = b.dataset.ldom; pState = null; } // 問題一覧の分野
+    if (to === "bell") { openNotices(); return; }
     if (to === "auto") startSolve(b.dataset.dom || LIST.dom, null, null, "", from);
     else if (to === "wa") go("drill");
     else if (to === "mock") go("contest"); // 種類の選択から(ミニ模試は目立つ位置に出る)
@@ -62,11 +70,19 @@ function bindGo() {
     else if (to === "menu") startMenu(from); // 今日のおすすめ(js/drill.js)
     else if (to === "thm") startTheorem(b.dataset.thm, from);
     else go(to);
+    if (b.dataset.jump) { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ block: "start" }); } // 画面の中の場所へ
   });
   // 過去の本番を開く(記録)・過去の今日の問題を解き直す(いろいろな練習)
   $$("[data-pastc]").forEach(b => b.onclick = () => openPastContest(+b.dataset.pastc));
   $$("[data-dailyrev]").forEach(b => b.onclick = () => reviewDaily(b.dataset.dailyrev));
 }
+// ページの中の目次:押すとその区切りへ
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-to]");
+  if (!b) return;
+  const el = document.getElementById(b.dataset.to);
+  if (el) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
 // 発音を聞く(端末の読み上げ機能)
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-say]");

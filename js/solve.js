@@ -12,7 +12,8 @@ function startSolve(dom, id, ids, label, from) {
 // queue: [{dom, id}] の順に解く(分野が混ざっていてもよい).null ならおまかせ
 function startQueue(queue, dom, id, label, from) {
   stopTimer();
-  pState = { queue, dom, id, label: label || "", from: from || "list", sess: { n: 0, ac: 0 } };
+  // qi:今の問題の位置(特訓では同じ問題がもう一度並ぶので,id で探さずに位置で持つ)
+  pState = { queue, dom, id, label: label || "", from: from || "list", sess: { n: 0, ac: 0 }, qi: queue ? Math.max(0, queue.findIndex(x => x.dom === dom && x.id === id)) : -1 };
   setupItem();
   view = "list"; pendingNav = null; render(); toTop();
 }
@@ -58,19 +59,23 @@ function nextSolve() {
   if (queue) {
     const i = queuePos();
     if (i < 0 || i + 1 >= queue.length) { backToList(true); return; }
-    pState.dom = queue[i + 1].dom; pState.id = queue[i + 1].id;
+    pState.qi = i + 1; pState.dom = queue[i + 1].dom; pState.id = queue[i + 1].id;
   } else pState.id = autoPick(dom, id);
   setupItem(); render(); toTop();
 }
-const queuePos = () => pState.queue.findIndex(x => x.dom === pState.dom && x.id === pState.id);
+const queuePos = () => pState.qi;
 // やめるとき(最後まで解いたときも),今回の成績を知らせる
 function backToList(finished) {
   stopTimer(); clearTimeout(autoT);
-  const to = pState ? pState.from : "list", z = pState && pState.sess;
-  pState = null; go(to);
+  const to = pState ? pState.from : "list", z = pState && pState.sess, tr = pState && pState.train;
+  pState = null;
+  if (tr && z && z.n) { trainShow(tr, z); return; } // 特訓は結果の画面へ(js/weakmap.js)
+  go(to);
   if (z && z.n) toast(`${finished === true ? "最後まで解きました." : ""}今回は ${z.n} 問中 <b>${z.ac} 問 AC</b>(${Math.round(100 * z.ac / z.n)}%)でした.`);
   else if (finished === true) toast("最後まで解きました.");
 }
+// 最後の問題では「結果を見る」(特訓)・「終わる」にする
+const nextLabel = s => (pState.queue && pState.qi + 1 >= pState.queue.length ? (pState.train ? "結果を見る" : "終わる") : s);
 // 今回(続けて解いている間)の成績
 function sessText() {
   const z = pState.sess;
@@ -84,7 +89,7 @@ function solveTop() {
   const bar = queue ? `<div class="qprog"><span style="width:${(100 * (queuePos() + (pState.done || (pState.st && pState.st.done) ? 1 : 0)) / queue.length).toFixed(1)}%"></span></div>` : "";
   return `<div class="row" style="justify-content:space-between;margin-bottom:${queue ? 6 : 12}px">
     <button class="btn ghost sm" id="back-btn">← ${pState.from === "list" ? "一覧" : "戻る"}</button>
-    <span class="small muted">${label ? `${esc(label)} · ` : `${DOMAINS[dom]} · `}${pos}${s ? ` · 前回 <span class="verdict ${s.toLowerCase()} xs">${s}</span>` : ""}</span>
+    <span class="small muted">${queue && queue[pState.qi] && queue[pState.qi].retry ? `<b class="retry">もう一度</b> · ` : ""}${label ? `${esc(label)} · ` : `${DOMAINS[dom]} · `}${pos}${s ? ` · 前回 <span class="verdict ${s.toLowerCase()} xs">${s}</span>` : ""}</span>
   </div>${bar}`;
 }
 function renderSolve() {
@@ -110,6 +115,7 @@ function judgeSingle(item, st) {
   pState.sess.n++; if (ok) pState.sess.ac++;
   record(id, ok);
   updateSrs(id, ok);
+  if (pState.train) trainJudge(id, ok, item.dom); // 特訓:間違えた問題を少しあとにもう一度出す(js/weakmap.js)
   dailyTick(id, ok);
   save();
   if (ok && (item.dom === "spell" || item.dom === "root" || item.dom === "usage")) skillTick(item.dom); // 相棒の特技
@@ -152,7 +158,7 @@ function renderSolveSingle() {
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
     const a = $("#actions");
     a.classList.add("stick");
-    a.innerHTML = `<button class="btn grow" id="next-btn">次の問題</button><button class="btn ghost" id="list-btn">やめる</button>`;
+    a.innerHTML = `<button class="btn grow" id="next-btn">${nextLabel("次の問題")}</button><button class="btn ghost" id="list-btn">やめる</button>`;
     $("#next-btn").onclick = nextSolve;
     $("#list-btn").onclick = backToList;
     $("#next-btn").focus({ preventScroll: true });
@@ -226,7 +232,7 @@ function renderSolveReading() {
     const lg = $("#looked-go");
     if (lg) lg.onclick = () => { const q = looked.map(w => ({ dom: "word", id: w.id })); startQueue(q, "word", q[0].id, "長文で調べた単語", pState.from); };
     $("#actions").classList.add("stick");
-    $("#actions").innerHTML = `<button class="btn grow" id="next-btn">${pState.queue ? "次の問題" : "次の長文"}</button><button class="btn ghost" id="list-btn">やめる</button>`;
+    $("#actions").innerHTML = `<button class="btn grow" id="next-btn">${nextLabel(pState.queue ? "次の問題" : "次の長文")}</button><button class="btn ghost" id="list-btn">やめる</button>`;
     $("#next-btn").onclick = nextSolve;
     $("#list-btn").onclick = backToList;
     return;
@@ -251,7 +257,7 @@ function renderSolveReading() {
     pState.done = true;
     // 単語を調べたときは,答えが合っていても WA として記録する(調べて解いた AC でレートの推定や復習の間隔が狂わないように)
     const used = pState.dictUsed = !!pState.dict;
-    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); });
+    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
     if (used) (pState.looked || new Set()).forEach(id => updateSrs(id, false)); // 調べた単語は復習に回す
     else if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
     (S.readTimes[p.id] = S.readTimes[p.id] || []).push(Math.round(pState.elapsed));

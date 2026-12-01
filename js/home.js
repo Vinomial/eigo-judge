@@ -52,46 +52,73 @@ function toeicHTML() {
     <div class="small muted">${e.score >= toeicGoal() ? `目標の ${toeicGoal()} 点に届く出来です.` : `目標の ${toeicGoal()} 点まで,あと約 ${toeicGoal() - e.score} 点.`}総合の本番 ${allPerfs().length} 回の出来からの換算です.${e.off ? `実際の点数の記録で ${e.off > 0 ? "+" : ""}${e.off} 点補正しています(補正前 ${e.raw} 点).` : "リスニングは測っていないので,「記録」画面で実際の点数を入れると補正されます."}</div>
   </div>`;
 }
+// ホームは目的ごとの区切り(HOME_SECS)に分け,上の目次から飛べるようにする.どこに何があるかは「すべての機能」(js/features.js)
+const HOME_SECS = [["hs-today", "今日"], ["hs-learn", "学ぶ"], ["hs-weak", "苦手をなくす"], ["hs-test", "力を試す"], ["hs-score", "成績"], ["hs-fun", "楽しむ"]];
+const homeSec = (id, icon, title, note, body) => `<section class="hsec" id="${id}"><div class="hsh"><h2><span aria-hidden="true">${icon}</span>${title}</h2>${note ? `<span class="small muted">${note}</span>` : ""}</div>${body}</section>`;
+// ページの中の目次(押すとその区切りへ).「すべての機能」へも
+const jumpHTML = (secs, all) => `<div class="jump" role="navigation" aria-label="目次">${secs.map(([id, t]) => `<button class="jchip" data-to="${id}">${t}</button>`).join("")}${all ? `<button class="jchip all" data-go="features">☰ すべての機能</button>` : ""}</div>`;
 function homeHTML() {
   const due = dueWords().length, sk = streaks(), wa = waQueue().length, gdue = dueQueue("grammar").length;
   const unseen = WORDS.filter(w => !S.srs[w.id]).length;
   const gLeft = GRAM.filter(q => statusOf(q.id) !== "AC").length, rLeft = READING.filter(p => passageStatus(p) !== "AC").length;
   const tile = (attrs, title, sub, cls = "", icon = "") => `<button class="tile ${cls}" ${attrs}><b>${icon ? `<span class="ticon" aria-hidden="true">${icon}</span>` : ""}${title}</b><span>${sub}</span></button>`;
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
+  const weakCells = wmWeakest(2), weakW = weakWords().length;
   return `
   ${titleChipHTML()}
   ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
-  ${eventHomeHTML()}
   ${heroHTML()}
-  ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}
+  ${jumpHTML(HOME_SECS, true)}
+  ${homeSec("hs-today", "☀️", "今日", `${sk.cur} 日連続 · 学習 ${sk.total} 日`, `
   <div class="today">
-    <div class="trow"><span><b>今日 ${sk.today}</b> / ${GOAL} 問</span><span class="small muted">${sk.cur} 日連続 · 学習 ${sk.total} 日</span></div>
+    <div class="trow"><span><b>今日 ${sk.today}</b> / ${GOAL} 問</span><span class="small muted">${sk.today >= GOAL ? "今日の目標を達成!" : `あと ${GOAL - sk.today} 問で今日の目標`}</span></div>
     <div class="pbar"><span style="width:${Math.min(100, 100 * sk.today / GOAL).toFixed(0)}%"></span></div>
   </div>
   ${charmBarHTML()}
   ${stampCardHTML()}
   ${omikujiHomeHTML(false)}
-  <h2>今日のメニュー</h2>
-  <div class="tiles">
+  ${bonusHTML()}`)}
+  ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles">
     ${tile('data-go="menu"', "今日のおすすめ(15分)", menuTileText(), "main", "⏳")}
-    ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
-    ${weeklyTileHTML()}
     ${dailyCardHTML()}
     ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習", "", "🔤")}
     ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}
     ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習", "", "📰")}
-    ${marksTileHTML()}
+    ${tile('data-go="list"', "問題一覧から選ぶ", "色帯・定理別・種類別・検索", "", "📋")}
+    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "wide", "⚡")}
+  </div>`)}
+  ${homeSec("hs-weak", "🎯", "苦手をなくす", "間違えた所を集中して", `<div class="tiles">
+    ${tile('data-go="weakmap"', "弱点の地図・特訓", weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "正答率を色で見て,マスを選んで特訓", "wide", "🎯")}
     ${tile('data-go="drill"', "解き直し・未挑戦", [wa ? `間違えた問題 ${wa}` : "", gdue ? `文法の復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
+    ${weakW ? tile('data-go="weak"', "苦手な単語", `${weakW} 語を取り違えやすい語と`, "", "🧩") : ""}
+    ${marksTileHTML()}
+  </div>`)}
+  ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `<div class="tiles">
+    ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
+    ${weeklyTileHTML()}
     ${tile('data-go="mock"', "ミニ模試", "TOEIC と同じ配分で50問・38分", "", "📝")}
-    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "", "⚡")}
-  </div>
-  ${petCardHTML()}
-  ${bonusHTML()}
-  <p class="small muted">練習ではレートは動きません.本番を解くとレートと推定スコアが変動します.</p>
-  <h2>進捗(今 AC の問題)</h2>
+    ${tile('data-go="rank"', "ランキング", "週間コンテストの順位とレート", "", "👑")}
+  </div>`)}
+  ${homeSec("hs-score", "📈", "成績", "", `
+  ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : `<p class="small muted">本番を1回解くと,レートと推定 TOEIC スコアがここに出ます.</p>`}
+  <h3 class="hsub">進捗(今 AC の問題)</h3>
   ${progressHTML()}
-  ${newsHTML()}`;
+  <div class="tiles" style="margin-top:10px">
+    ${tile('data-go="record" data-rtab="score"', "記録を見る", "レートの推移・本番の履歴", "", "📊")}
+    ${tile('data-go="record" data-rtab="study"', "草・日ごとの記録", "毎日の解いた数", "", "🌱")}
+  </div>`)}
+  ${homeSec("hs-fun", "🎪", "楽しむ", "コインで集める", `
+  ${eventHomeHTML()}
+  ${petCardHTML()}
+  <div class="tiles">
+    ${tile('data-go="shop"', "ショップ", `コイン ${coins()} 枚`, "", "🪙")}
+    ${tile('data-go="shop" data-stab="gacha"', "ガチャ", "ガチャ限定の品", "", "🎰")}
+    ${tile('data-go="closet"', "相棒の部屋", "着せ替え・部屋・称号", "", "🐱")}
+    ${tile('data-go="record" data-rtab="badge"', "実績・ステッカー", `${Object.keys(S.badges || {}).length} 個解除`, "", "🏅")}
+  </div>`)}
+  ${newsHTML()}
+  <button class="allfeat" data-go="features"><b>☰ すべての機能</b><span class="small muted">どこに何があるかを一覧で見る・探す</span></button>`;
 }
 
 /* ---------------- 更新履歴(data/changelog.js) ---------------- */

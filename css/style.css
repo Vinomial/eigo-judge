@@ -1162,3 +1162,47 @@ details.bonus[open] > summary::after { content: "▴"; }
 .ntset { margin-top: 12px; }
 .ntset .row { margin: 6px 0; align-items: center; gap: 8px; }
 .ntset input[type=time] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+
+/* ---------------- ホームの区切りと目次・すべての機能(js/home.js,js/features.js) ---------------- */
+nav button.parent { color: var(--accent); }
+nav button.parent svg { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.jump { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; margin: 0 0 4px; background: var(--bg); }
+.jump::-webkit-scrollbar { display: none; }
+.jchip { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+.jchip.all { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hsec { scroll-margin-top: 52px; margin-top: 18px; }
+.hsh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.hsh h2 { margin: 0; display: flex; align-items: center; gap: 6px; }
+.hsub { font-size: .9rem; margin: 14px 0 6px; }
+.tile.wide { grid-column: 1 / -1; }
+.allfeat { display: grid; gap: 2px; width: 100%; text-align: left; margin: 18px 0 8px; padding: 12px 14px; background: var(--surface); color: var(--ink); border: 1.5px dashed var(--accent); border-radius: 12px; cursor: pointer; font: inherit; }
+.rsec.drill, #rnd > .rsec, #dr-marks > .rsec { scroll-margin-top: 56px; }
+.ftq { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); margin-bottom: 12px; }
+.ftsec h2 .small { font-weight: 400; margin-left: 4px; }
+.ftlist { display: grid; gap: 6px; }
+.ftrow { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font: inherit; }
+.fti { font-size: 1.35rem; width: 28px; text-align: center; flex: none; }
+.ftb { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.ftb .small { color: var(--muted); }
+.ftw { font-size: .72rem; color: var(--accent); }
+.ftgo { color: var(--muted); font-size: 1.3rem; }
+
+/* ---------------- 特訓(js/weakmap.js) ---------------- */
+.wmc.sel { outline: 3px solid var(--accent); outline-offset: 1px; position: relative; }
+.wmthms .wmc.sel::after { content: "✓"; position: absolute; top: 4px; right: 6px; font-weight: 700; color: var(--accent); }
+.tkcard h2 { margin-top: 0; }
+.tkrow { align-items: center; gap: 8px; margin: 8px 0; }
+.wmbar { position: sticky; bottom: 8px; z-index: 5; margin-top: 12px; }
+.wmbar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.wmbar-t { display: grid; min-width: 0; flex: 1 1 100%; }
+.wmbar-t .small { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wmbar .btn { white-space: nowrap; }
+.wmbar #wm-go { flex: 1; }
+.tkbig { font-size: 1.1rem; }
+.tkbig b { font-size: 2.2rem; }
+.tkrowr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto 3em; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.tkrowr:first-of-type { border-top: 0; }
+.tkname { font-size: .88rem; overflow-wrap: anywhere; }
+.tkpct { display: inline-block; min-width: 3.2em; text-align: center; padding: 3px 4px; font-size: .8rem; cursor: default; }
+.tkacts { gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.retry { color: var(--wa); }

@@ -1,0 +1,72 @@
+"use strict";
+/* 英語ジャッジ:すべての機能(画面 features.ヘッダーの「機能」とホームの目次から)
+ *   機能を目的ごとにまとめ,それぞれ「何ができるか」と「どこにあるか」を書く.押すとその画面へ移る.検索できる.
+ *   機能を足したら FEATURES にも1行足す(テストが,押して移れるか・画面の名前が正しいかを調べる).
+ * js/ のファイルは index.html の順に読み込み,同じ大域の名前を共有する(ビルドなし).
+ * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く. */
+
+// [アイコン, 名前, 何ができるか, どこにあるか, data-go などの属性]
+const FEATURES = [
+  { name: "毎日やること", desc: "すき間時間にまずこれ", items: [
+    ["⏳", "今日のおすすめ(15分)", "復習の時期の問題 → 苦手な定理 → 未挑戦を1つの流れで", "ホーム › 学ぶ", 'data-go="menu"'],
+    ["📅", "今日の問題", "日付で決まる5題.全員同じ問題で,草に印が付く", "ホーム › 学ぶ", 'data-go="daily"'],
+    ["💮", "ログインスタンプ・おみくじ", "1日1回コインがもらえる", "ホーム › 今日", 'data-go="home" data-jump="hs-today"'],
+    ["🔔", "お知らせ", "今日やることの一覧.毎日のリマインダー(カレンダー)もここ", "画面の右上のベル", 'data-go="bell"']
+  ] },
+  { name: "解いて学ぶ(練習モード)", desc: "レートは動きません", items: [
+    ["🔤", "単語(おまかせ)", "復習の時期の単語と新しい単語.語根から意味を導く", "ホーム › 学ぶ", 'data-go="auto" data-dom="word"'],
+    ["📐", "文法(おまかせ)", "定理を当てはめて解く", "ホーム › 学ぶ", 'data-go="auto" data-dom="grammar"'],
+    ["📰", "長文(おまかせ)", "時間を計って全問提出.根拠の文が分かる", "ホーム › 学ぶ", 'data-go="auto" data-dom="reading"'],
+    ["📋", "問題一覧", "難易度の色帯・定理別・種類別から選んで解く.単語の検索も", "下のタブ「問題」", 'data-go="list"'],
+    ["🎲", "難易度を選んでランダム", "色(難易度の幅)と対象を選んでランダムに", "ホーム › 苦手をなくす › 解き直し", 'data-go="drill" data-jump="rnd"'],
+    ["⚡", "いろいろな練習", "早解き・語根の問題・語法(自動詞と他動詞など)・つづり入力", "ホーム › 学ぶ", 'data-go="modes"']
+  ] },
+  { name: "苦手をなくす", desc: "間違えた所を集中して", items: [
+    ["🎯", "弱点の地図・特訓", "定理・品詞と難易度・長文の種類ごとの正答率を色で.マスを選んで特訓", "ホーム › 苦手をなくす / 記録 › 分析", 'data-go="weakmap"'],
+    ["🔁", "解き直し・復習・未挑戦", "間違えた問題,復習の時期が来た問題,まだ解いていない問題", "ホーム › 苦手をなくす", 'data-go="drill"'],
+    ["🧩", "苦手な単語", "何度も間違えた単語を,取り違えやすい語と並べて", "ホーム › 苦手をなくす", 'data-go="weak"'],
+    ["★", "ブックマークとメモ", "解説の下で付けた問題を全部続けて解く", "ホーム › 苦手をなくす", 'data-go="marks"']
+  ] },
+  { name: "力を試す(本番モード)", desc: "レートが動きます", items: [
+    ["🏆", "本番(総合・分野別)", "時間を計ってまとめて判定.パフォーマンスとレートが出る", "下のタブ「本番」", 'data-go="contest"'],
+    ["📝", "ミニ模試", "TOEIC と同じ配分で50問・38分", "下のタブ「本番」", 'data-go="contest"'],
+    ["🏁", "週間コンテスト・ランキング", "毎週全員同じ問題.ニックネームで順位に載る", "ホーム › 力を試す", 'data-go="rank"'],
+    ["🗂️", "過去の本番の見直し", "本番の問題・正解・解説をもう一度見る", "記録 › 成績 › 本番の履歴", 'data-go="record" data-rtab="score"']
+  ] },
+  { name: "成績を見る", desc: "成長を数字で", items: [
+    ["📈", "レート・推定 TOEIC スコア", "レートの推移,目標の点数,実際の点数の記録", "下のタブ「記録」› 成績", 'data-go="record" data-rtab="score"'],
+    ["🌱", "草・日ごとの記録", "毎日の解いた数と AC 数.連続日数", "記録 › 学習", 'data-go="record" data-rtab="study"'],
+    ["🏅", "実績・ステッカー帳", "節目で解除される実績(コイン20枚)", "記録 › 実績", 'data-go="record" data-rtab="badge"'],
+    ["🔬", "難易度の推定", "あなたの解答から問題の難易度を推定し直す", "記録 › 分析", 'data-go="record" data-rtab="est"']
+  ] },
+  { name: "調べる", desc: "定義と定理", items: [
+    ["📖", "定義集", "語根・接辞(定義)と文法の定理.定理ごとに練習もできる", "下のタブ「定義集」", 'data-go="defs"'],
+    ["🔍", "単語の検索", "つづりや意味で単語を探す", "問題 › 単語", 'data-go="list" data-ldom="word"']
+  ] },
+  { name: "楽しむ", desc: "コインで集める", items: [
+    ["🎪", "イベント", "週替わりのウィーク.ポイントでごほうび", "ホーム › 楽しむ", 'data-go="event"'],
+    ["🪙", "ショップ", "テーマ・背景・相棒・着せ替えなどをコインで買う", "画面の右上のコイン", 'data-go="shop"'],
+    ["🎰", "ガチャ", "ガチャ限定の品.天井と交換もある", "ショップ › ガチャ", 'data-go="shop" data-stab="gacha"'],
+    ["🐱", "相棒の部屋", "相棒・着せ替え・部屋・称号を選ぶ", "ホーム › 楽しむ", 'data-go="closet"']
+  ] },
+  { name: "設定・データ", desc: "", items: [
+    ["☁️", "端末間の同期(ログイン)", "ログインするとスマホと PC で記録がそろう", "記録 › データ", 'data-go="record" data-rtab="data"'],
+    ["💾", "書き出し・読み込み・削除", "記録を JSON で移す.消す", "記録 › データ", 'data-go="record" data-rtab="data"'],
+    ["📰", "更新履歴", "アプリの新しい機能", "ホーム › 一番下", 'data-go="log"']
+  ] }
+];
+let featQ = "";
+const featHit = (it, q) => !q || `${it[1]} ${it[2]} ${it[3]}`.toLowerCase().includes(q.toLowerCase());
+function featListHTML() {
+  const groups = FEATURES.map(g => ({ g, items: g.items.filter(it => featHit(it, featQ.trim())) })).filter(x => x.items.length);
+  if (!groups.length) return `<p class="small muted">「${esc(featQ)}」に当てはまる機能はありません.</p>`;
+  return groups.map(({ g, items }) => `<section class="rsec ftsec"><h2>${esc(g.name)}${g.desc ? ` <span class="small muted">${esc(g.desc)}</span>` : ""}</h2>
+    <div class="ftlist">${items.map(([ic, name, desc, where, attrs]) => `<button class="ftrow" ${attrs}><span class="fti" aria-hidden="true">${ic}</span><span class="ftb"><b>${esc(name)}</b><span class="small">${esc(desc)}</span><span class="ftw">${esc(where)}</span></span><span class="ftgo" aria-hidden="true">›</span></button>`).join("")}</div></section>`).join("");
+}
+function renderFeatures() {
+  $("#main").innerHTML = `<div class="shophead"><div><div class="lab">どこに何があるか</div><b class="dtitle">すべての機能</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
+    <input type="search" id="ft-q" class="ftq" placeholder="機能を探す(例:復習,ガチャ,同期)" value="${esc(featQ)}" aria-label="機能を探す">
+    <div id="ft-list">${featListHTML()}</div>`;
+  const q = $("#ft-q");
+  q.oninput = () => { featQ = q.value; $("#ft-list").innerHTML = featListHTML(); bindGo(); };
+}

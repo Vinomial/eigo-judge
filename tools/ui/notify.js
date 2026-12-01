@@ -4,7 +4,7 @@ const assert = require("assert");
 const { open, overflowX } = require("./helpers");
 
 module.exports = T => {
-  T.test("弱点の地図:定理・品詞 × 難易度・長文の種類ごとに正答率を色で出し,押すとそこのまだ AC でない問題を解ける", async () => {
+  T.test("弱点の地図:定理・品詞 × 難易度・長文の種類ごとに正答率を色で出し,押して選んだマスを特訓できる", async () => {
     const p = await open({ width: 375 });
     const r = await p.evaluate(() => {
       const t0 = Date.now() - DAY;
@@ -19,18 +19,22 @@ module.exports = T => {
       const res = { entry, t1: lv("t:T1"), t2: lv("t:T2"), t3: lv("t:T3"), w: lv("w:v:1"), reads: document.querySelectorAll('[data-wm^="r:"]').length };
       document.querySelector('[data-wms="weak"]').click();
       res.first = document.querySelector("[data-wm^='t:']").dataset.wm;
-      document.querySelector('[data-wm="w:v:1"]').click();
+      document.querySelector('[data-wm="w:v:1"]').click(); // 押すと選ぶ(すぐには始めない)
+      res.sel = document.querySelector('[data-wm="w:v:1"]').classList.contains("sel") && !$("#wmbar").hidden && !pState;
+      document.querySelector("#wm-go").click();
       res.queue = pState.queue.map(u => u.id);
       res.firstIsWA = statusOf(res.queue[0]) === "WA";
-      res.noAC = res.queue.every(id => statusOf(id) !== "AC");
-      res.from = pState.from;
+      res.noAC = res.queue.slice(0, 10).every(id => statusOf(id) !== "AC");
+      res.from = pState.from; res.train = !!pState.train;
       return res;
     });
     assert.ok(r.entry, "記録の分析タブに入口がない");
     assert.deepStrictEqual([r.t1, r.t2, r.t3, r.w], ["1", "4", "0", "1"], "色の段階が違う");
     assert.ok(r.reads >= 4, "長文の種類が出ない");
     assert.strictEqual(r.first, "t:T1", "苦手な順に並ばない");
+    assert.ok(r.sel, "マスを押しても選ばれない");
     assert.ok(r.firstIsWA && r.noAC, "WA を先に,AC でない問題だけを出していない");
+    assert.ok(r.train, "特訓にならない");
     assert.strictEqual(r.from, "weakmap");
     await p.evaluate(() => { pState = null; go("weakmap"); });
     assert.ok(!(await overflowX(p)), "弱点の地図が横にはみ出した");

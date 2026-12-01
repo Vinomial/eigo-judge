@@ -2,12 +2,16 @@
 /* 英語ジャッジ:弱点の地図(画面 weakmap)
  *   文法は定理ごと,単語は品詞 × 難易度の色帯ごと,長文は文書の種類ごとに,正答率を色の濃さで並べる.
  *   正答率は問題ごとの成績(S.res の AC と WA の回数)の合計から出す.解いた回数が WM_MIN 未満のところは灰色(まだ分からない).
- *   マスを押すと,そこのまだ AC でない問題(WA を先に)を練習で続けて解ける.
+ *   特訓:マスを押して選び(いくつでも),「特訓を始める」で選んだマスの問題を混ぜて解く(startTraining).
+ *     出す順は WA → 未挑戦(易しい順)→ 前に WA があった AC.間違えた単語・文法は TK_GAP 問あとにもう一度出す(1問1回).
+ *     終わると(途中でやめても)結果の画面(view train)で,マスごとの正答率の変化と,もう一度で正解した問題を出す.
+ *     結果は記録(att・res)から分かるので保存しない.選んだ問題数は S.prefs.tkn(端末ごと).
  * js/ のファイルは index.html の順に読み込み,同じ大域の名前を共有する(ビルドなし).
  * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く. */
 
 const WM_MIN = 3;
 let wmSort = "order"; // 文法の並び:定理の順 / 苦手な順
+const wmSel = new Set(); // 特訓に選んだマス
 // 問題の一覧の成績の合計
 function wmStat(ids) {
   let ac = 0, wa = 0, tried = 0;
@@ -31,7 +35,7 @@ const WM_READ = {
   long: { name: "長い文書", f: p => /長文/.test(p.kind) || p.s.length >= 14 },
   one: { name: "ふつうの文書(1つ)", f: p => !p.part6 && !p.s.some(b => typeof b === "object") }
 };
-const wmCellAttr = (key, s) => `data-wm="${key}" class="wmc wl${wmLevel(s)}" title="${s.n ? `${s.ac} AC / ${s.wa} WA` : "まだ解いていない"}"`;
+const wmCellAttr = (key, s) => `data-wm="${key}" class="wmc wl${wmLevel(s)}${wmSel.has(key) ? " sel" : ""}" aria-pressed="${wmSel.has(key)}" title="${s.n ? `${s.ac} AC / ${s.wa} WA` : "まだ解いていない"}"`;
 function renderWeakMap() {
   // 文法:定理ごと
   let thms = Object.keys(THM).map(k => ({ k, s: wmStat(GRAM.filter(q => q.t === k).map(q => q.id)) }));
@@ -49,7 +53,8 @@ function renderWeakMap() {
   const reads = Object.entries(WM_READ).map(([k, r]) => { const ps = READING.filter(r.f); return { k, name: r.name, ps, s: wmStat(ps.flatMap(p => p.qs.map(q => q.id))) }; }).filter(x => x.ps.length);
   const total = wmStat([...WORDS.map(w => w.id), ...GRAM.map(q => q.id), ...READING.flatMap(p => p.qs.map(q => q.id))]);
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">分析</div><b class="dtitle">弱点の地図</b></div><button class="btn ghost sm" data-go="record">← 記録</button></div>
-    <p class="small muted">色が濃い赤ほど苦手,緑ほど得意です(AC と WA の回数から.${WM_MIN} 回未満は灰色).マスを押すと,そこのまだ AC でない問題を続けて解けます.全体の正答率は ${wmPct(total)}.</p>
+    <p class="small muted">色が濃い赤ほど苦手,緑ほど得意です(AC と WA の回数から.${WM_MIN} 回未満は灰色).全体の正答率は ${wmPct(total)}.</p>
+    ${trainCardHTML()}
     <div class="wmlegend">${WM_LEGEND.map((t, i) => `<span><i class="wmc wl${i}"></i>${t}</span>`).join("")}</div>
     <section class="rsec"><h2>文法(定理ごと)</h2>
       <div class="seg sm" role="group" style="margin-bottom:8px">${[["order", "定理の順"], ["weak", "苦手な順"]].map(([v, t]) => `<button data-wms="${v}" aria-pressed="${wmSort === v}">${t}</button>`).join("")}</div>
@@ -60,21 +65,138 @@ function renderWeakMap() {
     <section class="rsec"><h2>長文(文書の種類)</h2>
       <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div></section>`;
   $$("[data-wms]").forEach(b => b.onclick = () => { wmSort = b.dataset.wms; renderWeakMap(); });
-  $$("[data-wm]").forEach(b => b.onclick = () => wmStart(b.dataset.wm));
+  $("#main").insertAdjacentHTML("beforeend", `<div class="wmbar" id="wmbar"></div>`);
+  $$("[data-wm]").forEach(b => b.onclick = () => wmToggle(b.dataset.wm));
+  bindTrain();
+  wmBar();
   bindGo();
 }
-// マスのまだ AC でない問題を,WA → 未挑戦の順に続けて解く
-function wmStart(key) {
-  const [kind, a, b] = key.split(":");
-  if (kind === "t") { startTheorem(a, "weakmap"); return; }
-  const rank = s => (s === "WA" ? 0 : s ? 2 : 1);
-  if (kind === "w") {
-    const ws = WORDS.filter(w => wmPosOf(w) === a && tierIx(w.d) === +b && statusOf(w.id) !== "AC").sort((x, y) => rank(statusOf(x.id)) - rank(statusOf(y.id)) || x.d - y.d).slice(0, DRILL_N);
-    if (!ws.length) { toast("このマスの単語はすべて AC です."); return; }
-    startQueue(ws.map(w => ({ dom: "word", id: w.id })), "word", ws[0].id, `弱点:${WM_POS[a]} · ${TIERS[+b].name}色`, "weakmap");
-    return;
+// マスを選ぶ・外す(描き直さずに印だけ変える.表の位置がずれないように)
+function wmToggle(key) {
+  if (wmSel.has(key)) wmSel.delete(key); else wmSel.add(key);
+  $$(`[data-wm="${key}"]`).forEach(b => { b.classList.toggle("sel", wmSel.has(key)); b.setAttribute("aria-pressed", wmSel.has(key)); });
+  wmBar();
+}
+// 画面の下の帯:選んだマスと「特訓を始める」
+function wmBar() {
+  const bar = $("#wmbar"); if (!bar) return;
+  const keys = [...wmSel];
+  bar.hidden = !keys.length;
+  if (!keys.length) { bar.innerHTML = ""; return; }
+  bar.innerHTML = `<div class="wmbar-in"><div class="wmbar-t"><b>${keys.length} マスを選択中 · ${tkLen()} 問</b><span class="small">${keys.map(k => esc(wmName(k))).join(" · ")}</span></div>
+    <button class="btn ghost sm" id="wm-clear">選び直す</button><button class="btn sm" id="wm-go">特訓を始める</button></div>`;
+  $("#wm-clear").onclick = () => { wmSel.clear(); $$("[data-wm].sel").forEach(b => { b.classList.remove("sel"); b.setAttribute("aria-pressed", "false"); }); wmBar(); };
+  $("#wm-go").onclick = () => startTraining(keys);
+}
+/* ---------------- 特訓 ---------------- */
+const TK_LEN = [10, 20, 30], TK_GAP = 3, TK_READ = 3;
+const tkLen = () => (TK_LEN.includes(S.prefs.tkn) ? S.prefs.tkn : 20);
+let trainRes = null; // 結果の画面に出す今回の特訓(保存しない)
+// マス(key)の問題の id(設問の id)と名前
+function wmIds(key) {
+  const [k, a, b] = key.split(":");
+  if (k === "t") return GRAM.filter(q => q.t === a).map(q => q.id);
+  if (k === "w") return WORDS.filter(w => wmPosOf(w) === a && tierIx(w.d) === +b).map(w => w.id);
+  return READING.filter(WM_READ[a].f).flatMap(p => p.qs.map(q => q.id));
+}
+function wmName(key) {
+  const [k, a, b] = key.split(":");
+  return k === "t" ? THM[a].name : k === "w" ? `単語 ${WM_POS[a]} · ${TIERS[+b].name}色` : `長文 ${WM_READ[a].name}`;
+}
+// マスの問題を特訓で出す順に:WA(古い順)→ 未挑戦(易しい順)→ 前に WA があった AC(古い順)→ ほかの AC
+function wmUnits(key) {
+  const [k, a, b] = key.split(":");
+  const one = (dom, id, d, ids) => {
+    const s = dom === "reading" ? passageStatus(PASS_BY.get(id)) : statusOf(id);
+    const had = ids.some(x => (S.res[x] || {}).wa), t = Math.max(0, ...ids.map(lastT));
+    return { dom, id, d, t, r: s === "WA" ? 0 : !s ? 1 : had ? 2 : 3 };
+  };
+  let us;
+  if (k === "t") us = GRAM.filter(q => q.t === a).map(q => one("grammar", q.id, q.d, [q.id]));
+  else if (k === "w") us = WORDS.filter(w => wmPosOf(w) === a && tierIx(w.d) === +b).map(w => one("word", w.id, w.d, [w.id]));
+  else us = READING.filter(WM_READ[a].f).map(p => one("reading", p.id, passageD(p), p.qs.map(q => q.id)));
+  return us.sort((x, y) => x.r - y.r || (x.r === 1 ? x.d - y.d : x.t - y.t));
+}
+// 選んだマスから1つずつ順に取り,混ぜて n 問にする(長文は TK_READ 題まで)
+function trainQueue(keys, n) {
+  const lists = keys.map(wmUnits), q = [], seen = new Set();
+  let reads = 0;
+  while (q.length < n && lists.some(l => l.length)) {
+    for (const l of lists) {
+      while (l.length && q.length < n) {
+        const x = l.shift();
+        if (seen.has(x.id) || (x.dom === "reading" && reads >= TK_READ)) continue;
+        seen.add(x.id); if (x.dom === "reading") reads++;
+        q.push({ dom: x.dom, id: x.id });
+        break;
+      }
+    }
   }
-  const ps = READING.filter(WM_READ[a].f).filter(p => passageStatus(p) !== "AC").sort((x, y) => rank(passageStatus(x)) - rank(passageStatus(y)) || passageD(x) - passageD(y)).slice(0, DRILL_P);
-  if (!ps.length) { toast("この種類の長文はすべて AC です."); return; }
-  startQueue(ps.map(p => ({ dom: "reading", id: p.id })), "reading", ps[0].id, `弱点:${WM_READ[a].name}`, "weakmap");
+  return q;
+}
+// 苦手なマス(解いた回数が WM_MIN 以上で,正答率の低い順.得意なマスは選ばない)
+function wmWeakest(n = 3) {
+  const keys = [...Object.keys(THM).map(k => `t:${k}`), ...Object.keys(WM_POS).flatMap(p => TIERS.map((_, i) => `w:${p}:${i}`)), ...Object.keys(WM_READ).map(k => `r:${k}`)];
+  return keys.map(k => ({ k, s: wmStat(wmIds(k)) })).filter(x => x.s.all && x.s.n >= WM_MIN && x.s.rate < 0.85)
+    .sort((a, b) => a.s.rate - b.s.rate || b.s.n - a.s.n).slice(0, n).map(x => x.k);
+}
+function startTraining(keys, from = "weakmap") {
+  const q = trainQueue(keys, tkLen());
+  if (!q.length) { toast("このマスには出せる問題がありません."); return; }
+  const before = Object.fromEntries(keys.map(k => [k, wmStat(wmIds(k))]));
+  startQueue(q, q[0].dom, q[0].id, `特訓:${keys.length === 1 ? wmName(keys[0]) : `${keys.length} マス`}`, from);
+  pState.train = { keys, before, retried: [], fixed: [], log: [] };
+  render();
+}
+// 判定のたびに(solve.js の judgeSingle から).間違えた単語・文法は TK_GAP 問あとにもう一度並べる
+function trainJudge(id, ok, dom) {
+  const tr = pState.train, cur = pState.queue[pState.qi];
+  tr.log.push({ id, ok, retry: !!(cur && cur.retry) });
+  if (cur && cur.retry) { if (ok) tr.fixed.push(id); return; }
+  if (!ok && (dom === "word" || dom === "grammar") && !tr.retried.includes(id)) {
+    tr.retried.push(id);
+    pState.queue.splice(Math.min(pState.queue.length, pState.qi + 1 + TK_GAP), 0, { dom, id, retry: true });
+  }
+}
+// 特訓を終えたとき(solve.js の backToList から)
+function trainShow(tr, z) { trainRes = Object.assign({}, tr, { sess: z }); go("train"); }
+function trainCardHTML() {
+  const weak = wmWeakest();
+  return `<section class="rsec tkcard"><h2>🎯 特訓モード</h2>
+    <p class="small muted">マスを押して選び(いくつでも),下に出る「特訓を始める」を押します.選んだマスの問題を混ぜて,WA → 未挑戦の順に出します.<b>間違えた問題は ${TK_GAP} 問あとにもう一度</b>出ます.終わると,マスごとの正答率の変化が分かります.</p>
+    <div class="row tkrow"><span class="small">1回の問題数</span><div class="seg sm" role="group" aria-label="1回の問題数">${TK_LEN.map(n => `<button data-tkn="${n}" aria-pressed="${tkLen() === n}">${n}</button>`).join("")}</div></div>
+    <button class="btn grow" id="tk-auto"${weak.length ? "" : " disabled"}>おまかせ特訓${weak.length ? `(苦手な ${weak.length} マス)` : ""}</button>
+    <p class="small muted" style="margin:6px 0 0">${weak.length ? `苦手:${weak.map(k => esc(wmName(k))).join(" · ")}` : `どのマスもまだ ${WM_MIN} 回解いていないか,正答率が 85% 以上です.マスを選んで特訓できます.`}</p></section>`;
+}
+function bindTrain() {
+  $$("[data-tkn]").forEach(b => b.onclick = () => { S.prefs.tkn = +b.dataset.tkn; save(); $$("[data-tkn]").forEach(x => x.setAttribute("aria-pressed", x === b)); wmBar(); });
+  const a = $("#tk-auto"); if (a) a.onclick = () => { const w = wmWeakest(); if (w.length) startTraining(w); };
+}
+// 結果の画面:今回の成績・もう一度で正解した問題・マスごとの正答率の変化
+function renderTrain() {
+  const r = trainRes;
+  if (!r) { go("weakmap"); return; }
+  const z = r.sess, pct = Math.round(100 * z.ac / z.n);
+  const last = new Map(); r.log.forEach(x => last.set(x.id, x.ok));
+  const still = [...last].filter(([, ok]) => !ok).map(([id]) => id); // 最後の解答が WA のまま
+  const rows = r.keys.map(k => {
+    const a = r.before[k], b = wmStat(wmIds(k));
+    const d = a.rate != null && b.rate != null ? Math.round(100 * b.rate) - Math.round(100 * a.rate) : null;
+    return `<div class="tkrowr"><span class="tkname">${esc(wmName(k))}</span><span class="wmc wl${wmLevel(a)} tkpct">${wmPct(a)}</span><span aria-hidden="true">→</span><span class="wmc wl${wmLevel(b)} tkpct">${wmPct(b)}</span><span class="small ${d > 0 ? "up" : d < 0 ? "down" : "muted"}">${d == null ? "" : d > 0 ? `+${d}` : d}</span></div>`;
+  }).join("");
+  const label = id => { const x = Q_BY.get(id); if (!x) return id; return x.dom === "word" ? x.q.w : x.dom === "grammar" ? THM[x.q.t].name : "長文の設問"; };
+  $("#main").innerHTML = `<div class="shophead"><div><div class="lab">弱点の地図</div><b class="dtitle">特訓の結果</b></div><button class="btn ghost sm" data-go="weakmap">← 地図</button></div>
+    <section class="rsec tkres"><div class="tkbig"><b>${z.ac}</b> / ${z.n} 問 AC <span class="small muted">(${pct}%)</span></div>
+      <p class="small">${r.fixed.length ? `<b class="up">間違えた問題のうち ${r.fixed.length} 問を,もう一度で正解しました.</b>` : r.retried.length ? "もう一度の問題は,まだ正解できていません.解説を読んでから解き直しましょう." : "間違えずに解けました."}</p></section>
+    <section class="rsec"><h2>マスごとの正答率</h2><p class="small muted">特訓の前 → 今(これまでの全部の解答から)</p>${rows}</section>
+    ${still.length ? `<section class="rsec"><h2>まだ正解していない問題(${still.length})</h2><div class="cwlist">${still.slice(0, 12).map(id => `<div class="cwrow"><b>${esc(label(id))}</b><span class="small muted">${id}</span></div>`).join("")}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="tk-still">この問題だけ解き直す</button></div></section>` : ""}
+    <div class="row tkacts"><button class="btn grow" id="tk-again">同じマスでもう一度特訓</button><button class="btn ghost" data-go="weakmap">弱点の地図へ</button></div>`;
+  $("#tk-again").onclick = () => startTraining(r.keys);
+  const s = $("#tk-still");
+  if (s) s.onclick = () => {
+    const units = [], seenP = new Set();
+    still.forEach(id => { const u = unitOfId(id); if (u && !seenP.has(u.id)) { seenP.add(u.id); units.push(u); } });
+    if (units.length) startQueue(units, units[0].dom, units[0].id, "特訓で間違えた問題", "weakmap");
+  };
 }
