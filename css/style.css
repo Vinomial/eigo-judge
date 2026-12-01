@@ -1166,7 +1166,9 @@ details.bonus[open] > summary::after { content: "▴"; }
 /* ---------------- ホームの区切りと目次・すべての機能(js/home.js,js/features.js) ---------------- */
 nav button.parent { color: var(--accent); }
 nav button.parent svg { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.jump { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; margin: 0 0 4px; background: var(--bg); }
+/* 目次の帯は,ふだんは透明(テーマの背景のグラデーションや柄の上で色の帯が見えないように).上に貼り付いたときだけ半透明のすりガラスにする */
+.jump { position: sticky; top: 0; z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px; margin: 0 -8px 4px; background: transparent; border-radius: 0 0 14px 14px; transition: background-color .15s, box-shadow .15s; }
+.jump.stuck { background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
 .jump::-webkit-scrollbar { display: none; }
 .jchip { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .82rem; cursor: pointer; white-space: nowrap; }
 .jchip.all { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

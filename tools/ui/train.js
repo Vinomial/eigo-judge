@@ -84,6 +84,15 @@ module.exports = T => {
     await p.click('.jchip[data-to="hs-fun"]'); await p.waitForTimeout(700);
     const top = await p.evaluate(() => document.getElementById("hs-fun").getBoundingClientRect().top);
     assert.ok(top < 120, `目次で飛ばない(${top})`);
+    // 目次の帯は,ふだんは透明(テーマの背景の上で色の帯が見えないように).貼り付いたときだけ背景を付ける
+    const bg = await p.evaluate(async () => {
+      const j = document.querySelector(".jump"), sc = $("#scroller");
+      const stuck = getComputedStyle(j).backgroundColor;
+      sc.scrollTop = 0; sc.dispatchEvent(new Event("scroll")); await new Promise(r => setTimeout(r, 250));
+      return { stuck, top: getComputedStyle(j).backgroundColor };
+    });
+    assert.strictEqual(bg.top, "rgba(0, 0, 0, 0)", "目次の帯に背景の色が付いている");
+    assert.notStrictEqual(bg.stuck, "rgba(0, 0, 0, 0)", "貼り付いた目次に背景がない");
     assert.ok(!(await overflowX(p)), "ホームが横にはみ出した");
     await p.evaluate(() => go("drill"));
     assert.ok(await p.evaluate(() => document.querySelector('#nav [data-v="home"]').classList.contains("parent")), "解き直しの画面でホームのタブが光らない");

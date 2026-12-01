@@ -76,6 +76,11 @@ function bindGo() {
   $$("[data-pastc]").forEach(b => b.onclick = () => openPastContest(+b.dataset.pastc));
   $$("[data-dailyrev]").forEach(b => b.onclick = () => reviewDaily(b.dataset.dailyrev));
 }
+// ページの中の目次:上に貼り付いている間だけ背景を付ける(ふだんは透明)
+$("#scroller").addEventListener("scroll", () => {
+  const j = document.querySelector(".jump"); if (!j) return;
+  j.classList.toggle("stuck", j.getBoundingClientRect().top <= $("#scroller").getBoundingClientRect().top + 1 && $("#scroller").scrollTop > 0);
+}, { passive: true });
 // ページの中の目次:押すとその区切りへ
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-to]");
