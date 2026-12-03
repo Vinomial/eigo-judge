@@ -3,7 +3,9 @@
  *   ガチャ:コインで引く.出た結果は S.uses にそのまま残す(同期する.同期で結果が変わらない).
  *     記録の形:"gacha2:ガチャの回:払った枚数:品物の id"(品物の id に ":" を含むので最後に置く).前の版の "gacha:品物の id:枚数" も読む.
  *     目玉との交換は "gachax:ガチャの回:品物の id",1日1回の半額は "gachad:日付"(どちらも0枚).
- *   ガチャの回(BANNERS):季節(お正月・春・夏・ハロウィン・冬)の間はその季節のガチャ,それ以外は「いつものガチャ」.
+ *     ガチャチケットで引いた分は "gacha2:ガチャの回:T:品物の id"(コインは0枚.チケットの数は js/mission.js の tickets).
+ *   ガチャの回(BANNERS):季節(お正月・春・夏・ハロウィン・冬)の間はその季節のガチャ.「恒常ガチャ」(std)はいつでも引ける.
+ *     季節の間は,限定と恒常を切り替えて引ける(gachaSel.交換ポイントは回ごと).
  *     季節のガチャには目玉(pick.SSR)と,その季節にしか出ない品(品物に banner)がある.目玉は SSR が出たときの半分.
  *   珍しさ:N / R / SR / SSR(RARITY の重み).同じ珍しさの中では品物の重み gw(相棒は PET_GW で出にくい).
  *   天井:SSR が出ないまま GACHA_PITY 回目は SSR 確定.さらに,同じ回で引いた回数が GACHA_SPARK たまると目玉と交換できる.
@@ -194,7 +196,7 @@ const gachaWeight = x => (kindOf(x.id) === "pet" ? PET_GW : 1);
 
 /* ---------------- ガチャの回(季節で目玉が変わる) ---------------- */
 const BANNERS = {
-  std: { name: "いつものガチャ", pick: "pet:enryu", note: "いつでも引けるガチャ" },
+  std: { name: "恒常ガチャ", pick: "pet:enryu", note: "いつでも引けるガチャ(季節の品は出ません)" },
   newyear: { name: "お正月ガチャ", pick: "pet:kohakuneko" },
   spring: { name: "春のさくらガチャ", pick: "pet:sakurausagi" },
   summer: { name: "夏の海ガチャ", pick: "pet:umipen" },
@@ -209,6 +211,10 @@ function bannerRun(t = shopNow()) {
   const d = new Date(t), s = SEASONS[k];
   return `${k}-${d.getFullYear() + (s.from > s.to && mmdd(t) >= s.from ? 1 : 0)}`;
 }
+// 今引くガチャ:季節の間は限定(季節)と恒常を選べる.季節の外は恒常だけ
+let gachaSel = "limited";
+const activeKey = () => (gachaSel === "std" ? "std" : bannerKey());
+const activeRun = () => (activeKey() === "std" ? "std" : bannerRun());
 // evg はイベントの週だけ出る品(js/event.js)
 const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => (!x.banner || x.banner === k) && (!x.evg || (typeof eventOf === "function" && eventOf(weekKey(shopNow())).id === x.evg)));
 const bannerPick = (k = bannerKey()) => ITEM_BY.get(BANNERS[k].pick);
@@ -218,7 +224,7 @@ function gachaPulls() {
   const out = [];
   for (const [t, v0] of Object.entries(S.uses || {})) {
     const v = String(v0);
-    if (v.startsWith("gacha2:")) { const [, run, price, ...id] = v.split(":"); out.push({ t: +t, run, price: +price || 0, id: id.join(":") }); }
+    if (v.startsWith("gacha2:")) { const [, run, price, ...id] = v.split(":"); out.push({ t: +t, run, price: +price || 0, ticket: price === "T", id: id.join(":") }); }
     else if (v.startsWith("gacha:")) { const s = v.slice(6), i = s.lastIndexOf(":"); out.push({ t: +t, run: "std", price: +s.slice(i + 1) || 0, id: s.slice(0, i) }); }
   }
   return out.sort((a, b) => a.t - b.t);
@@ -240,7 +246,7 @@ function gachaBack() {
 // SSR 確定まであと何回(最後の SSR からの回数)
 function sinceSSR() { let n = 0; for (const p of gachaPulls()) n = (ITEM_BY.get(p.id) || {}).gacha === "SSR" ? 0 : n + 1; return n; }
 // 目玉と交換するための回数(この回で引いた回数 − 交換した分)
-const sparkPoints = (run = bannerRun()) => gachaPulls().filter(p => p.run === run).length - GACHA_SPARK * gachaSwaps().filter(s => s.run === run).length;
+const sparkPoints = (run = activeRun()) => gachaPulls().filter(p => p.run === run).length - GACHA_SPARK * gachaSwaps().filter(s => s.run === run).length;
 const dailyHalfUsed = () => Object.values(S.uses || {}).some(v => v === "gachad:" + dateKey(Date.now()));
 
 /* ---------------- 引く ---------------- */
@@ -266,20 +272,21 @@ function gachaCost(n, half = false) {
   return sk.gacha === "discount" ? Math.round(base * (1 - sk.x)) : base;
 }
 let gachaLast = [];
-function pullGacha(n, half = false) {
+function pullGacha(n, half = false, ticket = false) {
   if (half && (n !== 1 || dailyHalfUsed())) return;
-  const cost = gachaCost(n, half);
+  if (ticket && tickets() < n) { toast(`ガチャチケットが ${n - tickets()} 枚足りません.`); return; }
+  const cost = ticket ? 0 : gachaCost(n, half);
   if (coins() < cost) { toast(`コインが ${cost - Math.max(0, coins())} 枚足りません.`); return; }
-  const t0 = Date.now(), each = Math.round(cost / n), run = bannerRun(), out = [];
+  const t0 = Date.now(), each = Math.round(cost / n), k = activeKey(), run = activeRun(), out = [];
   let since = sinceSSR();
   for (let i = 0; i < n; i++) {
     const r = since + 1 >= GACHA_PITY ? "SSR" : rollRarity(n === 10 && i === n - 1 && !out.some(x => x.gacha === "SR" || x.gacha === "SSR"));
-    const x = rollItem(r);
+    const x = rollItem(r, k);
     out.push(x);
     since = r === "SSR" ? 0 : since + 1;
   }
   const owned = new Set(gachaOwned()), add = {};
-  gachaLast = out.map((x, i) => { const dup = owned.has(x.id); owned.add(x.id); add[t0 + i] = `gacha2:${run}:${i === n - 1 ? cost - each * (n - 1) : each}:${x.id}`; return { x, dup }; });
+  gachaLast = out.map((x, i) => { const dup = owned.has(x.id); owned.add(x.id); add[t0 + i] = `gacha2:${run}:${ticket ? "T" : i === n - 1 ? cost - each * (n - 1) : each}:${x.id}`; return { x, dup }; });
   if (half) add[t0 + n] = "gachad:" + dateKey(t0);
   S.uses = Object.assign({}, S.uses, add);
   save();
@@ -288,7 +295,7 @@ function pullGacha(n, half = false) {
 }
 // 天井:この回で GACHA_SPARK 回引いたら,目玉と交換できる
 function swapPick() {
-  const run = bannerRun(), pick = bannerPick();
+  const run = activeRun(), pick = bannerPick(activeKey());
   if (!pick || sparkPoints(run) < GACHA_SPARK) return;
   if (!confirm(`交換ポイントを ${GACHA_SPARK} 使って「${pick.name}」と交換しますか?`)) return;
   S.uses = Object.assign({}, S.uses, { [Date.now()]: `gachax:${run}:${pick.id}` });
@@ -311,11 +318,12 @@ function gachaCardHTML({ x, dup }) {
 }
 function gachaHTML() {
   const have = Math.max(0, coins()), own = gachaOwned(), left = GACHA_PITY - sinceSSR();
-  const k = bannerKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill();
+  const season = bannerKey(), k = activeKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill(), tk = tickets();
   const pool = bannerPool(k), limited = pool.filter(x => x.banner === k || x.evg);
   const byR = Object.keys(RARITY).map(r => { const all = GACHA_POOL.filter(x => x.gacha === r); return `<span class="${RARITY[r].cls} gcount"><b>${r}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
   const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0), half = !dailyHalfUsed();
   return `<div class="gacha">
+    ${season !== "std" ? `<div class="seg gsel" role="group" aria-label="ガチャの種類">${[["limited", BANNERS[season].name], ["std", "恒常ガチャ"]].map(([v, t]) => `<button data-gsel="${v}" aria-pressed="${(gachaSel === "std" ? "std" : "limited") === v}">${t}</button>`).join("")}</div>` : ""}
     <div class="gbanner b-${k}"><div class="gbt"><b class="gtitle">${esc(b.name)}</b><span class="small">${k === "std" ? esc(b.note) : esc(seasonLabel(k).replace("の限定品", "のガチャ"))}</span>
       <span class="small">目玉:<b>${esc(pick.name)}</b>(SSR の半分はこれ)</span></div><div class="gpick">${gachaPreview(pick)}</div></div>
     <div class="gbtns">
@@ -323,6 +331,10 @@ function gachaHTML() {
       <button class="btn" id="gacha-1" ${have < gachaCost(1) ? "disabled" : ""}><b>1回</b><span class="gp">${COIN_SVG}${gachaCost(1)}</span></button>
       <button class="btn" id="gacha-10" ${have < gachaCost(10) ? "disabled" : ""}><b>10連</b><span class="gp">${COIN_SVG}${gachaCost(10)}</span><span class="small">SR 以上1つ確定</span></button>
     </div>
+    <div class="gticket"><span>🎫 ガチャチケット <b>${tk}</b> 枚</span>
+      <button class="btn ghost sm" id="gacha-t1" ${tk < 1 ? "disabled" : ""}>チケットで1回</button>
+      <button class="btn ghost sm" id="gacha-t10" ${tk < 10 ? "disabled" : ""}>チケット10枚で10連</button>
+      <button class="linkbtn small" data-go="missions">チケットをもらう →</button></div>
     <div class="gpity">
       <div><span class="small muted">SSR 確定まで</span><b>あと ${left} 回</b><span class="pbar"><span style="width:${(100 * (GACHA_PITY - left) / GACHA_PITY).toFixed(0)}%"></span></span></div>
       <div><span class="small muted">交換ポイント(目玉と交換)</span><b>${Math.min(sp, GACHA_SPARK)} / ${GACHA_SPARK}</b><span class="pbar"><span style="width:${Math.min(100, 100 * sp / GACHA_SPARK).toFixed(0)}%"></span></span>
@@ -342,6 +354,9 @@ function bindGacha() {
   on("#gacha-half", () => pullGacha(1, true));
   on("#gacha-1", () => pullGacha(1));
   on("#gacha-10", () => pullGacha(10));
+  on("#gacha-t1", () => pullGacha(1, false, true));
+  on("#gacha-t10", () => pullGacha(10, false, true));
+  $$("[data-gsel]").forEach(b => b.onclick = () => { gachaSel = b.dataset.gsel; gachaLast = []; render(); });
   on("#gacha-swap", swapPick);
 }
 

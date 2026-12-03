@@ -1279,3 +1279,9 @@ nav button.parent svg { background: color-mix(in srgb, var(--accent) 8%, transpa
 .mslv { justify-self: start; }
 .msh2 .small { display: block; margin-top: 2px; font-weight: 400; }
 .rsec h2.msh2 { display: block; }
+
+/* ---------------- ガチャチケット・恒常ガチャ ---------------- */
+.gsel { margin-bottom: 10px; }
+.gticket { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.gticket > span:first-child { margin-right: auto; }
+.nmlist .msb .small { font-size: .7rem; }

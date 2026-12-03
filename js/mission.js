@@ -112,7 +112,8 @@ function missionCoins(kind) {
   return { n, c };
 }
 // 達成したら知らせる文を返す(1つにつき1回.この端末で見たものは S.prefs.msSeen).checkBadges が実績の通知と1枚にまとめて出す
-function missionCheck() {
+const missionCheck = () => [dailyWeeklyText(), normalCheckText()].filter(Boolean).join("<br>");
+function dailyWeeklyText() {
   const k = dateKey(Date.now()), wk = weekKey(), seen = S.prefs.msSeen || {};
   const fresh = [...dailyState(k).filter(x => x.done).map(x => [`${k}:${x.m.id}`, x.m]), ...weeklyState(wk).filter(x => x.done).map(x => [`${wk}:${x.m.id}`, x.m])].filter(([key]) => !seen[key]);
   if (!fresh.length) return "";
@@ -120,7 +121,7 @@ function missionCheck() {
   fresh.forEach(([key]) => { keep[key] = 1; });
   S.prefs.msSeen = keep; save();
   const allD = dailyState(k).every(x => x.done), allW = weeklyState(wk).every(x => x.done);
-  return (`<b>ミッション達成!</b> ${fresh.map(([, m]) => esc(m.name)).join(" · ")}<br><span class="small">コイン +${fresh.reduce((a, [, m]) => a + m.c, 0)}${allD && fresh.some(([key]) => key.startsWith(k)) ? ` · デイリーを全部達成でさらに +${MS_ALL_D}` : ""}${allW && fresh.some(([key]) => key.startsWith(wk + ":")) ? ` · ウィークリーを全部達成でさらに +${MS_ALL_W}` : ""}</span>`);
+  return (`<b>ミッション達成!</b> ${fresh.map(([, m]) => esc(m.name)).join(" · ")}<br><span class="small">コイン +${fresh.reduce((a, [, m]) => a + m.c, 0)}${allD && fresh.some(([key]) => key.startsWith(k)) ? ` · デイリーを全部達成でさらに +${MS_ALL_D}` : ""}${allW && fresh.some(([key]) => key.startsWith(wk + ":")) ? ` · ウィークリーを全部達成でさらに +${MS_ALL_W} とガチャチケット1枚` : ""}</span>`);
 }
 
 /* ---------------- 表示 ---------------- */
@@ -133,7 +134,7 @@ function missionHomeHTML() {
     <button class="msweek" data-go="missions"><span>📆 ウィークリー <b>${wn}/${w.length}</b> 達成 · あと ${weekLeft(Date.now())} 日</span><span class="small">すべて見る →</span></button></div>`;
 }
 function renderMissions() {
-  const k = dateKey(Date.now()), d = dailyState(k), w = weeklyState(), dn = d.filter(x => x.done).length, wn = w.filter(x => x.done).length;
+  const k = dateKey(Date.now()), d = dailyState(k), w = weeklyState(), dn = d.filter(x => x.done).length, wn = w.filter(x => x.done).length, nr = normalRewards();
   const past = Array.from({ length: 7 }, (_, i) => dateKey(Date.now() - (i + 1) * DAY)).filter(x => x >= MS_EPOCH);
   const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
   const hrs = Math.max(0, Math.ceil((tomorrow - Date.now()) / 3600000));
@@ -142,9 +143,128 @@ function renderMissions() {
       <p class="small muted rnote">毎日3つ(やさしい・ふつう・むずかしい).全員同じです.全部達成するとおまけでコイン +${MS_ALL_D}.</p>
       <ul class="mslist">${d.map(x => msRow(x).replace("<b>", `<span class="mslv lv${x.m.lv}">${MS_LV[x.m.lv]}</span><b>`)).join("")}</ul></section>
     <section class="rsec"><h2 class="msh2">ウィークリーミッション <span class="small muted">${wn}/${w.length} · あと ${weekLeft(Date.now())} 日</span></h2>
-      <p class="small muted rnote">月曜日に入れ替わります.全部達成するとおまけでコイン +${MS_ALL_W}.</p>
+      <p class="small muted rnote">月曜日に入れ替わります.全部達成するとおまけでコイン +${MS_ALL_W} とガチャチケット1枚.</p>
       <ul class="mslist">${w.map(msRow).join("")}</ul></section>
+    <section class="rsec"><h2 class="msh2">通常ミッション <span class="small muted">${nr.n} 段階達成 · ガチャチケット <b>${tickets()}</b> 枚</span></h2>
+      <p class="small muted rnote">これまでの合計で少しずつ進む目標です(入れ替わりません).段階ごとにコイン,2段ごとにガチャチケットが1枚もらえます.チケットはガチャで1回に1枚使えます.</p>
+      ${normalHTML()}<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-go="shop" data-stab="gacha">🎫 チケットでガチャを引く</button></div></section>
     ${past.length ? `<section class="rsec"><h2>これまでのデイリー</h2><div class="mspast">${past.map(p => { const s = dailyState(p), n = s.filter(x => x.done).length; return `<div class="mspd${n === s.length ? " all" : ""}"><span class="small">${p.slice(5).replace("-", "/")}</span><b>${n}/${s.length}</b></div>`; }).join("")}</div></section>` : ""}
     <p class="small muted">ミッションの進み具合は解いた記録から数えます.コインは達成するとすぐに入ります(受け取る操作はいりません).</p>`;
   bindGo();
+}
+
+/* ---------------- 通常ミッション(段階つき.これまでの合計で達成する) ----------------
+ *   実績とは別の,名前の付かない地道な目標(「単語を合計100語 AC」など).段階ごとにコイン,偶数段にはガチャチケットも付く.
+ *   値は記録から数え,減らない数(一度でも AC した数など)だけを使う(ごほうびのコインが後で減らないように).
+ *   badgeCtx は coinsEarned を呼ぶので,ここでは使わない(コインの計算から呼ばれて循環するため). */
+const everAC = id => ((S.res[id] || {}).ac || 0) > 0;
+let NM_CACHE = { k: "", v: null };
+function nmValues() {
+  const k = `${S.att.length}:${Object.keys(S.res).length}:${Object.keys(S.uses || {}).length}:${Object.keys(S.days).length}:${S.contests.length}:${Object.keys(S.stamps || {}).length}:${Object.keys(S.daily || {}).length}:${(S.speed || []).length}`;
+  if (NM_CACHE.k === k) return NM_CACHE.v;
+  const rq = READING.flatMap(p => p.qs);
+  let fix = 0; const wa = new Set();
+  for (const [id, , ok] of S.att.slice().sort((a, b) => a[1] - b[1])) { if (!ok) wa.add(id); else if (wa.has(id)) { fix++; wa.delete(id); } }
+  const v = {
+    word: WORDS.filter(w => everAC(w.id)).length,
+    gram: GRAM.filter(q => everAC(q.id)).length,
+    read: rq.filter(q => everAC(q.id)).length,
+    solved: S.att.length,
+    days: Object.keys(S.days).filter(d => S.days[d] > 0).length,
+    daily: Object.keys(S.daily || {}).length,
+    contests: S.contests.length,
+    weekly: S.contests.filter(c => c.kind === "weekly").length,
+    speed: (S.speed || []).length,
+    spell: WORDS.filter(w => everAC("sp_" + w.id)).length,
+    root: typeof ROOTQ !== "undefined" ? ROOTQ.filter(x => everAC(x.id)).length : 0,
+    usage: typeof USAGE_Q !== "undefined" ? USAGE_Q.filter(x => everAC(x.id)).length : 0,
+    thm: Object.keys(THM).filter(t => GRAM.filter(q => q.t === t).every(q => everAC(q.id))).length,
+    green: [...WORDS, ...GRAM, ...rq].filter(q => (q.d0 || q.d) >= 800 && everAC(q.id)).length,
+    blue: [...WORDS, ...GRAM, ...rq].filter(q => (q.d0 || q.d) >= 1600 && everAC(q.id)).length,
+    fix,
+    msAll: Object.keys(msDays()).filter(d => dailyState(d).every(x => x.done)).length,
+    treats: typeof treatsEaten === "function" ? treatsEaten().length : 0,
+    gacha: typeof gachaPulls === "function" ? gachaPulls().length : 0,
+    stamps: Object.keys(S.stamps || {}).length
+  };
+  NM_CACHE = { k, v };
+  return v;
+}
+// [id, 名前(目標の数を入れる), 値, 段階]
+const NORMAL_MISSIONS = [
+  ["word", n => `単語を合計 ${n} 語 AC`, "word", [20, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 4000]],
+  ["gram", n => `文法を合計 ${n} 問 AC`, "gram", [20, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000]],
+  ["read", n => `長文の設問を合計 ${n} 問 AC`, "read", [10, 30, 60, 100, 150, 200, 300, 400, 500, 600]],
+  ["solved", n => `合計 ${n} 問解く`, "solved", [100, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000]],
+  ["days", n => `学習した日が ${n} 日`, "days", [3, 7, 14, 30, 50, 100, 150, 200, 300, 365]],
+  ["daily", n => `今日の問題を ${n} 日解き終える`, "daily", [1, 5, 10, 20, 30, 50, 100]],
+  ["contests", n => `本番に合計 ${n} 回挑戦`, "contests", [1, 3, 5, 10, 20, 30, 50]],
+  ["weekly", n => `週間コンテストに ${n} 回参加`, "weekly", [1, 3, 5, 10, 20]],
+  ["speed", n => `早解きに ${n} 回挑戦`, "speed", [1, 5, 10, 25, 50]],
+  ["spell", n => `つづり入力で ${n} 語 AC`, "spell", [10, 30, 50, 100, 200, 300]],
+  ["root", n => `語根・接辞の問題を ${n} 問 AC`, "root", [10, 30, 60, 100, 200]],
+  ["usage", n => `語法の問題を ${n} 問 AC`, "usage", [10, 30, 60, 100, 200]],
+  ["thm", n => `定理を ${n} 個,全問 AC にする`, "thm", [1, 3, 5, 10, 20, 30, 50, 78]],
+  ["green", n => `緑色(難易度 800)以上の問題を ${n} 問 AC`, "green", [10, 50, 100, 300, 500, 1000, 2000]],
+  ["blue", n => `青色(難易度 1600)以上の問題を ${n} 問 AC`, "blue", [5, 20, 50, 100, 300, 500]],
+  ["fix", n => `前に間違えた問題を合計 ${n} 回 AC`, "fix", [5, 20, 50, 100, 200, 500, 1000]],
+  ["msAll", n => `デイリーミッションを全部達成した日が ${n} 日`, "msAll", [1, 3, 7, 14, 30, 60]],
+  ["treats", n => `相棒におやつを ${n} 回あげる`, "treats", [1, 5, 10, 30, 50, 100]],
+  ["gacha", n => `ガチャを合計 ${n} 回引く`, "gacha", [1, 10, 30, 50, 100, 200]],
+  ["stamps", n => `ログインスタンプを ${n} 個押す`, "stamps", [3, 7, 14, 30, 60, 100, 200]]
+];
+// 段階 i(0 から)のごほうび:コインは 10, 20, … (100 まで).2段ごとにガチャチケット1枚
+const nmReward = i => ({ c: Math.min(100, 10 * (i + 1)), t: i % 2 === 1 ? 1 : 0 });
+function normalState() {
+  const v = nmValues();
+  return NORMAL_MISSIONS.map(([id, name, key, steps]) => {
+    const now = v[key], done = steps.filter(n => now >= n).length, next = steps[done];
+    return { id, now, done, all: steps.length, next, name: next != null ? name(next) : name(steps[steps.length - 1]), prev: done ? steps[done - 1] : 0, reward: next != null ? nmReward(done) : null };
+  });
+}
+// 通常ミッションのごほうびの合計(coinParts とガチャチケットで使う)
+function normalRewards() {
+  let n = 0, c = 0, t = 0;
+  normalState().forEach(s => { for (let i = 0; i < s.done; i++) { const r = nmReward(i); n++; c += r.c; t += r.t; } });
+  return { n, c, t };
+}
+// 達成した段階のお知らせ(missionCheck から.この端末で見た段階は S.prefs.nmSeen)
+function normalCheckText() {
+  const seen = S.prefs.nmSeen || {}, got = [];
+  let c = 0, t = 0;
+  normalState().forEach(s => {
+    const was = seen[s.id] || 0;
+    if (s.done > was) {
+      for (let i = was; i < s.done; i++) { const r = nmReward(i); c += r.c; t += r.t; }
+      got.push(s.id);
+    }
+  });
+  if (!got.length) return "";
+  S.prefs.nmSeen = Object.fromEntries(normalState().map(s => [s.id, s.done])); save();
+  return `<b>通常ミッションを ${got.length === 1 ? "達成" : `${got.length} 件達成`}</b><br><span class="small">コイン +${c}${t ? ` · ガチャチケット +${t}` : ""}</span>`;
+}
+
+/* ---------------- ガチャチケット ----------------
+ *   もらう:通常ミッション(2段ごと),ウィークリーミッションを全部達成した週,ログインスタンプのカードを1枚うめたとき.
+ *   使う:ガチャ1回に1枚(10連は10枚).記録は "gacha2:ガチャの回:T:品物の id"(払った枚数の代わりに T.コインは0枚).
+ *   どちらも記録から数えるので保存しない. */
+function ticketParts() {
+  const wk = new Set(Object.keys(msDays()).map(k => weekKey(new Date(k + "T12:00:00").getTime())));
+  const weeks = [...wk].filter(w => weekDays(w)[6] >= MS_EPOCH && weeklyState(w).every(x => x.done)).length;
+  return [
+    { name: "通常ミッション", n: normalRewards().t },
+    { name: "ウィークリーミッションを全部達成した週", n: weeks },
+    { name: "ログインスタンプのカードを1枚うめた", n: Math.floor(Object.keys(S.stamps || {}).length / STAMP_CARD) }
+  ];
+}
+const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);
+const ticketsUsed = () => (typeof gachaPulls === "function" ? gachaPulls().filter(p => p.ticket).length : 0);
+const tickets = () => Math.max(0, ticketsEarned() - ticketsUsed());
+
+function normalHTML() {
+  const st = normalState().sort((a, b) => (a.next == null) - (b.next == null) || (b.now - b.prev) / ((b.next || 1) - b.prev) - (a.now - a.prev) / ((a.next || 1) - a.prev));
+  return `<ul class="mslist nmlist">${st.map(s => {
+    const fin = s.next == null, pct = fin ? 100 : Math.max(0, Math.min(100, 100 * (s.now - s.prev) / (s.next - s.prev)));
+    return `<li class="msrow${fin ? " done" : ""}"><span class="msck" aria-hidden="true">${fin ? "✓" : ""}</span><span class="msb"><b>${esc(s.name)}</b><span class="pbar"><span style="width:${pct.toFixed(0)}%"></span></span><span class="small muted">段階 ${s.done}/${s.all}</span></span><span class="msn small">${fin ? "完了" : `${s.now}/${s.next}`}</span><span class="msc small">${fin ? "" : `${COIN_SVG}${s.reward.c}${s.reward.t ? " 🎫1" : ""}`}</span></li>`;
+  }).join("")}</ul>`;
 }

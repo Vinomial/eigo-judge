@@ -9,7 +9,7 @@ module.exports = T => {
     const r = await p.evaluate(() => {
       useItem("pet", "pet:cat"); save();
       const H = 3600000, t0 = Date.now() - 10 * H;
-      const c0 = coinsEarned();
+      const c0 = coinsEarned(), n0 = normalRewards().c;
       // 王様のケーキ(120)を1時間おきに4つ.最初だけからっぽなので2倍(+120) → 600 pt
       S.uses = {}; for (let i = 0; i < 4; i++) S.uses[t0 + i * H] = "treat:royalcake@pet:cat";
       save();
@@ -17,7 +17,7 @@ module.exports = T => {
       return {
         needs: [1, 2, 3, 9].map(loveNeed), cat: [cat.p, cat.lv], pen: [pen.p, pen.lv],
         stk: ownsItem("stk:love-cat"), title: ownsItem("title:love-cat"), ribbon: ownsItem("wear:loveribbon"), room: ownsItem("room:lovehouse"),
-        penTitle: ownsItem("title:love-penguin"), coins: loveCoins().c, earned: coinsEarned() - c0
+        penTitle: ownsItem("title:love-penguin"), coins: loveCoins().c, earned: coinsEarned() - c0 - (normalRewards().c - n0) // おやつの通常ミッションの分は別
       };
     });
     assert.deepStrictEqual(r.needs, [15, 20, 25, 55], "上がるほど必要な pt が増えない");
