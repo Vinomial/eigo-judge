@@ -77,6 +77,8 @@ function badgeCtx() {
     stamps: Object.keys(S.stamps || {}).length,
     draws: draws.length,
     daikichi: typeof omikujiResult === "function" ? draws.filter(t => omikujiResult(t).f.name === "大吉").length : 0,
+    msDays: typeof dailyState === "function" ? Object.keys(msDays()).filter(k => dailyState(k).every(x => x.done)).length : 0,
+    msWeeks: typeof weeklyState === "function" ? [...new Set(Object.keys(msDays()).map(k => weekKey(new Date(k + "T12:00:00").getTime())))].filter(wk => weeklyState(wk).every(x => x.done)).length : 0,
     loveLv: typeof loveMax === "function" ? loveMax() : 1, // どれかの相棒のなかよし Lv.(js/love.js)
     treats: typeof treatsEaten === "function" ? treatsEaten().length : 0,
     charms: usesV.filter(v => v.startsWith("charm")).length,
@@ -303,10 +305,16 @@ const BADGES = [
   mkBadge("shop50", "マスコット・ショップ", "コレクション50", "ショップで品物を50個買う", badgeN("owned", 50)),
   mkBadge("coin1000", "マスコット・ショップ", "コイン1000枚", "コインを合計1000枚ためる(使った分も数える)", badgeN("earned", 1000)),
   mkBadge("coin5000", "マスコット・ショップ", "コイン5000枚", "コインを合計5000枚ためる", badgeN("earned", 5000)),
+  mkBadge("ms1", "継続", "ミッション完了", "デイリーミッションを1日で全部達成する", badgeN("msDays", 1)),
+  mkBadge("ms7", "継続", "ミッションの達人", "デイリーミッションを全部達成した日が7日", badgeN("msDays", 7)),
+  mkBadge("ms30", "継続", "ミッションの鬼", "デイリーミッションを全部達成した日が30日", badgeN("msDays", 30)),
+  mkBadge("msw1", "継続", "週の制覇", "ウィークリーミッションを1週で全部達成する", badgeN("msWeeks", 1)),
+  mkBadge("msw4", "継続", "4週の制覇", "ウィークリーミッションを全部達成した週が4週", badgeN("msWeeks", 4)),
   mkBadge("coin20000", "マスコット・ショップ", "大富豪", "コインを合計20000枚ためる", badgeN("earned", 20000))
 ];
 function checkBadges() {
   if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
+  if (typeof missionCheck === "function") missionCheck(); // ミッションを達成したら知らせる(js/mission.js)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
   if (!fresh.length) return;
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });

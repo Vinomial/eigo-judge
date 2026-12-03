@@ -76,6 +76,7 @@ function homeHTML() {
     <div class="pbar"><span style="width:${Math.min(100, 100 * sk.today / GOAL).toFixed(0)}%"></span></div>
   </div>
   ${charmBarHTML()}
+  ${missionHomeHTML()}
   ${stampCardHTML()}
   ${omikujiHomeHTML(false)}
   ${bonusHTML()}`)}

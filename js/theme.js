@@ -148,6 +148,8 @@ function coinParts() {
     { name: "おみくじの大吉・中吉", ...omikujiBack() },
     { name: "相棒の特技", ...(typeof skillTotal === "function" ? skillTotal() : { n: 0, c: 0 }) },
     { name: "イベントのごほうび", ...(typeof evCoins === "function" ? evCoins() : { n: 0, c: 0 }) },
+    { name: "デイリーミッション(全部達成でおまけ)", ...(typeof missionCoins === "function" ? missionCoins("daily") : { n: 0, c: 0 }) },
+    { name: "ウィークリーミッション(全部達成でおまけ)", ...(typeof missionCoins === "function" ? missionCoins("weekly") : { n: 0, c: 0 }) },
     { name: "なかよしのごほうび", ...(typeof loveCoins === "function" ? loveCoins() : { n: 0, c: 0 }) },
     { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));

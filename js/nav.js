@@ -22,7 +22,7 @@ function renderHeader() {
 }
 function go(to) { view = to; pendingNav = null; render(); toTop(); }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "home", closet: "home", log: "home", features: "home", weakmap: "home", train: "home", rank: "contest", pastc: "record" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "home", closet: "home", log: "home", features: "home", missions: "home", weakmap: "home", train: "home", rank: "contest", pastc: "record" };
 function render() {
   const tab = PARENT_TAB[view] || view;
   $$("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); b.classList.toggle("parent", b.dataset.v === tab && tab !== view); });
@@ -48,7 +48,8 @@ function render() {
   else if (view === "marks") renderMarks();
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
-  else if (view === "features") renderFeatures(); // すべての機能(js/features.js)
+  else if (view === "features") renderFeatures();
+  else if (view === "missions") renderMissions(); // ミッション(js/mission.js) // すべての機能(js/features.js)
   else $("#main").innerHTML = defsHTML();
   bindGo();
 }

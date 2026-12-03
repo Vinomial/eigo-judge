@@ -22,6 +22,7 @@ function notices(now = Date.now()) {
     if (next) add("event", ev.e, `${ev.name}:あと ${next.p - p} pt で次のごほうび(残り ${left} 日)`, "event", left <= 1 && next.p - p <= 30);
   }
   if (typeof petOn === "function" && petOn() && petBelly().now < BELLY_HUNGRY) add("hungry", "🍽️", `${petName()}がおなかをすかせています`, "home");
+  if (typeof dailyState === "function") { const left = dailyState(k).filter(x => !x.done).length; if (left) add("mission", "🎯", `デイリーミッションが残り ${left} つ(全部でコイン +${MS_ALL_D})`, "missions"); }
   if (typeof stampedToday === "function" && !stampedToday()) add("stamp", "💮", "ログインスタンプをまだ押していません", "home");
   if (typeof unreadLog === "function" && unreadLog()) add("log", "📰", `新しいお知らせ:${LOG[0].title}`, "log");
   return out;
