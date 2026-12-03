@@ -77,7 +77,7 @@ function badgeCtx() {
     stamps: Object.keys(S.stamps || {}).length,
     draws: draws.length,
     daikichi: typeof omikujiResult === "function" ? draws.filter(t => omikujiResult(t).f.name === "大吉").length : 0,
-    loveLv: typeof petLove === "function" ? petLove().lv : 1,
+    loveLv: typeof loveMax === "function" ? loveMax() : 1, // どれかの相棒のなかよし Lv.(js/love.js)
     treats: typeof treatsEaten === "function" ? treatsEaten().length : 0,
     charms: usesV.filter(v => v.startsWith("charm")).length,
     pets: owned.filter(id => id.startsWith("pet:")).length,

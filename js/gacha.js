@@ -127,7 +127,12 @@ const GACHA_TITLES = [
   { id: "title:gstar", name: "星を集める者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
   { id: "title:gsage", name: "英語の賢者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
   { id: "title:glegend", name: "伝説の引き手", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true },
-  { id: "title:gking", name: "ガチャの王", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true }
+  { id: "title:gking", name: "ガチャの王", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true },
+  { id: "title:gmoon", name: "月夜の読書家", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gdawn", name: "夜明けの開拓者", desc: "ガチャで出る称号", price: 0, gacha: "R", need: () => true },
+  { id: "title:gocean", name: "語彙の大海原", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
+  { id: "title:gguard", name: "英語の守護者", desc: "ガチャで出る称号", price: 0, gacha: "SR", need: () => true },
+  { id: "title:gtime", name: "時を超える学徒", desc: "ガチャで出る最高の称号", price: 0, gacha: "SSR", need: () => true }
 ];
 const GACHA_STAMPS = [
   { id: "stamp:gperfect", name: "Nice!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Nice!" },
@@ -137,7 +142,11 @@ const GACHA_STAMPS = [
   { id: "stamp:ggenius", name: "天才!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "天才!" },
   { id: "stamp:gkami", name: "神!", desc: "ガチャで出る最高の正解スタンプ", price: 0, gacha: "SSR", txt: "神!" },
   { id: "stamp:gsuper", name: "Super!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "Super!" },
-  { id: "stamp:gyatta", name: "やったね!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "やったね!" }
+  { id: "stamp:gyatta", name: "やったね!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "やったね!" },
+  { id: "stamp:gawesome", name: "Awesome!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "Awesome!" },
+  { id: "stamp:gsugoi", name: "すばらしい!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "N", txt: "すばらしい!" },
+  { id: "stamp:gfantastic", name: "Fantastic!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "R", txt: "Fantastic!" },
+  { id: "stamp:gkanpeki", name: "完璧!", desc: "ガチャで出る正解スタンプ", price: 0, gacha: "SR", txt: "完璧!" }
 ];
 const GACHA_STICKERS = [
   ["clover", "🍀", "よつば", "N"], ["rainbow", "🌙", "おつきさま", "N"], ["dice", "🎲", "サイコロ", "N"], ["balloon", "🎈", "ふうせん", "N"],
@@ -153,7 +162,12 @@ const GACHA_STICKERS = [
   ["bat", "🦇", "こうもり", "R", "halloween"], ["snowman", "🧤", "てぶくろ", "N", "winter"], ["tree", "🎁", "プレゼント", "R", "winter"],
   // 追加(2026-12)
   ["octopus", "🐙", "たこ", "N"], ["lemon", "🍋", "れもん", "N"], ["kite", "🪁", "たこあげ", "N"], ["parrot", "🦜", "おうむ", "R"],
-  ["carousel", "🎠", "メリーゴーランド", "R"], ["planet", "🪐", "わくせい", "SR"], ["volcano", "🌋", "かざん", "SR"], ["shooting", "💫", "ながれぼし", "SSR"]
+  ["carousel", "🎠", "メリーゴーランド", "R"], ["planet", "🪐", "わくせい", "SR"], ["volcano", "🌋", "かざん", "SR"], ["shooting", "💫", "ながれぼし", "SSR"],
+  // 追加(2026-12 その2)
+  ["flamingo", "🦩", "フラミンゴ", "N"], ["bee", "🐝", "みつばち", "N"], ["mushroom", "🍄", "きのこ", "N"], ["tulip", "🌷", "チューリップ", "N"],
+  ["cherry", "🍒", "さくらんぼ", "N"], ["kiwi", "🥝", "キウイ", "N"], ["bowling", "🎳", "ボウリング", "N"], ["palette", "🎨", "パレット", "N"], ["coral", "🪸", "さんご", "N"],
+  ["compass", "🧭", "コンパス", "R"], ["telescope", "🔭", "ぼうえんきょう", "R"], ["moai", "🗿", "モアイ", "R"], ["peacock", "🦚", "くじゃく", "R"], ["giraffe", "🦒", "きりん", "R"], ["wheel", "🎡", "かんらんしゃ", "R"],
+  ["castle", "🏰", "おしろ", "SR"], ["fairy", "🧚", "ようせい", "SR"], ["swan", "🦢", "はくちょう", "SR"], ["wand", "🪄", "まほうのつえ", "SSR"]
 ].map(([k, e, name, r, banner]) => Object.assign({ id: "stk:g" + k, e, name, desc: banner ? `${SEASONS[banner].name}のガチャで出るステッカー` : "ガチャで出るステッカー", price: 0, gacha: r }, banner ? { banner } : {}));
 
 // ショップの一覧にも並べる(買えないが,持っていれば使える)

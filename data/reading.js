@@ -4595,5 +4595,66 @@ window.READING = [
       { id: "r208q2", q: "What is indicated about the joining fee?", c: ["It is $60.", "It is included in the monthly fee.", "It is waived for a limited time.", "Only Premium members pay it."], a: 2, qj: "入会金について何が述べられているか.", cj: ["60ドルだ.", "月額に含まれている.", "期間限定で免除される.", "プレミアムの会員だけが払う."], ev: [3], d: 1300, why: "9月30日までに申し込めば入会金が要らない(期間限定で免除).", x: ["入会金はふだん50ドル.60ドルはプレミアムの月額.", "月額に含まれるとは書かれていない.", "", "種類による違いは書かれていない."] },
       { id: "r208q3", q: "A Basic member upgrades to Premium in the second month. How much more will the member pay each month?", c: ["$60", "$20", "$50", "$35"], a: 3, qj: "ベーシックの会員が2か月目にプレミアムに替える.毎月いくら多く払うか.", cj: ["60ドル", "20ドル", "50ドル", "35ドル"], ev: [[1, 0], [1, 2], 4], d: 1900, why: "最初の3か月以内なので差額だけ払う.60ドル − 25ドル = 35ドル.", x: ["60ドルはプレミアムの月額そのもの.", "20ドルはスタンダードとプレミアムの差.", "50ドルは入会金.", ""] }
     ]
+  },
+  {
+    id: "r209",
+    kind: "メール",
+    title: "From: Daniel Moore, Facilities Manager / To: Third-floor staff / Subject: Renovation schedule",
+    target: 150,
+    s: [
+      "As you know, the third floor of our Harbor Street office will be renovated this spring.",
+      "Because the contractor needs more time to order materials, the work will now begin on April 14 instead of April 7.",
+      "During the renovation, employees on the third floor will work in the conference rooms on the second floor.",
+      "Please pack your personal items in the boxes provided and label them with your name by April 11.",
+      "The boxes will be collected that evening and returned to your new desks when the work is finished in mid-May.",
+      "If you need extra boxes, please contact my assistant, Grace Lee, at extension 214."
+    ],
+    ja: "ご存じのとおり,ハーバー通りの事務所の3階はこの春に改装される.業者が資材を注文するのにもっと時間が要るため,工事は4月7日ではなく4月14日に始まる.改装の間,3階の社員は2階の会議室で働く.配られた箱に私物を詰め,4月11日までに名前を書いた札を付けること.箱はその日の夕方に集められ,5月中旬に工事が終わると新しい机に戻される.箱がもっと要る人は,私の助手のグレース・リー(内線214)に連絡すること.",
+    qs: [
+      { id: "r209q1", q: "Why has the start of the renovation been delayed?", c: ["The building owner has not approved the plan.", "The contractor needs more time to get materials.", "The conference rooms are still in use.", "Some employees asked for more time to pack."], a: 1, qj: "改装の始まりはなぜ遅れたのか.", cj: ["建物の持ち主が計画を承認していない.", "業者が資材をそろえるのにもっと時間が要る.", "会議室がまだ使われている.", "荷造りにもっと時間がほしいと言った社員がいる."], ev: [1], d: 1000, why: "Because the contractor needs more time to order materials とある.", x: ["持ち主の承認の話は出てこない.", "", "会議室は改装中の仕事場として使う,とあるだけ.", "社員の希望で遅れたとは書かれていない."] },
+      { id: "r209q2", q: "By when should employees pack their personal items?", c: ["April 11", "April 7", "April 14", "Mid-May"], a: 0, qj: "社員はいつまでに私物を詰めなければならないか.", cj: ["4月11日", "4月7日", "4月14日", "5月中旬"], ev: [3], d: 900, why: "label them with your name by April 11 とある.", x: ["", "4月7日はもとの工事の開始日.", "4月14日は新しい工事の開始日.", "5月中旬は工事が終わる時期."] },
+      { id: "r209q3", q: "What is indicated about Grace Lee?", c: ["She works on the second floor.", "She will collect the boxes.", "She can provide additional boxes.", "She manages the renovation work."], a: 2, qj: "グレース・リーについて何が示されているか.", cj: ["2階で働いている.", "箱を集める.", "追加の箱を用意できる.", "改装工事を取り仕切っている."], ev: [5], d: 1200, why: "If you need extra boxes, please contact my assistant, Grace Lee とある.追加の箱を頼める相手.", x: ["どの階で働くかは書かれていない.", "箱を誰が集めるかは書かれていない.", "", "工事の担当は業者で,リーさんは助手."] }
+    ]
+  },
+  {
+    id: "r210", part6: true,
+    kind: "Part 6 お知らせ",
+    title: "Riverside Public Library — Notice to patrons",
+    target: 150,
+    s: [
+      "Starting next month, the Riverside Public Library will [1] its opening hours on weekends.",
+      "The library will open at 9 A.M. on Saturdays and Sundays, one hour earlier than it does now.",
+      "[2]",
+      "In addition, the study rooms on the second floor can now be reserved [3] our Web site.",
+      "Rooms may be reserved up to two weeks in advance, and each room is held for only fifteen minutes after the reserved start time.",
+      "[4], patrons who arrive later than that may lose their reservation."
+    ],
+    ja: "来月から,リバーサイド公立図書館は週末の開館時間を延ばす.土曜と日曜は,今より1時間早い午前9時に開館する.[この変更は,多くの利用者からの要望に応えたものだ.] また,2階の学習室はウェブサイトから予約できるようになった.部屋は2週間前から予約でき,予約した開始時刻から15分だけ確保される.したがって,それより遅れて来た利用者は予約を失うことがある.",
+    qs: [
+      { id: "r210q1", q: "(1)", c: ["extending", "extensive", "extend", "extension"], a: 2, ev: [0], d: 700, why: "助動詞 will の後ろは動詞の原形.its opening hours を目的語にとる extend(延ばす).", x: ["-ing は will の後ろに置けない.", "形容詞は will の後ろで目的語をとれない.", "", "名詞は will の後ろに置けない."] },
+      { id: "r210q2", q: "(2)", c: ["The library was built more than fifty years ago.", "Overdue books must be returned by Friday.", "Our staff will be on vacation next month.", "This change is a response to requests from many of our patrons."], a: 3, cj: ["図書館は50年以上前に建てられた.", "返却期限を過ぎた本は金曜日までに返さなければならない.", "職員は来月休暇を取る.", "この変更は,多くの利用者からの要望に応えたものだ."], ev: [0, 1, 2], d: 1200, why: "前の2文は週末の開館時間の変更.その理由を述べる文が自然につながる.", x: ["建物の古さは,開館時間の変更の話と関係がない.", "返却期限の話は前後の流れと関係がない.", "職員が休むなら開館時間を延ばす話と食い違う.", ""] },
+      { id: "r210q3", q: "(3)", c: ["through", "during", "among", "beside"], a: 0, ev: [3], d: 900, why: "「ウェブサイトを通じて予約できる」.手段を表す through.", x: ["", "during は期間を表し,ウェブサイトの前には置かない.", "among は3つ以上のものの「間で」.", "beside は「〜のそばに」で場所を表す."] },
+      { id: "r210q4", q: "(4)", c: ["Nevertheless", "Accordingly", "In contrast", "For example"], a: 1, ev: [4, 5], d: 1300, why: "前の文「部屋は15分しか確保されない」の結果として「遅れると予約を失う」と続く.結果を表す Accordingly(したがって).", x: ["Nevertheless は「それでも」で,前の文と逆の内容が続くときに使う.", "", "In contrast は対比で,前後が反対の内容のときに使う.", "For example は具体例を挙げるときで,ここは結果を述べている."] }
+    ]
+  },
+  {
+    id: "r211",
+    kind: "教養の記事",
+    title: "The long road to the checkout scanner",
+    target: 170,
+    s: [
+      "The barcode that appears on almost every product today has a surprisingly long history.",
+      "In 1949, two inventors, Norman Joseph Woodland and Bernard Silver, applied for a patent on a code made of lines that a machine could read.",
+      "The patent was granted in 1952, but the equipment needed to read the code quickly and cheaply did not yet exist.",
+      "More than twenty years later, the grocery industry agreed on a standard design known as the Universal Product Code, or UPC.",
+      "On June 26, 1974, a pack of chewing gum became the first product to be scanned at a supermarket checkout, in Troy, Ohio.",
+      "Today, barcodes help stores track inventory, reduce checkout errors, and speed up payment."
+    ],
+    ja: "今ではほとんどすべての商品に付いているバーコードには,意外に長い歴史がある.1949年,ノーマン・ジョセフ・ウッドランドとバーナード・シルバーという2人の発明家が,機械が読み取れる線でできた符号の特許を申請した.特許は1952年に認められたが,その符号を速く安く読み取る機器はまだなかった.20年以上たって,食料品の業界は「統一商品コード(UPC)」と呼ばれる標準の形に合意した.1974年6月26日,オハイオ州トロイで,ひと箱のチューインガムがスーパーのレジで読み取られた最初の商品になった.今日,バーコードは店の在庫管理を助け,レジの誤りを減らし,支払いを速くしている.",
+    qs: [
+      { id: "r211q1", q: "What is the article mainly about?", c: ["How a supermarket chain was founded", "Why chewing gum became popular", "How patents are granted", "The history of the barcode"], a: 3, qj: "この記事は主に何についてのものか.", cj: ["スーパーのチェーンがどう始まったか", "チューインガムはなぜ人気になったか", "特許はどう認められるか", "バーコードの歴史"], ev: [0], d: 900, why: "最初の文で「バーコードには長い歴史がある」と述べ,その後は年を追って歴史をたどっている.", x: ["スーパーができた話ではない.", "ガムは最初に読み取られた商品として出てくるだけ.", "特許の仕組みは説明されていない.", ""] },
+      { id: "r211q2", q: "Why was the barcode not widely used soon after 1952?", c: ["Equipment to read it quickly and cheaply was not available.", "The patent had already expired.", "Stores refused to change their checkout counters.", "The lines were too difficult to print."], a: 0, qj: "1952年のあと,バーコードがすぐには広まらなかったのはなぜか.", cj: ["速く安く読み取る機器がなかった.", "特許がもう切れていた.", "店がレジを変えるのを拒んだ.", "線を印刷するのが難しすぎた."], ev: [2], d: 1400, why: "the equipment needed to read the code quickly and cheaply did not yet exist とある.", x: ["", "特許が切れた話は出てこない.", "店が拒んだとは書かれていない.", "印刷の難しさは書かれていない."] },
+      { id: "r211q3", q: "What happened in 1974?", c: ["The UPC standard was first proposed.", "A product was scanned at a store checkout for the first time.", "Woodland and Silver received their patent.", "Supermarkets began to track inventory by computer."], a: 1, qj: "1974年に何が起きたか.", cj: ["UPC の標準が初めて提案された.", "店のレジで初めて商品が読み取られた.", "ウッドランドとシルバーが特許を得た.", "スーパーがコンピューターで在庫を管理し始めた."], ev: [4], d: 1300, why: "On June 26, 1974, a pack of chewing gum became the first product to be scanned at a supermarket checkout とある.", x: ["UPC は「20年以上たって」業界が合意したもので,1974年の出来事として書かれているのは読み取りのほう.", "", "特許は1952年.", "在庫の管理は「今日」のバーコードの役割として書かれている."] }
+    ]
   }
 ];

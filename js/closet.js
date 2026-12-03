@@ -21,6 +21,7 @@ const TITLE_PRE = [
     ["odoru", "踊る", "R"], ["hashiru", "走る", "R"], ["yotei", "伝説になる予定の", "R"], ["shizukana", "静かなる", "R"],
     ["densetsu", "伝説の", "SR"], ["sekaiichi", "世界一の", "SR"], ["muteki", "無敵の", "SR"], ["aisareta", "単語に愛された", "SR"], ["kakusei", "覚醒した", "SR"],
     ["uchuichi", "宇宙一の", "SSR"], ["ougon", "黄金の", "SSR"],
+    ["kirakira", "きらきらの", "N"], ["yuuyake", "夕焼けの", "N"], ["fushigi", "ふしぎな", "N"], ["ginga", "銀河の", "SR"], ["eien", "永遠の", "SSR"],
     ["omochi", "おもちを焼く", "R", "newyear"], ["hanami", "花見帰りの", "R", "spring"], ["hiyake", "日焼けした", "R", "summer"], ["kasou", "仮装した", "R", "halloween"], ["kogoeru", "こごえる", "R", "winter"]
   ])
 ];
@@ -37,6 +38,7 @@ const TITLE_SUF = [
     ["eiyu", "英雄", "SR"], ["tantei", "名探偵", "SR"], ["tatsujin", "達人", "SR"], ["uchujin", "宇宙人", "SR"], ["shujinko", "主人公", "SR"],
     ["tensai", "天才", "SR"], ["mamorigami", "守り神", "SR"], ["kakurechara", "隠れキャラ", "SR"],
     ["ousama", "王様", "SSR"], ["lasboss", "ラスボス", "SSR"], ["densetsu", "伝説", "SSR"],
+    ["tabibito", "旅人", "N"], ["hoshi", "一番星", "N"], ["haiyu", "名俳優", "R"], ["daikenja", "大賢者", "SR"], ["mikado", "帝王", "SSR"],
     ["otoshidama", "お年玉ハンター", "R", "newyear"], ["sakuramochi", "さくらもち", "R", "spring"], ["suika", "すいか割り名人", "R", "summer"], ["obake", "おばけ", "R", "halloween"], ["yukigassen", "雪合戦の名手", "R", "winter"]
   ])
 ];
@@ -63,7 +65,13 @@ const MORE_WEARS = [
   ["lei", "neck", "花のレイ", "夏だけの花の首飾り", "R", Array.from({ length: 7 }, (_, i) => `<circle cx="${36 + i * 4.7}" cy="${66 + Math.round(5 * Math.sin(i / 6 * Math.PI))}" r="3" fill="${["#F06292", "#FFD54F", "#FF8A65"][i % 3]}"/>`).join(""), "summer"],
   ["onimen", "face", "おにのお面", "お正月だけの赤いお面(頭の横に)", "R", `<g transform="translate(70 30)"><circle r="8" fill="#D63C3C"/><path d="M-5 -6l-2 -6l4 4ZM5 -6l2 -6l-4 4Z" fill="#F2D488"/><circle cx="-3" cy="-1" r="1.3" fill="#fff"/><circle cx="3" cy="-1" r="1.3" fill="#fff"/></g>`, "newyear"],
   ["jackhat", "head", "かぼちゃぼうし", "ハロウィンだけのかぼちゃのぼうし", "R", `<ellipse cx="50" cy="20" rx="16" ry="11" fill="#F28C28"/><rect x="48" y="6" width="4" height="5" fill="#4E7A2A"/><path d="M42 18l3 -3l3 3ZM52 18l3 -3l3 3Z" fill="#2B1B3D"/>`, "halloween"],
-  ["earmuff", "head", "イヤーマフ", "冬だけのふわふわの耳あて", "R", `<path d="M28 40a22 22 0 0 1 44 0" fill="none" stroke="#A0A8B8" stroke-width="3"/><circle cx="27" cy="44" r="7" fill="#F4F1EA"/><circle cx="73" cy="44" r="7" fill="#F4F1EA"/>`, "winter"]
+  ["earmuff", "head", "イヤーマフ", "冬だけのふわふわの耳あて", "R", `<path d="M28 40a22 22 0 0 1 44 0" fill="none" stroke="#A0A8B8" stroke-width="3"/><circle cx="27" cy="44" r="7" fill="#F4F1EA"/><circle cx="73" cy="44" r="7" fill="#F4F1EA"/>`, "winter"],
+  // 追加(2026-12 その2)
+  ["beanie", "head", "ニット帽", "ぽんぽん付きの赤いニット帽", "R", `<path d="M28 30q22 -28 44 0Z" fill="#E86A5C"/><rect x="27" y="27" width="46" height="6" rx="3" fill="#F4F0EA"/><circle cx="50" cy="8" r="4.5" fill="#F4F0EA"/>`],
+  ["antenna", "head", "宇宙人のアンテナ", "頭から出た2本のアンテナ", "SR", `<path d="M42 22L36 6M58 22L64 6" stroke="#6B7280" stroke-width="1.6"/><circle cx="36" cy="6" r="3" fill="#7CF29A"/><circle cx="64" cy="6" r="3" fill="#7CF29A"/>`],
+  ["hoppestar", "face", "ほっぺの星", "ほっぺに光る小さな星", "N", [33, 67].map(x => `<path transform="translate(${x} 53) scale(.45)" d="M0 -9L2.6 -2.8L9 -2.8L3.9 1.2L5.8 7.8L0 3.8L-5.8 7.8L-3.9 1.2L-9 -2.8L-2.6 -2.8Z" fill="#F2C94C"/>`).join("")],
+  ["ribbontie", "neck", "チェックのリボンタイ", "赤いチェックのリボンタイ", "R", `<path d="M40 64l10 5l10 -5v10l-10 -5l-10 5Z" fill="#C0392B"/><path d="M40 69h20" stroke="#F4F0EA" stroke-width=".8"/><circle cx="50" cy="69" r="2.5" fill="#8E2A20"/>`],
+  ["goldchain", "neck", "金のくさり", "金色の太いくさり", "SR", Array.from({ length: 8 }, (_, i) => `<ellipse cx="${35 + i * 4.3}" cy="${66 + Math.round(4 * Math.sin(i / 7 * Math.PI))}" rx="2.6" ry="1.8" fill="none" stroke="#D4AF37" stroke-width="1.4"/>`).join("")]
 ].map(([k, slot, name, desc, r, art, banner]) => Object.assign({ id: "wear:g" + k, slot, name, desc, price: 0, gacha: r, art }, banner ? { banner } : {}));
 
 /* ---------------- 部屋(ガチャで出る) ---------------- */
@@ -79,7 +87,11 @@ const MORE_ROOMS = [
   ["danro", "暖炉の部屋", "冬だけの暖炉のある部屋", "SR", `<rect width="100" height="100" fill="#E7D2C0"/><rect x="58" y="34" width="36" height="50" fill="#9E5A3C"/><rect x="64" y="52" width="24" height="32" rx="3" fill="#2B1B14"/><path d="M70 84q6 -16 12 0Z" fill="#F28C28"/><path d="M73 84q3 -8 6 0Z" fill="#FFD54F"/><rect y="84" width="100" height="16" fill="#8A5A44"/>`, "winter"],
   ["kotatsu", "こたつ部屋", "お正月だけのこたつのある和室", "SR", `<rect width="100" height="100" fill="#F3E9D2"/><path d="M0 74h100V100H0Z" fill="#C9B27A"/><path d="M0 80h100M0 90h100" stroke="#A89060" stroke-width="1"/><rect x="62" y="64" width="34" height="20" fill="#C0392B"/><rect x="58" y="60" width="42" height="5" fill="#8A6A43"/><circle cx="80" cy="57" r="3.4" fill="#F28C28"/>`, "newyear"],
   ["aurora", "オーロラ", "夜空にゆれる光のカーテン", "SSR", `<rect width="100" height="100" fill="#0B1A2E"/>${stars(14, 5)}<path d="M0 40q25 -20 50 0t50 -6V60q-25 10 -50 -4t-50 4Z" fill="#5AE6A8" opacity=".55"/><path d="M0 52q30 -16 60 0t40 -4V66q-30 8 -60 -4t-40 4Z" fill="#B69CFF" opacity=".45"/><path d="M0 86q50 -10 100 0V100H0Z" fill="#E8F1FA"/>`],
-  ["kumo", "雲の上", "ふわふわの雲の上の世界", "SSR", `<defs><linearGradient id="rkumo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC5FF"/><stop offset="1" stop-color="#FCE4F0"/></linearGradient></defs><rect width="100" height="100" fill="url(#rkumo)"/>${[[10, 84, 18], [40, 88, 22], [78, 84, 20], [60, 30, 10], [20, 24, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" opacity=".95"/>`).join("")}<circle cx="82" cy="18" r="7" fill="#FFE07A"/>`]
+  ["kumo", "雲の上", "ふわふわの雲の上の世界", "SSR", `<defs><linearGradient id="rkumo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC5FF"/><stop offset="1" stop-color="#FCE4F0"/></linearGradient></defs><rect width="100" height="100" fill="url(#rkumo)"/>${[[10, 84, 18], [40, 88, 22], [78, 84, 20], [60, 30, 10], [20, 24, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" opacity=".95"/>`).join("")}<circle cx="82" cy="18" r="7" fill="#FFE07A"/>`],
+  // 追加(2026-12 その2)
+  ["forest", "森の小道", "木もれ日の小道", "R", `<rect width="100" height="100" fill="#DFF2D8"/><path d="M40 100L48 60h4l8 40Z" fill="#C9B27A"/>${[[14, 40], [30, 30], [72, 34], [88, 44]].map(([x, y]) => `<rect x="${x - 2}" y="${y}" width="4" height="${100 - y}" fill="#7A5A3C"/><circle cx="${x}" cy="${y}" r="12" fill="#5DAA5F"/>`).join("")}`],
+  ["onsen", "温泉", "湯けむりの露天風呂", "SR", `<rect width="100" height="100" fill="#3A4A5C"/><ellipse cx="50" cy="80" rx="46" ry="16" fill="#7FC8E8"/>${[[16, 74], [30, 90], [70, 90], [86, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#8A8F98"/>`).join("")}${[34, 50, 66].map(x => `<path d="M${x} 66q-4 -8 0 -16t0 -16" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`).join("")}`],
+  ["galaxy", "銀河の果て", "渦を巻く銀河", "SSR", `<rect width="100" height="100" fill="#0A0620"/>${stars(16, 9)}<g transform="translate(50 40)">${["#B388FF", "#82B1FF", "#FFF3C4"].map((c, i) => `<ellipse rx="${30 - i * 8}" ry="${10 - i * 2.5}" transform="rotate(-20)" fill="none" stroke="${c}" stroke-width="2" opacity=".8"/>`).join("")}<circle r="4" fill="#FFF3C4"/></g>`]
 ].map(([k, name, desc, r, art, banner]) => Object.assign({ id: "room:g" + k, name, desc, price: 0, gacha: r, art }, banner ? { banner } : {}));
 
 // 品の一覧とガチャに足す
@@ -110,11 +122,11 @@ const CLOSET_TABS = { pet: "相棒", wear: "着せ替え", face: "表情", room:
 let closetTab = "pet";
 function closetTile(kind, x, sel) {
   const pv = kind === "tpre" || kind === "tsuf" ? `<span class="sw titlesw"><span class="titlechip">${esc(x.name)}</span></span>` : previewHTML(kind, x);
-  return `<button class="ctile${sel ? " sel" : ""}" data-cuse="${kind}|${x.id}" aria-pressed="${sel}">${pv}<b>${esc(x.name)}</b>${x.gacha ? `<span class="crar ${RARITY[x.gacha].cls}">${x.gacha}</span>` : ""}</button>`;
+  return `<button class="ctile${sel ? " sel" : ""}" data-cuse="${kind}|${x.id}" aria-pressed="${sel}">${pv}<b>${esc(x.name)}</b>${x.gacha ? `<span class="crar ${RARITY[x.gacha].cls}">${x.gacha}</span>` : ""}${kind === "pet" && x.id !== "pet:none" ? `<span class="clove">♥ Lv.${loveOf(x.id).lv}</span>` : ""}</button>`;
 }
 const ownedOf = kind => ITEMS[kind].filter(x => ownsItem(x.id) && (kind !== "title" || !x.need || x.need(badgeCtx()) || x.gacha || (S.owned || {})[x.id]));
 function closetMore(kind) {
-  const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward || x.ev), have = all.filter(x => ownsItem(x.id)).length;
+  const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward || x.ev || x.love), have = all.filter(x => ownsItem(x.id)).length;
   return `<p class="small muted cmore">持っている ${have} / ${all.length} 個(無料の品をのぞく). <button class="linkbtn small" data-go="shop" data-stab="${kind}">ショップで探す →</button> <button class="linkbtn small" data-go="shop" data-stab="gacha">ガチャを引く →</button></p>`;
 }
 function closetBodyHTML() {
@@ -134,7 +146,7 @@ function closetBodyHTML() {
       <h3>1つの称号</h3><p class="small muted">選ぶと上の句・下の句の組み合わせは外れます.</p><div class="ctiles">${ownedOf("title").map(x => closetTile("title", x, pre === "tpre:none" && suf === "tsuf:none" && t === x.id)).join("")}</div>${closetMore("title")}`;
   }
   const cur = currentItem(closetTab);
-  return `<div class="ctiles">${ownedOf(closetTab).map(x => closetTile(closetTab, x, cur === x.id)).join("")}</div>${closetMore(closetTab)}`;
+  return `<div class="ctiles">${ownedOf(closetTab).map(x => closetTile(closetTab, x, cur === x.id)).join("")}</div>${closetMore(closetTab)}${closetTab === "pet" ? loveTableHTML() : ""}`;
 }
 function renderCloset() {
   const m = $("#main"), sk = streaks(), on = petOn();

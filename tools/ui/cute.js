@@ -35,6 +35,13 @@ module.exports = T => {
     assert.ok(!r.todo, "引いたのに「引く」が残っている");
     assert.match(r.done, /今日のおみくじ:/);
     assert.ok(!(await overflowX(p)), "横にはみ出した");
+    // 引くと演出が出る:箱を振って棒が出て,紙が開く.押すと飛ばせ,OK で閉じる
+    assert.ok(await p.isVisible("#ofx .obox.shake"), "おみくじの演出が出ない");
+    await p.click("#ofx");
+    const slip = await p.evaluate(() => ({ kind: $("#ofx .okind").textContent, ok: !$("#ofx-ok").hidden, name: omikujiToday().f.name }));
+    assert.ok(slip.ok && slip.kind === slip.name, "結果の紙が出ない");
+    await p.click("#ofx-ok");
+    assert.strictEqual(await p.$("#ofx"), null, "OK で閉じない");
     await p.click(".okhome.done");
     assert.ok(await p.evaluate(() => view === "shop" && shopTab === "omikuji" && !!document.querySelector(".okres")), "ショップのおみくじに移らない");
     await p.done();
@@ -222,12 +229,12 @@ module.exports = T => {
       return { spent: coinsSpent() - c0, love: petLove().p - l0, uses: Object.values(S.uses), owned: !!S.owned["treat:cake"] };
     });
     // 最初はおなかがからっぽ(ぺこぺこ)なので,なかよしは2倍の +10
-    assert.deepStrictEqual(r, { spent: 40, love: 10, uses: ["treat:cake"], owned: false });
+    assert.deepStrictEqual(r, { spent: 40, love: 10, uses: ["treat:cake@pet:cat"], owned: false });
     await p.evaluate(() => go("home"));
     assert.match(await p.textContent(".petcard .bubble"), /おいしかった/);
     // 同期:おやつの記録は合わせても消えず,コインの使った分も一致する
     const m = await p.evaluate(() => { const other = Object.assign(freshState(), { uses: { 1: "treat:cookie" } }); const x = Merge.merge(S, other); return Object.values(x.uses).sort(); });
-    assert.deepStrictEqual(m, ["treat:cake", "treat:cookie"]);
+    assert.deepStrictEqual(m, ["treat:cake@pet:cat", "treat:cookie"]);
     await p.done();
   });
 
@@ -400,10 +407,10 @@ module.exports = T => {
     assert.ok(ok, "限定ドーナツが並ぶ週が見つからない");
     await p.evaluate(() => { shopTab = "theme"; go("shop"); });
     await p.click('.limited [data-feed="treat:donut"]');
-    assert.ok(await p.evaluate(() => Object.values(S.uses).includes("treat:donut")), "限定ドーナツをあげられない");
+    assert.ok(await p.evaluate(() => Object.values(S.uses).includes("treat:donut@pet:cat")), "限定ドーナツをあげられない");
     // buyItem に渡しても,おやつならあげる
     await p.evaluate(() => buyItem("treat:donut"));
-    assert.strictEqual(await p.evaluate(() => Object.values(S.uses).filter(v => v === "treat:donut").length), 2);
+    assert.strictEqual(await p.evaluate(() => Object.values(S.uses).filter(v => treatOf(v) === "treat:donut").length), 2);
     await p.done();
   });
 

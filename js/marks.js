@@ -80,6 +80,10 @@ function marksUnits(p = mkPref()) {
   else if (p.order === "notac") us = us.map((u, i) => ({ u, i, ac: unitStatus(u.dom === "spell" ? "word" : u.dom, u.dom === "spell" ? SPELL(u.id) : u.id) === "AC" })).sort((x, y) => x.ac - y.ac || x.i - y.i).map(x => x.u);
   return us;
 }
+// 分野ごとのブックマークの数と,その分野だけをすぐに解くボタン(ホーム・解き直しの画面・ブックマークの画面)
+const mkDomCount = d => mkIds(Object.assign(mkPref(), { tgt: "on", dom: d })).length;
+const mkQuickHTML = () => `<div class="mkquick">${["word", "grammar", "reading", "other"].filter(d => mkDomCount(d)).map(d => `<button class="btn ghost sm" data-mkdom="${d}">${MK_DOMS[d]}だけ <span class="small">${mkDomCount(d)}</span></button>`).join("")}</div>`;
+function startMarksDom(d, from) { S.prefs.mk = Object.assign(mkPref(), { dom: d, tgt: "on" }); save(); startMarks(from); }
 function startMarks(from = "marks") {
   const q = marksUnits();
   if (!q.length) { toast("当てはまるブックマークはありません."); return; }
@@ -95,9 +99,10 @@ function marksHTML() {
   const ids = markedIds(), nOn = ids.filter(marked).length;
   return `<section class="rsec drill" id="marks"><h2>ブックマークとメモ</h2>
     <p class="small muted rnote">解説の下の「☆ ブックマーク」「📝 メモ」で付けた問題です.メモは自分だけが見られます(ログインすると端末どうしで共有).</p>
-    ${ids.length ? `<div class="row"><button class="btn grow" data-go="marks">ブックマークの画面へ(${nOn} 問)</button></div><div class="mklist">${ids.slice(0, 5).map(mkRowHTML).join("")}</div>${ids.length > 5 ? `<p class="small muted">ほか ${ids.length - 5} 件はブックマークの画面で見られます.</p>` : ""}` : `<p class="small muted">まだありません.問題を解いたあと,解説の下から付けられます.</p>`}</section>`;
+    ${ids.length ? `<div class="row"><button class="btn grow" data-go="marks">ブックマークの画面へ(${nOn} 問)</button></div>${nOn ? mkQuickHTML() : ""}<div class="mklist">${ids.slice(0, 5).map(mkRowHTML).join("")}</div>${ids.length > 5 ? `<p class="small muted">ほか ${ids.length - 5} 件はブックマークの画面で見られます.</p>` : ""}` : `<p class="small muted">まだありません.問題を解いたあと,解説の下から付けられます.</p>`}</section>`;
 }
 function bindMarks() {
+  $$("[data-mkdom]").forEach(b => b.onclick = () => startMarksDom(b.dataset.mkdom, view === "drill" ? "drill" : "marks"));
   $$("[data-mkopen]").forEach(b => b.onclick = () => { const u = unitOfId(b.dataset.mkopen); startQueue([u], u.dom, u.id, "ブックマーク", view === "marks" ? "marks" : "drill"); });
   $$("[data-mkoff]").forEach(b => b.onclick = () => { setMark(b.dataset.mkoff, { on: 0 }); toast("ブックマークを外しました."); render(); });
 }
@@ -105,10 +110,10 @@ function bindMarks() {
 function renderMarks() {
   const p = mkPref(), all = markedIds(), ids = mkIds(p), units = marksUnits(Object.assign({}, p, { order: "new" }));
   const cnt = d => mkIds(Object.assign({}, p, { dom: d })).length;
-  const seg = (k, list, counts) => `<div class="seg sm mkseg" role="group">${Object.entries(list).map(([v, t]) => `<button data-mk="${k}:${v}" aria-pressed="${p[k] === v}">${t}${counts ? ` <span class="small">${counts(v)}</span>` : ""}</button>`).join("")}</div>`;
+  const seg = (k, list, counts) => `<div class="mkline"><span class="mklab">${{ tgt: "対象", dom: "分野", order: "順番" }[k]}</span><div class="seg sm mkseg" role="group" aria-label="${{ tgt: "対象", dom: "分野", order: "順番" }[k]}">${Object.entries(list).map(([v, t]) => `<button data-mk="${k}:${v}" aria-pressed="${p[k] === v}">${t}${counts ? ` <span class="small">${counts(v)}</span>` : ""}</button>`).join("")}</div></div>`;
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">★ ブックマーク</b></div><button class="btn ghost sm" data-go="drill">← 解き直し</button></div>
     ${all.length ? `${seg("tgt", MK_TGT)}${seg("dom", MK_DOMS, cnt)}${seg("order", MK_ORDER)}
-    <div class="row mkgo"><button class="btn grow" id="mk-go" ${units.length ? "" : "disabled"}>${units.length ? `${units.length} 問を続けて解く` : "当てはまる問題がありません"}</button></div>
+    <div class="row mkgo"><button class="btn grow" id="mk-go" ${units.length ? "" : "disabled"}>${units.length ? `${p.dom === "all" ? "" : `${MK_DOMS[p.dom]}の `}${units.length} 問を続けて解く` : "当てはまる問題がありません"}</button></div>
     <p class="small muted">数の上限なく,最後まで続けて解けます(長文は1題で1問).途中でやめても,解いた分は記録されます.</p>
     <div class="mklist">${ids.map(mkRowHTML).join("")}</div>` : `<p class="small muted">まだブックマークがありません.問題を解いたあと,解説の下の「☆ ブックマーク」から付けられます.</p>`}`;
   $$("[data-mk]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.mk.split(":"); S.prefs.mk = Object.assign(mkPref(), { [k]: v }); save(); renderMarks(); });
@@ -118,7 +123,7 @@ function renderMarks() {
 // ホームのタイル(ブックマークがあるときだけ)
 function marksTileHTML() {
   const n = markedIds().filter(marked).length;
-  return n ? `<button class="tile" data-go="marks"><b><span class="ticon" aria-hidden="true">★</span>ブックマーク</b><span>${n} 問を続けて解く</span></button>` : "";
+  return n ? `<button class="tile" data-go="marks"><b><span class="ticon" aria-hidden="true">★</span>ブックマーク</b><span>${["word", "grammar", "reading", "other"].filter(d => mkDomCount(d)).map(d => `${MK_DOMS[d]} ${mkDomCount(d)}`).join(" · ")} · 分野を選んで解く</span></button>` : "";
 }
 
 /* ---------------- 問題の報告 ---------------- */

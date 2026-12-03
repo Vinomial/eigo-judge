@@ -167,7 +167,7 @@ function omikujiResult(t) {
   let acc = 0, f = FORTUNES[FORTUNES.length - 1];
   for (const c of FORTUNES) { acc += c.p; if (x < acc) { f = c; break; } }
   const pv = PROVERBS[Math.floor(r() * PROVERBS.length)];
-  return { t, f, en: pv[0], ja: pv[1] };
+  return { t, f, en: pv[0], ja: pv[1], no: 1 + Math.floor(r() * 100) }; // no:みくじ棒の番号(演出だけに使う)
 }
 function omikujiToday() { const k = dateKey(Date.now()), t = omikujiDraws().find(t => dateKey(t) === k); return t ? omikujiResult(t) : null; }
 // 大吉・中吉で戻ってくるコイン(coinParts で数える)
@@ -178,9 +178,45 @@ function drawOmikuji() {
   const t = Date.now();
   S.uses = Object.assign({}, S.uses, { [t]: "omikuji:" + dateKey(t) }); save();
   skillTick("omikuji");
-  const r = omikujiResult(t);
-  toast(`<b>おみくじ:${r.f.name}</b>${r.f.back ? `<br><span class="small">コイン +${r.f.back}</span>` : ""}`);
   render();
+  omikujiFx(omikujiResult(t)); // 結果は保存してから演出する(途中で閉じても失われない)
+}
+/* おみくじの演出:みくじ箱を振る → 棒が出る(番号)→ おみくじの紙が開いて結果.押すと飛ばせる.動きを減らす設定ではすぐ結果 */
+let ofxTimers = [];
+function closeOmikujiFx() { ofxTimers.forEach(clearTimeout); ofxTimers = []; const el = document.getElementById("ofx"); if (el) el.remove(); }
+const OFX_CLS = { 大吉: "o-dai", 中吉: "o-chu", 小吉: "o-sho", 吉: "o-kichi", 末吉: "o-sue" };
+function omikujiFx(r) {
+  closeOmikujiFx();
+  const el = document.createElement("div");
+  el.id = "ofx"; el.className = `ofx ${OFX_CLS[r.f.name] || ""}`; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "おみくじの結果");
+  el.innerHTML = `<div class="ostage" id="ostage">
+      <div class="ostick" id="ostick"><span>第${r.no}番</span></div>
+      <svg class="obox" id="obox" viewBox="0 0 80 110" aria-hidden="true"><path d="M14 22L40 8L66 22V96L40 108L14 96Z" fill="#C8102E" stroke="#8E0B21" stroke-width="2"/><path d="M40 8V108" stroke="#8E0B21" stroke-width="1.5" opacity=".5"/><rect x="26" y="40" width="28" height="44" rx="3" fill="#FFF7E6"/><text x="40" y="56" font-size="11" text-anchor="middle" fill="#8E0B21" font-weight="700">御</text><text x="40" y="69" font-size="11" text-anchor="middle" fill="#8E0B21" font-weight="700">神</text><text x="40" y="82" font-size="11" text-anchor="middle" fill="#8E0B21" font-weight="700">籤</text></svg>
+    </div>
+    <div class="oslip" id="oslip" hidden>
+      <span class="ono small">第${r.no}番</span>
+      <b class="okind">${r.f.name}</b>
+      <p class="osay">${esc(r.f.say)}</p>
+      <p class="oen en">${esc(r.en)}</p><p class="oja small">${esc(r.ja)}</p>
+      ${r.f.back ? `<p class="oback">${COIN_SVG}コイン +${r.f.back}</p>` : ""}
+    </div>
+    <p class="gskip small" id="oskip">押すと飛ばせます</p>
+    <button class="btn" id="ofx-ok" hidden>OK</button>`;
+  document.body.append(el);
+  let shown = false;
+  const reveal = () => {
+    if (shown) return; shown = true;
+    ofxTimers.forEach(clearTimeout); ofxTimers = [];
+    el.querySelector("#ostage").hidden = true; el.querySelector("#oskip").hidden = true;
+    el.querySelector("#oslip").hidden = false; el.querySelector("#ofx-ok").hidden = false;
+    if (r.f.name === "大吉") playFx("fx:goldshower"); else if (r.f.name === "中吉") playFx("fx:stars");
+  };
+  el.querySelector("#ofx-ok").onclick = e => { e.stopPropagation(); closeOmikujiFx(); };
+  el.onclick = () => reveal();
+  if (reduceMotion()) { reveal(); return; }
+  el.querySelector("#obox").classList.add("shake");
+  ofxTimers.push(setTimeout(() => el.querySelector("#ostick").classList.add("out"), 1100));
+  ofxTimers.push(setTimeout(reveal, 2000));
 }
 // ホームのおみくじ.今日まだ引いていなければ上の方に「引く」を出し(その場で引ける),引いたあとは結果とことわざを小さく出す
 function omikujiHomeHTML(top) {
