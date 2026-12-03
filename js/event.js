@@ -32,6 +32,17 @@ const EVENTS = [
   { id: "review", name: "復習ウィーク", e: "🔁", how: "前に間違えた問題の AC(1問 2pt)", match: (id, z) => !!idDom(id) && z.wasWA, w: 2 },
   { id: "challenge", name: "難問チャレンジ", e: "⛰️", how: "難易度 1200 以上の問題の AC(1問 2pt)", match: id => { const x = Q_BY.get(id); return !!x && (x.q.d0 || x.q.d) >= 1200; }, w: 2 }
 ];
+// 行事のフェス:その日(md)を含む週は,ふつうのイベントの代わりに開く(EV_V2 より後の週だけ).
+// すべての分野の AC でポイント(総力戦と同じ)で,ごほうびが豪華(EV_STEPS_SP・EV_LOGIN_SP)
+const EV_SPECIAL = [
+  { id: "newyear", md: "01-01", name: "お正月フェス", e: "🎍" },
+  { id: "valentine", md: "02-14", name: "バレンタインフェス", e: "💝" },
+  { id: "hanami", md: "04-01", name: "さくらフェス", e: "🌸" },
+  { id: "tanabata", md: "07-07", name: "七夕フェス", e: "🎋" },
+  { id: "halloween", md: "10-31", name: "ハロウィンフェス", e: "🎃" },
+  { id: "christmas", md: "12-25", name: "クリスマスフェス", e: "🎄" }
+];
+EV_SPECIAL.forEach(s => EVENTS.push({ id: s.id, name: s.name, e: s.e, sp: true, how: "すべての分野の AC(ごほうびが豪華なフェス)", match: id => !!idDom(id) }));
 const EV_V2 = "2026-12-07"; // この週から EV_ORDER2 で回す
 const EV_ORDER2 = ["grammar", "challenge", "reading", "spell", "root", "review", "usage", "all", "word"];
 const EV_BY = new Map(EVENTS.map(e => [e.id, e]));
@@ -40,8 +51,11 @@ const weeksBetween = (a, b) => Math.round((new Date(b + "T12:00:00").getTime() -
 function eventOf(wk = weekKey()) {
   const mod = (i, n) => ((i % n) + n) % n;
   if (wk < EV_V2) return EVENTS[mod(weeksBetween(EV_EPOCH, wk), 5)]; // 最初の5つ(過去の週は変えない)
+  const sp = specialOf(wk); if (sp) return sp;
   return EV_BY.get(EV_ORDER2[mod(weeksBetween(EV_V2, wk), EV_ORDER2.length)]);
 }
+// その週に行事があればフェス
+const specialOf = wk => { const md = new Set(weekDays(wk).map(d => d.slice(5))); const s = EV_SPECIAL.find(x => md.has(x.md)); return s ? EV_BY.get(s.id) : null; };
 const nextWeek = wk => weekKey(new Date(wk + "T12:00:00").getTime() + 7 * DAY);
 // ポイントの節目.k は品物の種類(そのイベントの品),coin はコイン
 const EV_STEPS = [
@@ -49,6 +63,12 @@ const EV_STEPS = [
   { p: 200, k: "stamp" }, { p: 280, coin: 100 }, { p: 360, k: "pet" }
 ];
 const EV_PT = k => EV_STEPS.find(s => s.k === k).p;
+// フェスの節目(品物の pt はふつうのイベントと同じ.コインが多く,ガチャチケットの節目がある)
+const EV_STEPS_SP = [
+  { p: 20, coin: 50 }, { p: 50, k: "sticker" }, { p: 90, coin: 80 }, { p: 140, k: "title" }, { p: 200, k: "stamp" },
+  { p: 280, coin: 150 }, { p: 360, k: "pet" }, { p: 450, ticket: 3 }, { p: 550, coin: 200 }
+];
+const stepsOf = ev => (ev.sp ? EV_STEPS_SP : EV_STEPS);
 
 /* ---------------- イベントの品 ---------------- */
 // [イベント, ステッカー(絵文字・名前), 称号の句(種類・名前), スタンプ, 相棒(名前・種・色の置きかえ), テーマ]
@@ -69,6 +89,18 @@ const EV_ITEMS = [
     { name: "藤", desc: "やわらかな藤色", tone: "light", c: { bg: "#F5F1FA", surface: "#FFFFFF", sunk: "#E9E1F3", ink: "#2A2238", muted: "#6B6080", line: "#D9CDEA", accent: "#7B57B8", on: "#FFFFFF", ac: "#2E7D52", wa: "#B5552B", acBg: "#DDEFE2", waBg: "#F6E1D6", hl: "#F3E8FF", deco: "linear-gradient(180deg, #EEE6F8 0%, #FAF7FD 100%)" } }],
   ["review", ["🪃", "ブーメラン"], ["tsuf", "復習の達人"], "Fixed!", ["そらいぬ", "夕方の空のような青灰色のいぬ", "dog", { "#E3B07A": "#9FB7C9", "#A86B3C": "#5E7A90", "#C8894F": "#7F99AD" }],
     { name: "夕暮れ", desc: "茜色から藍色へのグラデーション", tone: "light", c: { bg: "#FBF1EA", surface: "#FFFFFF", sunk: "#F3E1D6", ink: "#2C2230", muted: "#76606A", line: "#EBCFC2", accent: "#C8553D", on: "#FFFFFF", ac: "#2E7D52", wa: "#B5552B", acBg: "#DDEFE2", waBg: "#F6E1D6", hl: "#FFE6CC", deco: "linear-gradient(180deg, #F7D9C4 0%, #EDE3F2 100%)" } }],
+  ["newyear", ["⛩️", "じんじゃ"], ["tpre", "初夢を見た"], "Happy New Year!", ["ししまいいぬ", "獅子舞のような赤と緑のいぬ", "dog", { "#E3B07A": "#D84343", "#A86B3C": "#2E7D32", "#C8894F": "#B71C1C" }],
+    { name: "初日の出", desc: "夜明けの金色と紅白", tone: "light", c: { bg: "#FFF7EC", surface: "#FFFFFF", sunk: "#FCE9D2", ink: "#2B1F1A", muted: "#7A6356", line: "#F2D7BE", accent: "#C8102E", on: "#FFFFFF", ac: "#2E7D52", wa: "#B5552B", acBg: "#DDEFE2", waBg: "#F6E1D6", hl: "#FFE9A8", deco: "linear-gradient(180deg, #FFE3B8 0%, #FFF7EC 60%)" } }],
+  ["valentine", ["💌", "ラブレター"], ["tsuf", "チョコの使者"], "With love!", ["チョコくま", "チョコレート色のくま", "bear", { "#A8744F": "#5D3A24", "#D9A77E": "#E8A0B4", "#E3C3A0": "#C98B5E" }],
+    { name: "チョコレート", desc: "ミルクチョコといちごの色", tone: "light", c: { bg: "#FAF1EC", surface: "#FFFFFF", sunk: "#F1E1D8", ink: "#3A2219", muted: "#7E6257", line: "#EBD2C6", accent: "#8B4A2B", on: "#FFFFFF", ac: "#2E7D52", wa: "#B5552B", acBg: "#DDEFE2", waBg: "#F6E1D6", hl: "#FFD9E4", deco: "linear-gradient(180deg, #F6E0D6 0%, #FDF6F2 100%)" } }],
+  ["hanami", ["🎴", "はなふだ"], ["tpre", "花より単語の"], "Bloom!", ["はなみハムスター", "桜もちのような桃色のハムスター", "hamster", { "#E9B97A": "#F4B6C8" }],
+    { name: "花霞", desc: "うすい桃色にかすむ春の空", tone: "light", c: { bg: "#FDF3F6", surface: "#FFFFFF", sunk: "#F8E2EA", ink: "#3A2430", muted: "#7E6472", line: "#F1D3DE", accent: "#D45D8A", on: "#FFFFFF", ac: "#2E7D52", wa: "#B5552B", acBg: "#DDEFE2", waBg: "#F6E1D6", hl: "#FFE3EC", deco: "linear-gradient(180deg, #FBE3EC 0%, #FDF7F9 100%)" } }],
+  ["tanabata", ["🌠", "ながれる星"], ["tsuf", "願いをかなえる人"], "Wish!", ["ほしペンギン", "夜空の色に星のくちばしのペンギン", "penguin", { "#33415A": "#1E2A5A", "#3B4A66": "#2B3A7A", "#F5A623": "#F2D45C" }],
+    { name: "天の川", desc: "紺の夜空にかかる星の川", tone: "dark", c: { bg: "#0E1430", surface: "#18204A", sunk: "#202A5C", ink: "#EEF0FF", muted: "#A9B0D9", line: "#2E3870", accent: "#F2D45C", on: "#0E1430", ac: "#6FD3A0", wa: "#F2A65E", acBg: "#1E3B33", waBg: "#45301A", hl: "#2C3570", deco: "linear-gradient(180deg, #0B1028 0%, #1B2556 100%)" } }],
+  ["halloween", ["🍭", "キャンディ"], ["tpre", "かぼちゃ頭の"], "Spooky!", ["まじょねこ", "魔女の帽子が似合う紫のねこ", "cat", { "#F4B860": "#6A4C93", "#E39B3F": "#4B2E6F", "#FCE6C4": "#C9B6E4", "#B9844A": "#FF8A2A" }],
+    { name: "かぼちゃランタン", desc: "だいだい色の明かりと夜の紫", tone: "dark", c: { bg: "#1F1426", surface: "#2B1C35", sunk: "#362442", ink: "#FBEFE2", muted: "#C2A9C8", line: "#46305A", accent: "#FF8A2A", on: "#1F1426", ac: "#7BD08F", wa: "#F2B05E", acBg: "#1F3A2A", waBg: "#45301A", hl: "#4E3460", deco: "linear-gradient(180deg, #2A1735 0%, #1F1426 100%)" } }],
+  ["christmas", ["🔔", "ベル"], ["tsuf", "サンタの弟子"], "Merry!", ["サンタくま", "赤と白のサンタのようなくま", "bear", { "#A8744F": "#D62C2C", "#D9A77E": "#FFFFFF", "#E3C3A0": "#FFFFFF" }],
+    { name: "聖夜", desc: "深い緑と赤,金の飾り", tone: "dark", c: { bg: "#10231A", surface: "#183226", sunk: "#1F3D2F", ink: "#F3EEE2", muted: "#B4C2B6", line: "#2B4A3B", accent: "#E0B84A", on: "#10231A", ac: "#8FE3A8", wa: "#F2A07B", acBg: "#2C5A44", waBg: "#5A3A2C", hl: "#3A2A1A", deco: "linear-gradient(180deg, #0D1F16 0%, #1B3527 100%)" } }],
   ["challenge", ["⛰️", "やま"], ["tpre", "難問に挑む"], "Challenge!", ["いなずまひよこ", "いなずまのように光るひよこ", "chick", { "#F7C948": "#FFD400", "#FFD95A": "#FFF176", "#F2B705": "#FF9800" }],
     { name: "頂", desc: "紺の夜空と金の稜線", tone: "dark", c: { bg: "#111827", surface: "#1B2436", sunk: "#232E44", ink: "#EEF1F7", muted: "#A3ADBF", line: "#2F3B55", accent: "#E8B84A", on: "#111827", ac: "#6FD3A0", wa: "#F2A65E", acBg: "#1E3B33", waBg: "#45301A", hl: "#3A3420", deco: "linear-gradient(180deg, #0F1626 0%, #1B2436 100%)" } }]
 ];
@@ -76,6 +108,8 @@ const EV_ITEMS = [
 const EV_GACHA = [
   ["word", ["🗂️", "たんごカード"], "単語帳を抱えた"], ["grammar", ["📏", "じょうぎ"], "時制にうるさい"], ["reading", ["🔖", "しおり"], "行間を読む"],
   ["root", ["🌰", "どんぐり"], "語源好きの"], ["all", ["🛡️", "たて"], "全分野の"],
+  ["newyear", ["🗻", "ふじさん"], "福を呼ぶ"], ["valentine", ["🍫", "チョコ"], "甘い言葉の"], ["hanami", ["🍵", "おちゃ"], "花咲く"],
+  ["tanabata", ["🎐", "ささかざり"], "星に願う"], ["halloween", ["🕸️", "くものす"], "いたずら好きの"], ["christmas", ["🧦", "くつした"], "雪降る夜の"],
   ["spell", ["🔠", "おおもじ"], "一字一句の"], ["usage", ["🧷", "あんぜんピン"], "語法を極めた"], ["review", ["🔍", "むしめがね"], "見直し上手の"], ["challenge", ["🧗", "クライマー"], "限界を超える"]
 ];
 const EV_ALL = [];
@@ -126,25 +160,27 @@ const ownsEv = x => [...evPoints()].some(([wk, p]) => p >= x.ept && eventOf(wk).
 // イベントのコイン(節目ごと).coinParts に足す
 function evCoins() {
   let n = 0, c = 0;
-  for (const [, p] of evPoints()) EV_STEPS.forEach(s => { if (s.coin && p >= s.p) { n++; c += s.coin; } });
+  for (const [wk, p] of evPoints()) stepsOf(eventOf(wk)).forEach(s => { if (s.coin && p >= s.p) { n++; c += s.coin; } });
   return { n, c };
 }
+// フェスの節目でもらったガチャチケット(ticketParts から)
+const evTickets = () => [...evPoints()].reduce((a, [wk, p]) => a + stepsOf(eventOf(wk)).filter(s => s.ticket && p >= s.p).reduce((b, s) => b + s.ticket, 0), 0);
 const evItem = (ev, k) => EV_ALL.find(x => x.ev === ev && (k === "title" ? /^t(pre|suf):/.test(x.id) : kindOf(x.id) === k));
 
 /* ---------------- 画面 ---------------- */
 function stepHTML(ev, s, p) {
   const got = p >= s.p, x = s.k ? evItem(ev.id, s.k) : null;
-  const pv = x ? (s.k === "title" ? `<span class="sw titlesw"><span class="titlechip">${esc(x.name)}</span></span>` : previewHTML(kindOf(x.id), x)) : `<span class="sw stksw evcoin">${COIN_SVG}<b>${s.coin}</b></span>`;
-  return `<div class="evstep${got ? " got" : ""}"><div class="evpv">${pv}</div><div><b>${s.p} pt</b><span class="small">${x ? esc(x.name) : `コイン ${s.coin} 枚`}</span>${got ? `<span class="small up">もらった</span>` : `<span class="small muted">あと ${s.p - p} pt</span>`}</div></div>`;
+  const pv = x ? (s.k === "title" ? `<span class="sw titlesw"><span class="titlechip">${esc(x.name)}</span></span>` : previewHTML(kindOf(x.id), x)) : s.ticket ? `<span class="sw stksw evcoin">🎫<b>×${s.ticket}</b></span>` : `<span class="sw stksw evcoin">${COIN_SVG}<b>${s.coin}</b></span>`;
+  return `<div class="evstep${got ? " got" : ""}"><div class="evpv">${pv}</div><div><b>${s.p} pt</b><span class="small">${x ? esc(x.name) : s.ticket ? `ガチャチケット ${s.ticket} 枚` : `コイン ${s.coin} 枚`}</span>${got ? `<span class="small up">もらった</span>` : `<span class="small muted">あと ${s.p - p} pt</span>`}</div></div>`;
 }
-function evBarHTML(p) {
-  const max = EV_STEPS[EV_STEPS.length - 1].p;
-  return `<div class="evbar" role="img" aria-label="${p} pt"><span style="width:${Math.min(100, 100 * p / max).toFixed(1)}%"></span>${EV_STEPS.map(s => `<i style="left:${(100 * s.p / max).toFixed(1)}%" class="${p >= s.p ? "on" : ""}"></i>`).join("")}</div>`;
+function evBarHTML(p, steps = EV_STEPS) {
+  const max = steps[steps.length - 1].p;
+  return `<div class="evbar" role="img" aria-label="${p} pt"><span style="width:${Math.min(100, 100 * p / max).toFixed(1)}%"></span>${steps.map(s => `<i style="left:${(100 * s.p / max).toFixed(1)}%" class="${p >= s.p ? "on" : ""}"></i>`).join("")}</div>`;
 }
 // ホームのイベントの帯
 function eventHomeHTML() {
-  const wk = weekKey(), ev = eventOf(wk), p = evPointsNow(wk), next = EV_STEPS.find(s => s.p > p);
-  return `<button class="evcard ev-${ev.id}" data-go="event"><span class="eve" aria-hidden="true">${ev.e}</span><span class="evt"><b>${ev.name} 開催中</b><span class="small">あと ${weekLeft(Date.now())} 日 · <b>${p} pt</b>${next ? ` · 次のごほうびまで ${next.p - p} pt` : " · ごほうびをすべてもらいました"}</span>${evBarHTML(p)}</span></button>`;
+  const wk = weekKey(), ev = eventOf(wk), p = evPointsNow(wk), steps = stepsOf(ev), next = steps.find(s => s.p > p);
+  return `<button class="evcard ev-${ev.id}${ev.sp ? " sp" : ""}" data-go="event"><span class="eve" aria-hidden="true">${ev.e}</span><span class="evt"><b>${ev.name} 開催中</b><span class="small">あと ${weekLeft(Date.now())} 日 · <b>${p} pt</b>${next ? ` · 次のごほうびまで ${next.p - p} pt` : " · ごほうびをすべてもらいました"}</span>${evBarHTML(p, steps)}</span></button>`;
 }
 function renderEvent() {
   const wk = weekKey(), ev = eventOf(wk), p = evPointsNow(wk), have = Math.max(0, coins());
@@ -152,19 +188,20 @@ function renderEvent() {
   const gacha = GACHA_POOL.filter(x => x.evg === ev.id);
   const sched = [1, 2, 3, 4].map(i => { let w = wk; for (let j = 0; j < i; j++) w = nextWeek(w); return `<li>${weekRange(w)}:${eventOf(w).e} ${eventOf(w).name}</li>`; }).join("");
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">イベント · ${weekRange(wk)}(あと ${weekLeft(Date.now())} 日)</div><b class="dtitle">${ev.e} ${ev.name}</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    <div class="evhero ev-${ev.id}"><p><b>${esc(ev.how)}</b>でイベントポイントがたまります.問題ごとに1日1回まで,初めての AC は +1 pt.</p>
-      <div class="evpt"><b>${p}</b> pt</div>${evBarHTML(p)}
+    ${evAnnounceHTML()}<div class="evhero ev-${ev.id}${ev.sp ? " sp" : ""}"><p><b>${esc(ev.how)}</b>でイベントポイントがたまります.問題ごとに1日1回まで,初めての AC は +1 pt.</p>
+      <div class="evpt"><b>${p}</b> pt</div>${evBarHTML(p, stepsOf(ev))}
       <div class="row"><button class="btn" id="ev-go">${EV_GO[ev.id] ? EV_GO[ev.id][0] : "おまかせで解く"}</button><button class="btn ghost" data-go="modes">いろいろな練習</button></div></div>
     ${evLoginHTML()}
-    <h2>ごほうび</h2><div class="evsteps">${EV_STEPS.map(s => stepHTML(ev, s, p)).join("")}</div>
+    <h2>ごほうび${ev.sp ? ` <span class="small up">フェスは豪華!</span>` : ""}</h2><div class="evsteps">${stepsOf(ev).map(s => stepHTML(ev, s, p)).join("")}</div>
     <p class="small muted">ごほうびの品はこのイベントだけのものです.次に同じイベントが来たときも,まだの品をもらえます.</p>
     <h2>イベントの間だけ</h2>
     <div class="items">${(() => { const keep = shopTab; shopTab = "theme"; const h = shop.map(x => itemCardHTML(x, have)).join(""); shopTab = keep; return h; })()}</div>
     ${gacha.length ? `<p class="small">ガチャに「${gacha.map(x => esc(x.name)).join("」「")}」が入っています. <button class="linkbtn small" data-go="gacha">ガチャを引く →</button></p>` : ""}
+    <h2>今月のイベント</h2><ul class="small evsched">${monthEvents().map(x => `<li${x.ev.sp ? ' class="sp"' : ""}>${weekRange(x.wk)}:${x.ev.e} ${esc(x.ev.name)}${x.ev.sp ? " 🎉" : ""}</li>`).join("")}</ul>
     <h2>これからのイベント</h2><ul class="small evsched">${sched}</ul>
     <div class="row"><button class="btn ghost" data-go="evcal">📆 イベントカレンダーを見る</button></div>`;
   $("#ev-go").onclick = () => (EV_GO[ev.id] ? EV_GO[ev.id][1]() : startSolve("word", null, null, ev.name, "event"));
-  const lb = $("#evl-go"); if (lb) lb.onclick = claimEvLogin;
+  const lb = $("#evl-go"); if (lb) lb.onclick = () => claimEvLogin();
   $$("[data-buy]").forEach(b => b.onclick = () => buyItem(b.dataset.buy));
   $$("[data-use]").forEach(b => b.onclick = () => { useItem("theme", b.dataset.use); render(); });
   $$("[data-try]").forEach(b => b.onclick = () => { previewTheme = b.dataset.try; applyTheme(previewTheme); });
@@ -182,10 +219,13 @@ const EV_GO = {
   review: ["間違えた問題を解く", () => startDrill("wa", "all", "event")],
   challenge: ["難問を解く", () => startRandom("all", 1200, 3200, "notac", "event", "難問チャレンジ")]
 };
+EV_SPECIAL.forEach(s => { EV_GO[s.id] = ["おすすめを解く", () => startMenu("event")]; });
 
 /* ---------------- イベントのログインボーナス ----------------
  * イベントの週に1日1回受け取れる.その週の何回目かで中身が決まる(7回目まで).記録は S.uses { 時刻: "evlogin:日付" }. */
 const EV_LOGIN = [{ c: 20 }, { c: 20 }, { t: 1 }, { c: 30 }, { c: 30 }, { c: 40 }, { t: 2 }];
+const EV_LOGIN_SP = [{ c: 30 }, { t: 1 }, { c: 40 }, { t: 1 }, { c: 50 }, { c: 60 }, { t: 3 }]; // フェスの週
+const loginOf = (wk = weekKey()) => (eventOf(wk).sp ? EV_LOGIN_SP : EV_LOGIN);
 const evLoginDays = () => Object.values(S.uses || {}).map(String).filter(v => v.startsWith("evlogin:")).map(v => v.slice(8)).sort();
 const evLoginWeek = (wk = weekKey()) => { const ds = new Set(weekDays(wk)); return [...new Set(evLoginDays())].filter(d => ds.has(d)); };
 const evLoginToday = () => evLoginDays().includes(dateKey(Date.now()));
@@ -193,30 +233,31 @@ const evLoginToday = () => evLoginDays().includes(dateKey(Date.now()));
 function evLoginTotals() {
   const byWk = {}; [...new Set(evLoginDays())].forEach(d => { const wk = weekKey(new Date(d + "T12:00:00").getTime()); byWk[wk] = (byWk[wk] || 0) + 1; });
   let n = 0, c = 0, t = 0;
-  Object.values(byWk).forEach(k => EV_LOGIN.slice(0, k).forEach(r => { n++; c += r.c || 0; t += r.t || 0; }));
+  Object.entries(byWk).forEach(([wk, k]) => loginOf(wk).slice(0, k).forEach(r => { n++; c += r.c || 0; t += r.t || 0; }));
   return { n, c, t };
 }
 const evLoginText = r => (r.t ? `ガチャチケット ${r.t} 枚` : `コイン ${r.c} 枚`);
-function claimEvLogin() {
-  if (evLoginToday()) return;
-  const k = evLoginWeek().length, r = EV_LOGIN[Math.min(k, EV_LOGIN.length - 1)];
-  if (k >= EV_LOGIN.length) return;
+function claimEvLogin(quiet = false) {
+  if (evLoginToday()) return "";
+  const L = loginOf(), k = evLoginWeek().length, r = L[Math.min(k, L.length - 1)];
+  if (k >= L.length) return "";
   S.uses = Object.assign({}, S.uses, { [Date.now()]: "evlogin:" + dateKey(Date.now()) }); save();
-  toast(`<b>${esc(eventOf().name)}のログインボーナス(${k + 1} 日目)</b><br><span class="small">${evLoginText(r)}を受け取りました</span>`);
-  checkBadges(); render();
+  const msg = `<b>${esc(eventOf().name)}のログインボーナス(${k + 1} 日目)</b><br><span class="small">${evLoginText(r)}を受け取りました</span>`;
+  if (quiet) return msg;
+  toast(msg); checkBadges(); render(); return msg;
 }
 function evLoginHTML() {
-  const got = evLoginWeek().length, today = evLoginToday();
-  return `<section class="rsec evlogin"><h2>ログインボーナス <span class="small muted">${got}/${EV_LOGIN.length}</span></h2>
+  const got = evLoginWeek().length, today = evLoginToday(), L = loginOf();
+  return `<section class="rsec evlogin"><h2>ログインボーナス <span class="small muted">${got}/${L.length}</span>${eventOf().sp ? ` <span class="small up">フェスの特別版</span>` : ""}</h2>
     <p class="small muted rnote">イベントの週に1日1回受け取れます.毎週月曜日に最初から.</p>
-    <div class="evlgrid">${EV_LOGIN.map((r, i) => `<div class="evld${i < got ? " got" : ""}${i === got && !today ? " now" : ""}"><span class="small">${i + 1} 日目</span><b>${r.t ? `🎫×${r.t}` : `${COIN_SVG}${r.c}`}</b></div>`).join("")}</div>
-    ${!today && got < EV_LOGIN.length ? `<button class="btn grow" id="evl-go">今日のログインボーナスを受け取る</button>` : `<p class="small up">${today ? "今日の分は受け取りました." : "今週の分はすべて受け取りました."}</p>`}</section>`;
+    <div class="evlgrid">${L.map((r, i) => `<div class="evld${i < got ? " got" : ""}${i === got && !today ? " now" : ""}"><span class="small">${i + 1} 日目</span><b>${r.t ? `🎫×${r.t}` : `${COIN_SVG}${r.c}`}</b></div>`).join("")}</div>
+    ${!today && got < L.length ? `<button class="btn grow" id="evl-go">今日のログインボーナスを受け取る</button>` : `<p class="small up">${today ? "今日の分は受け取りました." : "今週の分はすべて受け取りました."}</p>`}</section>`;
 }
 // ホームの上に出す(まだ受け取っていない日だけ)
 function evLoginHomeHTML() {
   if (evLoginToday() || evLoginWeek().length >= EV_LOGIN.length) return "";
   const k = evLoginWeek().length, ev = eventOf();
-  return `<div class="okhome todo evlhome"><span class="okic" aria-hidden="true">${ev.e}</span><div class="okt"><b>${esc(ev.name)}のログインボーナス</b><span class="small muted">${k + 1} 日目:${evLoginText(EV_LOGIN[k])}</span></div><button class="btn sm" id="evl-home">受け取る</button></div>`;
+  return `<div class="okhome todo evlhome"><span class="okic" aria-hidden="true">${ev.e}</span><div class="okt"><b>${esc(ev.name)}のログインボーナス</b><span class="small muted">${k + 1} 日目:${evLoginText(loginOf()[k])}</span></div><button class="btn sm" id="evl-home">受け取る</button></div>`;
 }
 
 /* ---------------- イベントカレンダー(画面 evcal) ---------------- */
@@ -246,4 +287,33 @@ function renderEvCal() {
     <h2>これからの10週</h2><ul class="calweeks">${rows}</ul>
     <h2>季節のガチャ・限定品の期間</h2><ul class="small">${Object.entries(SEASONS).map(([k, s]) => `<li>${esc(s.name)}:${s.from.replace("-", "/")}〜${s.to.replace("-", "/")}(${esc(BANNERS[k].name)})</li>`).join("")}</ul>`;
   bindGo();
+}
+
+/* ---------------- イベントの告知 ----------------
+ * 1週間前:来週がフェスなら予告(ホーム・イベントの画面・お知らせ).ふつうのイベントも,週末(金〜日)には来週のイベントを予告する.
+ * 1か月まとめて:月の初めの7日間は「今月のイベント」をまとめて出す(イベントの画面にはいつも出す). */
+function monthEvents(t = Date.now()) {
+  const d = new Date(t), y = d.getFullYear(), m = d.getMonth(), out = [];
+  let wk = weekKey(new Date(y, m, 1, 12).getTime());
+  while (true) {
+    const days = weekDays(wk);
+    if (days[0] > dateKey(new Date(y, m + 1, 0, 12).getTime())) break;
+    out.push({ wk, ev: eventOf(wk) });
+    wk = nextWeek(wk);
+  }
+  return out;
+}
+function evAnnounces(now = Date.now()) {
+  const nw = nextWeek(weekKey(now)), nev = eventOf(nw), dow = (new Date(now).getDay() + 6) % 7, out = [];
+  if (nev.sp) out.push({ id: "evsoon", e: "📣", text: `予告:来週(${weekRange(nw)})は ${nev.name}!ごほうびが豪華です`, urgent: false });
+  else if (dow >= 4) out.push({ id: "evnext", e: "📣", text: `来週(${weekRange(nw)})は ${nev.name}`, urgent: false });
+  if (new Date(now).getDate() <= 7) {
+    const sps = monthEvents(now).filter(x => x.ev.sp);
+    out.push({ id: "evmonth", e: "📅", text: `今月のイベント:${monthEvents(now).map(x => x.ev.name).join(" → ")}${sps.length ? `(${sps.map(x => x.ev.name).join("・")}あり)` : ""}` });
+  }
+  return out;
+}
+function evAnnounceHTML() {
+  const a = evAnnounces();
+  return a.length ? `<div class="evann">${a.map(x => `<button class="evannrow${x.id === "evsoon" ? " sp" : ""}" data-go="evcal"><span aria-hidden="true">${x.e}</span><span>${esc(x.text)}</span><span class="small">カレンダー →</span></button>`).join("")}</div>` : "";
 }

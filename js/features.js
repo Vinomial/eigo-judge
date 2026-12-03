@@ -70,7 +70,8 @@ function featListHTML() {
 function renderFeatures() {
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">どこに何があるか</div><b class="dtitle">すべての機能</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
     <input type="search" id="ft-q" class="ftq" placeholder="機能を探す(例:復習,ガチャ,同期)" value="${esc(featQ)}" aria-label="機能を探す">
-    <div id="ft-list">${featListHTML()}</div>`;
+    <div id="ft-list">${featListHTML()}</div>
+    <p class="small muted credits">絵文字の画像:<a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a>(Copyright Twitter, Inc and other contributors.<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a>)</p>`;
   const q = $("#ft-q");
   q.oninput = () => { featQ = q.value; $("#ft-list").innerHTML = featListHTML(); bindGo(); };
 }

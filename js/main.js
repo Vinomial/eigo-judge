@@ -29,6 +29,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 // ガチャの「深海」を使っていた人は,id が "midnight" から "deepsea" に変わったので設定を読みかえる(ショップの「深夜」と重なっていた)
 if (S.prefs.theme === "midnight" && !(S.owned || {}).midnight && ownsGacha("deepsea")) S.prefs.theme = "deepsea";
 applyLook(); // テーマ・フォント・タブのアイコン(js/shop.js)
+startEmoji(); // 絵文字を画像にする(js/emoji.js)
 applyEstD();
 EST_SEEN = S.att.length; // これより後の解答で動いた難易度を「自分の解答で動いた」として履歴に残す
 restoreContest();

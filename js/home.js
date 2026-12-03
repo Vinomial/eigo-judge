@@ -68,6 +68,7 @@ function homeHTML() {
   ${titleChipHTML()}
   ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
+  ${claimAllHTML()}
   ${evLoginHomeHTML()}
   ${heroHTML()}
   ${jumpHTML(HOME_SECS, true)}
@@ -113,6 +114,7 @@ function homeHTML() {
   </div>`)}
   ${homeSec("hs-fun", "🎪", "楽しむ", "コインで集める", `
   ${eventHomeHTML()}
+  ${evAnnounceHTML()}
   ${petCardHTML()}
   <div class="tiles">
     ${tile('data-go="shop"', "ショップ", `コイン ${coins()} 枚`, "", "🪙")}
@@ -168,3 +170,26 @@ function progressHTML() {
   return `<div class="prog">${rows.map(([lab, n, all, note]) => `
     <div class="prow"><span>${lab}</span><span class="pbar"><span style="width:${all ? (100 * n / all).toFixed(1) : 0}%"></span></span><span class="small muted">${n}/${all}${note ? ` · ${note}` : ""}</span></div>`).join("")}</div>`;
 }
+
+/* ---------------- まとめて受け取る・赤い点・すぐ解くボタン(ソシャゲのように1回で済むように) ---------------- */
+// 今受け取れるもの(無料で受け取るものだけ.おみくじはコインを使うので入れない)
+const claimables = () => [!stampedToday() ? "ログインスタンプ" : "", evLoginToday() || evLoginWeek().length >= loginOf().length ? "" : "イベントのログインボーナス"].filter(Boolean);
+function claimAllHTML() {
+  const c = claimables();
+  return c.length >= 2 ? `<div class="claimall"><span>🎁 受け取れるものが <b>${c.length}</b> つ <span class="small muted">${c.join("・")}</span></span><button class="btn sm" id="claim-all">まとめて受け取る</button></div>` : "";
+}
+function claimAll() {
+  const msgs = [pressStamp(true), claimEvLogin(true)].filter(Boolean);
+  if (!msgs.length) return;
+  toast(msgs.join("<br>")); checkBadges(); render();
+}
+// やることがあるときの赤い点(下のタブの「ホーム」とヘッダーのガチャ)
+function renderDots() {
+  const home = document.querySelector('#nav [data-v="home"]'), g = $("#hdr-gacha");
+  const homeOn = claimables().length > 0 || !(S.daily || {})[dateKey(Date.now())];
+  const gachaOn = typeof tickets === "function" && (tickets() > 0 || !dailyHalfUsed());
+  if (home) home.classList.toggle("hasdot", homeOn);
+  if (g) g.classList.toggle("hasdot", gachaOn);
+}
+// ホームの右下の「すぐ解く」ボタン(今日のおすすめ)
+function fabHTML() { return `<button class="fab" id="fab-go" aria-label="今日のおすすめを解く"><span aria-hidden="true">▶</span> 解く</button>`; }

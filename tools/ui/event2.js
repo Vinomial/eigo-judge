@@ -11,13 +11,13 @@ module.exports = T => {
       const past = Array.from({ length: 12 }, (_, i) => eventOf(wk(-i)).id === old[((-i % 5) + 5) % 5]).every(Boolean);
       const next = Array.from({ length: 9 }, (_, i) => eventOf(wk(i + 1)).id);
       const items = EVENTS.map(e => ["stk:ev", "stamp:ev", "pet:ev"].every(pre => ITEM_BY.has(pre + e.id)) && !!THEME_BY.get("ev" + e.id) && GACHA_POOL.some(x => x.evg === e.id));
-      const go = Object.keys(EV_GO).length;
-      return { past, next, items, go };
+      const go = Object.keys(EV_GO).length === EVENTS.length ? EVENTS.length : -1;
+      return { past, next, items, go, n: EVENTS.length };
     });
     assert.ok(r.past, "前の週のイベントが変わった");
-    assert.deepStrictEqual(r.next, ["grammar", "challenge", "reading", "spell", "root", "review", "usage", "all", "word"]);
+    assert.deepStrictEqual(r.next, ["grammar", "challenge", "christmas", "newyear", "root", "review", "usage", "all", "word"], "クリスマスとお正月の週がフェスにならない");
     assert.ok(r.items.every(Boolean), "イベントの品がそろっていない");
-    assert.strictEqual(r.go, 9, "「解く」ボタンのないイベントがある");
+    assert.strictEqual(r.go, r.n, "「解く」ボタンのないイベントがある");
     await p.done();
   });
 

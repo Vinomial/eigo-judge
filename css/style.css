@@ -1350,3 +1350,41 @@ nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area
   #qcard, .notebar, .qprog { max-width: 860px; margin-left: auto; margin-right: auto; }
 }
 .evhero .btn.ghost { color: #fff; border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); }
+
+/* ---------------- 絵文字の画像(js/emoji.js) ---------------- */
+img.emoimg { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin: 0 .03em; pointer-events: none; }
+
+/* ---------------- 期間限定(ショップ) ---------------- */
+.limsec { margin: 4px 0 14px; }
+.limsec h3 { margin: 6px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.limnext { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+
+/* ---------------- フェス(行事のイベント)と告知 ---------------- */
+.ev-newyear { --evg: linear-gradient(120deg, #B71C1C, #C8102E 55%, #E8B84A); }
+.ev-valentine { --evg: linear-gradient(120deg, #5D3A24, #A0522D 55%, #E88AA6); }
+.ev-hanami { --evg: linear-gradient(120deg, #C2185B, #E57399 55%, #F8C3D6); }
+.ev-tanabata { --evg: linear-gradient(120deg, #0E1430, #2B3A7A 55%, #6A5ACD); }
+.ev-halloween { --evg: linear-gradient(120deg, #2A1735, #6A4C93 55%, #FF8A2A); }
+.ev-christmas { --evg: linear-gradient(120deg, #0D3B24, #1B5E3A 55%, #D62C2C); }
+.evcard.sp, .evhero.sp { box-shadow: 0 0 0 3px #F2D45C, 0 8px 22px rgba(0,0,0,.2); }
+.evcard.sp .evt b::after, .evhero.sp .evpt::after { content: " ✦ フェス"; color: #FFE07A; font-size: .8em; }
+.evann { display: grid; gap: 6px; margin: 0 0 12px; }
+.evannrow { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.evannrow > span:nth-child(2) { flex: 1; min-width: 0; }
+.evannrow .small { color: var(--accent); white-space: nowrap; }
+.evannrow.sp { border: 2px solid #E8B84A; background: color-mix(in srgb, #F2D45C 14%, var(--surface)); }
+.evsched li.sp { font-weight: 700; }
+
+/* ---------------- 便利なボタン:まとめて受け取る・赤い点・すぐ解く・押したときの手ごたえ ---------------- */
+.claimall { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(120deg, color-mix(in srgb, #F2D45C 30%, var(--surface)), var(--surface)); border: 2px solid #E8B84A; }
+.claimall .small { display: block; }
+.hasdot { position: relative; }
+.hasdot::after { content: ""; position: absolute; top: 4px; right: calc(50% - 20px); width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 2px var(--surface); }
+#hdr-gacha.hasdot::after { top: 2px; right: 2px; }
+.fab { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 700; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 45%, transparent), 0 2px 6px rgba(0,0,0,.2); cursor: pointer; }
+.fab span { font-size: .85em; }
+#main:has(.fab) { padding-bottom: 64px; }
+@media (min-width: 1024px) { .fab { right: max(24px, calc((100vw - 1180px) / 2)); } }
+.btn, .tile, .dbtn, .jchip, .ftrow, .fab, .evannrow, .msweek, .okhome, .choice { transition: transform .08s ease-out; }
+.btn:active:not(:disabled), .tile:active, .dbtn:active:not(:disabled), .jchip:active, .ftrow:active, .fab:active, .evannrow:active, .msweek:active, .okhome:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .btn:active, .tile:active, .dbtn:active, .jchip:active, .ftrow:active, .fab:active { transform: none; } }

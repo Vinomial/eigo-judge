@@ -27,15 +27,16 @@ const stampedToday = () => !!(S.stamps || {})[dateKey(Date.now())];
 const stampCoins = () => stampDays().reduce((a, _, i) => a + STAMP_COIN[i % STAMP_CARD], 0);
 // スタンプカードのごほうび(reward = 何枚目で届くか)
 const rewardItems = () => [...ITEM_BY.values()].filter(x => x.reward).sort((a, b) => a.reward - b.reward);
-function pressStamp() {
-  if (stampedToday()) return;
+function pressStamp(quiet = false) {
+  if (stampedToday()) return "";
   const n = stampDays().length, pos = n % STAMP_CARD;
   S.stamps = Object.assign({}, S.stamps, { [dateKey(Date.now())]: Date.now() }); save();
   skillTick("stamp");
   const full = pos === STAMP_CARD - 1, card = Math.floor((n + 1) / STAMP_CARD);
   const rw = full ? rewardItems().find(x => x.reward === card) : null;
-  toast(`<b>スタンプ ${pos + 1} 個目!コイン +${STAMP_COIN[pos]}</b>${full ? `<br><span class="small">カード ${card} 枚目が満タンになりました${rw ? `.限定品「${esc(rw.name)}」が届きました!` : "."}</span>` : ""}`);
-  checkBadges(); render();
+  const msg = `<b>スタンプ ${pos + 1} 個目!コイン +${STAMP_COIN[pos]}</b>${full ? `<br><span class="small">カード ${card} 枚目が満タンになりました${rw ? `.限定品「${esc(rw.name)}」が届きました!` : "."}</span>` : ""}`;
+  if (quiet) return msg;
+  toast(msg); checkBadges(); render(); return msg;
 }
 function stampCardHTML() {
   const n = stampDays().length, today = stampedToday();
@@ -86,7 +87,7 @@ function bonusHTML() {
   </details>`;
 }
 function bindBonus() {
-  const b = $("#stamp-go"); if (b) b.onclick = pressStamp;
+  const b = $("#stamp-go"); if (b) b.onclick = () => pressStamp();
   const om = $("#omikuji-home"); if (om) om.onclick = drawOmikuji;
   const d = document.querySelector("details.bonus"); // 開いたかどうかを覚えておく(端末ごと)
   if (d) d.ontoggle = () => { if (!!S.prefs.bonusOpen !== d.open) { S.prefs.bonusOpen = d.open; save(); } };
@@ -116,7 +117,7 @@ function limitedHTML() {
     return `<div class="lim"><span class="ltag">${label}</span>${previewHTML(kind, x)}<b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}</span>
       ${limitedAction(x, kind, own, price, have)}</div>`;
   };
-  return `<section class="limited"><h2>限定品 <span class="small muted">今週はあと ${weekLeft()} 日</span></h2>
+  return `<section class="limited"><h2>限定品 <span class="small muted">今週はあと ${weekLeft()} 日</span> <button class="linkbtn small" data-golim="1">期間限定をすべて見る →</button></h2>
     <div class="lims">${s ? card(s, "本日限定 30%OFF", priceNow(s)) : ""}${w.map(x => card(x, "今週だけ", priceNow(x))).join("")}</div></section>`;
 }
 

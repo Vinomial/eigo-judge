@@ -255,7 +255,8 @@ function ticketParts() {
     { name: "通常ミッション", n: normalRewards().t },
     { name: "ウィークリーミッションを全部達成した週", n: weeks },
     { name: "ログインスタンプのカードを1枚うめた", n: Math.floor(Object.keys(S.stamps || {}).length / STAMP_CARD) },
-    { name: "イベントのログインボーナス", n: typeof evLoginTotals === "function" ? evLoginTotals().t : 0 }
+    { name: "イベントのログインボーナス", n: typeof evLoginTotals === "function" ? evLoginTotals().t : 0 },
+    { name: "フェスのごほうび", n: typeof evTickets === "function" ? evTickets() : 0 }
   ];
 }
 const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);

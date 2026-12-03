@@ -32,7 +32,13 @@ function render() {
   renderHeader();
   renderCoin();
   renderBell(); // お知らせの数(js/notify.js)
-  if (view === "home") { $("#main").innerHTML = homeHTML(); bindPet(); const el = $("#evl-home"); if (el) el.onclick = claimEvLogin; }
+  renderDots(); // 赤い点(js/home.js)
+  if (view === "home") {
+    $("#main").innerHTML = homeHTML() + fabHTML(); bindPet();
+    const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
+    const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
+    $("#fab-go").onclick = () => startMenu("home");
+  }
   else if (view === "list") renderList();
   else if (view === "contest") renderContest();
   else if (view === "record") renderRecord();

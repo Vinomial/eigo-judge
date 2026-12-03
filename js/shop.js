@@ -324,15 +324,18 @@ function shopAction(x, have) {
   return own ? `${tryBtn}<button class="btn sm" data-use="${x.id}">${kind === "pet" ? "えらぶ" : "使う"}</button>` : tryBtn + buy;
 }
 // ショップの分類(上の大きなタブ)と,その中の品物の種類(下の小さなタブ)
+// 期間限定(季節・今週だけ・本日限定セール・イベントの週だけ)は,ほかの分類にも並ぶが,ここにまとめて残りの期間と一緒に見せる(limitedAllHTML)
 const SHOP_GROUPS = [
+  { k: "limited", e: "⏰", name: "期間限定", tabs: ["limited"] },
   { k: "look", e: "🎨", name: "見た目", tabs: ["theme", "bg", "motion", "card", "grass", "font", "icon"] },
   { k: "fx", e: "✨", name: "演出", tabs: ["fx", "stamp"] },
   { k: "pet", e: "🐾", name: "マスコット", tabs: ["pet", "face", "wear", "room", "treat"] },
   { k: "etc", e: "🎁", name: "そのほか", tabs: ["title", "charm", "sticker", "omikuji"] }
 ];
 const shopGroupOf = tab => SHOP_GROUPS.find(g => g.tabs.includes(tab)) || SHOP_GROUPS[0];
-const hasLimited = k => ITEMS[k].some(x => ((x.season && inSeason(x.season)) || (x.weekly && inWeekly(x)) || (x.evshop && eventOf().id === x.evshop)) && !ownsItem(x.id));
+const hasLimited = k => (k === "limited" ? Object.keys(ITEMS).some(x => x !== "limited" && hasLimited(x)) : ITEMS[k].some(x => ((x.season && inSeason(x.season)) || (x.weekly && inWeekly(x)) || (x.evshop && eventOf().id === x.evshop)) && !ownsItem(x.id)));
 const SHOP_NOTE = {
+  limited: "期間が過ぎると買えなくなる品をまとめています(買った品はずっと使えます).",
   pet: "相棒はホームにいて,学習した日数で育ちます(ちび → こども 7日 → おとな 30日 → 名人 100日).その日の目標を達成するとにっこりします.",
   wear: "頭・首・顔に1つずつ着られます.着ている物をもう一度押すと外します.",
   sticker: "買ったステッカーは,記録の「実績」のステッカー帳に貼られます.学習の節目でもらえるステッカーもあります.",
@@ -364,7 +367,7 @@ function renderShop() {
   const grp = shopGroupOf(shopTab);
   const allItems = ITEMS[shopTab].filter(listed), f = shopOwnF();
   const items = allItems.filter(x => f === "all" || (f === "own") === ownsItem(x.id));
-  const plain = shopTab !== "omikuji" && shopTab !== "gacha";
+  const plain = shopTab !== "omikuji" && shopTab !== "gacha" && shopTab !== "limited";
   const now = Object.keys(SEASONS).filter(k => inSeason(k)).map(k => SEASONS[k].name);
   const ownedN = Object.keys(S.owned || {}).filter(id => ITEM_BY.has(id)).length;
   const dot = on => (on ? `<span class="sdot" aria-label="限定品あり"></span>` : "");
@@ -380,7 +383,7 @@ function renderShop() {
     ${SHOP_NOTE[shopTab] ? `<p class="small muted shopnote">${SHOP_NOTE[shopTab]}</p>` : ""}
     ${previewTheme ? `<div class="banner">「${esc(THEME_BY.get(previewTheme).name)}」を試しています.ほかの画面に移ると元に戻ります.</div>` : ""}
     ${plain ? `<div class="seg sm ownf" role="group" aria-label="絞り込み">${Object.entries(SHOP_OWNF).map(([k, v]) => `<button data-ownf="${k}" aria-pressed="${f === k}">${v} <span class="small">${allItems.filter(x => k === "all" || (k === "own") === ownsItem(x.id)).length}</span></button>`).join("")}</div>` : ""}
-    ${shopTab === "omikuji" ? omikujiHTML() : shopTab === "gacha" ? gachaHTML() : items.length ? `<div class="items">${items.map(x => itemCardHTML(x, have)).join("")}</div>` : `<p class="small muted">${f === "own" ? "持っている品はまだありません." : "この種類の品はすべて持っています."}</p>`}
+    ${shopTab === "limited" ? limitedAllHTML(have) : shopTab === "omikuji" ? omikujiHTML() : shopTab === "gacha" ? gachaHTML() : items.length ? `<div class="items">${items.map(x => itemCardHTML(x, have)).join("")}</div>` : `<p class="small muted">${f === "own" ? "持っている品はまだありません." : "この種類の品はすべて持っています."}</p>`}
     <details class="rsec coinsec" id="coinsec"><summary>コインのもらい方と内訳 <span class="small muted">買った品物 ${ownedN} 個</span></summary>
     <table class="coint"><tbody>${coinParts().map(x => `<tr><td>${x.name}</td><td>${x.sum != null ? `${x.n} 回` : `${x.each} 枚 × ${x.n}`}</td><td><b>${partCoins(x)}</b></td></tr>`).join("")}
       <tr><td>買い物に使った分</td><td></td><td><b>−${coinsSpent()}</b></td></tr></tbody></table>
@@ -389,7 +392,7 @@ function renderShop() {
   m.querySelectorAll("[data-sgroup]").forEach(b => b.onclick = () => { const g = SHOP_GROUPS.find(x => x.k === b.dataset.sgroup); if (g !== grp) { shopTab = g.tabs[0]; endTry(); renderShop(); } });
   m.querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { shopTab = b.dataset.stab; endTry(); renderShop(); });
   m.querySelectorAll("[data-ownf]").forEach(b => b.onclick = () => { S.prefs.shopF = b.dataset.ownf; save(); renderShop(); });
-  m.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { useItem(shopTab, b.dataset.use); render(); });
+  m.querySelectorAll("[data-use]").forEach(b => b.onclick = () => { useItem(shopTab === "limited" ? kindOf(b.dataset.use) : shopTab, b.dataset.use); render(); });
   m.querySelectorAll("[data-try]").forEach(b => b.onclick = () => { previewTheme = b.dataset.try; applyTheme(previewTheme); renderShop(); });
   m.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => playFx(b.dataset.fx));
   m.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyItem(b.dataset.buy));
@@ -397,6 +400,33 @@ function renderShop() {
   m.querySelectorAll("[data-charm]").forEach(b => b.onclick = buyCharm);
   const om = $("#omikuji-go"); if (om) om.onclick = drawOmikuji;
   if (shopTab === "gacha") bindGacha();
+  const gl = m.querySelector("[data-golim]"); if (gl) gl.onclick = () => { shopTab = "limited"; renderShop(); };
   $("#coin-how").onclick = () => { const d = $("#coinsec"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); };
   bindGo();
+}
+
+/* ---------------- 期間限定(ショップの分類「期間限定」) ---------------- */
+SHOP_TABS.limited = "期間限定";
+ITEMS.limited = [];
+// 品物のカードを,その品物の種類のつもりで描く(itemCardHTML は shopTab で種類を見るため)
+function cardAs(x, have) { const keep = shopTab; shopTab = kindOf(x.id); const h = itemCardHTML(x, have); shopTab = keep; return h; }
+const daysTo = mmddTo => { const now = new Date(shopNow()), [m, d] = mmddTo.split("-").map(Number); let end = new Date(now.getFullYear(), m - 1, d, 23, 59); if (end < now) end = new Date(now.getFullYear() + 1, m - 1, d, 23, 59); return Math.max(1, Math.ceil((end - now) / DAY)); };
+function limitedAllHTML(have) {
+  const all = [...ITEM_BY.values()].filter(x => !CONSUMABLE.has(kindOf(x.id)) || kindOf(x.id) === "treat");
+  const sale = saleItem(), weekly = weeklyItems(), ev = eventOf();
+  const seasons = Object.keys(SEASONS).filter(k => inSeason(k));
+  const sec = (title, note, items) => items.length ? `<section class="limsec"><h3>${title} <span class="small muted">${note}</span></h3><div class="items">${items.map(x => cardAs(x, have)).join("")}</div></section>` : "";
+  const tomorrow = new Date(shopNow()); tomorrow.setHours(24, 0, 0, 0);
+  const hrs = Math.max(1, Math.ceil((tomorrow - shopNow()) / 3600000));
+  // 次の季節(今の季節の外で,いちばん早く始まるもの)
+  const next = Object.entries(SEASONS).filter(([k]) => !inSeason(k)).map(([k, s]) => ({ k, s, d: daysTo(s.from) })).sort((a, b) => a.d - b.d)[0];
+  const body = [
+    sec("本日限定セール 30%OFF", `あと約 ${hrs} 時間`, sale ? [sale] : []),
+    sec("今週だけ", `あと ${weekLeft()} 日(月曜日に入れ替わり)`, weekly),
+    ...seasons.map(k => sec(`${SEASONS[k].name}の限定品`, `${SEASONS[k].to.replace("-", "/")} まで(あと ${daysTo(SEASONS[k].to)} 日)`, all.filter(x => x.season === k))),
+    sec(`${ev.name}の週だけ`, `あと ${weekLeft()} 日`, all.filter(x => x.evshop === ev.id))
+  ].join("");
+  return `<div class="limall">${body || `<p class="small muted">今は期間限定の品はありません.</p>`}
+    ${next ? `<p class="small limnext">📣 次は「${esc(next.s.name)}の限定品」が ${next.s.from.replace("-", "/")} から並びます(あと ${next.d} 日).季節のガチャも始まります.</p>` : ""}
+    <p class="small muted">ガチャの季節限定の品は <button class="linkbtn small" data-go="gacha">ガチャの画面</button> で引けます.</p></div>`;
 }

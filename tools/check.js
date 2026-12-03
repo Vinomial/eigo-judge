@@ -225,5 +225,8 @@ if (process.argv.includes("--vocab")) console.log([...missing].sort().map(([w, s
   if (vs.size !== 1 || vs.has(undefined)) err("index.html", `?v= の番号がそろっていない(${[...vs].join(", ")})`);
 }
 
+// 絵文字の画像(icons/emoji/)がそろっているか.新しい絵文字を使ったら node tools/emoji.js で写す
+{ const miss = require("./emoji").missing(); if (miss.length) err("icons/emoji", `絵文字の画像が足りない:${miss.map(([, e]) => e).join(" ")}(node tools/emoji.js で写す)`); }
+
 if (errors.length) { console.log(`\nエラー ${errors.length} 件`); errors.forEach(e => console.log("  " + e)); process.exit(1); }
 console.log("エラーなし");

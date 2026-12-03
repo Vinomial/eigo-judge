@@ -1,0 +1,5 @@
+このフォルダの絵文字の画像は Twemoji のものです.
+Twemoji graphics: Copyright 2019 Twitter, Inc and other contributors (jdecked/twemoji).
+Licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Package: @twemoji/svg 15.0.0 (MIT License, Copyright (c) 2023 Samuel Kopp).
+アプリ(英語ジャッジ)では,端末によって絵文字の見た目が変わらないよう,この画像で表示しています.
