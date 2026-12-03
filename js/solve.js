@@ -31,7 +31,7 @@ function startWeakWords() {
   startQueue(q, "word", q[0].id, "苦手な単語", view === "drill" ? "drill" : "home");
 }
 // 1つの定理の問題を続けて解く(未 AC を先に,易しい順)
-// 定理ごとの練習:1回は THM_N 問まで(1つの定理は10〜30問).まだ AC でない問題を先に,易しい順に出す
+// 定理ごとの練習:1回は THM_N 問まで(1つの定理は10〜50問).まだ AC でない問題を先に,易しい順に出す
 const THM_N = 10;
 function startTheorem(k, from) {
   const qs = GRAM.filter(q => q.t === k).sort((a, b) => (statusOf(a.id) === "AC") - (statusOf(b.id) === "AC") || a.d - b.d).slice(0, THM_N);

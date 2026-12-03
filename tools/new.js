@@ -31,7 +31,7 @@ if (kind === "grammar") {
     process.exit(1);
   }
   const have = GRAM.filter(q => q.t === t).length;
-  if (have + n > 30) console.error(`注意:${t} には今 ${have} 問あります.1つの定理は10〜30問にします.`);
+  if (have + n > 50) console.error(`注意:${t} には今 ${have} 問あります.1つの定理は10〜50問にします.`);
   let id = nextNum(GRAM.map(q => q.id), /^g(\d+)$/);
   console.log(`  // ${t}:${THM[t].name}`);
   answerSlots(n).forEach(a => {
