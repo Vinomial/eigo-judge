@@ -1285,3 +1285,68 @@ nav button.parent svg { background: color-mix(in srgb, var(--accent) 8%, transpa
 .gticket { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
 .gticket > span:first-child { margin-right: auto; }
 .nmlist .msb .small { font-size: .7rem; }
+
+/* ---------------- 新しいイベント・ログインボーナス・カレンダー(js/event.js) ---------------- */
+.ev-spell { --evg: linear-gradient(120deg, #9A3412, #C2412D 60%, #F59E0B); }
+.ev-usage { --evg: linear-gradient(120deg, #4C1D95, #7B57B8 60%, #B39DDB); }
+.ev-review { --evg: linear-gradient(120deg, #1E3A5F, #4F6D8F 60%, #C8553D); }
+.ev-challenge { --evg: linear-gradient(120deg, #0F172A, #334155 60%, #E8B84A); }
+.evlgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0 10px; }
+.evld { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .8rem; text-align: center; }
+.evld b { display: inline-flex; align-items: center; gap: 1px; font-size: .78rem; white-space: nowrap; }
+.evld b svg { width: 12px; height: 12px; fill: #F2C94C; stroke: #C99A1E; }
+.evld.got { background: color-mix(in srgb, var(--ac) 18%, var(--surface)); border-color: var(--ac); }
+.evld.now { border: 2px solid var(--accent); }
+.evlhome { align-items: center; }
+.calms { display: grid; gap: 12px; }
+.calm h3 { margin: 6px 0; }
+.calg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cw { text-align: center; font-size: .72rem; color: var(--muted); }
+.cw.sat { color: #3D7DC2; } .cw.sun { color: #D9363E; }
+.cd { position: relative; display: grid; justify-items: center; gap: 1px; padding: 4px 0; border-radius: 8px; background: var(--evg, var(--sunk)); color: #fff; min-height: 40px; }
+.cd.empty { background: transparent; }
+.cd b { font-size: .75rem; }
+.cd i { font-style: normal; font-size: .85rem; }
+.cd.today { outline: 3px solid var(--ink); outline-offset: 1px; }
+.cd .cse { position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; border-radius: 50%; background: #FFE07A; }
+.calweeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.calw { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; color: #fff; background: var(--evg); }
+.calw.cur { outline: 3px solid var(--accent); outline-offset: 2px; }
+.calwe { font-size: 1.6rem; }
+.calwb { display: grid; gap: 1px; min-width: 0; }
+.calwb .small, .calwb .muted { color: #fff; opacity: .92; }
+
+/* ---------------- iPhone・iPad で大きさを合わせる ---------------- */
+/* 横向きの iPhone で,切り欠き(ノッチ)の下に文字が入らないように左右も安全な余白をとる */
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* iPhone の Safari は 16px 未満の入力欄を押すと画面を拡大してしまうので,入力欄は 16px にする */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: 16px !important; } }
+/* 小さい iPhone(SE など 320〜360px) */
+@media (max-width: 360px) {
+  html { font-size: 15px; }
+  .wrap { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  .hdr-r { gap: 2px; }
+  .bell { width: 32px; height: 32px; padding: 5px; }
+  header h1 { font-size: 1.05rem; }
+  .evld b { font-size: .7rem; }
+}
+/* iPad(縦)など:幅を広く使い,タイルを3列に */
+@media (min-width: 768px) {
+  .wrap { max-width: 940px; padding-top: 16px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wmthms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toast { max-width: 480px; }
+}
+/* iPad(横)・パソコン:ホームを2列にし,問題を解く画面は読みやすい幅にする */
+@media (min-width: 1024px) {
+  .wrap { max-width: 1180px; }
+  .hgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  .hgrid .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wmthms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #qcard, .notebar, .qprog { max-width: 860px; margin-left: auto; margin-right: auto; }
+}
+.evhero .btn.ghost { color: #fff; border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); }

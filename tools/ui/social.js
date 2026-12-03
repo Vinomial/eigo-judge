@@ -144,8 +144,9 @@ module.exports = T => {
       const wk = weekKey(), ev = eventOf(wk), seq = [0, 1, 2, 3, 4, 5].map(i => eventOf(weekKey(Date.now() + i * 7 * DAY)).id);
       const first = eventOf("2026-11-30").id;
       // その週の分野の問題を 60 問 AC(初めての AC なので 2pt ずつ.長文は 3pt)
-      const pool = { word: WORDS, grammar: GRAM, reading: READING.flatMap(p => p.qs), root: ROOTQ, all: WORDS }[ev.id];
+      const pool = { word: WORDS, grammar: GRAM, reading: READING.flatMap(p => p.qs), root: ROOTQ, all: WORDS, spell: WORDS.map(w => ({ id: "sp_" + w.id })), usage: USAGE_Q, review: WORDS, challenge: GRAM.filter(q => q.d0 >= 1200) }[ev.id];
       const t0 = Date.now();
+      if (ev.id === "review") pool.slice(0, 60).forEach((q, i) => record(q.id, false, t0 - 5000 + i)); // 復習ウィークは前に間違えた問題だけ
       pool.slice(0, 60).forEach((q, i) => record(q.id, true, t0 + i));
       record(pool[0].id, true, t0 + 100); // 同じ日の同じ問題は数えない
       save();
@@ -159,7 +160,7 @@ module.exports = T => {
         home, steps: document.querySelectorAll(".evstep").length, got: document.querySelectorAll(".evstep.got").length, evg: bannerPool().filter(x => x.evg).every(x => x.evg === ev.id) && bannerPool().some(x => x.evg === ev.id) };
     });
     assert.strictEqual(r.first, "word", "最初のイベントが単語ウィークでない");
-    assert.strictEqual(new Set(r.seq.slice(0, 5)).size, 5, "5週で5つのイベントが回らない"); assert.strictEqual(r.seq[0], r.seq[5]);
+    assert.ok(new Set(r.seq).size >= 5, "週ごとにイベントが替わらない"); // 9種類の順番は tools/ui/event2.js で調べる
     assert.ok(r.pt >= 120 && r.pt <= 180, `ポイントが ${r.pt}`);
     assert.ok(r.ownsStk, "50 pt のステッカーがもらえない"); assert.ok(!r.ownsPet, "360 pt の相棒がもらえてしまった"); assert.ok(r.buyable);
     assert.ok(r.coin >= 80, "節目のコインがない");

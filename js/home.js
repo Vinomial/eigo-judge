@@ -68,8 +68,10 @@ function homeHTML() {
   ${titleChipHTML()}
   ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
+  ${evLoginHomeHTML()}
   ${heroHTML()}
   ${jumpHTML(HOME_SECS, true)}
+  <div class="hgrid">
   ${homeSec("hs-today", "☀️", "今日", `${sk.cur} 日連続 · 学習 ${sk.total} 日`, `
   <div class="today">
     <div class="trow"><span><b>今日 ${sk.today}</b> / ${GOAL} 問</span><span class="small muted">${sk.today >= GOAL ? "今日の目標を達成!" : `あと ${GOAL - sk.today} 問で今日の目標`}</span></div>
@@ -114,10 +116,12 @@ function homeHTML() {
   ${petCardHTML()}
   <div class="tiles">
     ${tile('data-go="shop"', "ショップ", `コイン ${coins()} 枚`, "", "🪙")}
-    ${tile('data-go="shop" data-stab="gacha"', "ガチャ", "ガチャ限定の品", "", "🎰")}
+    ${tile('data-go="gacha"', "ガチャ", `限定・恒常 · チケット ${tickets()} 枚`, "", "🎰")}
+    ${tile('data-go="evcal"', "イベントカレンダー", "これからのイベントと季節のガチャ", "", "📆")}
     ${tile('data-go="closet"', "相棒の部屋", "着せ替え・部屋・称号", "", "🐱")}
     ${tile('data-go="record" data-rtab="badge"', "実績・ステッカー", `${Object.keys(S.badges || {}).length} 個解除`, "", "🏅")}
   </div>`)}
+  </div>
   ${newsHTML()}
   <button class="allfeat" data-go="features"><b>☰ すべての機能</b><span class="small muted">どこに何があるかを一覧で見る・探す</span></button>`;
 }

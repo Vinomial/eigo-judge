@@ -147,7 +147,7 @@ function renderMissions() {
       <ul class="mslist">${w.map(msRow).join("")}</ul></section>
     <section class="rsec"><h2 class="msh2">通常ミッション <span class="small muted">${nr.n} 段階達成 · ガチャチケット <b>${tickets()}</b> 枚</span></h2>
       <p class="small muted rnote">これまでの合計で少しずつ進む目標です(入れ替わりません).段階ごとにコイン,2段ごとにガチャチケットが1枚もらえます.チケットはガチャで1回に1枚使えます.</p>
-      ${normalHTML()}<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-go="shop" data-stab="gacha">🎫 チケットでガチャを引く</button></div></section>
+      ${normalHTML()}<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-go="gacha">🎫 チケットでガチャを引く</button></div></section>
     ${past.length ? `<section class="rsec"><h2>これまでのデイリー</h2><div class="mspast">${past.map(p => { const s = dailyState(p), n = s.filter(x => x.done).length; return `<div class="mspd${n === s.length ? " all" : ""}"><span class="small">${p.slice(5).replace("-", "/")}</span><b>${n}/${s.length}</b></div>`; }).join("")}</div></section>` : ""}
     <p class="small muted">ミッションの進み具合は解いた記録から数えます.コインは達成するとすぐに入ります(受け取る操作はいりません).</p>`;
   bindGo();
@@ -254,7 +254,8 @@ function ticketParts() {
   return [
     { name: "通常ミッション", n: normalRewards().t },
     { name: "ウィークリーミッションを全部達成した週", n: weeks },
-    { name: "ログインスタンプのカードを1枚うめた", n: Math.floor(Object.keys(S.stamps || {}).length / STAMP_CARD) }
+    { name: "ログインスタンプのカードを1枚うめた", n: Math.floor(Object.keys(S.stamps || {}).length / STAMP_CARD) },
+    { name: "イベントのログインボーナス", n: typeof evLoginTotals === "function" ? evLoginTotals().t : 0 }
   ];
 }
 const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);

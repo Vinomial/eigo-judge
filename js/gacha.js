@@ -349,6 +349,11 @@ function gachaHTML() {
       <p class="muted">SSR が出たときの半分は目玉の「${esc(pick.name)}」です.同じ珍しさの中では,相棒はほかの品より出にくくなっています.SSR が出ないまま ${GACHA_PITY} 回目は SSR が確定します.このガチャで ${GACHA_SPARK} 回引くと,交換ポイントで目玉と交換できます(季節のガチャのポイントは,その季節が過ぎると使えません).今このガチャで出る品は ${pool.length} 種類です.引いた結果はログインした端末どうしで共有されます.</p></details>
   </div>`;
 }
+// ガチャの画面(ショップから独立.ヘッダーのボタンとホームから)
+function renderGachaPage() {
+  $("#main").innerHTML = `<div class="shophead"><div><div class="lab">コイン ${Math.max(0, coins())} 枚 · 🎫 ${tickets()} 枚</div><b class="dtitle">🎰 ガチャ</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>${gachaHTML()}`;
+  bindGacha(); bindGo();
+}
 function bindGacha() {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   on("#gacha-half", () => pullGacha(1, true));

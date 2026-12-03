@@ -127,7 +127,7 @@ function closetTile(kind, x, sel) {
 const ownedOf = kind => ITEMS[kind].filter(x => ownsItem(x.id) && (kind !== "title" || !x.need || x.need(badgeCtx()) || x.gacha || (S.owned || {})[x.id]));
 function closetMore(kind) {
   const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward || x.ev || x.love), have = all.filter(x => ownsItem(x.id)).length;
-  return `<p class="small muted cmore">持っている ${have} / ${all.length} 個(無料の品をのぞく). <button class="linkbtn small" data-go="shop" data-stab="${kind}">ショップで探す →</button> <button class="linkbtn small" data-go="shop" data-stab="gacha">ガチャを引く →</button></p>`;
+  return `<p class="small muted cmore">持っている ${have} / ${all.length} 個(無料の品をのぞく). <button class="linkbtn small" data-go="shop" data-stab="${kind}">ショップで探す →</button> <button class="linkbtn small" data-go="gacha">ガチャを引く →</button></p>`;
 }
 function closetBodyHTML() {
   if (closetTab === "wear") {
