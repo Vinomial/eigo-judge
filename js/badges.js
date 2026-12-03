@@ -314,12 +314,12 @@ const BADGES = [
 ];
 function checkBadges() {
   if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
-  if (typeof missionCheck === "function") missionCheck(); // ミッションを達成したら知らせる(js/mission.js)
+  const ms = typeof missionCheck === "function" ? missionCheck() : ""; // ミッションの達成(js/mission.js)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
-  if (!fresh.length) return;
+  if (!fresh.length) { if (ms) toast(ms); return; }
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });
-  // 同時にいくつも解除したときは1枚の通知にまとめる(重なって画面を覆わないように)
-  toast(fresh.length === 1 ? `<b>実績解除</b> ${esc(fresh[0].name)}<br><span class="small">${esc(fresh[0].desc)}</span>`
-    : `<b>実績を ${fresh.length} 個解除</b><br><span class="small">${fresh.map(b => esc(b.name)).join(" · ")}</span>`);
+  // 同時にいくつも解除したときや,ミッションの達成と重なったときは1枚の通知にまとめる(重なって画面を覆わないように)
+  toast((fresh.length === 1 ? `<b>実績解除</b> ${esc(fresh[0].name)}<br><span class="small">${esc(fresh[0].desc)}</span>`
+    : `<b>実績を ${fresh.length} 個解除</b><br><span class="small">${fresh.map(b => esc(b.name)).join(" · ")}</span>`) + (ms ? `<br>${ms}` : ""));
   save();
 }

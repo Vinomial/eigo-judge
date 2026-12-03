@@ -21,7 +21,8 @@ module.exports = T => {
         week: new Set(weeklyMissions().map(m => m.id)).size,
         d: [d.n, d.ac, d.word, d.grammar, d.fix], old: msDay("2026-11-01").n,
         coins: mc.c, expect,
-        seen: Object.keys(S.prefs.msSeen || {}).length, done: st.filter(x => x.done).length
+        seen: Object.keys(S.prefs.msSeen || {}).length, done: st.filter(x => x.done).length,
+        toasts: document.querySelectorAll(".toast:not(.out)").length
       };
     });
     assert.deepStrictEqual(r.lv, [0, 1, 2], "デイリーが難しさごとに1つずつでない");
@@ -29,6 +30,8 @@ module.exports = T => {
     assert.strictEqual(r.week, 4);
     assert.deepStrictEqual(r.d, [30, 30, 25, 5, 5], "今日の数え方が違う");
     assert.strictEqual(r.old, 0, "始まる前の日まで数えている");
+    // 実績とミッションを同時に達成しても,通知は1枚にまとめる(日によってミッションが変わり,2枚出ていたことがある)
+    assert.strictEqual(r.toasts, 1, "通知が2枚に分かれた");
     assert.strictEqual(r.coins, r.expect, "デイリーのコインが合わない");
     assert.strictEqual(r.seen, r.done + (await p.evaluate(() => weeklyState().filter(x => x.done).length)), "達成のお知らせの印が合わない");
     // ホームの「今日」にカード.押すとミッションの画面

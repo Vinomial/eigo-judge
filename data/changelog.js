@@ -3,6 +3,12 @@
 // 公開するたびに1件足す.items は利用者から見て何が変わったかを短く書く.
 window.CHANGELOG = [
   {
+    id: 61, date: "2026-12-04", title: "通知の重なりを直しました",
+    items: [
+      "実績の解除とミッションの達成が同時に起きたとき,通知が2枚に分かれて出ていたのを1枚にまとめました."
+    ]
+  },
+  {
     id: 60, date: "2026-12-04", title: "単語110語・文法100問・長文6題を追加",
     items: [
       "単語を110語足しました.写真の問題に出る語(prop・stroll・wade・potted・windowsill など),オフィスや暮らしの語(cubicle・boardroom・attire・courtesy・refreshments の仲間など),TOEIC のお知らせに出る語(inclement・cordially・payable など)が中心です.",

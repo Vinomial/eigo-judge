@@ -111,16 +111,16 @@ function missionCoins(kind) {
   }
   return { n, c };
 }
-// 達成したらお知らせ(1つにつき1回.この端末で見たものは S.prefs.msSeen).checkBadges から呼ぶ
+// 達成したら知らせる文を返す(1つにつき1回.この端末で見たものは S.prefs.msSeen).checkBadges が実績の通知と1枚にまとめて出す
 function missionCheck() {
   const k = dateKey(Date.now()), wk = weekKey(), seen = S.prefs.msSeen || {};
   const fresh = [...dailyState(k).filter(x => x.done).map(x => [`${k}:${x.m.id}`, x.m]), ...weeklyState(wk).filter(x => x.done).map(x => [`${wk}:${x.m.id}`, x.m])].filter(([key]) => !seen[key]);
-  if (!fresh.length) return;
+  if (!fresh.length) return "";
   const keep = Object.fromEntries(Object.entries(seen).filter(([key]) => key >= weekDays(weekKey(Date.now() - 14 * DAY))[0])); // 古い印は捨てる
   fresh.forEach(([key]) => { keep[key] = 1; });
   S.prefs.msSeen = keep; save();
   const allD = dailyState(k).every(x => x.done), allW = weeklyState(wk).every(x => x.done);
-  toast(`<b>ミッション達成!</b> ${fresh.map(([, m]) => esc(m.name)).join(" · ")}<br><span class="small">コイン +${fresh.reduce((a, [, m]) => a + m.c, 0)}${allD && fresh.some(([key]) => key.startsWith(k)) ? ` · デイリーを全部達成でさらに +${MS_ALL_D}` : ""}${allW && fresh.some(([key]) => key.startsWith(wk + ":")) ? ` · ウィークリーを全部達成でさらに +${MS_ALL_W}` : ""}</span>`);
+  return (`<b>ミッション達成!</b> ${fresh.map(([, m]) => esc(m.name)).join(" · ")}<br><span class="small">コイン +${fresh.reduce((a, [, m]) => a + m.c, 0)}${allD && fresh.some(([key]) => key.startsWith(k)) ? ` · デイリーを全部達成でさらに +${MS_ALL_D}` : ""}${allW && fresh.some(([key]) => key.startsWith(wk + ":")) ? ` · ウィークリーを全部達成でさらに +${MS_ALL_W}` : ""}</span>`);
 }
 
 /* ---------------- 表示 ---------------- */
