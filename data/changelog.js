@@ -3,6 +3,14 @@
 // 公開するたびに1件足す.items は利用者から見て何が変わったかを短く書く.
 window.CHANGELOG = [
   {
+    id: 59, date: "2026-12-03", title: "文法の新しい定理をさらに2つ(50問ずつ)",
+    items: [
+      "定理「後ろから名詞を修飾する形」を足しました(something new・anything else・the seats available・the people present・a box full of 〜・the person in charge など).50問です.",
+      "定理「数えられない名詞」を足しました(information・equipment・advice・furniture・luggage・news などに -s や a を付けない,単数扱い,it で受ける,a piece of 〜,数えられる語への言い換え).50問です.",
+      "これで文法は78の定理,2417問になりました."
+    ]
+  },
+  {
     id: 58, date: "2026-12-03", title: "文法の新しい定理を2つ(50問ずつ)",
     items: [
       "定理「前置詞の後ろの動名詞」を足しました(by -ing・before -ing・without -ing・upon -ing・be good at -ing など.受け身の being + 過去分詞,否定の not -ing も).50問です.",
