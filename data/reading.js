@@ -4656,5 +4656,126 @@ window.READING = [
       { id: "r211q2", q: "Why was the barcode not widely used soon after 1952?", c: ["Equipment to read it quickly and cheaply was not available.", "The patent had already expired.", "Stores refused to change their checkout counters.", "The lines were too difficult to print."], a: 0, qj: "1952年のあと,バーコードがすぐには広まらなかったのはなぜか.", cj: ["速く安く読み取る機器がなかった.", "特許がもう切れていた.", "店がレジを変えるのを拒んだ.", "線を印刷するのが難しすぎた."], ev: [2], d: 1400, why: "the equipment needed to read the code quickly and cheaply did not yet exist とある.", x: ["", "特許が切れた話は出てこない.", "店が拒んだとは書かれていない.", "印刷の難しさは書かれていない."] },
       { id: "r211q3", q: "What happened in 1974?", c: ["The UPC standard was first proposed.", "A product was scanned at a store checkout for the first time.", "Woodland and Silver received their patent.", "Supermarkets began to track inventory by computer."], a: 1, qj: "1974年に何が起きたか.", cj: ["UPC の標準が初めて提案された.", "店のレジで初めて商品が読み取られた.", "ウッドランドとシルバーが特許を得た.", "スーパーがコンピューターで在庫を管理し始めた."], ev: [4], d: 1300, why: "On June 26, 1974, a pack of chewing gum became the first product to be scanned at a supermarket checkout とある.", x: ["UPC は「20年以上たって」業界が合意したもので,1974年の出来事として書かれているのは読み取りのほう.", "", "特許は1952年.", "在庫の管理は「今日」のバーコードの役割として書かれている."] }
     ]
+  },
+  {
+    id: "r212",
+    kind: "求人広告",
+    title: "Harbor View Hotel — Front Desk Associate",
+    target: 140,
+    s: [
+      "Harbor View Hotel is seeking a full-time front desk associate to join our friendly team.",
+      "Duties include checking guests in and out, answering phone calls, and handling reservations.",
+      "Applicants should have at least one year of experience in a hotel or restaurant.",
+      "The ability to speak a second language is preferred but not required.",
+      "The position involves working some evenings and weekends.",
+      "To apply, please send a cover letter and a list of references to Ms. Laura Diaz by June 15."
+    ],
+    ja: "ハーバービュー・ホテルは,明るいチームに加わるフルタイムのフロント係を募集している.仕事は客のチェックインとチェックアウト,電話の応対,予約の取り扱い.応募者はホテルかレストランで1年以上の経験があること.2つ目の言語が話せればなおよいが,必須ではない.夜と週末に働くことがある.応募するには,6月15日までにカバーレターと照会先の一覧をローラ・ディアスさんに送ること.",
+    qs: [
+      { id: "r212q1", q: "What is one of the duties of the position?", c: ["Cleaning guest rooms", "Handling reservations", "Training new staff", "Preparing meals"], a: 1, qj: "この職の仕事の1つは何か.", cj: ["客室の掃除", "予約の取り扱い", "新しい職員の研修", "食事の用意"], ev: [1], d: 800, why: "Duties include ... handling reservations とある.", x: ["客室の掃除は仕事に挙がっていない.", "", "研修の話は出てこない.", "食事の用意は書かれていない."] },
+      { id: "r212q2", q: "What is a requirement for the job?", c: ["A university degree", "The ability to speak two languages", "Experience in a hotel or restaurant", "A driver's license"], a: 2, qj: "この仕事に必要な条件は何か.", cj: ["大学の学位", "2つの言語を話す力", "ホテルかレストランでの経験", "運転免許"], ev: [2, 3], d: 1000, why: "Applicants should have at least one year of experience in a hotel or restaurant とある.2つ目の言語は preferred but not required(必須ではない).", x: ["学位は求められていない.", "2つ目の言語は「なおよい」だけで,必須ではない.", "", "運転免許は書かれていない."] },
+      { id: "r212q3", q: "What is indicated about the position?", c: ["It is part-time.", "It begins on June 15.", "It includes free meals.", "It requires some weekend work."], a: 3, qj: "この職について何が示されているか.", cj: ["パートタイムだ.", "6月15日に始まる.", "無料の食事が付く.", "週末に働くことがある."], ev: [4], d: 900, why: "The position involves working some evenings and weekends とある.", x: ["full-time とあるので逆.", "6月15日は応募の締め切り.", "食事の話は出てこない.", ""] }
+    ]
+  },
+  {
+    id: "r213",
+    kind: "お知らせ",
+    title: "Notice to all tenants — Elevator inspection",
+    target: 130,
+    s: [
+      "The elevators in the Lakeside Building will be inspected on Saturday, March 8, from 8 A.M. to 2 P.M.",
+      "During this time, only one elevator will be in service.",
+      "Tenants who expect deliveries that day are asked to schedule them for the afternoon.",
+      "The stairs on the east side of the building will remain open.",
+      "We apologize for any inconvenience and thank you for your patience.",
+      "If you have any questions, please call the building office."
+    ],
+    ja: "レイクサイド・ビルのエレベーターは,3月8日(土)の午前8時から午後2時まで点検される.この間,動くエレベーターは1台だけになる.その日に配達のある入居者は,午後にしてもらうよう手配すること.建物の東側の階段は使える.ご迷惑をおかけするが,ご理解に感謝する.質問はビルの管理事務所に電話すること.",
+    qs: [
+      { id: "r213q1", q: "What is the purpose of the notice?", c: ["To give notice of an elevator inspection", "To announce a change in rent", "To introduce a new tenant", "To explain a new delivery service"], a: 0, qj: "このお知らせの目的は何か.", cj: ["エレベーターの点検を知らせること", "家賃の変更を知らせること", "新しい入居者を紹介すること", "新しい配達のサービスを説明すること"], ev: [0], d: 800, why: "最初の文で,エレベーターが点検されることを知らせている.", x: ["", "家賃の話は出てこない.", "新しい入居者の話は出てこない.", "配達は点検の日の注意として出てくるだけ."] },
+      { id: "r213q2", q: "What are tenants asked to do?", c: ["Use the east entrance", "Avoid using the stairs", "Call the office before 8 A.M.", "Schedule deliveries for the afternoon"], a: 3, qj: "入居者は何をするよう頼まれているか.", cj: ["東の入口を使う", "階段を使わない", "午前8時より前に事務所に電話する", "配達を午後にしてもらう"], ev: [2], d: 1000, why: "Tenants who expect deliveries that day are asked to schedule them for the afternoon とある.", x: ["東側で使えるのは階段で,入口の話ではない.", "階段は使える(remain open).", "電話は質問があるときで,時刻の指定はない.", ""] },
+      { id: "r213q3", q: "What is true about the inspection?", c: ["All elevators will stop working.", "It will last six hours.", "It will take place on a weekday.", "It was requested by tenants."], a: 1, qj: "点検について正しいのはどれか.", cj: ["エレベーターがすべて止まる.", "6時間かかる.", "平日に行われる.", "入居者が頼んだものだ."], ev: [0, 1], d: 1200, why: "午前8時から午後2時までなので6時間.", x: ["1台は動いている(only one elevator will be in service).", "", "土曜日に行われる.", "誰が頼んだかは書かれていない."] }
+    ]
+  },
+  {
+    id: "r214",
+    kind: "チャット",
+    title: "Text message chain — Brochures for the trade fair",
+    target: 120,
+    s: [
+      "Greg Hall [10:02 A.M.]: Hi Sara, are you still at the printing shop?",
+      "Sara Lopez [10:04 A.M.]: Yes. The brochures are ready, but they printed only 300 copies instead of 500.",
+      "Greg Hall [10:05 A.M.]: That's not enough for the trade fair. Can they print the rest today?",
+      "Sara Lopez [10:07 A.M.]: They said the rest will be ready by 4 P.M.",
+      "Greg Hall [10:08 A.M.]: Our booth opens tomorrow morning, so that works.",
+      "Sara Lopez [10:09 A.M.]: OK. I'll take the first 300 to the convention center now."
+    ],
+    ja: "グレッグ・ホール:サラ,まだ印刷所にいる? サラ・ロペス:ええ.パンフレットはできているけど,500部ではなく300部しか刷っていなかった.グレッグ:それでは見本市に足りない.残りを今日刷ってもらえる? サラ:残りは午後4時までにできるそうよ.グレッグ:ブースは明日の朝開くから,それで大丈夫. サラ:分かった.先に300部を会議場に持っていくね.",
+    qs: [
+      { id: "r214q1", q: "What problem does Ms. Lopez mention?", c: ["The brochures contain errors.", "The printing shop is closed.", "Fewer brochures were printed than were ordered.", "The booth has not been set up."], a: 2, qj: "ロペスさんはどんな問題を伝えているか.", cj: ["パンフレットに誤りがある.", "印刷所が閉まっている.", "注文より少ない部数しか刷られていない.", "ブースがまだ用意されていない."], ev: [1], d: 900, why: "they printed only 300 copies instead of 500 とある.", x: ["誤りの話は出てこない.", "ロペスさんは印刷所にいて,開いている.", "", "ブースの準備の話は出てこない."] },
+      { id: "r214q2", q: "At 10:08 A.M., what does Mr. Hall mean when he writes, \"so that works\"?", c: ["The new time is acceptable.", "The booth is working well.", "He will print the brochures himself.", "The trade fair has been postponed."], a: 0, qj: "10時8分に「それで大丈夫」と書いたのは,どういう意味か.", cj: ["新しい時刻で問題ない.", "ブースはうまく動いている.", "自分でパンフレットを刷る.", "見本市は延期された."], ev: [3, 4], d: 1300, why: "残りは午後4時にでき,ブースは翌朝開くので,間に合う.つまり午後4時で問題ない.", x: ["", "works は「うまくいく」の意味だが,ブースの調子のことではない.", "自分で刷るとは言っていない.", "延期の話は出てこない."] },
+      { id: "r214q3", q: "What will Ms. Lopez most likely do next?", c: ["Return to the office", "Pick up the remaining 200 brochures", "Call the printing shop", "Go to the convention center"], a: 3, qj: "ロペスさんはこの後おそらく何をするか.", cj: ["会社に戻る", "残りの200部を受け取る", "印刷所に電話する", "会議場に行く"], ev: [5], d: 1000, why: "I'll take the first 300 to the convention center now とある.", x: ["会社に戻るとは書いていない.", "残りは午後4時にできるので,今は受け取れない.", "ロペスさんは印刷所にいる.", ""] }
+    ]
+  },
+  {
+    id: "r215",
+    kind: "記事",
+    title: "Greenfield Foods to open new distribution center",
+    target: 170,
+    s: [
+      "Greenfield Foods announced on Monday that it will open a new distribution center near the port in April.",
+      "The facility will allow the company to deliver fresh products to stores in the region within one day.",
+      "Currently, most deliveries take two to three days because products are shipped from the company's main warehouse in the north.",
+      "The new center is expected to create about 150 jobs, mainly in logistics and maintenance.",
+      "\"Our customers want fresher products, and this center will help us meet that demand,\" said Diane Morris, the company's president.",
+      "The company plans to hire most of the new staff from the local area and will hold a job fair at the community center on March 5."
+    ],
+    ja: "グリーンフィールド・フーズは月曜日,4月に港の近くに新しい物流センターを開くと発表した.この施設で,地域の店に新鮮な商品を1日以内に届けられるようになる.今は商品を北にある本社の倉庫から送るので,配達の多くに2〜3日かかる.新しいセンターでは,主に物流と保守の仕事で約150人の雇用が生まれる見込みだ.「お客様はより新鮮な商品を求めており,このセンターがその需要に応える助けになる」と社長のダイアン・モリス氏は述べた.会社は新しい職員の大半を地元から雇う予定で,3月5日に公民館で就職説明会を開く.",
+    qs: [
+      { id: "r215q1", q: "What is the article mainly about?", c: ["A new food product", "A new facility", "A change of company president", "A problem at the port"], a: 1, qj: "この記事は主に何についてか.", cj: ["新しい食品", "新しい施設", "社長の交代", "港での問題"], ev: [0], d: 800, why: "最初の文で新しい物流センターを開くと発表したことを伝え,その後もセンターの説明が続く.", x: ["新しい食品の紹介ではない.", "", "社長は発言しているだけで,交代の話ではない.", "港は場所として出てくるだけ."] },
+      { id: "r215q2", q: "How long do most deliveries take now?", c: ["Within one day", "About one week", "Two to three days", "Five days"], a: 2, qj: "今,配達の多くにどれくらいかかるか.", cj: ["1日以内", "約1週間", "2〜3日", "5日"], ev: [2], d: 900, why: "Currently, most deliveries take two to three days とある.", x: ["1日以内は新しいセンターができたあとのこと.", "1週間とは書かれていない.", "", "5日とは書かれていない."] },
+      { id: "r215q3", q: "What will happen on March 5?", c: ["A job fair will be held.", "The distribution center will open.", "The company will move its main warehouse.", "New products will be shipped to stores."], a: 0, qj: "3月5日に何が起きるか.", cj: ["就職説明会が開かれる.", "物流センターが開く.", "会社が本社の倉庫を移す.", "新しい商品が店に送られる."], ev: [5], d: 1000, why: "will hold a job fair at the community center on March 5 とある.", x: ["", "センターが開くのは4月.", "倉庫を移す話は出てこない.", "3月5日の出来事としては書かれていない."] }
+    ]
+  },
+  {
+    id: "r216", part6: true,
+    kind: "Part 6 メール",
+    title: "To: All staff / Subject: New expense reporting system",
+    target: 140,
+    s: [
+      "Starting May 1, all expense reports must be [1] through our new online system.",
+      "Paper forms will no longer be accepted.",
+      "[2]",
+      "To help you get started, the finance department will hold short training sessions next week.",
+      "Each session will last about thirty minutes, and you only need to attend [3].",
+      "Thank you for your [4]."
+    ],
+    ja: "5月1日から,経費の報告はすべて新しいオンラインの仕組みで出さなければならない.紙の用紙はもう受け付けない.[新しい仕組みで,報告の進み具合を確かめやすくなる.] 使い始めの手助けとして,経理部が来週短い研修を開く.1回は約30分で,出るのは1回だけでよい.ご協力に感謝する.",
+    qs: [
+      { id: "r216q1", q: "(1)", c: ["submitting", "submit", "submission", "submitted"], a: 3, ev: [0], d: 700, why: "報告は「出される」側なので,must be + 過去分詞 submitted.", x: ["be submitting では報告が「出す」側になる.", "be の後ろに原形は置けない.", "名詞では「報告は提出物でなければならない」となり意味が通らない.", ""] },
+      { id: "r216q2", q: "(2)", c: ["Our office will be closed on May 1.", "The new system will make it easier to track the status of your reports.", "Please return your laptop by Friday.", "The cafeteria now offers a new menu."], a: 1, cj: ["5月1日は事務所が休みです.", "新しい仕組みで,報告の進み具合を確かめやすくなります.", "金曜日までにノートパソコンを返してください.", "社員食堂に新しい献立ができました."], ev: [0, 1, 2, 3], d: 1100, why: "前は新しい仕組みに替わる話,後ろはその使い方の研修.新しい仕組みのよい点を述べる文が自然につながる.", x: ["5月1日は新しい仕組みが始まる日で,休みの話は流れに合わない.", "", "ノートパソコンの返却は経費の話と関係がない.", "食堂の話は前後と関係がない."] },
+      { id: "r216q3", q: "(3)", c: ["others", "both", "one", "ones"], a: 2, ev: [3, 4], d: 1000, why: "何回かある研修のうち「1回だけ出ればよい」.one(= one session).", x: ["others は「ほかのもの」で,何に出るのかが分からない.", "only と both は合わず,回数も2回とは書かれていない.", "", "ones は複数を受け,only と合わない."] },
+      { id: "r216q4", q: "(4)", c: ["cooperation", "cooperative", "cooperate", "cooperatively"], a: 0, ev: [5], d: 700, why: "所有格 your の後ろなので名詞 cooperation.Thank you for your cooperation(ご協力に感謝します).", x: ["", "形容詞の後ろに名詞がなく,文が終わってしまう.", "動詞は所有格の後ろに置けない.", "副詞は所有格の後ろに置けない."] }
+    ]
+  },
+  {
+    id: "r217",
+    kind: "メールと表",
+    title: "Copy paper order",
+    target: 200,
+    s: [
+      "From: Nina Park / To: Greg Hall / Subject: Copy paper",
+      "Greg, we need 20 boxes of copy paper for the new interns.",
+      "Please choose a supplier that charges no delivery fee, because our shipping budget is almost used up.",
+      "Also, the paper must arrive by tomorrow, when the interns start.",
+      {"t": "doc", "title": "Supplier price list"},
+      {"t": "table", "cap": "Copy paper (one box)", "head": ["Supplier", "Price", "Delivery fee", "Delivery time"], "rows": [["Sunrise Office Supply", "$24", "Free", "3 days"], ["Metro Paper", "$22", "$20", "1 day"], ["City Desk", "$23", "Free", "1 day"]]}
+    ],
+    ja: "差出人:ニーナ・パーク/宛先:グレッグ・ホール/件名:コピー用紙.グレッグ,新しい研修生のためにコピー用紙が20箱要る.配送料のかからない業者を選んでほしい.配送の予算がほとんど残っていないので.それに,研修生が来る明日までに届かなければならない.[表:サンライズ 1箱24ドル 配送無料 3日/メトロ 22ドル 20ドル 1日/シティ・デスク 23ドル 無料 1日]",
+    qs: [
+      { id: "r217q1", q: "Which supplier should Mr. Hall most likely order from?", c: ["Sunrise Office Supply", "Metro Paper", "City Desk", "None of the suppliers"], a: 2, qj: "ホールさんはおそらくどの業者に注文すべきか.", cj: ["サンライズ・オフィス・サプライ", "メトロ・ペーパー", "シティ・デスク", "どの業者でもない"], ev: [2, 3, [5, 0], [5, 1], [5, 2]], d: 1500, why: "条件は配送料が無料で,明日(1日)までに届くこと.表でこの2つを満たすのはシティ・デスクだけ.", x: ["配送は無料だが3日かかり,明日までに届かない.", "1日で届くが配送料が20ドルかかる.", "", "シティ・デスクが条件に合う."] },
+      { id: "r217q2", q: "Why does Ms. Park need copy paper?", c: ["For a trade fair", "For a client meeting", "For the annual report", "For new interns"], a: 3, qj: "パークさんはなぜコピー用紙が要るのか.", cj: ["見本市のため", "顧客との会議のため", "年次報告書のため", "新しい研修生のため"], ev: [1], d: 800, why: "we need 20 boxes of copy paper for the new interns とある.", x: ["見本市の話は出てこない.", "会議の話は出てこない.", "年次報告書の話は出てこない.", ""] },
+      { id: "r217q3", q: "How much will the paper cost from the most suitable supplier?", c: ["$440", "$460", "$480", "$500"], a: 1, qj: "いちばん合う業者から買うと,用紙の代金はいくらか.", cj: ["440ドル", "460ドル", "480ドル", "500ドル"], ev: [1, [5, 2]], d: 1700, why: "シティ・デスクは1箱23ドルで配送無料.20箱で 23 × 20 = 460ドル.", x: ["440ドルはメトロ(22ドル)の20箱分で,配送料も入っていない.", "", "480ドルはサンライズ(24ドル)の20箱分.", "500ドルに当たる計算はない."] }
+    ]
   }
 ];

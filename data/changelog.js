@@ -3,6 +3,14 @@
 // 公開するたびに1件足す.items は利用者から見て何が変わったかを短く書く.
 window.CHANGELOG = [
   {
+    id: 60, date: "2026-12-04", title: "単語110語・文法100問・長文6題を追加",
+    items: [
+      "単語を110語足しました.写真の問題に出る語(prop・stroll・wade・potted・windowsill など),オフィスや暮らしの語(cubicle・boardroom・attire・courtesy・refreshments の仲間など),TOEIC のお知らせに出る語(inclement・cordially・payable など)が中心です.",
+      "文法の問題を100問足しました.品詞(形容詞・副詞・名詞の位置),受動態,関係代名詞,前置詞と接続詞,主語と動詞の一致,比較,代名詞の格,時制の目印に10問ずつです.",
+      "長文を6題足しました(求人広告・お知らせ・チャット・記事・Part 6 のメール・メールと表を読み比べる問題)."
+    ]
+  },
+  {
     id: 59, date: "2026-12-03", title: "文法の新しい定理をさらに2つ(50問ずつ)",
     items: [
       "定理「後ろから名詞を修飾する形」を足しました(something new・anything else・the seats available・the people present・a box full of 〜・the person in charge など).50問です.",
