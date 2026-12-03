@@ -81,81 +81,91 @@ function petMouth(mood, y = 54) {
   return `<path d="M46 ${y}q2 2.2 4 0q2 2.2 4 0" fill="none" stroke="#5A3A32" stroke-width="1.4" stroke-linecap="round"/>`;
 }
 // 相棒ごとの絵.face(mood) は顔の部品
+// 絵の部品.輪郭は半透明の黒(色ちがいでも自然に見えるよう,色を置きかえなくてよい形にする)
+const PB_OL = ` stroke="#000" stroke-opacity=".13" stroke-width="1.4" stroke-linejoin="round"`;
+const PET_SHADOW = `<ellipse cx="50" cy="96.4" rx="21" ry="2.2" fill="#000" opacity=".08"/>`;
+const PET_SHINE = `<path d="M32.5 35q4 -11 15 -13.5" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/>`;
+// 座った胴(洋なし形)・おなか・前足・後ろ足.頭の中心は (50,44)
+const pbBody = (fill, ol = PB_OL) => `<path d="M29 73C27 86 37 95.5 50 95.5S73 86 71 73C69 64 61 60 50 60S31 64 29 73Z" fill="${fill}"${ol}/>`;
+const pbBelly = fill => `<path d="M39 75C38 84 43 90.5 50 90.5S62 84 61 75C59.5 69.5 55 67 50 67S40.5 69.5 39 75Z" fill="${fill}"/>`;
+const pbArms = (fill, ol = PB_OL) => `<path d="M33.5 71c-3.5 5 -3 11 1.5 13.5c3 1.5 5.5 -.5 5.5 -3.5c0 -4 -2.5 -8 -7 -10z" fill="${fill}"${ol}/><path d="M66.5 71c3.5 5 3 11 -1.5 13.5c-3 1.5 -5.5 -.5 -5.5 -3.5c0 -4 2.5 -8 7 -10z" fill="${fill}"${ol}/>`;
+const pbFeet = (fill, ol = PB_OL) => `<path d="M36.5 96c0 -4.5 3 -6.5 6.5 -6.5s6.5 2 6.5 6.5z" fill="${fill}"${ol}/><path d="M50.5 96c0 -4.5 3 -6.5 6.5 -6.5s6.5 2 6.5 6.5z" fill="${fill}"${ol}/><path d="M41 96v-2.2M45 96v-2.2M55 96v-2.2M59 96v-2.2" stroke="#000" stroke-opacity=".16" stroke-width="1" stroke-linecap="round"/>`;
+const pbHead = (fill, ol = PB_OL, r = 24) => `<circle cx="50" cy="44" r="${r}" fill="${fill}"${ol}/>`;
+const pbMuzzle = (fill, y = 53, w = 10) => `<path d="M${50 - w} ${y}c0 -4.5 ${w * 0.45} -7 ${w} -7s${w} 2.5 ${w} 7s-${w * 0.45} 7.5 -${w} 7.5s-${w} -3 -${w} -7.5z" fill="${fill}"/>`;
+const pbNose = (fill, y = 50) => `<path d="M46.6 ${y - 1.4}h6.8c0 2.3 -1.6 3.8 -3.4 3.8s-3.4 -1.5 -3.4 -3.8z" fill="${fill}"/><circle cx="48.8" cy="${y - 0.8}" r=".7" fill="#fff" opacity=".6"/>`;
 const PET_ART = {
   dog: {
-    body: `<path d="M71 82q16 -4 14 -20" fill="none" stroke="#C8894F" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#E3B07A"/><ellipse cx="50" cy="82" rx="13" ry="11" fill="#FFF3E0"/>
-      <circle cx="50" cy="44" r="24" fill="#E3B07A"/><ellipse cx="28" cy="42" rx="7" ry="14" transform="rotate(18 28 42)" fill="#A86B3C"/><ellipse cx="72" cy="42" rx="7" ry="14" transform="rotate(-18 72 42)" fill="#A86B3C"/>
-      <ellipse cx="50" cy="54" rx="10" ry="7" fill="#FFF3E0"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<ellipse cx="50" cy="50" rx="3.2" ry="2.4" fill="#3A2A22"/>${petMouth(m, 56)}
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#FFF3E0"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#FFF3E0"/>`
+    body: `${PET_SHADOW}<path d="M69 84c9 -2 15 -9 15 -18c0 -3 -3 -4 -4 -1c-1 7 -5 11 -12 13z" fill="#C8894F"${PB_OL}/>
+      ${pbBody("#E3B07A")}${pbBelly("#FFF3E0")}${pbArms("#E3B07A")}${pbFeet("#FFF3E0")}
+      ${pbHead("#E3B07A")}${PET_SHINE}
+      <path d="M30 29c-8 2 -11 12 -9 22c1 5 6 6 8 1c2 -6 3 -14 7 -20c-1 -3 -3 -4 -6 -3z" fill="#A86B3C"${PB_OL}/><path d="M70 29c8 2 11 12 9 22c-1 5 -6 6 -8 1c-2 -6 -3 -14 -7 -20c1 -3 3 -4 6 -3z" fill="#A86B3C"${PB_OL}/>
+      ${pbMuzzle("#FFF3E0", 54)}`,
+    face: m => `${petEyes(m)}${petCheeks()}${pbNose("#3A2A22", 50)}${petMouth(m, 56)}`
   },
   chick: {
-    body: `<ellipse cx="26" cy="72" rx="6" ry="10" transform="rotate(25 26 72)" fill="#F7C948"/><ellipse cx="74" cy="72" rx="6" ry="10" transform="rotate(-25 74 72)" fill="#F7C948"/>
-      <ellipse cx="50" cy="74" rx="25" ry="21" fill="#FFD95A"/><circle cx="50" cy="45" r="23" fill="#FFD95A"/>
+    body: `${PET_SHADOW}<path d="M27 70c-6 2 -9 8 -8 14c5 0 9 -3 11 -8z" fill="#F7C948"${PB_OL}/><path d="M73 70c6 2 9 8 8 14c-5 0 -9 -3 -11 -8z" fill="#F7C948"${PB_OL}/>
+      <path d="M26 77C26 89 37 96 50 96S74 89 74 77C74 67 64 61 50 61S26 67 26 77Z" fill="#FFD95A"${PB_OL}/>
+      <path d="M41 96l3 -4l3 4M53 96l3 -4l3 4" fill="none" stroke="#F28C28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pbHead("#FFD95A", PB_OL, 23)}${PET_SHINE}
       <path d="M46 23q2 -9 5 -1q3 -7 4 1" fill="none" stroke="#F2B705" stroke-width="2.5" stroke-linecap="round"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<path d="M45.5 50h9l-4.5 5.5z" fill="#F28C28"/>
-      <path d="M41 93l3 -4l3 4M53 93l3 -4l3 4" fill="none" stroke="#F28C28" stroke-width="2" stroke-linecap="round"/>`
+    face: m => `${petEyes(m)}${petCheeks()}<path d="M45.5 50h9l-4.5 5.5z" fill="#F28C28" stroke="#C96A10" stroke-width=".6" stroke-linejoin="round"/>`
   },
   bear: {
-    body: `<circle cx="30" cy="24" r="8" fill="#A8744F"/><circle cx="70" cy="24" r="8" fill="#A8744F"/><circle cx="30" cy="24" r="4" fill="#D9A77E"/><circle cx="70" cy="24" r="4" fill="#D9A77E"/>
-      <ellipse cx="50" cy="78" rx="24" ry="19" fill="#A8744F"/><ellipse cx="50" cy="82" rx="14" ry="12" fill="#E3C3A0"/>
-      <circle cx="50" cy="44" r="24" fill="#A8744F"/><ellipse cx="50" cy="53" rx="10" ry="7.5" fill="#E3C3A0"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<ellipse cx="50" cy="49.5" rx="3.4" ry="2.5" fill="#3A2A22"/>${petMouth(m, 55)}
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#E3C3A0"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#E3C3A0"/>`
+    body: `${PET_SHADOW}<circle cx="30" cy="25" r="8" fill="#A8744F"${PB_OL}/><circle cx="70" cy="25" r="8" fill="#A8744F"${PB_OL}/><circle cx="30" cy="25" r="4" fill="#D9A77E"/><circle cx="70" cy="25" r="4" fill="#D9A77E"/>
+      ${pbBody("#A8744F")}${pbBelly("#E3C3A0")}${pbArms("#A8744F")}${pbFeet("#E3C3A0")}
+      ${pbHead("#A8744F")}${PET_SHINE}${pbMuzzle("#E3C3A0", 53)}`,
+    face: m => `${petEyes(m)}${petCheeks()}${pbNose("#3A2A22", 50)}${petMouth(m, 55.5)}`
   },
   fox: {
-    body: `<ellipse cx="80" cy="74" rx="8" ry="17" transform="rotate(35 80 74)" fill="#F08A3C"/><ellipse cx="87" cy="63" rx="4" ry="6" transform="rotate(35 87 63)" fill="#fff"/>
-      <ellipse cx="50" cy="78" rx="22" ry="18" fill="#F08A3C"/><ellipse cx="50" cy="82" rx="12" ry="11" fill="#FFF7EE"/>
-      <path d="M26 34L29 8L46 24ZM74 34L71 8L54 24Z" fill="#F08A3C"/><path d="M30 28L31.5 15L41 23ZM70 28L68.5 15L59 23Z" fill="#6B3A1E"/>
-      <circle cx="50" cy="44" r="24" fill="#F08A3C"/><path d="M27 47q8 18 23 18q15 0 23 -18q-10 7 -23 7q-13 0 -23 -7z" fill="#FFF7EE"/>`,
-    face: m => `${petEyes(m)}${petCheeks(51)}<ellipse cx="50" cy="52" rx="3" ry="2.3" fill="#2B2622"/>${petMouth(m, 57)}
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#5A3420"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#5A3420"/>`
+    body: `${PET_SHADOW}<path d="M66 87c16 2 26 -8 24 -24c-1 -7 -6 -9 -8 -4c-1 10 -6 17 -18 19z" fill="#F08A3C"${PB_OL}/><path d="M82 59c2 -2 5 -4 8 -4c1 4 -1 8 -4 9z" fill="#FFF7EE"/>
+      ${pbBody("#F08A3C")}${pbBelly("#FFF7EE")}${pbArms("#F08A3C")}${pbFeet("#5A3420")}
+      <path d="M27 35c-2 -10 0 -20 3 -26c7 3 13 9 16 15z" fill="#F08A3C"${PB_OL}/><path d="M73 35c2 -10 0 -20 -3 -26c-7 3 -13 9 -16 15z" fill="#F08A3C"${PB_OL}/>
+      <path d="M31 28c-.5 -6 .5 -11 1.8 -14c3.5 2 6.5 5 8.2 8z" fill="#6B3A1E"/><path d="M69 28c.5 -6 -.5 -11 -1.8 -14c-3.5 2 -6.5 5 -8.2 8z" fill="#6B3A1E"/>
+      ${pbHead("#F08A3C")}${PET_SHINE}<path d="M27 47q8 18 23 18q15 0 23 -18q-10 7 -23 7q-13 0 -23 -7z" fill="#FFF7EE"/>`,
+    face: m => `${petEyes(m)}${petCheeks(51)}${pbNose("#2B2622", 52)}${petMouth(m, 57)}`
   },
   panda: {
-    body: `<circle cx="31" cy="24" r="7.5" fill="#2B2B2B"/><circle cx="69" cy="24" r="7.5" fill="#2B2B2B"/>
-      <ellipse cx="27" cy="76" rx="6.5" ry="11" fill="#2B2B2B"/><ellipse cx="73" cy="76" rx="6.5" ry="11" fill="#2B2B2B"/>
-      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#FAFAF7" stroke="#D9D9D2" stroke-width="1.5"/>
-      <circle cx="50" cy="44" r="24" fill="#FAFAF7" stroke="#D9D9D2" stroke-width="1.5"/>
-      <ellipse cx="41" cy="45" rx="6" ry="7.5" transform="rotate(-20 41 45)" fill="#2B2B2B"/><ellipse cx="59" cy="45" rx="6" ry="7.5" transform="rotate(20 59 45)" fill="#2B2B2B"/>`,
-    face: m => `${petEyes(m, 41, 59, 44, 2.6, "#fff")}${petCheeks(54)}<ellipse cx="50" cy="51" rx="3" ry="2.2" fill="#2B2B2B"/>${petMouth(m, 56)}
-      <ellipse cx="41" cy="93" rx="6.5" ry="4" fill="#2B2B2B"/><ellipse cx="59" cy="93" rx="6.5" ry="4" fill="#2B2B2B"/>`
+    body: `${PET_SHADOW}<circle cx="31" cy="24" r="7.5" fill="#2B2B2B"/><circle cx="69" cy="24" r="7.5" fill="#2B2B2B"/>
+      ${pbBody("#FAFAF7", ` stroke="#D9D9D2" stroke-width="1.5"`)}${pbArms("#2B2B2B")}${pbFeet("#2B2B2B")}
+      ${pbHead("#FAFAF7", ` stroke="#D9D9D2" stroke-width="1.5"`)}${PET_SHINE}
+      <path d="M35 43c.5 -5 4.5 -8.5 8.5 -7c3.5 1.5 4 6.5 1 11c-3 4 -7 5.5 -9 3.5c-1.5 -2 -1 -4.5 -.5 -7.5z" fill="#2B2B2B"/><path d="M65 43c-.5 -5 -4.5 -8.5 -8.5 -7c-3.5 1.5 -4 6.5 -1 11c3 4 7 5.5 9 3.5c1.5 -2 1 -4.5 .5 -7.5z" fill="#2B2B2B"/>`,
+    face: m => `${petEyes(m, 41, 59, 44, 2.6, "#fff")}${petCheeks(54)}${pbNose("#2B2B2B", 51.5)}${petMouth(m, 56)}`
   },
   kingyo: {
-    body: `<path d="M50 74q-24 6 -22 22q12 -2 22 -12q10 10 22 12q2 -16 -22 -22z" fill="#F7A072" opacity=".9"/>
-      <ellipse cx="22" cy="54" rx="8" ry="5" transform="rotate(-30 22 54)" fill="#F7A072"/><ellipse cx="78" cy="54" rx="8" ry="5" transform="rotate(30 78 54)" fill="#F7A072"/>
-      <ellipse cx="50" cy="52" rx="27" ry="26" fill="#F2542D"/><ellipse cx="50" cy="62" rx="15" ry="11" fill="#FFD7C2"/>
+    body: `${PET_SHADOW}<path d="M50 74q-24 6 -22 22q12 -2 22 -12q10 10 22 12q2 -16 -22 -22z" fill="#F7A072"${PB_OL}/><path d="M50 78q-10 6 -14 14M50 78q10 6 14 14" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1"/>
+      <path d="M24 56c-6 -2 -10 -6 -10 -11c5 0 9 2 12 6z" fill="#F7A072"${PB_OL}/><path d="M76 56c6 -2 10 -6 10 -11c-5 0 -9 2 -12 6z" fill="#F7A072"${PB_OL}/>
+      <path d="M50 26c15 0 27 11 27 26s-12 26 -27 26s-27 -11 -27 -26s12 -26 27 -26z" fill="#F2542D"${PB_OL}/>${PET_SHINE}
+      <path d="M37 62c0 -5 6 -8 13 -8s13 3 13 8s-6 10 -13 10s-13 -5 -13 -10z" fill="#FFD7C2"/>
       <path d="M44 27q6 -6 12 0" fill="none" stroke="#FFB199" stroke-width="2" stroke-linecap="round"/>`,
     face: m => `${petEyes(m, 40, 60, 46, 3.8)}${petCheeks(54)}${m === "happy" ? `<circle cx="50" cy="56" r="3" fill="#C8505A"/>` : `<circle cx="50" cy="56" r="2" fill="none" stroke="#7A2A1E" stroke-width="1.3"/>`}
       <circle cx="80" cy="30" r="3" fill="none" stroke="#9FD3F0" stroke-width="1.2"/><circle cx="86" cy="22" r="2" fill="none" stroke="#9FD3F0" stroke-width="1.2"/>`
   },
   ghost: {
-    body: `<path d="M26 44a24 24 0 0 1 48 0v42l-6 -5l-6 5l-6 -5l-6 5l-6 -5l-6 5l-6 -5l-6 5z" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.5"/>
-      <ellipse cx="24" cy="62" rx="5" ry="8" transform="rotate(30 24 62)" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/><ellipse cx="76" cy="62" rx="5" ry="8" transform="rotate(-30 76 62)" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/>`,
+    body: `${PET_SHADOW}<path d="M27 58c-6 1 -9 6 -8 11c4 0 8 -3 10 -7z" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/><path d="M73 58c6 1 9 6 8 11c-4 0 -8 -3 -10 -7z" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.2"/>
+      <path d="M26 44a24 24 0 0 1 48 0v38c0 4 -3 6 -6 3c-2 -2 -4 -2 -6 0c-2 3 -4 3 -6 0c-2 -2 -4 -2 -6 0c-2 3 -4 3 -6 0c-2 -2 -4 -2 -6 0c-3 3 -6 1 -6 -3z" fill="#FBFBFF" stroke="#D8D8E8" stroke-width="1.5" stroke-linejoin="round"/>${PET_SHINE}`,
     face: m => `${petEyes(m)}${petCheeks()}${petMouth(m)}`
   },
   snowman: {
-    body: `<path d="M30 60l-16 -10M70 60l16 -10" stroke="#8A5A44" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="50" cy="78" r="20" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="50" cy="72" r="2" fill="#475569"/><circle cx="50" cy="82" r="2" fill="#475569"/>
-      <circle cx="50" cy="44" r="23" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<path d="M50 49l13 3l-13 3z" fill="#F28C28"/>${m === "happy" ? `<path d="M44 57q6 5 12 0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>` : ""}`
+    body: `${PET_SHADOW}<path d="M31 62l-15 -9M70 62l15 -9M20 55l-3 -5M80 55l3 -5" stroke="#8A5A44" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="50" cy="78" r="20" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/><circle cx="50" cy="72" r="2" fill="#475569"/><circle cx="50" cy="80" r="2" fill="#475569"/><circle cx="50" cy="88" r="2" fill="#475569"/>
+      ${pbHead("#fff", ` stroke="#CBD5E1" stroke-width="1.5"`, 23)}<path d="M33 37q5 -10 15 -12" fill="none" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>`,
+    face: m => `${petEyes(m)}${petCheeks()}<path d="M50 49l13 3l-13 3z" fill="#F28C28" stroke="#C96A10" stroke-width=".6" stroke-linejoin="round"/>${m === "happy" ? `<path d="M44 57q6 5 12 0" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>` : ""}`
   },
   sheep: {
-    body: `<ellipse cx="50" cy="78" rx="25" ry="18" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.5"/>${[[30, 70], [40, 64], [52, 63], [63, 66], [72, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.2"/>`).join("")}
+    body: `${PET_SHADOW}<rect x="39" y="87" width="5" height="9" rx="2" fill="#5A4A42"/><rect x="56" y="87" width="5" height="9" rx="2" fill="#5A4A42"/>
+      ${pbBody("#FFFDF7", ` stroke="#E5DFD3" stroke-width="1.5"`)}${[[31, 72], [40, 65], [52, 63], [63, 66], [70, 74], [36, 82], [64, 82]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.2"/>`).join("")}
       ${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<circle cx="${(50 + Math.cos(a) * 21).toFixed(1)}" cy="${(42 + Math.sin(a) * 19).toFixed(1)}" r="8" fill="#FFFDF7" stroke="#E5DFD3" stroke-width="1.2"/>`; }).join("")}
-      <ellipse cx="50" cy="47" rx="15" ry="17" fill="#F2E3CF"/>
+      <path d="M50 30c8 0 14 7 14 16s-6 18 -14 18s-14 -9 -14 -18s6 -16 14 -16z" fill="#F2E3CF"${PB_OL}/>
       <path d="M35 36q-11 0 -9 11q2 6 8 3M65 36q11 0 9 11q-2 6 -8 3" fill="none" stroke="#C9A16B" stroke-width="4" stroke-linecap="round"/>`,
-    face: m => `${petEyes(m, 43, 57, 45, 2.8)}${petCheeks(54)}<path d="M48 52h4l-2 2z" fill="#B07A6A"/>${petMouth(m, 57)}
-      <rect x="39" y="88" width="5" height="8" rx="2" fill="#5A4A42"/><rect x="56" y="88" width="5" height="8" rx="2" fill="#5A4A42"/>`
+    face: m => `${petEyes(m, 43, 57, 45, 2.8)}${petCheeks(54)}<path d="M48 52h4l-2 2z" fill="#B07A6A"/>${petMouth(m, 57)}`
   },
   dragon: {
-    body: `<path d="M70 84q20 2 22 -14l-5 3l1 -6l-5 3" fill="#6CC58A"/>
-      <path d="M28 66q-20 -12 -18 -30q10 8 22 14zM72 66q20 -12 18 -30q-10 8 -22 14z" fill="#4FA56E"/>
-      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#6CC58A"/><ellipse cx="50" cy="82" rx="13" ry="12" fill="#F4E7A1"/><path d="M42 76h16M42 82h16M43 88h14" stroke="#E2CF7A" stroke-width="1.2"/>
-      <path d="M36 25l-5 -14l11 9zM64 25l5 -14l-11 9z" fill="#F2C94C"/>
-      <circle cx="50" cy="44" r="24" fill="#6CC58A"/><ellipse cx="50" cy="54" rx="12" ry="8" fill="#8FD6A6"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<circle cx="46" cy="53" r="1.3" fill="#2F6B45"/><circle cx="54" cy="53" r="1.3" fill="#2F6B45"/>${petMouth(m, 58)}
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#4FA56E"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#4FA56E"/>`
+    body: `${PET_SHADOW}<path d="M68 86q20 2 23 -14l-5 3l1 -6l-5 3q-4 9 -16 9z" fill="#6CC58A"${PB_OL}/>
+      <path d="M30 66q-20 -12 -18 -30q4 4 8 4q-1 5 3 7q2 6 9 9z" fill="#4FA56E"${PB_OL}/><path d="M70 66q20 -12 18 -30q-4 4 -8 4q1 5 -3 7q-2 6 -9 9z" fill="#4FA56E"${PB_OL}/>
+      ${pbBody("#6CC58A")}${pbBelly("#F4E7A1")}<path d="M42 75h16M41 81h18M43 87h14" stroke="#E2CF7A" stroke-width="1.2" stroke-linecap="round"/>${pbArms("#6CC58A")}${pbFeet("#4FA56E")}
+      <path d="M37 25l-5 -14l11 9zM63 25l5 -14l-11 9z" fill="#F2C94C"${PB_OL}/>
+      ${pbHead("#6CC58A")}${PET_SHINE}${pbMuzzle("#8FD6A6", 54, 12)}`,
+    face: m => `${petEyes(m)}${petCheeks()}<circle cx="46" cy="53" r="1.3" fill="#2F6B45"/><circle cx="54" cy="53" r="1.3" fill="#2F6B45"/>${petMouth(m, 58)}`
   },
   // 色ちがい(base の絵の色を置きかえる.ink は目の色)
   goldcat: { base: "cat", map: { "#F4B860": "#E8C25A", "#E39B3F": "#C99A1E", "#FCE6C4": "#FFF3C4", "#B9844A": "#A57A10", "#F7A1A8": "#F2B5A0" }, glow: true },
@@ -164,45 +174,45 @@ const PET_ART = {
   kuroneko: { base: "cat", map: { "#F4B860": "#3B3B46", "#E39B3F": "#2A2A33", "#FCE6C4": "#5B5B68", "#B9844A": "#9A9AA8" }, ink: "#F2D45C" },
   shirokuma: { base: "bear", map: { "#A8744F": "#F4F1EA", "#D9A77E": "#E8DCCB", "#E3C3A0": "#FFFFFF" } },
   cat: {
-    body: `<path d="M70 85q22 -2 16 -24" fill="none" stroke="#E39B3F" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#F4B860"/><ellipse cx="50" cy="82" rx="13" ry="11" fill="#FCE6C4"/>
-      <path d="M27 34L29 13L45 24ZM73 34L71 13L55 24Z" fill="#F4B860"/><path d="M31 29L32 18L41 25ZM69 29L68 18L59 25Z" fill="#F7A1A8"/>
-      <circle cx="50" cy="44" r="24" fill="#F4B860"/><path d="M50 21v7M44 22l1 6M56 22l-1 6" stroke="#E39B3F" stroke-width="2.5" stroke-linecap="round"/>`,
+    body: `${PET_SHADOW}<path d="M68 88c14 1 20 -8 17 -20c-1 -5 -5 -6 -6 -2c2 8 -1 14 -11 15z" fill="#E39B3F"${PB_OL}/>
+      ${pbBody("#F4B860")}${pbBelly("#FCE6C4")}${pbArms("#F4B860")}${pbFeet("#FCE6C4")}
+      <path d="M28 36c-2 -9 -1 -17 2 -22c5 2 11 6 15 11z" fill="#F4B860"${PB_OL}/><path d="M72 36c2 -9 1 -17 -2 -22c-5 2 -11 6 -15 11z" fill="#F4B860"${PB_OL}/>
+      <path d="M31.5 29c-.5 -5 0 -9 1.5 -11c3 1.5 6 4 8 6.5z" fill="#F7A1A8"/><path d="M68.5 29c.5 -5 0 -9 -1.5 -11c-3 1.5 -6 4 -8 6.5z" fill="#F7A1A8"/>
+      ${pbHead("#F4B860")}${PET_SHINE}<path d="M50 21v7M44 22l1 6M56 22l-1 6" stroke="#E39B3F" stroke-width="2.5" stroke-linecap="round"/>`,
     face: m => `${petEyes(m)}${petCheeks()}<path d="M48 49h4l-2 2.5z" fill="#E0707A"/>${petMouth(m)}
-      <path d="M30 50h-9M30 54l-8 2M70 50h9M70 54l8 2" stroke="#B9844A" stroke-width="1.2" stroke-linecap="round"/>
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#FCE6C4"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#FCE6C4"/>`
+      <path d="M30 50h-9M30 54l-8 2M70 50h9M70 54l8 2" stroke="#B9844A" stroke-width="1.2" stroke-linecap="round"/>`
   },
   penguin: {
-    body: `<ellipse cx="25" cy="74" rx="6" ry="12" transform="rotate(20 25 74)" fill="#33415A"/><ellipse cx="75" cy="74" rx="6" ry="12" transform="rotate(-20 75 74)" fill="#33415A"/>
-      <ellipse cx="50" cy="76" rx="25" ry="20" fill="#3B4A66"/><ellipse cx="50" cy="79" rx="16" ry="15" fill="#fff"/>
-      <circle cx="50" cy="44" r="24" fill="#3B4A66"/><ellipse cx="50" cy="49" rx="18" ry="14" fill="#fff"/>`,
-    face: m => `${petEyes(m, 42, 58, 46)}${petCheeks(54)}<path d="M45 51h10l-5 5z" fill="#F5A623"/>
-      <ellipse cx="41" cy="95" rx="7" ry="3.5" fill="#F5A623"/><ellipse cx="59" cy="95" rx="7" ry="3.5" fill="#F5A623"/>`
+    body: `${PET_SHADOW}<path d="M28 66c-6 6 -8 14 -5 20c4 -1 8 -6 9 -12z" fill="#33415A"${PB_OL}/><path d="M72 66c6 6 8 14 5 20c-4 -1 -8 -6 -9 -12z" fill="#33415A"${PB_OL}/>
+      ${pbBody("#3B4A66")}<path d="M37 75C36 85 42 92.5 50 92.5S64 85 63 75C61 68 56 65 50 65S39 68 37 75Z" fill="#fff"/>
+      <path d="M35 96c1 -3 4 -5 8 -5c3 0 5 2 6 5z" fill="#F5A623"${PB_OL}/><path d="M51 96c1 -3 3 -5 6 -5c4 0 7 2 8 5z" fill="#F5A623"${PB_OL}/>
+      ${pbHead("#3B4A66")}${PET_SHINE}
+      <path d="M50 37c-3 -5 -9 -7 -13 -4c-5 4 -5 12 -1 17c4 5 9 8 14 8s10 -3 14 -8c4 -5 4 -13 -1 -17c-4 -3 -10 -1 -13 4z" fill="#fff"/>`,
+    face: m => `${petEyes(m, 42, 58, 46)}${petCheeks(54)}<path d="M45 51h10l-5 5z" fill="#F5A623" stroke="#C9821A" stroke-width=".6" stroke-linejoin="round"/>`
   },
   owl: {
-    body: `<path d="M28 30L26 14L40 24ZM72 30L74 14L60 24Z" fill="#9C6B4E"/>
-      <ellipse cx="50" cy="76" rx="25" ry="20" fill="#9C6B4E"/><ellipse cx="27" cy="76" rx="6" ry="13" fill="#85593F"/><ellipse cx="73" cy="76" rx="6" ry="13" fill="#85593F"/>
-      <ellipse cx="50" cy="80" rx="15" ry="13" fill="#EBD7BA"/><path d="M44 76l2 2l2 -2M52 76l2 2l2 -2M48 83l2 2l2 -2" fill="none" stroke="#B48A66" stroke-width="1.4"/>
-      <circle cx="50" cy="44" r="24" fill="#9C6B4E"/><circle cx="40" cy="44" r="9.5" fill="#FFF6E6"/><circle cx="60" cy="44" r="9.5" fill="#FFF6E6"/>`,
-    face: m => `${petEyes(m, 40, 60, 44, 4)}<path d="M47 51h6l-3 6z" fill="#F0A13A"/>
-      <path d="M41 95l3 -4l3 4M53 95l3 -4l3 4" fill="none" stroke="#F0A13A" stroke-width="2" stroke-linecap="round"/>`
+    body: `${PET_SHADOW}<path d="M29 32c-3 -6 -3 -13 -1 -18c5 3 10 7 12 11z" fill="#9C6B4E"${PB_OL}/><path d="M71 32c3 -6 3 -13 1 -18c-5 3 -10 7 -12 11z" fill="#9C6B4E"${PB_OL}/>
+      <path d="M30 64c-6 5 -8 14 -5 22c4 1 9 -3 10 -9c1 -5 -1 -10 -5 -13z" fill="#85593F"${PB_OL}/><path d="M70 64c6 5 8 14 5 22c-4 1 -9 -3 -10 -9c-1 -5 1 -10 5 -13z" fill="#85593F"${PB_OL}/>
+      ${pbBody("#9C6B4E")}${pbBelly("#EBD7BA")}<path d="M44 76l2 2l2 -2M52 76l2 2l2 -2M48 83l2 2l2 -2" fill="none" stroke="#B48A66" stroke-width="1.4"/>
+      <path d="M41 96l3 -4l3 4M53 96l3 -4l3 4" fill="none" stroke="#F0A13A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      ${pbHead("#9C6B4E")}${PET_SHINE}<circle cx="40" cy="44" r="9.5" fill="#FFF6E6"/><circle cx="60" cy="44" r="9.5" fill="#FFF6E6"/>`,
+    face: m => `${petEyes(m, 40, 60, 44, 4)}<path d="M47 51h6l-3 6z" fill="#F0A13A" stroke="#C9821A" stroke-width=".6" stroke-linejoin="round"/>`
   },
   rabbit: {
-    body: `<ellipse cx="40" cy="17" rx="6.5" ry="16" transform="rotate(-8 40 17)" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/><ellipse cx="60" cy="17" rx="6.5" ry="16" transform="rotate(8 60 17)" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/>
-      <ellipse cx="40" cy="18" rx="3" ry="11" transform="rotate(-8 40 18)" fill="#F7B3BE"/><ellipse cx="60" cy="18" rx="3" ry="11" transform="rotate(8 60 18)" fill="#F7B3BE"/>
-      <circle cx="73" cy="86" r="6" fill="#fff" stroke="#D9D0C7" stroke-width="1.5"/>
-      <ellipse cx="50" cy="78" rx="23" ry="18" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/>
-      <circle cx="50" cy="44" r="24" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/>`,
-    face: m => `${petEyes(m)}${petCheeks()}<path d="M48 49h4l-2 2.5z" fill="#E0707A"/>${petMouth(m)}
-      <ellipse cx="41" cy="93" rx="6" ry="4" fill="#fff" stroke="#D9D0C7" stroke-width="1.2"/><ellipse cx="59" cy="93" rx="6" ry="4" fill="#fff" stroke="#D9D0C7" stroke-width="1.2"/>`
+    body: `${PET_SHADOW}<path d="M42 25c-6 -7 -8 -17 -5 -22c3 -2 7 2 8 9c1 5 0 9 -1 13z" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/><path d="M58 25c6 -7 8 -17 5 -22c-3 -2 -7 2 -8 9c-1 5 0 9 1 13z" fill="#F4EFEA" stroke="#D9D0C7" stroke-width="1.5"/>
+      <path d="M41.5 21c-3 -5 -4 -11 -2.5 -14c1.8 0 3.5 3 4 7c.3 3 0 5 -1.5 7z" fill="#F7B3BE"/><path d="M58.5 21c3 -5 4 -11 2.5 -14c-1.8 0 -3.5 3 -4 7c-.3 3 0 5 1.5 7z" fill="#F7B3BE"/>
+      <circle cx="73" cy="87" r="6" fill="#fff" stroke="#D9D0C7" stroke-width="1.5"/>
+      ${pbBody("#F4EFEA", ` stroke="#D9D0C7" stroke-width="1.5"`)}${pbArms("#F4EFEA", ` stroke="#D9D0C7" stroke-width="1.2"`)}${pbFeet("#fff", ` stroke="#D9D0C7" stroke-width="1.2"`)}
+      ${pbHead("#F4EFEA", ` stroke="#D9D0C7" stroke-width="1.5"`)}${PET_SHINE}`,
+    face: m => `${petEyes(m)}${petCheeks()}<path d="M48 49h4l-2 2.5z" fill="#E0707A"/>${petMouth(m)}`
   },
   hamster: {
-    body: `<circle cx="31" cy="25" r="7.5" fill="#E9B97A"/><circle cx="69" cy="25" r="7.5" fill="#E9B97A"/><circle cx="31" cy="25" r="4" fill="#F7B3BE"/><circle cx="69" cy="25" r="4" fill="#F7B3BE"/>
-      <ellipse cx="50" cy="78" rx="24" ry="18" fill="#E9B97A"/><ellipse cx="50" cy="82" rx="15" ry="12" fill="#FFF5E6"/>
-      <circle cx="50" cy="45" r="24" fill="#E9B97A"/><ellipse cx="50" cy="53" rx="17" ry="12" fill="#FFF5E6"/>`,
-    face: m => `${petEyes(m, 41, 59, 45)}<ellipse cx="32" cy="53" rx="6" ry="4.5" fill="#F28C9B" opacity=".5"/><ellipse cx="68" cy="53" rx="6" ry="4.5" fill="#F28C9B" opacity=".5"/>
-      <path d="M48 50h4l-2 2.5z" fill="#E0707A"/>${petMouth(m, 55)}
-      <ellipse cx="44" cy="66" rx="4" ry="3" fill="#FFF5E6"/><ellipse cx="56" cy="66" rx="4" ry="3" fill="#FFF5E6"/>`
+    body: `${PET_SHADOW}<circle cx="31" cy="25" r="7.5" fill="#E9B97A"${PB_OL}/><circle cx="69" cy="25" r="7.5" fill="#E9B97A"${PB_OL}/><circle cx="31" cy="25" r="4" fill="#F7B3BE"/><circle cx="69" cy="25" r="4" fill="#F7B3BE"/>
+      ${pbBody("#E9B97A")}${pbBelly("#FFF5E6")}${pbFeet("#F7B3BE")}
+      ${pbHead("#E9B97A")}${PET_SHINE}<path d="M33 52c0 -6 8 -9 17 -9s17 3 17 9s-8 11 -17 11s-17 -5 -17 -11z" fill="#FFF5E6"/>
+      <path d="M40 66c-2 2 -2 5 1 6c2 .5 4 -1 4 -3s-2 -4 -5 -3zM60 66c2 2 2 5 -1 6c-2 .5 -4 -1 -4 -3s2 -4 5 -3z" fill="#F7B3BE"${PB_OL}/>`,
+    face: m => `${petEyes(m, 41, 59, 45)}<ellipse cx="32" cy="53" rx="6" ry="4.5" fill="#F28C9B" opacity=".45"/><ellipse cx="68" cy="53" rx="6" ry="4.5" fill="#F28C9B" opacity=".45"/>
+      <path d="M48 50h4l-2 2.5z" fill="#E0707A"/>${petMouth(m, 55)}`
   }
 };
 
@@ -421,7 +431,7 @@ const PET_TIPS = [
   "今日の問題は全員同じ問題なんだって.友だちと答え合わせしてみて."
 ];
 function petChatLines() {
-  const sk = streaks(), h = new Date().getHours(), m = new Date().getMonth() + 1, L = [];
+  const sk = streaks(), h = new Date().getHours(), L = [];
   if (h >= 5 && h < 10) L.push("おはよう!朝の1問で頭がすっきりするよ.", "朝ごはんは食べた?今日もいっしょにがんばろう.");
   else if (h >= 10 && h < 17) L.push("お昼の休けいに1問どう?", "すき間時間の1問が,あとで効いてくるよ.");
   else if (h >= 17 && h < 22) L.push("おつかれさま!今日はどんな日だった?", "夜の復習タイムにしよう.");
@@ -436,9 +446,8 @@ function petChatLines() {
   L.push(`なかよし Lv.${petLove(sk).lv}.いつもありがとう.`);
   if (coins() >= 50) L.push(`コインが ${Math.max(0, coins())} 枚あるよ.ショップをのぞいてみない?`);
   if (!stampedToday()) L.push("今日のログインスタンプ,もう押した?");
-  const season = { 1: "あけましておめでとう!今年もよろしくね.", 3: "春はもうすぐ.桜の季節が楽しみ.", 4: "新しいことを始めるのにいい季節だね.", 7: "暑いね.水分をとってね.", 8: "夏休みは英語をのばすチャンス!", 10: "読書の秋.長文を1題読んでみよう.", 12: "今年もあと少し.よくがんばったね." }[m];
-  if (season) L.push(season);
-  return L.concat(PET_TIPS);
+  // 季節・行事・国・今週のイベントの豆知識(js/talk.js)
+  return L.concat(PET_TIPS, typeof petTalkExtra === "function" ? petTalkExtra() : []);
 }
 function petChat() {
   const say = $("#pet-say"); if (!say) return;

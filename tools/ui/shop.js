@@ -69,4 +69,23 @@ module.exports = T => {
     assert.deepStrictEqual(bad, []);
     await p.done();
   });
+
+  T.test("品物の id は重ならない(ショップのテーマ「深夜」とガチャの「深海」が同じ id で,深夜が買えなかった件).前の記録も読みかえる", async () => {
+    const p = await open();
+    const r = await p.evaluate(() => {
+      const ids = Object.values(ITEMS).flat().map(x => x.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+      S.earn = { 1: "skill:2000-01-01:stamp:cat:3000" }; save();
+      const before = ownsItem("midnight");
+      buyItem("midnight");
+      const bought = !!(S.owned || {}).midnight;
+      // 前の版でガチャの深海を引いた記録("midnight")は,深海として持っていることになる
+      S.uses = Object.assign({}, S.uses, { [Date.now() + 9]: "gacha2:std:100:midnight" }); save();
+      return { dup: [...new Set(dup)], before, bought, deep: ownsItem("deepsea"), name: ITEM_BY.get("midnight").name };
+    });
+    assert.deepStrictEqual(r.dup, [], "同じ id の品物がある");
+    assert.ok(!r.before && r.bought, "深夜のテーマが買えない");
+    assert.strictEqual(r.name, "深夜");
+    assert.ok(r.deep, "前の記録の深海が持っていることにならない");
+    await p.done();
+  });
 };

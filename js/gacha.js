@@ -60,7 +60,7 @@ const GACHA_THEMES = [
     c: { bg: "#FFF4EC", surface: "#FFFFFF", sunk: "#FCE4D6", ink: "#3B2620", muted: "#86685C", line: "#F3D3C2", accent: "#E0663A", on: "#FFFFFF", ac: "#2D8460", wa: "#C2541E", acBg: "#DDF2E7", waBg: "#FBE2D3", hl: "#FFE8A8" } },
   { id: "matcha", name: "抹茶", desc: "落ち着いた緑と生成り", price: 0, gacha: "SR", tone: "light",
     c: { bg: "#F3F2E7", surface: "#FFFFFF", sunk: "#E6E5D4", ink: "#25301F", muted: "#66705A", line: "#D6D5BF", accent: "#5D7B3A", on: "#FFFFFF", ac: "#2F7F4F", wa: "#B5651D", acBg: "#DDEFE2", waBg: "#F5E5D3", hl: "#F2EDB8" } },
-  { id: "midnight", name: "深海", desc: "深い海の底の青い光", price: 0, gacha: "SR", tone: "dark",
+  { id: "deepsea", name: "深海", desc: "深い海の底の青い光", price: 0, gacha: "SR", tone: "dark",
     c: { bg: "#0B1220", surface: "#121B2E", sunk: "#1A2540", ink: "#E2E8F4", muted: "#8E9BB4", line: "#24304A", accent: "#5AA9FF", on: "#0B1220", ac: "#5AC489", wa: "#E6A24B", acBg: "#163327", waBg: "#3B2C18", hl: "#22355A" } },
   { id: "platinum", name: "プラチナ", desc: "白銀に輝く,ガチャでしか手に入らないテーマ", price: 0, gacha: "SSR", tone: "light",
     c: { bg: "#F2F4F7", surface: "#FFFFFF", sunk: "#E4E8EE", ink: "#1E2530", muted: "#5F6B7A", line: "#D0D6DF", accent: "#6E7F96", on: "#FFFFFF", ac: "#2E8066", wa: "#B5651D", acBg: "#DCEFE7", waBg: "#F5E5D3", hl: "#E9EEF6" } },
@@ -220,16 +220,19 @@ const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => (!x.banner || x.b
 const bannerPick = (k = bannerKey()) => ITEM_BY.get(BANNERS[k].pick);
 
 /* ---------------- 引いた記録 ---------------- */
+// 前の版で id が重なっていた品(深海は,ショップのテーマ「深夜」と同じ "midnight" だった)の記録を読みかえる
+const GACHA_RENAME = { midnight: "deepsea" };
+const gachaId = id => GACHA_RENAME[id] || id;
 function gachaPulls() {
   const out = [];
   for (const [t, v0] of Object.entries(S.uses || {})) {
     const v = String(v0);
-    if (v.startsWith("gacha2:")) { const [, run, price, ...id] = v.split(":"); out.push({ t: +t, run, price: +price || 0, ticket: price === "T", id: id.join(":") }); }
-    else if (v.startsWith("gacha:")) { const s = v.slice(6), i = s.lastIndexOf(":"); out.push({ t: +t, run: "std", price: +s.slice(i + 1) || 0, id: s.slice(0, i) }); }
+    if (v.startsWith("gacha2:")) { const [, run, price, ...id] = v.split(":"); out.push({ t: +t, run, price: +price || 0, ticket: price === "T", id: gachaId(id.join(":")) }); }
+    else if (v.startsWith("gacha:")) { const s = v.slice(6), i = s.lastIndexOf(":"); out.push({ t: +t, run: "std", price: +s.slice(i + 1) || 0, id: gachaId(s.slice(0, i)) }); }
   }
   return out.sort((a, b) => a.t - b.t);
 }
-const gachaSwaps = () => Object.values(S.uses || {}).filter(v => String(v).startsWith("gachax:")).map(v => { const [, run, ...id] = String(v).split(":"); return { run, id: id.join(":") }; });
+const gachaSwaps = () => Object.values(S.uses || {}).filter(v => String(v).startsWith("gachax:")).map(v => { const [, run, ...id] = String(v).split(":"); return { run, id: gachaId(id.join(":")) }; });
 let gachaOwnCache = { key: "", set: new Set() };
 function gachaOwned() {
   const key = Object.keys(S.uses || {}).length + ":" + (S.updatedAt || 0);
