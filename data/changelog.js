@@ -3,6 +3,14 @@
 // 公開するたびに1件足す.items は利用者から見て何が変わったかを短く書く.
 window.CHANGELOG = [
   {
+    id: 66, date: "2026-12-04", title: "TOEIC 対策講座の資料をもとに,定理2つ(100問)と単語15語を追加",
+    items: [
+      "定理「be to do(予定・義務・意図)」を足しました(is to announce・are to submit・If you are to meet 〜・are not to smoke など).50問です.",
+      "定理「頻度の副詞の位置」を足しました(always / usually / never は一般動詞の前,be 動詞と助動詞の後ろ.every day と everyday,sometimes と sometime の違い).50問です.",
+      "講座の資料に出てくる語のうち,まだ入っていなかった15語を足しました(amusement park・nonprofit・board of directors・breathtaking・brunch・fuel-efficient・honorarium・royalty・teller・real estate など)."
+    ]
+  },
+  {
     id: 65, date: "2026-12-04", title: "フェス・イベントの告知・絵文字の画像・まとめて受け取る・期間限定",
     items: [
       "行事のフェスを始めました(お正月・バレンタイン・さくら・七夕・ハロウィン・クリスマス).その日を含む週は,ふつうのイベントの代わりにフェスになります.ごほうびのコインが多く,ガチャチケットの節目があり,ログインボーナスも特別版です.フェスだけの相棒・テーマ・ステッカーなどもあります.今年はクリスマス(12/21〜)とお正月(12/28〜)です.",
