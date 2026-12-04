@@ -40,6 +40,9 @@ function emojify(root) {
   if (!root) return;
   if (root.nodeType === 3) { emojifyText(root); return; }
   if (root.nodeType !== 1 || EMOJI_SKIP.has(root.nodeName)) return;
+  // 先に全体の文字に絵文字があるかだけを見る(問題一覧のように大きな画面で,文字を1つずつたどらないように)
+  EMOJI_RE.lastIndex = 0;
+  if (!EMOJI_RE.test(root.textContent || "")) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
   while (w.nextNode()) list.push(w.currentNode);
   list.forEach(emojifyText);

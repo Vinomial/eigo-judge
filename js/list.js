@@ -18,12 +18,14 @@ function readingKind(p) {
   if (p.s.some(b => b && typeof b === "object")) return "fig";
   return "other";
 }
+// 並べかえの比べ方は1つだけ作って使い回す(localeCompare を毎回呼ぶと,数千件で遅い)
+const ID_COLL = new Intl.Collator("en", { numeric: true });
 function filteredUnits() {
   const f = LIST.filter;
   return units(LIST.dom).filter(u => {
     const s = unitStatus(LIST.dom, u.id);
     return f === "all" || (f === "notac" && s !== "AC") || (f === "wa" && s === "WA");
-  }).sort((a, b) => a.d - b.d || a.id.localeCompare(b.id, "en", { numeric: true }));
+  }).sort((a, b) => a.d - b.d || ID_COLL.compare(a.id, b.id));
 }
 function renderList() {
   if (pState) { renderSolve(); return; }
@@ -91,11 +93,14 @@ function renderList() {
     const [lo, hi, name] = b.dataset.rnd.split(":");
     startRandom(dom, +lo, +hi, "notac", "list", `${name}の未 AC からランダム`);
   });
-  m.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => {
+  // 問題のボタンは数千個あるので,1つずつに処理を付けず,一覧全体で受ける(描くのが速くなる)
+  m.onclick = e => {
+    const b = e.target.closest && e.target.closest("[data-pid]");
+    if (!b || !m.contains(b) || view !== "list" || pState) return;
     const grp = b.dataset.grp; // 定理別のときは,その定理の中だけを順に解く
     const ids = filteredUnits().filter(u => !grp || GRAM_BY.get(u.id).t === grp).map(u => u.id);
     startSolve(dom, b.dataset.pid, ids, grp ? THM[grp].name : "");
-  });
+  };
   // 単語の検索:つづり(前方・部分一致)と意味で探す.当てはまる語のない帯は隠し,ある帯は開く
   const search = $("#wsearch");
   if (search) {

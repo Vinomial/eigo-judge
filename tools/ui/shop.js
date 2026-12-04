@@ -56,16 +56,17 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("全テーマで全画面が描け,横にはみ出さない", async () => {
+  // テーマを6組に分けて,組ごとに別のテストにする(1つのテストだと40秒かかり,同時に動かしても全体が短くならないため)
+  for (let part = 0; part < 6; part++) T.test(`全テーマで全画面が描け,横にはみ出さない(${part + 1}/6)`, async () => {
     const p = await open({ width: 375 });
-    const bad = await p.evaluate(() => {
+    const bad = await p.evaluate(part => {
       const out = []; S.owned = Object.fromEntries(THEMES.map(t => [t.id, 1])); S.uses = Object.fromEntries(GACHA_THEMES.map((t, i) => [i + 1, `gacha:${t.id}:60`])); // ガチャ限定のテーマも
-      for (const t of THEMES) {
+      for (const t of THEMES.filter((_, i) => i % 6 === part)) {
         setTheme(t.id);
         for (const v of ["home", "list", "contest", "record", "defs", "shop", "modes"]) { go(v); const sc = document.getElementById("scroller"); if (sc.scrollWidth > sc.clientWidth) out.push(t.id + ":" + v); }
       }
       return out;
-    });
+    }, part);
     assert.deepStrictEqual(bad, []);
     await p.done();
   });

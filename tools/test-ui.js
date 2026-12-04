@@ -17,10 +17,12 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "help
 
 (async () => {
   const srv = await serve();
-  const browser = await launch();
-  setCtx({ browser, url: srv.url });
-  // 画面のテストはそれぞれ新しいブラウザの文脈で開くので,4件ずつ同時に動かせる(UI_JOBS=1 で1件ずつ)
-  const ng = await T.run(undefined, Math.max(1, +process.env.UI_JOBS || Math.min(4, os.cpus().length)));
-  await browser.close(); srv.close();
+  // 画面のテストはそれぞれ新しいブラウザの文脈で開くので,同時に動かせる(UI_JOBS 件.既定は CPU の数まで,最大8件.1 なら1件ずつ).
+  // ブラウザも同時に動かす数の半分だけ起動して分け合う(1つだと,そこで詰まって速くならない)
+  const jobs = Math.max(1, +process.env.UI_JOBS || Math.min(8, os.cpus().length));
+  const browsers = await Promise.all(Array.from({ length: Math.max(1, Math.ceil(jobs / 2)) }, () => launch()));
+  setCtx({ browser: browsers[0], browsers, url: srv.url });
+  const ng = await T.run(undefined, jobs);
+  await Promise.all(browsers.map(b => b.close())); srv.close();
   process.exit(ng ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

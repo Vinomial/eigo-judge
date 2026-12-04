@@ -163,7 +163,9 @@ TOEIC 550点を1年以内に取るための,競技プログラミング(AtCoder)
 - `eslint.config.js` lint の設定.index.html の順に各ファイルの一番外側の宣言を集め,ほかのファイルから見える名前として渡す(どこにも宣言のない名前=打ち間違いを `no-undef` で見つける).ブラウザの大域の名前(`history` など)と同じ名前は付けない
 - `.github/workflows/test.yml` push のたびに GitHub Actions で全部のテスト(lint・検査・画面・同期・規則)を回す.**main への push はテストにすべて通ったときだけ GitHub Pages に公開する**(Pages の Source は「GitHub Actions」.落ちたら公開されず,前の版のまま).公開するのはアプリのファイル(index.html,manifest,css/,js/,data/,icons/.絵文字の画像は icons/emoji/)だけ.アプリにファイルの種類を足したら,ここの cp にも足す
 - `tools/release.js`(`npm run release`) 公開の準備:`?v=` を公開中より1つ上げ,更新履歴に新しい1件があるかを確かめ,`npm test` を通す
-- `tools/ship.js`(`npm run ship`) 公開を1回で:絵文字の画像を写す → release → コミット(題は更新履歴の最新.`-m` で指定,`--trailer` で最後の行を足せる)→ push → GitHub Actions を見届ける.GitHub 側の一時的な不具合で公開だけが失敗したら手で動かし直し(2回まで),push で処理が始まらなければ手で動かす.テストが落ちたら落ちた所を出して止まる
+- `tools/ship.js`(`npm run ship`) 公開を1回で:絵文字の画像を写す → `?v=` と更新履歴 → 速い検査だけ(lint・データの検査・合わせ方.数秒)→ コミット(題は更新履歴の最新.`-m` で指定,`--trailer` で最後の行を足せる)→ push → GitHub Actions を見届ける.待つ間に手元でも全部のテストを回し,落ちたらすぐ知らせて GitHub の処理を止める.`--safe` なら手元で全部通してから push.GitHub 側の一時的な不具合で公開だけが失敗したら手で動かし直し(2回まで),push で処理が始まらなければ手で動かす
+- **テストの速さ**:画面のテストは CPU の数(最大8)ずつ同時に,ブラウザもその半分起動して分け合う.テストでは Google Fonts を取りに行かない(`tools/ui/helpers.js`).遅いテストは組に分けて別のテストにする(全テーマ・幅・単語の選択肢).最後に「時間のかかったテスト」が出る.GitHub Actions は画面(ui)と同期・規則(sync)を別の機械で同時に回し,Chromium とエミュレーターのダウンロードを使い回す
+- **問題一覧は数千個のボタンを置く**ので,色帯は `content-visibility: auto` で画面の外を描くのを後回しにし,並べかえは `ID_COLL`(Intl.Collator)を使い回す(`localeCompare` を毎回呼ぶと遅い).ボタンの処理は一覧全体で1つにまとめる
 - `tools/log.js`(`npm run log -- "題" "項目" …`) 更新履歴の先頭に1件足す(id と日付は自動)
 - `tools/serve.js`(`npm run serve`) 手元で確かめるサーバー(同じ Wi-Fi の iPhone・iPad からも開ける.WSL のときの注意も出す)
 - `tools/new.js`(`npm run new -- 種類`) 問題を足すときのひな形(次の id,正解の位置の偏りをならす).`grammar T12` / `reading [part6|multi]` / `word 語 …` / `thm`

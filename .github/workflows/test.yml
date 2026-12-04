@@ -1,13 +1,14 @@
 # push と pull request のたびに検査とテストを回す(失敗すると GitHub に×が付き,メールで知らせが来る).
-# main への push でテストにすべて通ったときだけ,アプリを GitHub Pages に公開する(deploy).
+# main への push(と手で動かしたとき)でテストにすべて通ったときだけ,アプリを GitHub Pages に公開する(deploy).
 # 公開するのはアプリのファイルだけ(index.html,manifest,css/,js/,data/,icons/).テストの道具や CLAUDE.md は含めない.
+# 速くするため,画面のテスト(ui)と同期・規則のテスト(sync)は別の機械で同時に回し,ブラウザとエミュレーターのダウンロードは使い回す(cache).
 name: test
 on:
   push:
   pull_request:
   workflow_dispatch:
 jobs:
-  test:
+  ui:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -17,19 +18,55 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Chromium(画面のテスト用)
-        run: npx playwright-core install --with-deps chromium
+      - name: Chromium を使い回す
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Chromium(画面のテスト用.使い回せないときだけダウンロード)
+        if: steps.pw.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium
+      - name: Chromium が動くのに要る部品
+        run: npx playwright-core install-deps chromium
       - name: lint・データの検査・合わせ方・画面のテスト
         run: npm test
+
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+      - name: Firebase のエミュレーターを使い回す
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: fb-emu-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Chromium を使い回す
+        id: pw
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Chromium(同期のテスト用)
+        if: steps.pw.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium
+      - name: Chromium が動くのに要る部品
+        run: npx playwright-core install-deps chromium
       - name: 同期とアクセス規則のテスト(Firebase のエミュレーター.本番には通信しない)
         run: npm run test:sync && npm run test:rules
 
   deploy:
-    needs: test
+    needs: [ui, sync]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10

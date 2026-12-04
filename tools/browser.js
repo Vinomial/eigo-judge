@@ -54,17 +54,20 @@ function suite(title) {
     test: (name, fn) => tests.push({ name, fn }),
     async run(ctx, jobs = 1) {
       let ok = 0, next = 0;
-      const fails = [], t0 = Date.now();
+      const fails = [], t0 = Date.now(), times = [];
       console.log(`${title}(${tests.length} 件,同時に ${jobs} 件ずつ)`);
       const worker = async () => {
         while (next < tests.length) {
           const t = tests[next++];
+          const s = Date.now();
           try { await t.fn(ctx); ok++; console.log("  ok   " + t.name); }
           catch (e) { const msg = String(e && e.message || e).split("\n").join("\n       "); fails.push([t.name, msg]); console.log("  FAIL " + t.name + "\n       " + msg); }
+          times.push([Date.now() - s, t.name]);
         }
       };
       await Promise.all(Array.from({ length: jobs }, worker));
       if (fails.length) { console.log("\n落ちたテスト:"); fails.forEach(([n, m]) => console.log("  FAIL " + n + "\n       " + m)); }
+      if (tests.length >= 20) { console.log("\n時間のかかったテスト:"); times.sort((a, b) => b[0] - a[0]).slice(0, 8).forEach(([ms, n]) => console.log(`  ${(ms / 1000).toFixed(1).padStart(5)} 秒  ${n.slice(0, 60)}`)); }
       console.log(`\n${ok} 件合格,${fails.length} 件失敗(${Math.round((Date.now() - t0) / 1000)} 秒)`);
       return fails.length;
     }

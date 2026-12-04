@@ -4,11 +4,12 @@ const assert = require("assert");
 const { open, overflowX } = require("./helpers");
 
 module.exports = T => {
-  T.test("単語の選択肢:全単語・両方向で4つそろい,同じ意味の語が並ばない(取り違えやすい語の組は除く)", async () => {
+  // 単語を4組に分けて,組ごとに別のテストにする(同時に動かせるように)
+  for (let part = 0; part < 4; part++) T.test(`単語の選択肢:全単語・両方向で4つそろい,同じ意味の語が並ばない(取り違えやすい語の組は除く)(${part + 1}/4)`, async () => {
     const p = await open();
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(part => {
       let bad = 0, amb = [];
-      for (const w of WORDS) for (const dir of ["ej", "je"]) {
+      for (const w of WORDS.filter((_, i) => i % 4 === part)) for (const dir of ["ej", "je"]) {
         S.prefs.wdir = dir;
         const st = newSt({ dom: "word", q: w });
         if (!st.choices || st.choices.length !== 4 || new Set(st.choices).size !== 4) bad++;
@@ -20,7 +21,7 @@ module.exports = T => {
         }
       }
       return { bad, amb };
-    });
+    }, part);
     assert.strictEqual(r.bad, 0, "選択肢が4つそろわない単語がある");
     assert.deepStrictEqual(r.amb, [], "同じ意味の語が並んだ");
     await p.done();

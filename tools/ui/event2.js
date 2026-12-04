@@ -69,17 +69,16 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("iPhone・iPad の幅:320〜1366px で主な画面が横にはみ出さず,広い画面ではホームが2列になる", async () => {
-    for (const w of [320, 768, 1024, 1366]) {
-      const p = await open({ width: w });
-      for (const v of ["home", "event", "evcal", "gacha", "missions", "drill", "shop", "record", "list", "features", "closet", "modes", "weakmap"]) {
-        await p.evaluate(v => go(v), v);
-        assert.ok(!(await overflowX(p)), `${w}px の ${v} が横にはみ出した`);
-      }
-      await p.evaluate(() => go("home"));
-      const cols = await p.evaluate(() => getComputedStyle(document.querySelector(".hgrid")).gridTemplateColumns.split(" ").length);
-      assert.strictEqual(cols > 1, w >= 1024, `${w}px でホームの列の数が違う(${cols})`);
-      await p.done();
+  // 幅ごとに別のテストにする(同時に動かせるように)
+  for (const w of [320, 768, 1024, 1366]) T.test(`iPhone・iPad の幅(${w}px):主な画面が横にはみ出さず,広い画面ではホームが2列になる`, async () => {
+    const p = await open({ width: w });
+    for (const v of ["home", "event", "evcal", "gacha", "missions", "drill", "shop", "record", "list", "features", "closet", "modes", "weakmap"]) {
+      await p.evaluate(v => go(v), v);
+      assert.ok(!(await overflowX(p)), `${w}px の ${v} が横にはみ出した`);
     }
+    await p.evaluate(() => go("home"));
+    const cols = await p.evaluate(() => getComputedStyle(document.querySelector(".hgrid")).gridTemplateColumns.split(" ").length);
+    assert.strictEqual(cols > 1, w >= 1024, `${w}px でホームの列の数が違う(${cols})`);
+    await p.done();
   });
 };
