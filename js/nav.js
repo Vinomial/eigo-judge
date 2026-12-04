@@ -19,6 +19,9 @@ $("#nav").addEventListener("click", e => {
 function renderHeader() {
   const r = ratingOf("all");
   $("#hdr-rate").innerHTML = r == null ? "" : `<span class="pill" style="${rc(r)}">総合 ${r}</span>`;
+  // 相棒の部屋のボタン:今の相棒の顔(いなければ足あと)
+  const pb = $("#hdr-pet");
+  if (pb) pb.innerHTML = typeof petOn === "function" && petOn() ? petSVG(currentPet(), { stage: 2, mood: "happy" }) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8.5 16.5c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.6-1.5 2.5-3.5 2.5s-3.5-.9-3.5-2.5z"/></svg>`;
 }
 function go(to) { view = to; pendingNav = null; render(); toTop(); }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)

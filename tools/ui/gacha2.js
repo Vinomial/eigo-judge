@@ -48,4 +48,20 @@ module.exports = T => {
     assert.strictEqual(await p.evaluate(() => document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")), "icons/apple-touch-icon.png");
     await p.done();
   });
+
+  T.test("ヘッダーの相棒の部屋:今の相棒の顔のボタンで相棒の部屋が開く.狭い画面でも題は1行で,ヘッダーがはみ出さない", async () => {
+    for (const w of [320, 375]) {
+      const p = await open({ width: w });
+      const before = await p.evaluate(() => !!document.querySelector("#hdr-pet svg") && !document.querySelector("#hdr-pet svg.pet"));
+      assert.ok(before, "相棒がいないときに足あとが出ない");
+      await p.evaluate(() => { useItem("pet", "pet:penguin"); save(); render(); });
+      assert.ok(await p.evaluate(() => !!document.querySelector("#hdr-pet svg.pet")), "相棒の顔が出ない");
+      await p.click("#hdr-pet");
+      assert.strictEqual(await p.evaluate(() => view), "closet");
+      const r = await p.evaluate(() => { const h = document.querySelector("header h1"); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight || 20)), right: document.querySelector(".hdr-r").getBoundingClientRect().right <= innerWidth }; });
+      assert.ok(r.lines <= 1 && r.right, `${w}px でヘッダーが崩れた(${JSON.stringify(r)})`);
+      assert.ok(!(await overflowX(p)));
+      await p.done();
+    }
+  });
 };

@@ -1406,3 +1406,12 @@ img.emoimg { display: inline-block; width: 1.15em; height: 1.15em; vertical-alig
 .gitem .gpv svg { max-width: 72px; max-height: 72px; }
 .hdrlogo { display: inline-flex; vertical-align: -4px; margin-right: 6px; }
 .hdrlogo img { width: 24px; height: 24px; border-radius: 6px; }
+
+/* ---------------- ヘッダーの相棒の部屋のボタン ---------------- */
+.bell.petbtn { padding: 2px; }
+.bell.petbtn svg.pet { width: 100%; height: 100%; fill: initial; stroke: initial; stroke-width: initial; } /* .bell svg の線の指定を相棒の絵に効かせない */
+/* 狭い画面(iPhone SE など)ではヘッダーのボタンを詰める */
+@media (max-width: 400px) { .hdr-r { gap: 2px; } .bell { width: 32px; height: 32px; padding: 5px; } .bell.petbtn { padding: 1px; } }
+@media (max-width: 350px) { .hdrlogo { display: none; } header h1 { font-size: .98rem; } .coin { padding-left: 6px; padding-right: 6px; } }
+header h1 { white-space: nowrap; min-width: 0; }
+@media (max-width: 400px) { header h1 { font-size: 1.02rem; } .hdrlogo { margin-right: 4px; } .hdrlogo img { width: 20px; height: 20px; } }
