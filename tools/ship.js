@@ -36,7 +36,7 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === "--safe") safe = true;
 }
 // GitHub の一時的な不具合と分かる文(このときは動かし直せば通る)
-const TRANSIENT = [/Fetching artifact metadata failed/, /No artifacts named "github-pages"/, /Deployment request failed/, /HTTP 5\d\d/, /Server Error/, /Internal server error/i, /Bad Gateway/i];
+const TRANSIENT = [/has timed out/, /Fetching artifact metadata failed/, /No artifacts named "github-pages"/, /Deployment request failed/, /HTTP 5\d\d/, /Server Error/, /Internal server error/i, /Bad Gateway/i];
 // 全部のテスト(画面・同期・規則).Java がなければ同期と規則は GitHub に任せる
 const FULL = `npm run -s test:ui${hasJava() ? " && npm run -s test:sync && npm run -s test:rules" : ""}`;
 

@@ -1,7 +1,8 @@
 # push と pull request のたびに検査とテストを回す(失敗すると GitHub に×が付き,メールで知らせが来る).
 # main への push(と手で動かしたとき)でテストにすべて通ったときだけ,アプリを GitHub Pages に公開する(deploy).
 # 公開するのはアプリのファイルだけ(index.html,manifest,css/,js/,data/,icons/).テストの道具や CLAUDE.md は含めない.
-# 速くするため,画面のテスト(ui)と同期・規則のテスト(sync)は別の機械で同時に回し,ブラウザとエミュレーターのダウンロードは使い回す(cache).
+# 速くするため,画面のテスト(ui)と同期・規則のテスト(sync)は別の機械で同時に回す.エミュレーターのダウンロードは使い回す(cache).
+# Chromium は毎回 --with-deps で入れる(部品だけを別に入れる手順 install-deps が,一度10分止まったため).
 name: test
 on:
   push:
@@ -18,17 +19,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Chromium を使い回す
-        id: pw
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Chromium(画面のテスト用.使い回せないときだけダウンロード)
-        if: steps.pw.outputs.cache-hit != 'true'
-        run: npx playwright-core install chromium
-      - name: Chromium が動くのに要る部品
-        run: npx playwright-core install-deps chromium
+      - name: Chromium(画面のテスト用)
+        timeout-minutes: 5
+        run: npx playwright-core install --with-deps chromium
       - name: lint・データの検査・合わせ方・画面のテスト
         run: npm test
 
@@ -42,6 +35,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Chromium(同期のテスト用)
+        timeout-minutes: 5
+        run: npx playwright-core install --with-deps chromium
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -51,17 +47,6 @@ jobs:
         with:
           path: ~/.cache/firebase/emulators
           key: fb-emu-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Chromium を使い回す
-        id: pw
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Chromium(同期のテスト用)
-        if: steps.pw.outputs.cache-hit != 'true'
-        run: npx playwright-core install chromium
-      - name: Chromium が動くのに要る部品
-        run: npx playwright-core install-deps chromium
       - name: 同期とアクセス規則のテスト(Firebase のエミュレーター.本番には通信しない)
         run: npm run test:sync && npm run test:rules
 
