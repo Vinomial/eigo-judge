@@ -18,8 +18,22 @@ const verOf = html => { const m = html.match(/\?v=(\d+)/); return m ? +m[1] : 0;
 const logOf = src => { const c = { window: {} }; vm.runInNewContext(src, c); return c.window.CHANGELOG || []; };
 
 git("fetch -q origin main");
-const pubHtml = git("show origin/main:index.html"), pubLog = git("show origin/main:data/changelog.js");
-if (pubHtml == null || pubLog == null) fail("公開中の版(origin/main)を読めません.git の設定を確かめてください.");
+// 公開中の版:GitHub Pages に最後に出た版(gh が使えれば).テストに落ちて公開されなかった push は数えない.使えなければ origin/main
+function deployedSha() {
+  try {
+    const out = execSync(`gh api "repos/{owner}/{repo}/deployments?environment=github-pages&per_page=10" --jq '.[] | "\\(.id) \\(.sha)"'`, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    for (const line of out.trim().split("\n")) {
+      const [id, sha] = line.split(" ");
+      const st = execSync(`gh api repos/{owner}/{repo}/deployments/${id}/statuses --jq '.[0].state'`, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      if (st === "success" || st === "inactive") { if (git(`cat-file -e ${sha}`) == null) git("fetch -q origin"); return sha; }
+    }
+  } catch (e) { /* gh がない・通信できない */ }
+  return null;
+}
+const PUB = deployedSha() || "origin/main";
+if (PUB !== "origin/main") console.log(`✓ 公開中の版は ${PUB.slice(0, 7)}(GitHub Pages)`);
+const pubHtml = git(`show ${PUB}:index.html`), pubLog = git(`show ${PUB}:data/changelog.js`);
+if (pubHtml == null || pubLog == null) fail(`公開中の版(${PUB})を読めません.git の設定を確かめてください.`);
 
 // 1. 番号
 let html = fs.readFileSync(HTML, "utf8");

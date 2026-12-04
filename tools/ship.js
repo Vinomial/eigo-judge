@@ -2,7 +2,7 @@
 //   npm run ship                       … コミットの題は更新履歴の最新の題
 //   npm run ship -- -m "コミットの題"   … 題を指定する
 //   npm run ship -- --trailer "Co-Authored-By: …"  … コミットの最後に行を足す(何回でも)
-// 手順:絵文字の画像を写す → npm run release(?v= を上げ,更新履歴を確かめ,npm test)→ コミット → push
+// 手順:絵文字の画像を写す → npm run release(?v= を上げ,更新履歴を確かめ,npm test)→ 同期と規則のテスト(Java があれば)→ コミット → push
 //   → GitHub Actions のテストと公開を見届ける.
 //   GitHub 側の一時的な不具合で公開(deploy)だけが失敗したときは,手で動かし直す(workflow_dispatch.2回まで).
 //   push しても処理が始まらないときも,手で動かす.テストが落ちたときは,落ちたところを出して止まる.
@@ -40,6 +40,16 @@ const TRANSIENT = [/Fetching artifact metadata failed/, /No artifacts named "git
   // 2. 公開の準備(番号・更新履歴・テスト)
   const r = spawnSync("node", ["tools/release.js"], { cwd: ROOT, stdio: "inherit" });
   if (r.status !== 0) fail("公開の準備で止まりました(上の × を直してから,もう一度 npm run ship).");
+  // 同期とアクセス規則のテスト(GitHub Actions でも回るもの.Java があれば手元でも先に通す)
+  if (trySh("java -version 2>&1") != null) {
+    for (const s of ["test:sync", "test:rules"]) {
+      say(`… npm run ${s}`);
+      const out = spawnSync("npm", ["run", "-s", s], { cwd: ROOT, encoding: "utf8" });
+      const lines = (out.stdout + out.stderr).split("\n").filter(l => /FAIL|件合格|件失敗|tests? (passed|failed)|合格/.test(l));
+      lines.slice(-3).forEach(l => say("  " + l.trim()));
+      if (out.status !== 0) fail(`npm run ${s} が通りません.`);
+    }
+  } else say("… Java がないので,同期と規則のテストは GitHub Actions に任せます");
 
   // 3. コミットと push
   if (!(trySh("git status --porcelain") || "").trim()) fail("変更がありません.");

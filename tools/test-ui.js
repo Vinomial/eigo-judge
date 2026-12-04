@@ -5,6 +5,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const { serve, launch, suite } = require("./browser");
 const { setCtx } = require("./ui/helpers");
 
@@ -18,7 +19,8 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".js") && f !== "help
   const srv = await serve();
   const browser = await launch();
   setCtx({ browser, url: srv.url });
-  const ng = await T.run();
+  // 画面のテストはそれぞれ新しいブラウザの文脈で開くので,4件ずつ同時に動かせる(UI_JOBS=1 で1件ずつ)
+  const ng = await T.run(undefined, Math.max(1, +process.env.UI_JOBS || Math.min(4, os.cpus().length)));
   await browser.close(); srv.close();
   process.exit(ng ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

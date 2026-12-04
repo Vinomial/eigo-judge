@@ -46,13 +46,13 @@ async function launch() {
 }
 
 // 小さなテストの枠組み.test(名前, async 関数) を並べて run() で実行する.
-// jobs 件ずつ同時に動かす(テストはそれぞれ新しいブラウザの文脈で開くので,互いに影響しない).
-// 環境変数 UI_JOBS で数を変えられる(1 なら1件ずつ).落ちたテストは最後にもう一度まとめて出す.
+// jobs 件ずつ同時に動かす(既定は1件ずつ.画面のテストは tools/test-ui.js が4件ずつにする).
+// 同期のテストのように,前のテストの続きを操作するものは1件ずつのままにする.落ちたテストは最後にもう一度まとめて出す.
 function suite(title) {
   const tests = [];
   return {
     test: (name, fn) => tests.push({ name, fn }),
-    async run(ctx, jobs = Math.max(1, +process.env.UI_JOBS || Math.min(4, os.cpus().length))) {
+    async run(ctx, jobs = 1) {
       let ok = 0, next = 0;
       const fails = [], t0 = Date.now();
       console.log(`${title}(${tests.length} 件,同時に ${jobs} 件ずつ)`);
