@@ -9,7 +9,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "icons", "emoji");
 const SRC = path.join(ROOT, "node_modules", "@twemoji", "svg");
 // js/emoji.js と同じ見つけ方(絵文字として表示される文字だけ.♥ ★ ✓ などの記号は置きかえない)
-const EMOJI_RE = /(?:\p{RI}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️)\p{EMod}?(?:‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?)\p{EMod}?)*)/gu;
+const EMOJI_RE = /(?:\p{RI}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️|(?=[\u{1F000}-\u{1FAFF}])\p{Extended_Pictographic})\p{EMod}?(?:‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?)\p{EMod}?)*)/gu;
 const emojiFile = s => { const cps = [...s].map(c => c.codePointAt(0).toString(16)); return (cps.includes("200d") ? cps : cps.filter(c => c !== "fe0f")).join("-"); };
 
 function usedEmoji() {

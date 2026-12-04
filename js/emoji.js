@@ -7,7 +7,7 @@
  * js/ のファイルは index.html の順に読み込み,同じ大域の名前を共有する(ビルドなし).
  * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く. */
 
-const EMOJI_RE = /(?:\p{RI}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️)\p{EMod}?(?:‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?)\p{EMod}?)*)/gu;
+const EMOJI_RE = /(?:\p{RI}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️|(?=[\u{1F000}-\u{1FAFF}])\p{Extended_Pictographic})\p{EMod}?(?:‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?)\p{EMod}?)*)/gu;
 const emojiFile = s => { const cps = [...s].map(c => c.codePointAt(0).toString(16)); return (cps.includes("200d") ? cps : cps.filter(c => c !== "fe0f")).join("-"); };
 const EMOJI_SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "OPTION", "SELECT", "TITLE", "NOSCRIPT"]);
 function emojiImg(e) {

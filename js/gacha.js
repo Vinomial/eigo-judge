@@ -190,7 +190,7 @@ PREF_KEY.appicon = "appicon";
 DEFAULT_ITEM.appicon = "appicon:std";
 SHOP_GROUPS.find(g => g.k === "look").tabs.push("appicon");
 SHOP_GROUPS.unshift({ k: "gacha", e: "🎰", name: "ガチャ", tabs: ["gacha"] });
-SHOP_NOTE.appicon = "ブラウザのタブに出る小さなアイコンが変わります(ホーム画面に追加したアイコンは,追加し直すまで変わりません).いつもの以外はガチャで出ます.";
+SHOP_NOTE.appicon = "選んだアイコンは,ブラウザのタブと,画面の上の「英語ジャッジ」の横に出ます.ホーム画面に追加したアイコンは,アプリの側からは変えられません.iPhone では,ホーム画面のアイコンを一度消して,Safari の共有ボタン →「ホーム画面に追加」で追加し直すと,選んだアイコンになります(Android はアプリのアイコンは変わりません).いつもの以外はガチャで出ます.";
 const GACHA_POOL = [...ITEM_BY.values()].filter(x => x.gacha);
 const gachaWeight = x => (kindOf(x.id) === "pet" ? PET_GW : 1);
 
@@ -313,13 +313,51 @@ function swapPick() {
 function gachaPreview(x) {
   const kind = kindOf(x.id);
   return kind === "appicon" ? `<span class="gapp">${x.svg}</span>` : kind === "pet" ? petSVG(x.id, { stage: 2, mood: "happy" }) : kind === "sticker" ? `<span class="gemo">${x.e}</span>`
-    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : `<span class="gemo">🏷</span>`;
+    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : `<span class="titlechip gtitle">${esc(x.name)}</span>`; // 称号は名前の札で見せる
 }
 function gachaCardHTML({ x, dup }) {
   const r = RARITY[x.gacha], kind = kindOf(x.id);
   return `<div class="gcard ${r.cls}"><span class="grar">${r.name}</span><div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${dup ? ` · ダブり(コイン +${r.back})` : " · NEW"}</span></div>`;
 }
+// ガチャの画面:「引く」と「中身(ラインナップ)」を切り替える
+let gachaView = "pull", gachaKindF = "all", gachaOwnOnly = false;
 function gachaHTML() {
+  return `<div class="seg gview" role="tablist" aria-label="ガチャの画面">${[["pull", "🎰 引く"], ["list", `📋 中身(${bannerPool(activeKey()).length} 種類)`]].map(([v, t]) => `<button role="tab" data-gview="${v}" aria-pressed="${gachaView === v}" aria-selected="${gachaView === v}">${t}</button>`).join("")}</div>`
+    + (gachaView === "list" ? gachaLineupHTML() : gachaPullHTML());
+}
+// 品物1つの出る確率(SSR の半分は目玉.同じ珍しさの中は品物の重み)
+function itemRate(x, k = activeKey()) {
+  const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0), pr = RARITY[x.gacha].w / total, pick = bannerPick(k);
+  if (x === pick) return pr * PICK_RATE;
+  const same = bannerPool(k).filter(y => y.gacha === x.gacha && y !== pick), sum = same.reduce((a, y) => a + gachaWeight(y), 0);
+  return pr * (x.gacha === "SSR" && pick ? 1 - PICK_RATE : 1) * gachaWeight(x) / sum;
+}
+const pctText = p => (p >= 0.01 ? `${(100 * p).toFixed(2)}%` : `${(100 * p).toFixed(3)}%`);
+// 中身の一覧(珍しさごと.種類と「持っていない品だけ」で絞れる.テーマは試せる)
+function gachaLineupHTML() {
+  const k = activeKey(), pool = bannerPool(k), own = gachaOwned(), pick = bannerPick(k);
+  const kinds = [...new Set(pool.map(x => kindOf(x.id)))];
+  const shown = pool.filter(x => (gachaKindF === "all" || kindOf(x.id) === gachaKindF) && (!gachaOwnOnly || !own.has(x.id)));
+  const byR = ["SSR", "SR", "R", "N"].map(r => {
+    const list = shown.filter(x => x.gacha === r).sort((a, b) => (b === pick) - (a === pick) || kindOf(a.id).localeCompare(kindOf(b.id)));
+    if (!list.length) return "";
+    const all = pool.filter(x => x.gacha === r);
+    return `<section class="glsec"><h3><span class="grar ${RARITY[r].cls}">${r}</span> <span class="small muted">持っている ${all.filter(x => own.has(x.id)).length}/${all.length} · この珍しさが出る確率 ${pctText(RARITY[r].w / Object.values(RARITY).reduce((a, y) => a + y.w, 0))}</span></h3>
+      <div class="gline">${list.map(x => `<div class="gitem ${RARITY[r].cls}${own.has(x.id) ? " own" : ""}${x === pick ? " pick" : ""}">
+        <div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b>
+        <span class="small muted">${SHOP_TABS[kindOf(x.id)]} · ${pctText(itemRate(x, k))}</span>
+        <span class="small">${own.has(x.id) ? "✓ 持っている" : "まだ持っていない"}${x === pick ? " · 目玉" : x.banner || x.evg ? " · 期間限定" : ""}</span>
+        ${kindOf(x.id) === "theme" ? `<button class="btn ghost sm" data-gtry="${x.id}">${previewTheme === x.id ? "試し中" : "試す"}</button>` : kindOf(x.id) === "appicon" ? `<button class="btn ghost sm" data-gtryicon="${x.id}">タブで試す</button>` : ""}
+      </div>`).join("")}</div></section>`;
+  }).join("");
+  return `<div class="glineup">
+    <p class="small muted">このガチャ(${esc(BANNERS[k].name)})で出る品の一覧です.確率は1回あたり.テーマは「試す」でこの画面にいる間だけ使えます(ほかの画面に移ると元に戻ります).</p>
+    ${previewTheme ? `<div class="banner">「${esc((THEME_BY.get(previewTheme) || {}).name || "")}」を試しています. <button class="linkbtn small" id="gtry-end">元に戻す</button></div>` : ""}
+    <div class="gfilt"><div class="seg sm" role="group" aria-label="種類">${[["all", "すべて"], ...kinds.map(x => [x, SHOP_TABS[x]])].map(([v, t]) => `<button data-gkind="${v}" aria-pressed="${gachaKindF === v}">${t}</button>`).join("")}</div>
+      <label class="small"><input type="checkbox" id="gown-only"${gachaOwnOnly ? " checked" : ""}> 持っていない品だけ</label></div>
+    ${byR || `<p class="small muted">当てはまる品はありません.</p>`}</div>`;
+}
+function gachaPullHTML() {
   const have = Math.max(0, coins()), own = gachaOwned(), left = GACHA_PITY - sinceSSR();
   const season = bannerKey(), k = activeKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill(), tk = tickets();
   const pool = bannerPool(k), limited = pool.filter(x => x.banner === k || x.evg);
@@ -366,13 +404,37 @@ function bindGacha() {
   on("#gacha-t10", () => pullGacha(10, false, true));
   $$("[data-gsel]").forEach(b => b.onclick = () => { gachaSel = b.dataset.gsel; gachaLast = []; render(); });
   on("#gacha-swap", swapPick);
+  $$("[data-gview]").forEach(b => b.onclick = () => { gachaView = b.dataset.gview; render(); });
+  $$("[data-gkind]").forEach(b => b.onclick = () => { gachaKindF = b.dataset.gkind; render(); });
+  const oo = $("#gown-only"); if (oo) oo.onchange = () => { gachaOwnOnly = oo.checked; render(); };
+  $$("[data-gtry]").forEach(b => b.onclick = () => { previewTheme = b.dataset.gtry; applyTheme(previewTheme); render(); });
+  $$("[data-gtryicon]").forEach(b => b.onclick = () => { applyAppIcon(b.dataset.gtryicon, true); toast("ブラウザのタブとヘッダーのアイコンで試しています(ほかの画面に移ると元に戻ります)."); });
+  on("#gtry-end", () => { previewTheme = null; applyTheme(currentTheme()); render(); });
 }
 
 /* ---------------- アプリのアイコン ---------------- */
-function applyAppIcon(id = currentItem("appicon")) {
+// アプリのアイコン:ブラウザのタブ(favicon)と,ヘッダーの「英語ジャッジ」の横に出す.
+// ホーム画面に追加するときの画像(apple-touch-icon)も選んだアイコンにする(iPhone は追加し直すと変わる.追加済みのアイコンはアプリから変えられない).
+// trial は「試す」(ホーム画面用の画像は変えない)
+let appIconShown = "";
+function applyAppIcon(id = currentItem("appicon"), trial = false) {
   const x = ITEM_BY.get(id), link = document.querySelector('link[rel="icon"]');
   if (!x || !link) return;
-  link.href = id === "appicon:std" ? "icons/icon.svg" : "data:image/svg+xml," + encodeURIComponent(x.svg);
+  const std = id === "appicon:std", src = std ? "icons/icon.svg" : "data:image/svg+xml," + encodeURIComponent(x.svg);
+  link.href = src;
+  const logo = document.getElementById("hdr-logo");
+  if (logo) logo.innerHTML = `<img src="${src}" alt="" width="24" height="24">`;
+  appIconShown = trial ? id : "";
+  if (trial) return;
+  const touch = document.querySelector('link[rel="apple-touch-icon"]');
+  if (!touch) return;
+  if (std) { touch.href = "icons/apple-touch-icon.png"; return; }
+  // SVG を 180×180 の PNG にして渡す(ホーム画面のアイコンは PNG が要るため)
+  try {
+    const img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 180; c.getContext("2d").drawImage(img, 0, 0, 180, 180); touch.href = c.toDataURL("image/png"); } catch (e) { /* noop */ } };
+    img.src = src;
+  } catch (e) { /* 画像にできない環境では何もしない */ }
 }
 
 /* ---------------- 相棒の特技 ----------------

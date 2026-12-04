@@ -176,4 +176,8 @@ function swatchHTML(t) {
   return `<span class="sw">${t.c ? half(c, "") : half(THEME_BY.get("light").c, "clip-path:inset(0 50% 0 0)") + half(d, "clip-path:inset(0 0 0 50%)")}</span>`;
 }
 // ほかの画面に移ったら,試していたテーマを元に戻す(nav.js の render から呼ぶ)
-function endPreview() { if (previewTheme && view !== "shop") { previewTheme = null; applyTheme(currentTheme()); } }
+// ショップとガチャの画面にいる間だけ試せる(ガチャで出るテーマもガチャの中身から試せる)
+function endPreview() {
+  if (previewTheme && view !== "shop" && view !== "gacha") { previewTheme = null; applyTheme(currentTheme()); }
+  if (typeof appIconShown !== "undefined" && appIconShown && view !== "gacha") applyAppIcon(currentItem("appicon"));
+}
