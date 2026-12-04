@@ -9,6 +9,10 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-eigo \"node tools/test-rules.js\"",
     "test:sync": "firebase emulators:exec --only firestore,auth --project eigo-judge \"node tools/test-sync.js\"",
     "release": "node tools/release.js",
+    "ship": "node tools/ship.js",
+    "log": "node tools/log.js",
+    "serve": "node tools/serve.js",
+    "emoji": "node tools/emoji.js",
     "new": "node tools/new.js",
     "browser": "playwright-core install chromium",
     "deploy:rules": "npm run test:rules && firebase deploy --only firestore:rules --project eigo-judge"

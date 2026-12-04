@@ -10,16 +10,20 @@ const ROOT = path.join(__dirname, "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 
 // アプリのフォルダを配る.{ url, close }
-function serve() {
+// host・port を指定すると,その場所で待ち受ける(npm run serve で同じ Wi-Fi の iPhone から開くため.テストは 127.0.0.1 の空いた番号)
+function serve(host = "127.0.0.1", port = 0) {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
       const p = decodeURIComponent(req.url.split("?")[0]);
       const file = path.join(ROOT, p === "/" ? "index.html" : p);
-      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+      // 配るのはアプリのファイルだけ(.git・node_modules・設定ファイルなどは見せない)
+      const rel = path.relative(ROOT, file).split(path.sep).join("/");
+      const app = ["index.html", "manifest.webmanifest"].includes(rel) || /^(css|js|data|icons)\//.test(rel);
+      if (!file.startsWith(ROOT) || !app || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
       res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
       fs.createReadStream(file).pipe(res);
     });
-    srv.listen(0, "127.0.0.1", () => resolve({ url: `http://127.0.0.1:${srv.address().port}/`, close: () => srv.close() }));
+    srv.listen(port, host, () => resolve({ url: `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${srv.address().port}/`, port: srv.address().port, close: () => srv.close() }));
   });
 }
 
@@ -41,20 +45,28 @@ async function launch() {
   return chromium.launch({ executablePath: chromePath(), args: ["--no-sandbox"] });
 }
 
-// 小さなテストの枠組み.test(名前, async 関数) を並べて run() で実行する
+// 小さなテストの枠組み.test(名前, async 関数) を並べて run() で実行する.
+// jobs 件ずつ同時に動かす(テストはそれぞれ新しいブラウザの文脈で開くので,互いに影響しない).
+// 環境変数 UI_JOBS で数を変えられる(1 なら1件ずつ).落ちたテストは最後にもう一度まとめて出す.
 function suite(title) {
   const tests = [];
   return {
     test: (name, fn) => tests.push({ name, fn }),
-    async run(ctx) {
-      let ok = 0, ng = 0;
-      console.log(title);
-      for (const t of tests) {
-        try { await t.fn(ctx); ok++; console.log("  ok   " + t.name); }
-        catch (e) { ng++; console.log("  FAIL " + t.name + "\n       " + String(e && e.message || e).split("\n").join("\n       ")); }
-      }
-      console.log(`\n${ok} 件合格,${ng} 件失敗`);
-      return ng;
+    async run(ctx, jobs = Math.max(1, +process.env.UI_JOBS || Math.min(4, os.cpus().length))) {
+      let ok = 0, next = 0;
+      const fails = [], t0 = Date.now();
+      console.log(`${title}(${tests.length} 件,同時に ${jobs} 件ずつ)`);
+      const worker = async () => {
+        while (next < tests.length) {
+          const t = tests[next++];
+          try { await t.fn(ctx); ok++; console.log("  ok   " + t.name); }
+          catch (e) { const msg = String(e && e.message || e).split("\n").join("\n       "); fails.push([t.name, msg]); console.log("  FAIL " + t.name + "\n       " + msg); }
+        }
+      };
+      await Promise.all(Array.from({ length: jobs }, worker));
+      if (fails.length) { console.log("\n落ちたテスト:"); fails.forEach(([n, m]) => console.log("  FAIL " + n + "\n       " + m)); }
+      console.log(`\n${ok} 件合格,${fails.length} 件失敗(${Math.round((Date.now() - t0) / 1000)} 秒)`);
+      return fails.length;
     }
   };
 }
