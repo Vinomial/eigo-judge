@@ -170,6 +170,7 @@ function renderSolveSingle() {
       $("#verdict").insertAdjacentHTML("beforeend", stampHTML());
       petPop();
     }
+    if (fresh && item.dom === "grammar") { const h = bossHitHTML(item.q, ok); if (h) $("#verdict").insertAdjacentHTML("afterend", h); } // ボス戦(js/boss.js)
     if (fresh) afterJudgeEst(st);
     if (fresh && ok && S.prefs.autoNext) {
       const me = pState;

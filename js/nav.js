@@ -25,7 +25,7 @@ function renderHeader() {
 }
 function go(to) { view = to; pendingNav = null; render(); toTop(); }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", rank: "contest", pastc: "record" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record" };
 function render() {
   const tab = PARENT_TAB[view] || view;
   $$("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); b.classList.toggle("parent", b.dataset.v === tab && tab !== view); });
@@ -41,6 +41,9 @@ function render() {
     const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
     const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
     $("#fab-go").onclick = () => startMenu("home");
+    // 右下の「解く」は,相棒のステージ(大きな「今日のおすすめ」)が見えている間は隠す
+    const st = $(".hstage"), fab = $("#fab-go");
+    if (st && fab && window.IntersectionObserver) new IntersectionObserver(es => fab.classList.toggle("away", es[0].isIntersecting), { root: $("#scroller") }).observe(st);
   }
   else if (view === "list") renderList();
   else if (view === "contest") renderContest();
@@ -60,6 +63,9 @@ function render() {
   else if (view === "features") renderFeatures();
   else if (view === "missions") renderMissions(); // ミッション(js/mission.js)
   else if (view === "gacha") renderGachaPage(); // ガチャ(js/gacha.js)
+  else if (view === "boss") renderBoss(); // ボス戦(js/boss.js)
+  else if (view === "pass") renderPass(); // 月のパス(js/pass.js)
+  else if (view === "zukan") renderZukan(); // 図鑑(js/zukan.js)
   else if (view === "evcal") renderEvCal(); // イベントカレンダー(js/event.js) // すべての機能(js/features.js)
   else $("#main").innerHTML = defsHTML();
   bindGo();

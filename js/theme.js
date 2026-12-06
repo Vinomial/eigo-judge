@@ -153,7 +153,8 @@ function coinParts() {
     { name: "イベントのログインボーナス", ...(typeof evLoginTotals === "function" ? evLoginTotals() : { n: 0, c: 0 }) },
     { name: "通常ミッション", ...(typeof normalRewards === "function" ? normalRewards() : { n: 0, c: 0 }) },
     { name: "なかよしのごほうび", ...(typeof loveCoins === "function" ? loveCoins() : { n: 0, c: 0 }) },
-    { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) }
+    { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) },
+    { name: "月のパス", ...(typeof passTotals === "function" ? passTotals() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }
 const partCoins = x => (x.sum != null ? x.sum : x.n * x.each);

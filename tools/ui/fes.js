@@ -60,6 +60,9 @@ module.exports = T => {
     await p.click("#claim-all");
     const r = await p.evaluate(() => ({ stamp: stampedToday(), login: evLoginToday(), claim: !!document.querySelector("#claim-all"), toasts: document.querySelectorAll(".toast:not(.out)").length }));
     assert.deepStrictEqual(r, { stamp: true, login: true, claim: false, toasts: 1 });
+    // 右下の「解く」は,下へスクロールして相棒のステージが見えなくなると出る
+    await p.evaluate(() => { const sc = document.getElementById("scroller"); sc.scrollTop = sc.scrollHeight; });
+    await p.waitForFunction(() => !document.getElementById("fab-go").classList.contains("away"));
     await p.click("#fab-go");
     assert.match(await p.evaluate(() => pState && pState.label), /今日のおすすめ/);
     await p.done();

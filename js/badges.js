@@ -95,7 +95,7 @@ function badgeCtx() {
 }
 /* 実績.id は保存に使うので変えない(解除した時刻は S.badges[id]).
  * p: c => [今の数, 目標](進み具合の表示と判定に使う).分類 cat ごとに記録の画面に並べる. */
-const BADGE_CATS = ["本番", "レート", "継続", "問題数", "単語", "文法", "長文", "いろいろな練習", "マスコット・ショップ", "その他"];
+const BADGE_CATS = ["本番", "レート", "継続", "問題数", "単語", "文法", "長文", "いろいろな練習", "ボス・パス・図鑑", "マスコット・ショップ", "その他"];
 const mkBadge = (id, cat, name, desc, p) => ({ id, cat, name, desc, p, ok: c => { const [x, n] = p(c); return x >= n; } });
 const badgeN = (k, goal) => c => [c[k], goal];
 const badgeYes = k => c => [c[k] ? 1 : 0, 1];
@@ -310,7 +310,16 @@ const BADGES = [
   mkBadge("ms30", "継続", "ミッションの鬼", "デイリーミッションを全部達成した日が30日", badgeN("msDays", 30)),
   mkBadge("msw1", "継続", "週の制覇", "ウィークリーミッションを1週で全部達成する", badgeN("msWeeks", 1)),
   mkBadge("msw4", "継続", "4週の制覇", "ウィークリーミッションを全部達成した週が4週", badgeN("msWeeks", 4)),
-  mkBadge("coin20000", "マスコット・ショップ", "大富豪", "コインを合計20000枚ためる", badgeN("earned", 20000))
+  mkBadge("coin20000", "マスコット・ショップ", "大富豪", "コインを合計20000枚ためる", badgeN("earned", 20000)),
+  // ボス戦・月のパス・図鑑(js/boss.js・js/pass.js・js/zukan.js.読み込みの順で後にあるので,呼ぶときに確かめる)
+  mkBadge("boss1", "ボス・パス・図鑑", "初勝利", "ボスに1回勝つ", () => [typeof bossWins === "function" ? bossWins() : 0, 1]),
+  mkBadge("boss5", "ボス・パス・図鑑", "ボスの天敵", "ボスに5回勝つ", () => [typeof bossWins === "function" ? bossWins() : 0, 5]),
+  mkBadge("pass10", "ボス・パス・図鑑", "パス10段", "月のパスを1か月で10段進める", () => [typeof passExpAll === "function" ? Math.max(0, ...Object.keys(passExpAll()).map(passTier)) : 0, 10]),
+  mkBadge("pass30", "ボス・パス・図鑑", "パス完走", "月のパスを1か月で30段すべて進める", () => [typeof passExpAll === "function" ? Math.max(0, ...Object.keys(passExpAll()).map(passTier)) : 0, 30]),
+  mkBadge("card100", "ボス・パス・図鑑", "カード収集家", "単語カードを100枚集める", () => [typeof cardState === "function" ? cardState().own.size : 0, 100]),
+  mkBadge("card1000", "ボス・パス・図鑑", "カードの山", "単語カードを1000枚集める", () => [typeof cardState === "function" ? cardState().own.size : 0, 1000]),
+  mkBadge("shiny10", "ボス・パス・図鑑", "きらきら", "光るカードを10枚にする", () => [typeof cardState === "function" ? cardState().shinyMax : 0, 10]),
+  mkBadge("rootset5", "ボス・パス・図鑑", "語根コンプリート", "語根のセットを5つそろえる", () => [typeof cardState === "function" ? cardState().sets.length : 0, 5])
 ];
 // pre:同じ通知の先頭に入れる文(まとめて受け取ったときの知らせ.ミッションの達成と2枚に分かれないように)
 function checkBadges(pre = "") {

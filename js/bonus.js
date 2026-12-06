@@ -53,6 +53,41 @@ function stampCardHTML() {
   </div>`;
 }
 
+/* ---------------- カムバックボーナス ----------------
+ * COMEBACK_GAP 日以上あいて戻ってきた日に,ガチャチケット COMEBACK_T 枚(1日1回.S.uses に "comeback:日付").
+ * 「あいた」は,学習(att)とログインスタンプのどちらもない日.今日より前の日だけで決める(今日解いても変わらない).
+ * アプリを開いたとき「おかえり」の知らせを出し(comebackFx),ホームの「まとめて受け取る」にも入る. */
+const COMEBACK_GAP = 3, COMEBACK_T = 2;
+function comebackOk(t = Date.now()) {
+  const k = dateKey(t);
+  if (Object.values(S.uses || {}).includes("comeback:" + k)) return false;
+  let last = "";
+  for (const [, at] of S.att) { const d = dateKey(at); if (d < k && d > last) last = d; }
+  for (const d of Object.keys(S.stamps || {})) if (d < k && d > last) last = d;
+  if (!last) return false;
+  return (new Date(k + "T12:00:00") - new Date(last + "T12:00:00")) / DAY > COMEBACK_GAP;
+}
+const comebackTickets = () => Object.values(S.uses || {}).filter(v => String(v).startsWith("comeback:")).length * COMEBACK_T;
+function claimComeback(quiet = false) {
+  if (!comebackOk()) return "";
+  S.uses = Object.assign({}, S.uses, { [Date.now()]: "comeback:" + dateKey(Date.now()) }); save();
+  const msg = `<b>おかえりなさい!</b> カムバックボーナスでガチャチケットを ${COMEBACK_T} 枚もらいました.`;
+  if (!quiet) { toast(msg); checkBadges(); render(); }
+  return msg;
+}
+// アプリを開いたときの「おかえり」(受け取るボタンつき)
+function comebackFx() {
+  if (!comebackOk() || document.querySelector(".gnfx")) return;
+  const el = document.createElement("div");
+  el.className = "gnfx cbfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "おかえりなさい");
+  el.innerHTML = `<div class="gnbox"><div class="gnrays" aria-hidden="true"></div><p class="gnhead">WELCOME BACK</p><b class="gntitle">おかえりなさい!</b>
+    <div class="gnbig">${petSVG(petOn() ? currentPet() : "pet:cat", { stage: petOn() ? petStage() : 1, mood: "happy", wear: petOn() ? currentWear() : {} })}</div>
+    <p class="small">${petOn() ? `${esc(petName())}が待っていました.` : ""}また1問から始めましょう.カムバックボーナスで<b>ガチャチケット ${COMEBACK_T} 枚</b>!</p>
+    <div class="row"><button class="btn" id="cb-get">受け取る</button></div></div>`;
+  document.body.append(el);
+  el.querySelector("#cb-get").onclick = () => { el.remove(); claimComeback(); };
+}
+
 /* ---------------- コインのもらい方(theme.js の coinParts から使う) ---------------- */
 const STREAK_BONUS = [[3, 10], [7, 20], [14, 30], [30, 50], [60, 80], [100, 100], [200, 150], [365, 300]];
 const WEEK_GOALS = [[50, 15], [100, 15]]; // 1週間の AC 数と,もらえるコイン(100問なら合わせて30枚)

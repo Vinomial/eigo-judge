@@ -252,7 +252,7 @@ const gachaNewsText = (n, short) => (n.pick ? `${short ? "" : `新マスコッ�
 function gachaNewsHomeHTML() {
   const n = gachaNews();
   if (!n || S.prefs.gnVisit === n.key) return "";
-  return `<button class="okhome gnews" data-go="gacha"><span class="gnpet" aria-hidden="true">${n.pick ? petSVG(n.pick.id, { stage: 2, mood: "happy" }) : `<span class="gemo">🎰</span>`}</span><span><b>🎉 新しいガチャが来ました!</b><span class="small">${esc(gachaNewsText(n))}</span><span class="small muted">押すとガチャの画面へ →</span></span></button>`;
+  return `<button class="hbn hb-gacha gnews" data-go="gacha"><span class="hbpv" aria-hidden="true">${n.pick ? petSVG(n.pick.id, { stage: 2, mood: "happy" }) : `<span class="hbe">🎰</span>`}</span><span class="hbt"><b><span class="gnnew">NEW</span> 新しいガチャが来ました!</b><span class="small">${esc(gachaNewsText(n))}</span></span></button>`;
 }
 // 画面いっぱいの告知(アプリを開いたとき.その回に1回だけ.まだ何も解いていない人には出さない)
 function gachaNewsFx() {
@@ -326,23 +326,41 @@ function gachaCost(n, half = false) {
   const sk = petSkill();
   return sk.gacha === "discount" ? Math.round(base * (1 - sk.x)) : base;
 }
+/* ステップアップガチャ(季節のガチャだけ):5段で1周.段が進むほど回数が増えて当たりやすく,最後の段は SSR が1つ確定.
+ * 段は S.uses の "gstep:回:段" の数で決まる(コインは gacha2 の記録に入るので,この記録は 0 枚). */
+const GACHA_STEPS = [{ n: 1, c: 50 }, { n: 3, c: 250 }, { n: 5, c: 400, g: ["SR"] }, { n: 10, c: 800, g: ["SR", "SR"] }, { n: 10, c: 900, g: ["SSR"] }];
+const stepCount = (run = activeRun()) => Object.values(S.uses || {}).filter(v => String(v).startsWith(`gstep:${run}:`)).length;
+const stepNow = (run = activeRun()) => stepCount(run) % GACHA_STEPS.length;
+const stepText = s => `${s.n} 回${s.g ? `(${s.g.includes("SSR") ? "SSR" : `SR 以上 ${s.g.length} つ`}確定)` : ""}`;
+function stepUpHTML() {
+  if (activeKey() === "std") return "";
+  const i = stepNow(), s = GACHA_STEPS[i], have = Math.max(0, coins());
+  return `<section class="gstep"><div class="trow"><b>🪜 ステップアップ</b><span class="small muted">${stepCount() >= GACHA_STEPS.length ? `${Math.floor(stepCount() / GACHA_STEPS.length) + 1} 周目 · ` : ""}5段目は SSR 確定</span></div>
+    <ol class="gsteps">${GACHA_STEPS.map((x, j) => `<li class="${j < i ? "done" : j === i ? "cur" : ""}"><b>${j + 1}</b><span class="small">${x.n}回</span><span class="small">${COIN_SVG}${x.c}</span>${x.g ? `<span class="gsg">${x.g.includes("SSR") ? "SSR" : "SR+"}</span>` : ""}</li>`).join("")}</ol>
+    <button class="btn" id="gacha-step" ${have < s.c ? "disabled" : ""}>${i + 1} 段目を引く:${stepText(s)} ${COIN_SVG}${s.c}</button></section>`;
+}
 let gachaLast = [];
-function pullGacha(n, half = false, ticket = false) {
+function pullGacha(n, half = false, ticket = false, step = null) {
   if (half && (n !== 1 || dailyHalfUsed())) return;
   if (ticket && tickets() < n) { toast(`ガチャチケットが ${n - tickets()} 枚足りません.`); return; }
-  const cost = ticket ? 0 : gachaCost(n, half);
+  const cost = ticket ? 0 : step ? step.c : gachaCost(n, half);
   if (coins() < cost) { toast(`コインが ${cost - Math.max(0, coins())} 枚足りません.`); return; }
   const t0 = Date.now(), each = Math.round(cost / n), k = activeKey(), run = activeRun(), out = [];
   let since = sinceSSR();
   for (let i = 0; i < n; i++) {
-    const r = since + 1 >= GACHA_PITY ? "SSR" : rollRarity(n === 10 && i === n - 1 && !out.some(x => x.gacha === "SR" || x.gacha === "SSR"));
+    const r = since + 1 >= GACHA_PITY ? "SSR" : rollRarity(false);
     const x = rollItem(r, k);
     out.push(x);
     since = r === "SSR" ? 0 : since + 1;
   }
+  // 確定:10連は SR 以上1つ.ステップアップは段ごと(足りなければ後ろから置きかえる)
+  const need = step ? step.g || [] : n === 10 ? ["SR"] : [], hi = x => x.gacha === "SR" || x.gacha === "SSR";
+  for (let i = n - 1; i >= 0 && out.filter(x => x.gacha === "SSR").length < need.filter(g => g === "SSR").length; i--) if (out[i].gacha !== "SSR") out[i] = rollItem("SSR", k);
+  for (let i = n - 1; i >= 0 && out.filter(hi).length < need.length; i--) if (!hi(out[i])) out[i] = rollItem(rollRarity(true), k);
   const owned = new Set(gachaOwned()), add = {};
   gachaLast = out.map((x, i) => { const dup = owned.has(x.id); owned.add(x.id); add[t0 + i] = `gacha2:${run}:${ticket ? "T" : i === n - 1 ? cost - each * (n - 1) : each}:${x.id}`; return { x, dup }; });
   if (half) add[t0 + n] = "gachad:" + dateKey(t0);
+  if (step) add[t0 + n + 1] = `gstep:${run}:${stepNow(run)}`;
   S.uses = Object.assign({}, S.uses, add);
   save();
   checkBadges(); render();
@@ -426,6 +444,7 @@ function gachaPullHTML() {
       <button class="btn" id="gacha-1" ${have < gachaCost(1) ? "disabled" : ""}><b>1回</b><span class="gp">${COIN_SVG}${gachaCost(1)}</span></button>
       <button class="btn" id="gacha-10" ${have < gachaCost(10) ? "disabled" : ""}><b>10連</b><span class="gp">${COIN_SVG}${gachaCost(10)}</span><span class="small">SR 以上1つ確定</span></button>
     </div>
+    ${stepUpHTML()}
     <div class="gticket"><span>🎫 ガチャチケット <b>${tk}</b> 枚</span>
       <button class="btn ghost sm" id="gacha-t1" ${tk < 1 ? "disabled" : ""}>チケットで1回</button>
       <button class="btn ghost sm" id="gacha-t10" ${tk < 10 ? "disabled" : ""}>チケット10枚で10連</button>
@@ -455,6 +474,7 @@ function bindGacha() {
   on("#gacha-half", () => pullGacha(1, true));
   on("#gacha-1", () => pullGacha(1));
   on("#gacha-10", () => pullGacha(10));
+  on("#gacha-step", () => { const s = GACHA_STEPS[stepNow()]; pullGacha(s.n, false, false, s); });
   on("#gacha-t1", () => pullGacha(1, false, true));
   on("#gacha-t10", () => pullGacha(10, false, true));
   $$("[data-gsel]").forEach(b => b.onclick = () => { gachaSel = b.dataset.gsel; gachaLast = []; render(); });

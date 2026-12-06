@@ -40,7 +40,7 @@ module.exports = T => {
       const now = Date.now();
       for (let i = 0; i < 130; i++) record(ALLQ[i][1].id, true, now - i);
       record(ALLQ[0][1].id, true, now + 5); // 同じ問題・同じ日の2回目の AC は数えない
-      save(); return coinsEarned() - evCoins().c - missionCoins("daily").c - missionCoins("weekly").c - normalRewards().c; // イベントとミッション(通常ミッションも)の分は別に数える
+      save(); return coinsEarned() - evCoins().c - missionCoins("daily").c - missionCoins("weekly").c - normalRewards().c - passTotals().c; // イベントとミッション(通常ミッションも)・月のパスの分は別に数える
     });
     // AC 130(問題ごとに1日1回)+ 1日20問以上の日 10 + 初めての AC 130 + 週の目標(50問で15,100問で15)(イベントの節目の分は別に数える)
     assert.strictEqual(earned, 130 + 10 + 130 + 30, "コインの数え方が違う");

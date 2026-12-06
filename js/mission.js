@@ -256,7 +256,12 @@ function ticketParts() {
     { name: "ウィークリーミッションを全部達成した週", n: weeks },
     { name: "ログインスタンプのカードを1枚うめた", n: Math.floor(Object.keys(S.stamps || {}).length / STAMP_CARD) },
     { name: "イベントのログインボーナス", n: typeof evLoginTotals === "function" ? evLoginTotals().t : 0 },
-    { name: "フェスのごほうび", n: typeof evTickets === "function" ? evTickets() : 0 }
+    { name: "フェスのごほうび", n: typeof evTickets === "function" ? evTickets() : 0 },
+    { name: "カムバックボーナス", n: comebackTickets() },
+    { name: "ボス戦(勝つたびに1枚)", n: typeof bossWins === "function" ? bossWins() : 0 },
+    { name: "月のパス", n: typeof passTotals === "function" ? passTotals().t : 0 },
+    { name: "単語カード図鑑", n: typeof zukanTickets === "function" ? zukanTickets().cards : 0 },
+    { name: "アイテム図鑑", n: typeof zukanTickets === "function" ? zukanTickets().items : 0 }
   ];
 }
 const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);

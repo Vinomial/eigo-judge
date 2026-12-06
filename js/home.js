@@ -57,6 +57,47 @@ const HOME_SECS = [["hs-today", "今日"], ["hs-learn", "学ぶ"], ["hs-weak", "
 const homeSec = (id, icon, title, note, body) => `<section class="hsec" id="${id}"><div class="hsh"><h2><span aria-hidden="true">${icon}</span>${title}</h2>${note ? `<span class="small muted">${note}</span>` : ""}</div>${body}</section>`;
 // ページの中の目次(押すとその区切りへ).「すべての機能」へも
 const jumpHTML = (secs, all) => `<div class="jump" role="navigation" aria-label="目次">${secs.map(([id, t]) => `<button class="jchip" data-to="${id}">${t}</button>`).join("")}${all ? `<button class="jchip all" data-go="features">☰ すべての機能</button>` : ""}</div>`;
+// ホームの上:ソシャゲのように,相棒のステージ・アイコンの並び(ランチャー)・横に送るバナーから,よく使う画面へすぐ行けるようにする
+function launcherHTML() {
+  const d = dailyState(), bs = bossState(), ev = typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < loginOf().length;
+  const items = [
+    ["missions", "🎯", "ミッション", d.some(x => !x.done) ? `${d.filter(x => x.done).length}/${d.length}` : "", ""],
+    ["event", eventOf().e, "イベント", ev ? "!" : "", ""],
+    ["pass", "🎟️", "パス", `${passTier()}`, ""],
+    ["boss", "⚔️", "ボス", bs.win ? "" : "!", ""],
+    ["zukan", "📚", "図鑑", "", ""],
+    ["gacha", "🎰", "ガチャ", tickets() > 0 || !dailyHalfUsed() ? "!" : "", ""],
+    ["shop", "🪙", "ショップ", "", ""],
+    ["closet", "👕", "着せ替え", "", ""],
+    ["rank", "👑", "ランキング", "", ""],
+    ["record", "🏅", "実績", "", 'data-rtab="badge"']
+  ];
+  return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
+}
+// 横に送るバナー(新しいガチャ・イベント・ボス・パス・図鑑)
+function bannersHTML() {
+  const n = gachaNews(), bs = bossState(), pm = passMonthInfo();
+  const k = bannerKey(), gb = k === "std" ? null : BANNERS[k];
+  const gacha = n && S.prefs.gnVisit !== n.key ? gachaNewsHomeHTML()
+    : `<button class="hbn hb-gacha" data-go="gacha"><span class="hbpv">${gb ? petSVG(bannerPick(k).id, { stage: 2, mood: "happy" }) : `<span class="hbe">🎰</span>`}</span><span class="hbt"><b>${esc(gb ? gb.name : "恒常ガチャ")} 開催中</b><span class="small">${gb ? `目玉「${esc(bannerPick(k).name)}」 · ステップアップは5段目で SSR 確定` : "いつでも引けるガチャ"}</span></span></button>`;
+  return `<div class="hbanners" role="region" aria-label="お知らせのバナー">
+    ${gacha}
+    ${eventHomeHTML()}
+    <button class="hbn hb-boss" data-go="boss"><span class="hbpv">${bossSVG(bs)}</span><span class="hbt"><b>⚔️ ボス戦:${esc(bossName(bs))}</b>${bossBarHTML(bs)}<span class="small">${bs.win ? "今週のボスを倒しました!" : `あと ${Math.ceil(bs.hp / BOSS_HIT)} 回の AC で勝てる`}</span></span></button>
+    <button class="hbn hb-pass" data-go="pass"><span class="hbpv">${petSVG(passPetId(pm.m), { stage: 2, mood: "happy" })}</span><span class="hbt"><b>🎟️ ${pm.m}月のパス</b><span class="pbar"><span style="width:${(100 * passTier() / PASS_TIERS).toFixed(0)}%"></span></span><span class="small">${esc(passLineText())}</span></span></button>
+    <button class="hbn hb-zukan" data-go="zukan"><span class="hbpv"><span class="hbe">🃏</span></span><span class="hbt"><b>📚 単語カード図鑑</b><span class="small">${esc(zukanLineText())}</span></span></button>
+  </div>`;
+}
+// 相棒のステージの上の帯:連続日数・今日の数・総合レート
+function statusHTML() {
+  const sk = streaks(), r = ratingOf("all"), pct = Math.min(100, 100 * sk.today / GOAL);
+  return `<div class="hstat">
+    <span class="hsi"><span aria-hidden="true">🔥</span><b>${sk.cur}</b><span class="small muted">日連続</span></span>
+    <span class="hsi today"><span class="ring" style="--p:${pct.toFixed(0)}"><b>${sk.today}</b></span><span class="small muted">/ ${GOAL} 問</span></span>
+    <button class="hsi" data-go="${r == null ? "contest" : "record"}">${r == null ? `<span class="small muted">総合レート</span><b class="muted">-</b>` : `<span class="small muted">総合</span><b class="rate" style="${rc(r)}">${r}</b>`}</button>
+    <span class="hsi"><span aria-hidden="true">🎫</span><b>${tickets()}</b></span>
+  </div>`;
+}
 function homeHTML() {
   const due = dueWords().length, sk = streaks(), wa = waQueue().length, gdue = dueQueue("grammar").length;
   const unseen = WORDS.filter(w => !S.srs[w.id]).length;
@@ -66,12 +107,14 @@ function homeHTML() {
   const weakCells = wmWeakest(2), weakW = weakWords().length;
   return `
   ${titleChipHTML()}
-  ${gachaNewsHomeHTML()}
-  ${dailyHomeHTML()}
-  ${omikujiHomeHTML(true)}
-  ${claimAllHTML()}
-  ${evLoginHomeHTML()}
-  ${heroHTML()}
+  <div class="htodo">${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${evLoginHomeHTML()}</div>
+  <section class="hstage">
+    ${statusHTML()}
+    ${petCardHTML()}
+    <div class="hcta"><button class="btn hgo" data-go="menu"><span>▶ 今日のおすすめ</span><span class="small">${esc(menuTileText())}</span></button><button class="btn ghost hgo2" data-go="contest">🏆 本番</button></div>
+  </section>
+  ${launcherHTML()}
+  ${bannersHTML()}
   ${jumpHTML(HOME_SECS, true)}
   <div class="hgrid">
   ${homeSec("hs-today", "☀️", "今日", `${sk.cur} 日連続 · 学習 ${sk.total} 日`, `
@@ -84,46 +127,41 @@ function homeHTML() {
   ${stampCardHTML()}
   ${omikujiHomeHTML(false)}
   ${bonusHTML()}`)}
-  ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles">
-    ${tile('data-go="menu"', "今日のおすすめ(15分)", menuTileText(), "main", "⏳")}
+  ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles compact">
     ${dailyCardHTML()}
-    ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語がたまっています` : unseen ? `新しい単語(残り ${unseen} 語)` : "おまかせで復習", "", "🔤")}
-    ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}
-    ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習", "", "📰")}
-    ${tile('data-go="list"', "問題一覧から選ぶ", "色帯・定理別・種類別・検索", "", "📋")}
-    ${tile('data-go="defs"', "定義集", "語根・接辞と文法の定理.定理ごとに練習", "", "📖")}
-    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "", "⚡")}
+    ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語` : unseen ? `残り ${unseen} 語` : "おまかせで復習", "", "🔤")}
+    ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `未 AC ${gLeft} 問` : "全問 AC", "", "📐")}
+    ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `未 AC ${rLeft} 題` : "全題 AC", "", "📰")}
+    ${tile('data-go="list"', "問題一覧", "色帯・定理別・検索", "", "📋")}
+    ${tile('data-go="defs"', "定義集", "語根と定理", "", "📖")}
+    ${tile('data-go="modes"', "いろいろ", "早解き・語根・つづり", "", "⚡")}
   </div>`)}
-  ${homeSec("hs-weak", "🎯", "苦手をなくす", "間違えた所を集中して", `<div class="tiles">
-    ${tile('data-go="weakmap"', "弱点の地図・特訓", weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "正答率を色で見て,マスを選んで特訓", "wide", "🎯")}
-    ${tile('data-go="drill"', "解き直し・未挑戦", [wa ? `間違えた問題 ${wa}` : "", gdue ? `文法の復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
-    ${weakW ? tile('data-go="weak"', "苦手な単語", `${weakW} 語を取り違えやすい語と`, "", "🧩") : ""}
+  ${homeSec("hs-weak", "🎯", "苦手をなくす", "間違えた所を集中して", `<div class="tiles compact">
+    ${tile('data-go="weakmap"', "弱点の地図", weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "マスを選んで特訓", "", "🗺️")}
+    ${tile('data-go="drill"', "解き直し", [wa ? `間違い ${wa}` : "", gdue ? `復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
+    ${weakW ? tile('data-go="weak"', "苦手な単語", `${weakW} 語`, "", "🧩") : ""}
     ${marksTileHTML()}
   </div>`)}
-  ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `<div class="tiles">
-    ${tile('data-go="contest"', "本番に挑戦する", "総合または分野別.レートが動く", "main", "🏆")}
+  ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `<div class="tiles compact">
+    ${tile('data-go="contest"', "本番", "総合・分野別", "", "🏆")}
     ${weeklyTileHTML()}
-    ${tile('data-go="mock"', "ミニ模試", "TOEIC と同じ配分で50問・38分", "", "📝")}
-    ${tile('data-go="rank"', "ランキング", "週間コンテストの順位とレート", "", "👑")}
+    ${tile('data-go="mock"', "ミニ模試", "50問・38分", "", "📝")}
+    ${tile('data-go="rank"', "ランキング", "週間の順位", "", "👑")}
   </div>`)}
   ${homeSec("hs-score", "📈", "成績", "", `
-  ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : `<p class="small muted">本番を1回解くと,レートと推定 TOEIC スコアがここに出ます.</p>`}
-  <h3 class="hsub">進捗(今 AC の問題)</h3>
-  ${progressHTML()}
-  <div class="tiles" style="margin-top:10px">
-    ${tile('data-go="record" data-rtab="score"', "記録を見る", "レートの推移・本番の履歴", "", "📊")}
-    ${tile('data-go="record" data-rtab="study"', "草・日ごとの記録", "毎日の解いた数", "", "🌱")}
+  ${heroHTML()}
+  ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}
+  <details class="hmore"><summary>進捗(今 AC の問題)</summary>${progressHTML()}</details>
+  <div class="tiles compact" style="margin-top:10px">
+    ${tile('data-go="record" data-rtab="score"', "記録", "レートの推移", "", "📊")}
+    ${tile('data-go="record" data-rtab="study"', "草", "毎日の解いた数", "", "🌱")}
   </div>`)}
   ${homeSec("hs-fun", "🎪", "楽しむ", "コインで集める", `
-  ${eventHomeHTML()}
   ${evAnnounceHTML()}
-  ${petCardHTML()}
-  <div class="tiles">
-    ${tile('data-go="shop"', "ショップ", `コイン ${coins()} 枚`, "", "🪙")}
-    ${tile('data-go="gacha"', "ガチャ", `限定・恒常 · チケット ${tickets()} 枚`, "", "🎰")}
-    ${tile('data-go="evcal"', "イベントカレンダー", "これからのイベントと季節のガチャ", "", "📆")}
-    ${tile('data-go="closet"', "相棒の部屋", "着せ替え・部屋・称号", "", "🐱")}
-    ${tile('data-go="record" data-rtab="badge"', "実績・ステッカー", `${Object.keys(S.badges || {}).length} 個解除`, "", "🏅")}
+  <div class="tiles compact">
+    ${tile('data-go="evcal"', "カレンダー", "イベントと季節", "", "📆")}
+    ${tile('data-go="closet"', "相棒の部屋", "着せ替え・お世話", "", "🐱")}
+    ${tile('data-go="record" data-rtab="badge"', "実績", `${Object.keys(S.badges || {}).length} 個解除`, "", "🏅")}
   </div>`)}
   </div>
   ${newsHTML()}
@@ -175,13 +213,13 @@ function progressHTML() {
 
 /* ---------------- まとめて受け取る・赤い点・すぐ解くボタン(ソシャゲのように1回で済むように) ---------------- */
 // 今受け取れるもの(無料で受け取るものだけ.おみくじはコインを使うので入れない)
-const claimables = () => [!stampedToday() ? "ログインスタンプ" : "", evLoginToday() || evLoginWeek().length >= loginOf().length ? "" : "イベントのログインボーナス"].filter(Boolean);
+const claimables = () => [!stampedToday() ? "ログインスタンプ" : "", evLoginToday() || evLoginWeek().length >= loginOf().length ? "" : "イベントのログインボーナス", comebackOk() ? "カムバックボーナス" : ""].filter(Boolean);
 function claimAllHTML() {
   const c = claimables();
   return c.length >= 2 ? `<div class="claimall"><span>🎁 受け取れるものが <b>${c.length}</b> つ <span class="small muted">${c.join("・")}</span></span><button class="btn sm" id="claim-all">まとめて受け取る</button></div>` : "";
 }
 function claimAll() {
-  const msgs = [pressStamp(true), claimEvLogin(true)].filter(Boolean);
+  const msgs = [pressStamp(true), claimEvLogin(true), claimComeback(true)].filter(Boolean);
   if (!msgs.length) return;
   checkBadges(msgs.join("<br>")); render(); // 実績やミッションの達成も同じ1枚の通知にまとめる
 }
