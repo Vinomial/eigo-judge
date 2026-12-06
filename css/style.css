@@ -1000,7 +1000,7 @@ details.bonus[open] > summary::after { content: "▴"; }
 .ctile b { font-size: .8rem; overflow-wrap: anywhere; text-align: center; }
 .ctile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .ctile .sw { transform: scale(.85); }
-.crar { position: absolute; top: 3px; right: 6px; font-size: .62rem; font-weight: 700; }
+.crar { position: absolute; top: 4px; left: 5px; padding: 0 5px; border-radius: 999px; font-size: .6rem; font-weight: 800; line-height: 1.5; background: color-mix(in srgb, currentColor 14%, var(--surface)); }
 .crar.rr { color: #3D7EC2; } .crar.rsr { color: #7B5BD6; } .crar.rssr { color: #B8860B; } .crar.rn { color: var(--muted); }
 .cmore { margin-top: 0; }
 

@@ -4,30 +4,42 @@
  * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く.
  *
  * 最初は学習の機能(問題・本番・記録・ミッション・相棒)だけ.TUTORIAL のミッションを順に達成すると,次の機能が解放され,
- *   次のミッションはその機能を1回試すもの(解く → ガチャを引く → イベントのポイント → ボスにダメージ → パスを1段).
- *   達成は記録から決まる(保存しない).前のミッションが終わっていないと次は達成にならない.
+ *   次のミッションはその機能を1回試すもの(解く → ガチャを引く → イベントの問題を AC → ボスにダメージ → パスの EXP).
+ *   達成は記録から決まる(保存しない).前のミッションを達成した時刻より後の行動だけを数える(先に解いていた分では進まない).
  *   ごほうび:ミッション1つでガチャチケット1枚(ticketParts の「はじめてガイド」.1つ目のチケットで2つ目のガチャを無料で引ける).
  *   たくさん解いている人(TUT_SKIP_N 問以上か TUT_SKIP_DAYS 日以上)は,ミッションに関係なく全部解放(前から使っている人が困らないように).
  *   まだの画面は go が止めて,今のミッションを知らせる.ランチャーは鍵の印,バナーとヘッダーのガチャは出さない.
  *   「すべて今すぐ表示する」で全部を出せる(S.prefs.unlockAll.端末ごと).
  *   解放したら1回だけ知らせる(checkBadges → unlockCheck.見た段階は S.prefs.unlSeen.起動したときに今の段階を見たことにする). */
 const TUT_SKIP_N = 150, TUT_SKIP_DAYS = 5;
+// at(t0, att):前のミッションを達成した時刻 t0 より後で,このミッションを達成した時刻(まだなら null).att は時刻順の AC の解答
+// (前より後の行動だけを数えるので,解放したばかりの機能を実際に試さないと進まない)
 const TUTORIAL = [
-  { id: "t1", goal: "問題を3問解こう", hint: "「▶ 今日のおすすめ」から.1問ごとに AC / WA が分かります", ok: () => S.att.length >= 3, go: "menu",
+  { id: "t1", goal: "問題を3問解こう", hint: "「▶ 今日のおすすめ」から.1問ごとに AC / WA が分かります", go: "menu",
+    at: () => { const a = S.att.map(x => x[1]).sort((x, y) => x - y); return a.length >= 3 ? a[2] : null; },
     views: ["gacha", "shop"], name: "ガチャ・ショップ", e: "🎰" },
-  { id: "t2", goal: "ガチャを1回引こう", hint: "もらったガチャチケットで無料で引けます", ok: () => gachaPulls().length >= 1, go: "gacha",
+  { id: "t2", goal: "ガチャを1回引こう", hint: "もらったガチャチケットで無料で引けます", go: "gacha",
+    at: t0 => { const g = gachaPulls().find(x => x.t >= t0); return g ? g.t : null; },
     views: ["event", "evcal"], name: "イベント", e: "🎪" },
-  { id: "t3", goal: "イベントのポイントを1pt ためよう", hint: "今週のイベントの分野の問題を AC すると たまります", ok: () => [...evPoints().values()].some(p => p > 0), go: "event",
+  { id: "t3", goal: "イベントの問題を1問 AC しよう", hint: "今週のイベントの分野の問題を AC するとポイントがたまります", go: "event",
+    at: (t0, acs) => { const a = acs.find(([id, t]) => t > t0 && eventOf(weekKey(t)).match(id, { wasWA: !!(S.res[id] && S.res[id].wa) })); return a ? a[1] : null; },
     views: ["boss"], name: "ボス戦", e: "⚔️" },
-  { id: "t4", goal: "ボスに1回ダメージを与えよう", hint: "ボスの定理の文法問題を AC します", ok: () => Object.values(bossAll().weeks).some(w => w.hits > 0), go: "boss",
+  { id: "t4", goal: "ボスに1回ダメージを与えよう", hint: "ボスの定理の文法問題を AC します", go: "boss",
+    at: (t0, acs) => { const a = acs.find(([id, t]) => { const g = t > t0 && GRAM_BY.get(id); return g && g.t === bossOf(weekKey(t)); }); return a ? a[1] : null; },
     views: ["pass", "zukan"], name: "月のパス・図鑑", e: "🎟️" },
-  { id: "t5", goal: "月のパスを1段進めよう", hint: "その月の AC で EXP がたまります(15 EXP で1段)", ok: () => Object.keys(passExpAll()).some(ym => passTier(ym) >= 1), go: "pass",
+  { id: "t5", goal: `月のパスの EXP を${PASS_NEED}ためよう`, hint: "AC するたびに EXP がたまります(初めての AC は2倍)", go: "pass",
+    at: (t0, acs) => { const seen = new Set(); let exp = 0; for (const [id, t] of acs) { if (t <= t0) continue; const k = id + "|" + dateKey(t); if (!seen.has(k)) { seen.add(k); exp++; } if (exp >= PASS_NEED) return t; } return null; },
     views: ["rank"], name: "ランキング", e: "👑" }
 ];
-// 達成したミッションの数(順番どおりに)
+// 達成したミッションの数(順番どおりに.前を達成した時刻より後の行動だけを数える)
+let tutCache = { key: "", n: 0 };
 function tutDone() {
-  let n = 0;
-  for (const t of TUTORIAL) { if (!t.ok()) break; n++; }
+  const key = S.att.length + ":" + (S.att.length ? S.att[S.att.length - 1][1] : 0) + ":" + Object.keys(S.uses || {}).length;
+  if (tutCache.key === key) return tutCache.n;
+  const acs = S.att.filter(x => x[2]).sort((a, b) => a[1] - b[1]);
+  let n = 0, t0 = 0;
+  for (const t of TUTORIAL) { const at = t.at(t0, acs); if (at == null) break; t0 = at; n++; }
+  tutCache = { key, n };
   return n;
 }
 const tutSkip = () => S.att.length >= TUT_SKIP_N || streaks().total >= TUT_SKIP_DAYS;

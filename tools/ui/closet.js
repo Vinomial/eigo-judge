@@ -129,7 +129,8 @@ module.exports = T => {
     T.test(`文字の重なり(${w}px):ホーム・着せ替え・ショップ・ガチャ・記録で,文字どうしが重ならない`, async () => {
       const p = await open({ width: w });
       await giveCoins(p, 500);
-      await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); });
+      // ガチャの相棒も持たせる(珍しさの札となかよし度が重なったことがある)
+      await p.evaluate(() => { S.prefs.pet = "pet:cat"; GACHA_POOL.filter(x => kindOf(x.id) === "pet").slice(0, 4).forEach((x, i) => { S.uses[50 + i] = `gacha2:std:100:${x.id}`; }); save(); });
       const scenes = [
         ["ホーム", 'go("home")'], ["定義集", 'go("defs")'],
         ...["care", "pet", "wear", "title", "look"].map(t => [`着せ替え ${t}`, `closetTab="${t}";go("closet")`]),

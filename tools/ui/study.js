@@ -83,7 +83,7 @@ module.exports = T => {
     assert.deepStrictEqual(r.after, [], "別の長文で AC しても外れない");
     await p.done();
   });
-  T.test("はじめてガイド:ゲームの機能に鍵がかかり,ミッション(解く → ガチャ → イベント → ボス → パス)を順に達成すると1つずつ解放し,チケットをもらえる", async () => {
+  T.test("はじめてガイド:ゲームの機能に鍵がかかり,ミッション(解く → ガチャ → イベント → ボス → パス)を順に達成すると1つずつ解放し(前より後の行動だけ数える),チケットをもらえる", async () => {
     const p = await open({ width: 375, locked: true });
     const r = await p.evaluate(() => {
       go("home");
@@ -104,6 +104,9 @@ module.exports = T => {
       go("home"); out.locked2 = lockedOf();
       // 3 から 5 を飛ばさずに:イベントのポイントがないとボスは解放しない
       out.lv2 = unlockLevel();
+      // 3. ガチャを引いたあとに,今週のイベントの問題を AC → ボスが解放(引く前に解いた分では進まない)
+      const evId = [...Q_BY.keys()].find(id => !S.res[id] && eventOf().match(id, { wasWA: false }));
+      if (evId) { record(evId, true, Date.now() + 5); out.lv3 = unlockLevel(); } else out.lv3 = 3;
       return out;
     });
     assert.deepStrictEqual(r.locked, ["boss", "event", "gacha", "pass", "rank", "shop", "zukan"]);
@@ -115,7 +118,8 @@ module.exports = T => {
     assert.strictEqual(r.again, "", "解放の知らせが2回出た");
     assert.ok(r.opened);
     assert.deepStrictEqual(r.locked2, ["boss", "pass", "rank", "zukan"]);
-    assert.strictEqual(r.lv2, 2);
+    assert.strictEqual(r.lv2, 2, "先に解いていた分でイベントのミッションが進んだ");
+    assert.strictEqual(r.lv3, 3, "ガチャのあとにイベントの問題を AC してもボスが解放されない");
     assert.ok(!(await overflowX(p)));
     assert.deepStrictEqual(await textOverlaps(p), []);
     // たくさん解いている人は全部解放.「すべて今すぐ表示する」でも出る
