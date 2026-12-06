@@ -297,9 +297,10 @@ module.exports = T => {
   T.test("ログインスタンプ:1日1回押せてコインが増え,7個でカードが満タンになり,3枚目でスタンプカード限定の相棒が届く", async () => {
     const p = await open({ width: 375 });
     assert.ok(await p.isVisible("#stamp-go"), "スタンプを押すボタンがない");
-    const c0 = await p.evaluate(() => coinsEarned());
+    // ミッションのコインは除く(その日のデイリーミッションが「ログインスタンプを押す」だと +10 が足され,日付で落ちた)
+    const c0 = await p.evaluate(() => coinsEarned() - missionCoins("daily").c);
     await p.click("#stamp-go");
-    assert.deepStrictEqual(await p.evaluate(c0 => [stampedToday(), coinsEarned() - c0], c0), [true, 5]);
+    assert.deepStrictEqual(await p.evaluate(c0 => [stampedToday(), coinsEarned() - missionCoins("daily").c - c0], c0), [true, 5]);
     assert.strictEqual(await p.$("#stamp-go"), null, "同じ日に2回押せる");
     // 20日分押してあれば,今日で21個=カード3枚 → ドラゴンが届く(買わなくても持っている)
     const r = await p.evaluate(() => {
