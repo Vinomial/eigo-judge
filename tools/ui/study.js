@@ -151,4 +151,32 @@ module.exports = T => {
     assert.ok(r.easy && r.stmt, "問題一覧の種類別に新しい種類がない");
     await p.done();
   });
+  T.test("ブックマーク:自動で次へ進む前に「☆ ブックマークして止める」,続けて解いた問題は「今回の問題」から,あとからは「最近解いた問題」から ☆ を付けられる", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => {
+      S.prefs.autoNext = true; S.prefs.notes = 10; save();
+      const ids = GRAM.slice(0, 4).map(q => q.id);
+      startSolve("grammar", ids[0], ids, "テスト", "list");
+      const q = pState.item.q; document.querySelectorAll(".choice")[pState.st.order.indexOf(q.a)].click();
+    });
+    assert.ok(await p.isVisible("#auto-hold"), "自動で次へ進む前に止めるボタンが出ない");
+    await p.click("#auto-hold");
+    await p.waitForTimeout(2000);
+    const r = await p.evaluate(() => ({ stay: pState.qi === 0, on: marked(GRAM[0].id) }));
+    assert.deepStrictEqual(r, { stay: true, on: true }, "止まらないかブックマークされない");
+    // 2問目・3問目を解いてから「今回の問題」で1問目と2問目に ☆
+    await p.evaluate(() => { S.prefs.autoNext = false; for (let i = 0; i < 2; i++) { nextSolve(); const q = pState.item.q; document.querySelectorAll(".choice")[pState.st.order.indexOf(q.a)].click(); } });
+    await p.click("[data-sesslist]");
+    const n = await p.evaluate(() => document.querySelectorAll("#sesspop .mkrow").length);
+    assert.strictEqual(n, 3, "今回の問題が3つ並ばない");
+    await p.click(`#sesspop .qmark[data-mark="${await p.evaluate(() => GRAM[1].id)}"]`);
+    assert.ok(await p.evaluate(() => marked(GRAM[1].id) && document.querySelector(`#sesspop .qmark[data-mark="${GRAM[1].id}"]`).classList.contains("on")));
+    await p.click("#sp-close");
+    // あとから:ブックマークの画面の「最近解いた問題」
+    await p.evaluate(() => { backToList(); S.prefs.mkRecent = true; go("marks"); });
+    const id3 = await p.evaluate(() => GRAM[2].id);
+    await p.click(`.recentmk .qmark[data-mark="${id3}"]`);
+    assert.ok(await p.evaluate(id => marked(id), id3), "最近解いた問題から ☆ を付けられない");
+    await p.done();
+  });
 };

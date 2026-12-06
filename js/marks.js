@@ -66,6 +66,30 @@ function editMemo(id) {
 }
 // ブックマークかメモのある問題(新しい順)
 const markedIds = () => Object.entries(S.marks || {}).filter(([id, m]) => m && (m.on || m.memo) && unitOfId(id)).sort((a, b) => b[1].t - a[1].t).map(([id]) => id);
+/* ---------------- 今回の問題(練習で続けて解いている間に解いた問題.あとから ☆ を付けられる) ---------------- */
+function sessPopHTML() {
+  const h = (pState && pState.sess.hist) || [], seen = new Set(), rows = [];
+  for (let i = h.length - 1; i >= 0; i--) { const x = h[i]; if (seen.has(x.id) || !unitOfId(x.id)) continue; seen.add(x.id); rows.push(x); }
+  return `<div class="sesspop" id="sesspop" role="dialog" aria-label="今回の問題"><div class="spbox"><div class="sphead"><b>今回の問題(${rows.length})</b><button class="btn ghost sm" id="sp-close">閉じる</button></div>
+    <p class="small muted">なんとなく合っていた問題に ☆ を付けると,あとでブックマークの画面からまとめて解き直せます.</p>
+    <div class="mklist">${rows.map(x => `<div class="mkrow"><div class="mkl"><span class="small muted">${DOM_NAME[unitOfId(x.id).dom]} · <span class="verdict ${x.ok ? "ac" : "wa"} xs">${x.ok ? "AC" : "WA"}</span></span><span class="mkq">${markLabel(x.id)}</span></div><div class="mkbtns">${qMarkHTML(x.id)}</div></div>`).join("")}</div></div></div>`;
+}
+function openSessPop() { closeSessPop(); stopAuto(); document.body.insertAdjacentHTML("beforeend", sessPopHTML()); }
+function closeSessPop() { const el = document.getElementById("sesspop"); if (el) el.remove(); }
+function refreshSessPop() { if (document.getElementById("sesspop")) { const sc = document.querySelector("#sesspop .spbox").scrollTop; openSessPop(); document.querySelector("#sesspop .spbox").scrollTop = sc; } }
+// ブックマークの画面の「最近解いた問題」(att の新しい順.同じ問題は1回)
+function recentIds(n = 30) {
+  const seen = new Set(), out = [];
+  for (let i = S.att.length - 1; i >= 0 && out.length < n; i--) { const [id, , ok] = S.att[i]; if (seen.has(id) || !unitOfId(id)) continue; seen.add(id); out.push({ id, ok }); }
+  return out;
+}
+function recentHTML() {
+  const rs = recentIds();
+  if (!rs.length) return "";
+  return `<details class="rsec recentmk"${S.prefs.mkRecent ? " open" : ""}><summary><b>最近解いた問題(${rs.length})</b> <span class="small muted">なんとなく合っていた問題に,あとから ☆ を付けられます</span></summary>
+    <div class="mklist">${rs.map(x => `<div class="rcrow"><div class="mkl"><span class="small muted">${DOM_NAME[unitOfId(x.id).dom]} · <span class="verdict ${x.ok ? "ac" : "wa"} xs">${x.ok ? "AC" : "WA"}</span></span><span class="mkq">${markLabel(x.id)}</span></div><div class="mkbtns">${qMarkHTML(x.id)}</div></div>`).join("")}</div></details>`;
+}
+
 /* ---------------- 間違えた理由(WA のあとに一押しで残す) ----------------
  * S.why { 問題 id: { r, t } }(同期する.最後に選んだもの.もう一度押すと取り消し r: "").
  * 弱点の地図(js/weakmap.js)の「間違えた理由」で数え,理由ごとに解き直せる. */
@@ -141,9 +165,11 @@ function renderMarks() {
     ${all.length ? `${seg("tgt", MK_TGT)}${seg("dom", MK_DOMS, cnt)}${seg("order", MK_ORDER)}
     <div class="row mkgo"><button class="btn grow" id="mk-go" ${units.length ? "" : "disabled"}>${units.length ? `${p.dom === "all" ? "" : `${MK_DOMS[p.dom]}の `}${units.length} 問を続けて解く` : "当てはまる問題がありません"}</button></div>
     <p class="small muted">数の上限なく,最後まで続けて解けます(長文は1題で1問).途中でやめても,解いた分は記録されます.</p>
-    <div class="mklist">${ids.map(mkRowHTML).join("")}</div>` : `<p class="small muted">まだブックマークがありません.問題を解いたあと,解説の下の「☆ ブックマーク」から付けられます.</p>`}`;
+    <div class="mklist">${ids.map(mkRowHTML).join("")}</div>` : `<p class="small muted">まだブックマークがありません.問題の上の ☆ か,解説の下の「☆ ブックマーク」から付けられます.</p>`}
+    ${recentHTML()}`;
   $$("[data-mk]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.mk.split(":"); S.prefs.mk = Object.assign(mkPref(), { [k]: v }); save(); renderMarks(); });
   const g = $("#mk-go"); if (g) g.onclick = () => startMarks("marks");
+  const rd = $(".recentmk"); if (rd) rd.ontoggle = () => { S.prefs.mkRecent = rd.open; save(); };
   bindMarks(); bindGo();
 }
 // ホームのタイル(ブックマークがあるときだけ)
@@ -228,7 +254,9 @@ document.addEventListener("click", e => {
   if (lw) { wordPopup(lw.dataset.lw); return; }
   if (!t.closest("#wpop")) closeWordPopup();
   const mk = t.closest("[data-mark]");
-  if (mk) { const id = mk.dataset.mark; setMark(id, { on: !marked(id) }); refreshBar(id); toast(marked(id) ? "ブックマークしました.解き直しの画面から続けて解けます." : "ブックマークを外しました."); return; }
+  if (mk) { const id = mk.dataset.mark; setMark(id, { on: !marked(id) }); refreshBar(id); refreshSessPop(); stopAuto(); toast(marked(id) ? "ブックマークしました.解き直しの画面から続けて解けます." : "ブックマークを外しました."); return; }
+  if (t.closest("[data-sesslist]")) { openSessPop(); return; }
+  if (t.closest("#sp-close") || t.id === "sesspop") { closeSessPop(); return; }
   const wy = t.closest("[data-why]");
   if (wy) { const [id, r] = wy.dataset.why.split("|"); setWhy(id, whyOf(id) === r ? "" : r); refreshWhy(id); return; }
   const me = t.closest("[data-memo]");

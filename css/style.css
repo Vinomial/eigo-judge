@@ -1082,7 +1082,7 @@ details.bonus[open] > summary::after { content: "▴"; }
 .rwhy { display: grid; gap: 6px; margin: 8px 0; }
 .rwhy label { display: flex; gap: 8px; align-items: center; }
 .mklist { display: grid; gap: 8px; margin-top: 10px; }
-.mkrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.mkrow, .rcrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .mkl { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .mkq { overflow-wrap: anywhere; }
 
@@ -1687,6 +1687,17 @@ button.hsi { cursor: pointer; }
 .hguide p { margin: 4px 0; }
 .hgtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .wtag { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: .68rem; font-weight: 700; color: #0F6E6E; background: color-mix(in srgb, #2BB3B3 18%, var(--surface)); }
+/* 自動で次へ進むまでの帯と「☆ ブックマークして止める」 */
+.autohold { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; padding-top: 6px; }
+.ahbar { position: absolute; top: 0; left: 0; height: 3px; border-radius: 3px; background: var(--accent); width: 100%; transform-origin: left; animation: ahbar var(--t) linear forwards; }
+@keyframes ahbar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .ahbar { animation: none; } }
+/* 今回の問題(練習の途中であとから ☆) */
+.sesspop { position: fixed; inset: 0; z-index: 800; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .4); }
+.spbox { width: min(560px, 100%); max-height: 80vh; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); }
+.sphead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sesslist { margin-left: 4px; }
+.recentmk summary { cursor: pointer; }
 /* 間違えた理由(WA のあと) */
 .whybar { margin: 10px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
 .whybtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

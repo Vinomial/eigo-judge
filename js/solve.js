@@ -13,7 +13,7 @@ function startSolve(dom, id, ids, label, from) {
 function startQueue(queue, dom, id, label, from) {
   stopTimer();
   // qi:今の問題の位置(特訓では同じ問題がもう一度並ぶので,id で探さずに位置で持つ)
-  pState = { queue, dom, id, label: label || "", from: from || "list", sess: { n: 0, ac: 0 }, qi: queue ? Math.max(0, queue.findIndex(x => x.dom === dom && x.id === id)) : -1 };
+  pState = { queue, dom, id, label: label || "", from: from || "list", sess: { n: 0, ac: 0, hist: [] }, qi: queue ? Math.max(0, queue.findIndex(x => x.dom === dom && x.id === id)) : -1 };
   setupItem();
   view = "list"; pendingNav = null; render(); toTop();
 }
@@ -53,6 +53,14 @@ function setupItem() {
   }
 }
 let autoT = null; // 「AC なら自動で次へ」のタイマー
+const AUTO_MS = 1600; // 自動で次へ進むまで(この間に「☆ ブックマークして止める」を押せる)
+// 自動で次へ進むのを止める(☆ を押したときも.js/marks.js)
+function stopAuto(msg) {
+  if (!autoT) return;
+  clearTimeout(autoT); autoT = null;
+  const h = $("#autohold"); if (h) h.remove();
+  if (msg) toast(msg);
+}
 // auto:「AC なら自動で次へ」で進んだとき.次の問題の上に「☆ 前の問題」を出す(すぐ進むので解説の帯を押せないため)
 function nextSolve(auto) {
   stopTimer(); clearTimeout(autoT);
@@ -82,7 +90,7 @@ const nextLabel = s => (pState.queue && pState.qi + 1 >= pState.queue.length ? (
 function sessText() {
   const z = pState.sess;
   if (!z.n) return "練習モード";
-  return `今回 ${z.n} 問 · <b class="up">AC ${z.ac}</b>${z.n - z.ac ? ` · <span class="down">WA ${z.n - z.ac}</span>` : ""}`;
+  return `今回 ${z.n} 問 · <b class="up">AC ${z.ac}</b>${z.n - z.ac ? ` · <span class="down">WA ${z.n - z.ac}</span>` : ""} <button class="linkbtn small sesslist" data-sesslist="1">📋 今回の問題</button>`;
 }
 function solveTop() {
   const { dom, queue, label } = pState;
@@ -103,7 +111,7 @@ function renderSolve() {
     : "";
   // 単語・文法は「AC なら自動で次へ」を選べる(テンポよく解くため.WA のときは解説を読めるよう止まる)
   const auto = pState.dom !== "reading" ? `<label class="autonext"><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label>` : "";
-  m.innerHTML = solveTop() + `<div class="notebar">${note ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
+  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
   const an = $("#auto-next");
   if (an) an.onchange = () => { S.prefs.autoNext = an.checked; save(); };
   $("#back-btn").onclick = backToList;
@@ -114,7 +122,7 @@ function judgeSingle(item, st) {
   st.done = true;
   const ok = isCorrect(item, st), id = itemId(item);
   const q0 = Q_BY.get(id), before = q0 ? q0.q.d : null;
-  pState.sess.n++; if (ok) pState.sess.ac++;
+  pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id, ok });
   record(id, ok);
   updateSrs(id, ok);
   if (pState.train) trainJudge(id, ok, item.dom); // 特訓:間違えた問題を少しあとにもう一度出す(js/weakmap.js)
@@ -177,7 +185,9 @@ function renderSolveSingle() {
     if (fresh && ok && S.prefs.autoNext) {
       const me = pState;
       clearTimeout(autoT);
-      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(true); }, 900);
+      $("#verdict").insertAdjacentHTML("afterend", `<div class="autohold" id="autohold"><span class="ahbar" style="--t:${AUTO_MS}ms"></span><button class="btn ghost sm" id="auto-hold">☆ ブックマークして止める</button><span class="small muted">なんとなく合っていたら</span></div>`);
+      $("#auto-hold").onclick = () => { const id = itemId(item); if (!marked(id)) setMark(id, { on: 1 }); refreshBar(id); stopAuto("ブックマークしました.ここで止めたので,解説を読んでから次へ進めます."); };
+      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(true); }, AUTO_MS);
     }
   };
   if (st.done) { show(false); return; }
@@ -261,7 +271,7 @@ function renderSolveReading() {
     pState.done = true;
     // 単語を調べたときは,答えが合っていても WA として記録する(調べて解いた AC でレートの推定や復習の間隔が狂わないように)
     const used = pState.dictUsed = !!pState.dict;
-    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; record(q.id, ok); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
+    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id: q.id, ok }); record(q.id, ok); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
     if (used) (pState.looked || new Set()).forEach(id => updateSrs(id, false)); // 調べた単語は復習に回す
     else if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
     (S.readTimes[p.id] = S.readTimes[p.id] || []).push(Math.round(pState.elapsed));

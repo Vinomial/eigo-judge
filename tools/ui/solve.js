@@ -48,10 +48,10 @@ module.exports = T => {
     await p.click("#next-btn");
     await p.check("#auto-next");
     const a = await p.evaluate(() => pState.id);
-    await pick(true); await p.waitForTimeout(1300);
+    await pick(true); await p.waitForTimeout(2000);
     assert.notStrictEqual(await p.evaluate(() => pState.id), a, "AC なのに自動で次へ進まない");
     const b = await p.evaluate(() => pState.id);
-    await pick(false); await p.waitForTimeout(1300);
+    await pick(false); await p.waitForTimeout(2000);
     assert.strictEqual(await p.evaluate(() => pState.id), b, "WA なのに自動で進んだ");
     await p.click("#list-btn");
     assert.match(await p.evaluate(() => [...document.querySelectorAll(".toast")].map(t => t.textContent).join(" ")), /今回は 4 問中 2 問 AC/);
