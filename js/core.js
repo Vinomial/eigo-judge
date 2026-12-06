@@ -179,6 +179,10 @@ function estimate(key) {
 /* ---------------- 学習日数 ---------------- */
 // お守り(ショップ)で守った日.連続日数だけに数え,学習日数(total)には数えない
 const charmDays = () => Object.values(S.uses || {}).filter(v => typeof v === "string" && v.startsWith("charm:")).map(v => v.slice(6));
+// TOEIC では一般的でない語・文章(数学・プログラミングの用語,競技プログラミングの問題文など)には tag を付ける(data/vocab.js の T,長文の tag).
+// 練習と問題一覧には出すが,本番・週間コンテスト・今日の問題には出さない(TOEIC の力を測る・全員で同じ問題を解くため)
+const TAG_NAME = { math: "数学", cs: "プログラミング" };
+const toeicOK = x => !x.tag;
 function streaks() {
   const days = new Set([...Object.keys(S.days), ...charmDays()]);
   let cur = 0, d = new Date(); d.setHours(12, 0, 0, 0);

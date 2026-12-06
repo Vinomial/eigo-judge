@@ -4777,5 +4777,513 @@ window.READING = [
       { id: "r217q2", q: "Why does Ms. Park need copy paper?", c: ["For a trade fair", "For a client meeting", "For the annual report", "For new interns"], a: 3, qj: "パークさんはなぜコピー用紙が要るのか.", cj: ["見本市のため", "顧客との会議のため", "年次報告書のため", "新しい研修生のため"], ev: [1], d: 800, why: "we need 20 boxes of copy paper for the new interns とある.", x: ["見本市の話は出てこない.", "会議の話は出てこない.", "年次報告書の話は出てこない.", ""] },
       { id: "r217q3", q: "How much will the paper cost from the most suitable supplier?", c: ["$440", "$460", "$480", "$500"], a: 1, qj: "いちばん合う業者から買うと,用紙の代金はいくらか.", cj: ["440ドル", "460ドル", "480ドル", "500ドル"], ev: [1, [5, 2]], d: 1700, why: "シティ・デスクは1箱23ドルで配送無料.20箱で 23 × 20 = 460ドル.", x: ["440ドルはメトロ(22ドル)の20箱分で,配送料も入っていない.", "", "480ドルはサンライズ(24ドル)の20箱分.", "500ドルに当たる計算はない."] }
     ]
+  },
+  // ---- やさしい一般の文章(説明文・物語・ブログ・手紙)と,競技プログラミング風の問題文(tag: cs.本番には出さない) ----
+  {
+    id: "r218",
+    kind: "一般:説明文",
+    title: "Why Do Cats Sleep So Much?",
+    target: 100,
+    s: [
+      "If you live with a cat, you may notice that it sleeps for most of the day.",
+      "Many adult cats sleep for twelve hours or more every day.",
+      "This is not because they are lazy.",
+      "In the wild, cats are hunters, and hunting needs a lot of energy.",
+      "By sleeping for long hours, they save energy for short and fast chases.",
+      "Cats are usually most active early in the morning and in the evening.",
+      "That is why your cat may wake you up before your alarm clock does."
+    ],
+    ja: "猫と暮らしていると,一日の大半を眠っていることに気づくかもしれない.大人の猫の多くは毎日12時間以上眠る.怠けているからではない.野生では猫は狩りをする動物で,狩りには多くのエネルギーが要る.長く眠ることで,短く速い追いかけのためにエネルギーを蓄えている.猫はふつう早朝と夕方に最も活発になる.だから猫は目覚まし時計より先にあなたを起こすことがあるのだ.",
+    qs: [
+      { id: "r218q1", q: "What is the main topic of the article?", c: ["Why cats dislike alarm clocks", "The best food for cats", "The reason cats sleep for a long time", "How to train a cat"], a: 2, qj: "この記事の主な話題は何か.", cj: ["猫が目覚まし時計を嫌う理由", "猫にいちばん良い食べ物", "猫が長い時間眠る理由", "猫のしつけ方"], ev: [0, 2, 4], d: 300, why: "冒頭で「猫は一日の大半を眠る」と示し,そのあと理由(狩りのためにエネルギーを蓄える)を説明している.", x: ["目覚まし時計は最後の文のたとえで,猫が嫌う話ではない.", "食べ物の話は出てこない.", "", "しつけの話は出てこない."] },
+      { id: "r218q2", q: "According to the article, why do cats sleep so much?", c: ["To save energy for hunting", "Because they are lazy", "To grow bigger", "Because they eat too much"], a: 0, qj: "記事によると,猫はなぜそれほど眠るのか.", cj: ["狩りのためにエネルギーを蓄えるため", "怠けているから", "大きくなるため", "食べすぎるから"], ev: [2, 3, 4], d: 400, why: "hunting needs a lot of energy と By sleeping for long hours, they save energy for short and fast chases から.", x: ["", "This is not because they are lazy. と否定している.", "成長の話は出てこない.", "食べる量の話は出てこない."] },
+      { id: "r218q3", q: "When are cats usually most active?", c: ["Early in the morning and in the evening", "Right after they eat", "In the middle of the day", "Late at night only"], a: 0, qj: "猫はふつういつ最も活発か.", cj: ["早朝と夕方", "食べた直後", "昼の真ん中", "深夜だけ"], ev: [5], d: 400, why: "Cats are usually most active early in the morning and in the evening. とある.", x: ["", "食事との関係は書いていない.", "昼間は寝ていることが多いと読める.", "late at night とは書いていない."] }
+    ]
+  },
+  {
+    id: "r219",
+    kind: "一般:ブログ",
+    title: "My First Month of Running",
+    target: 110,
+    s: [
+      "Last month, I decided to start running because I wanted to feel healthier.",
+      "On the first day, I could only run for five minutes before I had to stop and walk.",
+      "I felt a little embarrassed, but I did not give up.",
+      "I ran three times a week, always in the park near my apartment.",
+      "Each time, I tried to run for one more minute than the time before.",
+      "By the end of the month, I was able to run for twenty minutes without stopping.",
+      "My advice for beginners is simple: start slowly and do not compare yourself with others.",
+      "Next month, I plan to join a small five-kilometer race in my town."
+    ],
+    ja: "先月,もっと健康になりたくて走り始めることにした.初日は5分走ると止まって歩かなければならなかった.少し恥ずかしかったが,あきらめなかった.週に3回,いつもアパートの近くの公園で走った.毎回,前回より1分長く走るようにした.月末には,止まらずに20分走れるようになった.初心者への助言は簡単だ:ゆっくり始め,他人と比べないこと.来月は町の小さな5キロのレースに出るつもりだ.",
+    qs: [
+      { id: "r219q1", q: "Why did the writer start running?", c: ["To meet new friends", "To lose a bet", "To feel healthier", "To win a race"], a: 2, qj: "筆者はなぜ走り始めたのか.", cj: ["新しい友達に会うため", "賭けに負けたため", "もっと健康になるため", "レースで勝つため"], ev: [0], d: 300, why: "I decided to start running because I wanted to feel healthier. とある.", x: ["友達の話は出てこない.", "賭けの話は出てこない.", "", "レースは来月出る予定で,始めた理由ではない."] },
+      { id: "r219q2", q: "How long could the writer run without stopping at the end of the month?", c: ["Twenty minutes", "Five minutes", "One hour", "Five kilometers"], a: 0, qj: "月末には,筆者は止まらずにどれくらい走れたか.", cj: ["20分", "5分", "1時間", "5キロ"], ev: [5], d: 400, why: "By the end of the month, I was able to run for twenty minutes without stopping. とある.", x: ["", "5分は初日の記録.", "1時間とは書いていない.", "5キロは来月のレースの距離."] },
+      { id: "r219q3", q: "What does the writer plan to do next month?", c: ["Move to a new apartment", "Run every day", "Take part in a local race", "Teach beginners in the park"], a: 2, qj: "筆者は来月何をするつもりか.", cj: ["新しいアパートに引っ越す", "毎日走る", "地元のレースに参加する", "公園で初心者に教える"], ev: [7], d: 500, why: "Next month, I plan to join a small five-kilometer race in my town. join a race = take part in a race.", x: ["引っ越しの話は出てこない.", "毎日走るとは書いていない(週3回だった).", "", "初心者への助言は書いているが,教える予定ではない."] }
+    ]
+  },
+  {
+    id: "r220",
+    kind: "一般:物語",
+    title: "The Lost Umbrella",
+    target: 110,
+    s: [
+      "One rainy afternoon, Mika left her blue umbrella on the train.",
+      "She noticed it only after the doors closed and the train moved away.",
+      "The umbrella was a gift from her grandmother, so Mika felt very sad.",
+      "She went to the station office and explained what had happened.",
+      "The staff member wrote down the color of the umbrella and the time of the train.",
+      "Two days later, the station called her and said that someone had found it.",
+      "When Mika picked it up, she found a small note on the handle that said, \"Please take care of it.\"",
+      "Since that day, she always checks her seat before she gets off a train."
+    ],
+    ja: "ある雨の午後,ミカは青い傘を電車に置き忘れた.扉が閉まって電車が去ってから気づいた.その傘は祖母からの贈り物だったので,ミカはとても悲しかった.駅の事務所に行き,何があったかを説明した.駅員は傘の色と電車の時刻を書き留めた.2日後,駅から電話があり,誰かが見つけてくれたと言われた.受け取りに行くと,持ち手に「大切にしてね」という小さなメモが付いていた.その日から,彼女は電車を降りる前にいつも座席を確かめる.",
+    qs: [
+      { id: "r220q1", q: "Why was Mika very sad?", c: ["She missed her train.", "The umbrella was a present from her grandmother.", "She got wet in the rain.", "The station office was closed."], a: 1, qj: "ミカはなぜとても悲しかったのか.", cj: ["電車に乗り遅れたから.", "傘が祖母からの贈り物だったから.", "雨にぬれたから.", "駅の事務所が閉まっていたから."], ev: [2], d: 300, why: "The umbrella was a gift from her grandmother, so Mika felt very sad. gift = present.", x: ["電車に乗り遅れたのではなく,傘を置き忘れた.", "", "ぬれた話は出てこない.", "事務所には行って説明できた."] },
+      { id: "r220q2", q: "What did the staff member write down?", c: ["The name of her grandmother", "The price of the umbrella", "The color of the umbrella and the train time", "Mika's address"], a: 2, qj: "駅員は何を書き留めたか.", cj: ["祖母の名前", "傘の値段", "傘の色と電車の時刻", "ミカの住所"], ev: [4], d: 400, why: "The staff member wrote down the color of the umbrella and the time of the train. とある.", x: ["祖母の名前とは書いていない.", "値段の話は出てこない.", "", "住所とは書いていない."] },
+      { id: "r220q3", q: "What does Mika do now when she gets off a train?", c: ["She checks her seat.", "She waits for the doors to close.", "She calls the station.", "She writes a note."], a: 0, qj: "ミカは今,電車を降りるときに何をするか.", cj: ["座席を確かめる.", "扉が閉まるのを待つ.", "駅に電話する.", "メモを書く."], ev: [7], d: 500, why: "Since that day, she always checks her seat before she gets off a train. とある.", x: ["", "扉が閉まるのを待つという話はない.", "駅に電話したのは傘を探すときではなく,駅から電話が来た.", "メモは傘に付いていたもので,ミカが書くのではない."] }
+    ]
+  },
+  {
+    id: "r221",
+    kind: "一般:説明文",
+    title: "How Honeybees Share Information",
+    target: 120,
+    s: [
+      "Honeybees live together in large groups, and they work as a team.",
+      "When a bee finds a good place with many flowers, it flies back to the hive.",
+      "There, it performs a special movement that is often called a \"dance.\"",
+      "The direction of the dance tells the other bees which way to fly.",
+      "The length of the dance tells them how far away the flowers are.",
+      "In this way, the bees can find food without searching the whole area.",
+      "A scientist named Karl von Frisch studied this behavior and received a Nobel Prize in 1973."
+    ],
+    ja: "ミツバチは大きな集団で暮らし,チームとして働く.花の多い良い場所を見つけたハチは巣に戻る.そこで「ダンス」と呼ばれることの多い特別な動きをする.ダンスの向きは,ほかのハチにどちらへ飛べばよいかを伝える.ダンスの長さは,花がどれくらい遠いかを伝える.こうしてハチは,辺り一帯を探さずに食べ物を見つけられる.カール・フォン・フリッシュという科学者がこの行動を研究し,1973年にノーベル賞を受けた.",
+    qs: [
+      { id: "r221q1", q: "What does a bee do after it finds many flowers?", c: ["It stays near the flowers.", "It returns to the hive and dances.", "It makes a loud sound.", "It looks for another hive."], a: 1, qj: "多くの花を見つけたハチは何をするか.", cj: ["花の近くにとどまる.", "巣に戻ってダンスをする.", "大きな音を立てる.", "別の巣を探す."], ev: [1, 2], d: 400, why: "it flies back to the hive と There, it performs a special movement ... called a \"dance.\" から.", x: ["花のそばにとどまらず,巣に戻る.", "", "音で伝えるとは書いていない.", "別の巣の話はない."] },
+      { id: "r221q2", q: "What does the length of the dance show?", c: ["What color the flowers are", "Which way to fly", "How far away the flowers are", "How many bees are needed"], a: 2, qj: "ダンスの長さは何を示すか.", cj: ["花が何色か", "どちらへ飛ぶか", "花がどれくらい遠いか", "何匹のハチが必要か"], ev: [4], d: 600, why: "The length of the dance tells them how far away the flowers are. 向き(direction)と長さ(length)の取り違えに注意.", x: ["花の色の話はない.", "向き(direction)が示すのは飛ぶ方向.長さではない.", "", "必要なハチの数の話はない."] },
+      { id: "r221q3", q: "Who was Karl von Frisch?", c: ["A writer of children's books", "A dancer who loved nature", "A scientist who studied bee behavior", "A farmer who kept bees"], a: 2, qj: "カール・フォン・フリッシュとは誰か.", cj: ["児童書の作家", "自然を愛したダンサー", "ハチの行動を研究した科学者", "ハチを飼っていた農家"], ev: [6], d: 500, why: "A scientist named Karl von Frisch studied this behavior とある.", x: ["作家とは書いていない.", "dance はハチの動きのことで,ダンサーではない.", "", "農家とは書いていない."] }
+    ]
+  },
+  {
+    id: "r222",
+    kind: "一般:手紙",
+    title: "A Thank-You Letter",
+    target: 110,
+    s: [
+      "Dear Mr. Tanaka,",
+      "I am writing to thank you for your English classes last year.",
+      "Before your class, I was afraid of speaking English in front of other people.",
+      "You always told us that making mistakes is part of learning.",
+      "Because of your words, I started to raise my hand more often.",
+      "This spring, I passed an English interview and got a part-time job at a hotel.",
+      "I use English with guests from many countries every day.",
+      "I hope to visit you at school someday.",
+      "Sincerely,",
+      "Aya Morita"
+    ],
+    ja: "田中先生へ.昨年の英語の授業のお礼を伝えたくて書いています.先生の授業の前,私は人前で英語を話すのが怖かったです.先生はいつも,間違えることは学ぶことの一部だとおっしゃっていました.その言葉のおかげで,もっと手を挙げるようになりました.この春,英語の面接に受かり,ホテルでアルバイトを始めました.毎日いろいろな国のお客様と英語を使っています.いつか学校にうかがいたいです.森田あや",
+    qs: [
+      { id: "r222q1", q: "Why did Aya write the letter?", c: ["To invite a teacher to a hotel", "To ask about a class schedule", "To apply for a job", "To thank her former teacher"], a: 3, qj: "あやはなぜこの手紙を書いたのか.", cj: ["先生をホテルに招くため", "授業の予定を尋ねるため", "仕事に応募するため", "以前の先生にお礼を言うため"], ev: [1], d: 300, why: "I am writing to thank you for your English classes last year. とある.", x: ["ホテルに招いてはいない(学校を訪ねたいとある).", "予定を尋ねてはいない.", "仕事にはもう受かっている.", ""] },
+      { id: "r222q2", q: "What did Mr. Tanaka often tell his students?", c: ["Read many books in English.", "Mistakes are part of learning.", "Practice English every morning.", "Speak only when you are sure."], a: 1, qj: "田中先生は生徒によく何と言っていたか.", cj: ["英語の本をたくさん読みなさい.", "間違いは学びの一部だ.", "毎朝英語を練習しなさい.", "確信があるときだけ話しなさい."], ev: [3], d: 400, why: "You always told us that making mistakes is part of learning. とある.", x: ["本の話はない.", "", "毎朝の練習の話はない.", "むしろ逆で,間違えてよいと言っていた."] },
+      { id: "r222q3", q: "What is true about Aya now?", c: ["She is afraid of speaking English.", "She teaches English at a school.", "She uses English at work.", "She lives in another country."], a: 2, qj: "今のあやについて正しいものはどれか.", cj: ["英語を話すのが怖い.", "学校で英語を教えている.", "仕事で英語を使っている.", "外国に住んでいる."], ev: [5, 6], d: 500, why: "got a part-time job at a hotel と I use English with guests ... every day から,仕事で英語を使っている.", x: ["怖かったのは授業の前のこと.", "教えているのは田中先生で,あやはホテルで働いている.", "", "外国のお客様と話すだけで,外国に住んではいない."] }
+    ]
+  },
+  {
+    id: "r223",
+    kind: "一般:説明文",
+    title: "Facts About the Moon",
+    target: 110,
+    s: [
+      "The Moon is the only natural satellite of the Earth.",
+      "It is about 384,000 kilometers away from us.",
+      "The Moon does not make its own light.",
+      "We can see it because it reflects light from the Sun.",
+      "It takes about 27 days for the Moon to go around the Earth.",
+      "Interestingly, the same side of the Moon always faces the Earth.",
+      "This means that people on the Earth never see the far side of the Moon directly."
+    ],
+    ja: "月は地球の唯一の自然の衛星だ.地球から約38万4000キロ離れている.月は自分で光を出さない.太陽の光を反射しているので見える.月が地球の周りを回るのには約27日かかる.面白いことに,月はいつも同じ面を地球に向けている.つまり,地球にいる人は月の裏側をじかに見ることはない.",
+    qs: [
+      { id: "r223q1", q: "Why can we see the Moon?", c: ["It is larger than the Sun.", "It makes its own light.", "It is very close to the Earth.", "It reflects light from the Sun."], a: 3, qj: "私たちはなぜ月を見ることができるのか.", cj: ["太陽より大きいから.", "自分で光を出しているから.", "地球にとても近いから.", "太陽の光を反射しているから."], ev: [2, 3], d: 400, why: "We can see it because it reflects light from the Sun. とある.", x: ["大きさの比べ方は出てこない(実際は太陽の方がずっと大きい).", "The Moon does not make its own light. と否定している.", "近さが理由とは書いていない.", ""] },
+      { id: "r223q2", q: "How long does it take the Moon to go around the Earth?", c: ["About one year", "About one day", "About 384 days", "About 27 days"], a: 3, qj: "月が地球を1周するのにどれくらいかかるか.", cj: ["約1年", "約1日", "約384日", "約27日"], ev: [4], d: 400, why: "It takes about 27 days for the Moon to go around the Earth. とある.", x: ["1年ではない.", "1日ではない.", "384 は距離(384,000 km)の数字で,日数ではない.", ""] },
+      { id: "r223q3", q: "What is said about the far side of the Moon?", c: ["It is closer to the Sun.", "It is always dark.", "It was discovered in 1973.", "People on the Earth cannot see it directly."], a: 3, qj: "月の裏側について何と言っているか.", cj: ["太陽に近い.", "いつも暗い.", "1973年に発見された.", "地球の人はじかに見られない."], ev: [5, 6], d: 600, why: "the same side of the Moon always faces the Earth から,裏側は地球から直接は見えない.", x: ["太陽との距離の話はない.", "いつも暗いとは書いていない(実際は太陽の光が当たる時もある).", "年の話はない.", ""] }
+    ]
+  },
+  {
+    id: "r224",
+    kind: "一般:ブログ",
+    title: "Cooking Rice in a Pot",
+    target: 120,
+    s: [
+      "Many people use a rice cooker, but you can also cook rice in a simple pot.",
+      "First, wash the rice in cold water two or three times.",
+      "Next, put the rice in the pot and add a little more water than rice.",
+      "Let it sit for about thirty minutes so that the rice can absorb the water.",
+      "Then, cover the pot and heat it on high until the water starts to boil.",
+      "After that, turn the heat down to low and cook for about twelve minutes.",
+      "Finally, turn off the heat and wait ten more minutes before you open the lid.",
+      "Do not open the lid too early, or the rice may be hard."
+    ],
+    ja: "多くの人は炊飯器を使うが,普通の鍋でもご飯は炊ける.まず,米を冷たい水で2,3回洗う.次に,米を鍋に入れ,米より少し多めに水を入れる.米が水を吸うように30分ほど置く.それからふたをして,沸騰し始めるまで強火で加熱する.そのあと弱火にして12分ほど炊く.最後に火を止め,ふたを開ける前にさらに10分待つ.早くふたを開けすぎると,ご飯が硬くなることがある.",
+    qs: [
+      { id: "r224q1", q: "What is the first step?", c: ["Washing the rice", "Adding salt", "Opening the lid", "Heating the pot"], a: 0, qj: "最初の手順は何か.", cj: ["米を洗うこと", "塩を入れること", "ふたを開けること", "鍋を加熱すること"], ev: [1], d: 300, why: "First, wash the rice in cold water two or three times. とある.", x: ["", "塩の話はない.", "ふたを開けるのは最後.", "加熱は浸したあと."] },
+      { id: "r224q2", q: "How long should the rice cook on low heat?", c: ["About ten minutes", "About thirty minutes", "About twelve minutes", "Until the water boils"], a: 2, qj: "弱火で何分ほど炊くとよいか.", cj: ["約10分", "約30分", "約12分", "沸騰するまで"], ev: [5], d: 500, why: "turn the heat down to low and cook for about twelve minutes. とある.ほかの数字(30分・10分)との取り違えに注意.", x: ["10分は火を止めてから待つ時間.", "30分は水に浸す時間.", "", "沸騰するまでは強火のとき."] },
+      { id: "r224q3", q: "What may happen if you open the lid too early?", c: ["The water may boil over.", "The pot may break.", "The rice may burn.", "The rice may be hard."], a: 3, qj: "早くふたを開けすぎると何が起こりうるか.", cj: ["吹きこぼれるかもしれない.", "鍋が割れるかもしれない.", "ご飯が焦げるかもしれない.", "ご飯が硬くなるかもしれない."], ev: [7], d: 400, why: "Do not open the lid too early, or the rice may be hard. とある.", x: ["吹きこぼれの話はない.", "鍋が割れる話はない.", "焦げる話はない.", ""] }
+    ]
+  },
+  {
+    id: "r225",
+    kind: "一般:物語",
+    title: "The New Student",
+    target: 110,
+    s: [
+      "On Monday, a new student named Leo joined Ms. Hill's class.",
+      "He had just moved from Canada, and he did not know anyone.",
+      "During lunch, he sat alone and looked out of the window.",
+      "Sara noticed him and asked if he wanted to play soccer with her friends.",
+      "Leo smiled and said that soccer was his favorite sport.",
+      "After school, the two of them walked home together because they lived on the same street.",
+      "By Friday, Leo had five new friends and was no longer eating lunch alone."
+    ],
+    ja: "月曜日,レオという転校生がヒル先生のクラスに入った.カナダから引っ越してきたばかりで,誰も知らなかった.昼休み,彼は一人で座って窓の外を見ていた.サラは彼に気づき,友達とサッカーをしないかと誘った.レオはにっこりして,サッカーはいちばん好きなスポーツだと言った.放課後,2人は同じ通りに住んでいたので一緒に歩いて帰った.金曜日には,レオには新しい友達が5人でき,もう一人で昼食を食べてはいなかった.",
+    qs: [
+      { id: "r225q1", q: "Why did Leo not know anyone?", c: ["He had just moved from another country.", "He was in a different class.", "He was sick last week.", "He was shy."], a: 0, qj: "レオはなぜ誰も知らなかったのか.", cj: ["別の国から引っ越してきたばかりだったから.", "別のクラスだったから.", "先週病気だったから.", "恥ずかしがりだったから."], ev: [1], d: 400, why: "He had just moved from Canada, and he did not know anyone. Canada = another country.", x: ["", "ヒル先生のクラスに入ったので別のクラスではない.", "病気の話はない.", "性格の話としては書いていない."] },
+      { id: "r225q2", q: "What did Sara ask Leo to do?", c: ["Eat lunch together", "Walk home", "Study after school", "Play soccer"], a: 3, qj: "サラはレオに何をしようと誘ったか.", cj: ["一緒に昼食を食べる", "歩いて帰る", "放課後に勉強する", "サッカーをする"], ev: [3], d: 400, why: "asked if he wanted to play soccer with her friends とある.", x: ["昼食を一緒に,とは誘っていない.", "歩いて帰ったのは同じ通りに住んでいたから(誘ったのではない).", "勉強の話はない.", ""] },
+      { id: "r225q3", q: "Why did Leo and Sara walk home together?", c: ["Their teacher told them to.", "It was raining.", "They lived on the same street.", "Leo did not know the way."], a: 2, qj: "レオとサラはなぜ一緒に歩いて帰ったのか.", cj: ["先生にそう言われたから.", "雨だったから.", "同じ通りに住んでいたから.", "レオが道を知らなかったから."], ev: [5], d: 500, why: "because they lived on the same street とある.", x: ["先生の指示の話はない.", "天気の話はない.", "", "道を知らなかったとは書いていない."] }
+    ]
+  },
+  {
+    id: "r226",
+    kind: "一般:説明文",
+    title: "Why Is the Sky Blue?",
+    target: 120,
+    s: [
+      "On a clear day, the sky looks blue, but sunlight actually contains many colors.",
+      "When sunlight enters the air, it hits very small particles.",
+      "These particles scatter blue light much more than red light.",
+      "As a result, blue light comes to our eyes from every part of the sky.",
+      "In the evening, the Sun is low, and its light must travel through more air.",
+      "Most of the blue light is scattered away before it reaches us.",
+      "That is why sunsets often look red or orange."
+    ],
+    ja: "晴れた日,空は青く見えるが,日光には実はたくさんの色が含まれている.日光は空気に入ると,とても小さな粒に当たる.この粒は,赤い光よりも青い光をずっと多く散らす.その結果,空のあらゆる所から青い光が目に届く.夕方は太陽が低く,光はより多くの空気を通らなければならない.青い光のほとんどは,私たちに届く前に散らされてしまう.だから夕焼けは赤やオレンジに見えることが多い.",
+    qs: [
+      { id: "r226q1", q: "What does sunlight contain?", c: ["Small particles", "Only red light", "Only blue light", "Many colors"], a: 3, qj: "日光には何が含まれているか.", cj: ["小さな粒", "赤い光だけ", "青い光だけ", "たくさんの色"], ev: [0], d: 400, why: "sunlight actually contains many colors とある.", x: ["粒は空気の中にあるもので,日光に含まれるものではない.", "赤だけではない.", "青だけではない.", ""] },
+      { id: "r226q2", q: "Why does the sky look blue during the day?", c: ["Blue light is scattered more than other colors.", "The ocean reflects blue light.", "The Sun is blue.", "There is less air during the day."], a: 0, qj: "昼間,空はなぜ青く見えるのか.", cj: ["青い光がほかの色より多く散らされるから.", "海が青い光を反射するから.", "太陽が青いから.", "昼間は空気が少ないから."], ev: [2, 3], d: 600, why: "These particles scatter blue light much more than red light. As a result, blue light comes to our eyes from every part of the sky.", x: ["", "海の話は本文にない(よくある誤解).", "日光にはたくさんの色が含まれる.", "空気の量が昼に減るわけではない."] },
+      { id: "r226q3", q: "Why do sunsets often look red?", c: ["Our eyes get tired at the end of the day.", "Sunlight travels through more air, so blue light is scattered away.", "The Sun becomes hotter in the evening.", "Red particles fill the sky in the evening."], a: 1, qj: "夕焼けはなぜ赤く見えることが多いのか.", cj: ["一日の終わりに目が疲れるから.", "日光がより多くの空気を通り,青い光が散らされてしまうから.", "夕方に太陽が熱くなるから.", "夕方は赤い粒が空に満ちるから."], ev: [4, 5, 6], d: 800, why: "its light must travel through more air と Most of the blue light is scattered away before it reaches us から.", x: ["目の疲れの話はない.", "", "太陽の熱さは関係ない.", "赤い粒の話はない."] }
+    ]
+  },
+  {
+    id: "r227",
+    kind: "一般:お知らせ",
+    title: "Summer Hours at City Library",
+    target: 100,
+    s: [
+      "City Library will have new hours during the summer, from July 1 to August 31.",
+      "The library will open at 9:00 a.m. and close at 6:00 p.m. on weekdays.",
+      "On Saturdays, it will close two hours earlier, at 4:00 p.m.",
+      "The library will be closed on Sundays.",
+      "During the summer, children can borrow up to ten books at a time instead of five.",
+      "We also offer a free reading program for children every Wednesday morning.",
+      "For more information, please ask at the front desk."
+    ],
+    ja: "市立図書館は7月1日から8月31日までの夏の間,開館時間が変わる.平日は午前9時に開き午後6時に閉まる.土曜日は2時間早く午後4時に閉まる.日曜日は休館.夏の間,子どもは一度に5冊ではなく10冊まで借りられる.毎週水曜日の朝には,子ども向けの無料の読書プログラムもある.詳しくは受付で尋ねてほしい.",
+    qs: [
+      { id: "r227q1", q: "What time does the library close on Saturdays in the summer?", c: ["4:00 p.m.", "6:00 p.m.", "2:00 p.m.", "9:00 a.m."], a: 0, qj: "夏の土曜日,図書館は何時に閉まるか.", cj: ["午後4時", "午後6時", "午後2時", "午前9時"], ev: [1, 2], d: 500, why: "平日は6時に閉まり,土曜は it will close two hours earlier, at 4:00 p.m.", x: ["", "午後6時は平日の閉館時間.", "two hours earlier を「2時」と読み違えない.", "午前9時は開館時間."] },
+      { id: "r227q2", q: "How many books can children borrow at a time in the summer?", c: ["There is no limit.", "Ten", "Five", "Fifteen"], a: 1, qj: "夏,子どもは一度に何冊借りられるか.", cj: ["制限はない.", "10冊", "5冊", "15冊"], ev: [4], d: 400, why: "children can borrow up to ten books at a time instead of five とある.", x: ["up to ten なので制限はある.", "", "5冊はふだんの数.", "15冊とは書いていない."] },
+      { id: "r227q3", q: "What happens on Wednesday mornings?", c: ["A book sale", "A free program for children", "The library is closed.", "A meeting for library staff"], a: 1, qj: "水曜日の朝には何があるか.", cj: ["本の販売", "子ども向けの無料のプログラム", "図書館が休み.", "図書館職員の会議"], ev: [5], d: 400, why: "We also offer a free reading program for children every Wednesday morning. とある.", x: ["本の販売の話はない.", "", "休館は日曜日.", "職員の会議の話はない."] }
+    ]
+  },
+  {
+    id: "r228",
+    kind: "一般:説明文",
+    title: "How Paper Is Recycled",
+    target: 120,
+    s: [
+      "Most of the paper we use every day can be recycled.",
+      "First, used paper is collected and taken to a recycling factory.",
+      "There, it is mixed with water and broken down into very small fibers.",
+      "Ink and other materials are removed from the mixture.",
+      "The clean fibers are then pressed and dried to make new paper.",
+      "However, paper cannot be recycled forever.",
+      "Each time it is recycled, the fibers become shorter and weaker, so new wood fibers must be added.",
+      "Recycling paper still helps, because it reduces the number of trees that are cut down."
+    ],
+    ja: "毎日使う紙のほとんどはリサイクルできる.まず,使用済みの紙が集められ,リサイクル工場に運ばれる.そこで水と混ぜられ,とても小さな繊維にほぐされる.インクなどの物質は混ぜ物から取り除かれる.きれいになった繊維は,押して乾かされ,新しい紙になる.しかし,紙はいつまでもリサイクルできるわけではない.リサイクルするたびに繊維は短く弱くなるので,新しい木の繊維を加えなければならない.それでも紙のリサイクルは役に立つ.切られる木の数を減らせるからだ.",
+    qs: [
+      { id: "r228q1", q: "What happens to used paper at the factory first?", c: ["It is painted.", "It is burned.", "It is cut into squares.", "It is mixed with water."], a: 3, qj: "工場で,使用済みの紙はまずどうなるか.", cj: ["色を塗られる.", "燃やされる.", "四角に切られる.", "水と混ぜられる."], ev: [2], d: 400, why: "There, it is mixed with water and broken down into very small fibers. とある.", x: ["インクは取り除かれるもので,塗るのではない.", "燃やす話はない.", "四角に切る話はない.", ""] },
+      { id: "r228q2", q: "Why can't paper be recycled forever?", c: ["Factories do not have enough water.", "Its fibers become shorter and weaker.", "People stop collecting it.", "The ink cannot be removed."], a: 1, qj: "紙がいつまでもリサイクルできないのはなぜか.", cj: ["工場に十分な水がないから.", "繊維が短く弱くなるから.", "人々が集めなくなるから.", "インクが取り除けないから."], ev: [5, 6], d: 600, why: "Each time it is recycled, the fibers become shorter and weaker とある.", x: ["水が足りないという話はない.", "", "集めなくなるという話はない.", "インクは取り除かれると書いてある."] },
+      { id: "r228q3", q: "According to the article, how does recycling paper help?", c: ["It removes the need for new wood.", "It reduces the number of trees that are cut.", "It makes paper cheaper.", "It makes paper stronger."], a: 1, qj: "記事によると,紙のリサイクルはどう役立つか.", cj: ["新しい木を全く要らなくする.", "切られる木の数を減らす.", "紙を安くする.", "紙を強くする."], ev: [7], d: 500, why: "it reduces the number of trees that are cut down とある.", x: ["新しい木の繊維を加える必要があると書いてある.", "", "値段の話はない.", "むしろ繊維は弱くなる."] }
+    ]
+  },
+  {
+    id: "r229",
+    kind: "一般:物語",
+    title: "Grandfather's Garden",
+    target: 110,
+    s: [
+      "Every summer, Ken visits his grandfather, who lives in a small village.",
+      "His grandfather has a garden where he grows tomatoes, beans, and potatoes.",
+      "This year, he gave Ken a corner of the garden to take care of by himself.",
+      "Ken watered his plants every morning before it got too hot.",
+      "One day, he found that some insects were eating the leaves.",
+      "His grandfather showed him how to remove them by hand without using chemicals.",
+      "At the end of the summer, Ken picked his own tomatoes and shared them with his family."
+    ],
+    ja: "毎年夏,ケンは小さな村に住む祖父を訪ねる.祖父には,トマト・豆・じゃがいもを育てている畑がある.今年,祖父はケンに,畑の一角を自分だけで世話するように任せた.ケンは暑くなりすぎる前に,毎朝植物に水をやった.ある日,虫が葉を食べているのを見つけた.祖父は薬を使わずに手で取り除くやり方を見せてくれた.夏の終わり,ケンは自分のトマトを摘み,家族と分け合った.",
+    qs: [
+      { id: "r229q1", q: "What did Ken's grandfather give him this year?", c: ["A new bicycle", "Some tomato seeds to sell", "A book about insects", "A part of the garden to look after"], a: 3, qj: "今年,祖父はケンに何を任せたか.", cj: ["新しい自転車", "売るためのトマトの種", "虫についての本", "世話をする畑の一部"], ev: [2], d: 400, why: "he gave Ken a corner of the garden to take care of by himself. a corner = a part,take care of = look after.", x: ["自転車の話はない.", "種を売る話はない.", "本の話はない.", ""] },
+      { id: "r229q2", q: "When did Ken water his plants?", c: ["Every evening", "Every morning", "Once a week", "Only on rainy days"], a: 1, qj: "ケンはいつ植物に水をやったか.", cj: ["毎晩", "毎朝", "週に1回", "雨の日だけ"], ev: [3], d: 300, why: "Ken watered his plants every morning before it got too hot. とある.", x: ["夜とは書いていない.", "", "週1回ではない.", "雨の日だけではない."] },
+      { id: "r229q3", q: "How did Ken deal with the insects?", c: ["He removed them by hand.", "He used chemicals.", "He cut the leaves off.", "He moved the plants indoors."], a: 0, qj: "ケンは虫にどう対処したか.", cj: ["手で取り除いた.", "薬を使った.", "葉を切り落とした.", "植物を屋内に移した."], ev: [5], d: 500, why: "how to remove them by hand without using chemicals とある.", x: ["", "without using chemicals とあるので逆.", "葉を切る話はない.", "屋内に移す話はない."] }
+    ]
+  },
+  {
+    id: "r230",
+    kind: "一般:説明文",
+    title: "How to Read a Map",
+    target: 110,
+    s: [
+      "A map is a small picture of a large area, so it uses a scale.",
+      "For example, a scale of 1 to 10,000 means that 1 centimeter on the map is 10,000 centimeters, or 100 meters, in real life.",
+      "Most maps also have a legend, which is a small box that explains the symbols.",
+      "A blue line may mean a river, and a small cross may mean a hospital.",
+      "On most maps, north is at the top.",
+      "If you are not sure, look for an arrow with the letter N.",
+      "Once you understand these three points, reading a map becomes much easier."
+    ],
+    ja: "地図は広い地域の小さな絵なので,縮尺を使う.たとえば1万分の1の縮尺なら,地図の1センチは実際の1万センチ,つまり100メートルにあたる.ほとんどの地図には凡例もある.記号を説明する小さな枠のことだ.青い線は川,小さな十字は病院を表すことがある.たいていの地図では北が上だ.分からなければ,N の文字が付いた矢印を探そう.この3つが分かれば,地図はずっと読みやすくなる.",
+    qs: [
+      { id: "r230q1", q: "On a map with a scale of 1 to 10,000, how long in real life is 1 centimeter?", c: ["10 meters", "1 kilometer", "10,000 meters", "100 meters"], a: 3, qj: "1万分の1の地図で,1センチは実際にはどれくらいか.", cj: ["10メートル", "1キロメートル", "1万メートル", "100メートル"], ev: [1], d: 700, why: "1 centimeter on the map is 10,000 centimeters, or 100 meters, in real life とある.単位の取り違えに注意.", x: ["10メートルではない.", "1キロ(1000メートル)ではない.", "10,000 は「センチ」の数で,メートルではない.", ""] },
+      { id: "r230q2", q: "What is a legend on a map?", c: ["The name of the map maker", "An old story about the area", "A box that explains the symbols", "A line that shows a river"], a: 2, qj: "地図の凡例とは何か.", cj: ["地図を作った人の名前", "その地域の昔話", "記号を説明する枠", "川を表す線"], ev: [2], d: 600, why: "a legend, which is a small box that explains the symbols とある.", x: ["作った人の名前ではない.", "legend には「伝説」の意味もあるが,ここでは地図の凡例.", "", "川の線は凡例で説明される記号の例."] },
+      { id: "r230q3", q: "How can you find north on a map?", c: ["Look for a blue line.", "Look for a small cross.", "Look for an arrow with the letter N.", "Look at the bottom of the map."], a: 2, qj: "地図で北はどうやって分かるか.", cj: ["青い線を探す.", "小さな十字を探す.", "N の付いた矢印を探す.", "地図の下を見る."], ev: [4, 5], d: 500, why: "If you are not sure, look for an arrow with the letter N. とある.", x: ["青い線は川の例.", "小さな十字は病院の例.", "", "北はたいてい上にある."] }
+    ]
+  },
+  {
+    id: "r231",
+    kind: "一般:日記",
+    title: "A Rainy Day in Kyoto",
+    target: 110,
+    s: [
+      "Today I planned to visit three temples in Kyoto, but it rained all day.",
+      "At first, I felt disappointed because I had wanted to take photos of the gardens.",
+      "Then the hotel staff told me about a small museum of traditional crafts near the station.",
+      "I spent two hours there and even tried making a paper fan.",
+      "In the afternoon, I found a quiet tea house and talked with the owner about the history of the area.",
+      "In the end, the rainy day became one of the best days of my trip.",
+      "Tomorrow the weather will be sunny, so I will finally see the temples."
+    ],
+    ja: "今日は京都で3つの寺を訪ねる予定だったが,一日中雨だった.初めは庭の写真を撮りたかったのでがっかりした.すると,ホテルの人が駅の近くの伝統工芸の小さな博物館を教えてくれた.そこで2時間過ごし,紙の扇作りにも挑戦した.午後は静かな茶屋を見つけ,店主とその地域の歴史について話した.結局,雨の日は旅でいちばん良い日の1つになった.明日は晴れるので,ようやく寺を見られる.",
+    qs: [
+      { id: "r231q1", q: "Why did the writer feel disappointed at first?", c: ["It rained, so the plan to see temples failed.", "The hotel was far from the station.", "The museum was closed.", "The tea house was too busy."], a: 0, qj: "筆者はなぜ初めがっかりしたのか.", cj: ["雨で寺を見る予定がだめになったから.", "ホテルが駅から遠かったから.", "博物館が閉まっていたから.", "茶屋が混みすぎていたから."], ev: [0, 1], d: 400, why: "planned to visit three temples ... but it rained all day と,写真を撮りたかったのでがっかりしたとある.", x: ["", "ホテルの場所の話はない.", "博物館では2時間過ごした.", "茶屋は静かだった."] },
+      { id: "r231q2", q: "What did the writer do at the museum?", c: ["Bought a traditional cup", "Took photos of gardens", "Talked about history with the owner", "Tried making a paper fan"], a: 3, qj: "筆者は博物館で何をしたか.", cj: ["伝統的な茶わんを買った", "庭の写真を撮った", "店主と歴史について話した", "紙の扇作りに挑戦した"], ev: [3], d: 500, why: "I spent two hours there and even tried making a paper fan. とある.", x: ["茶わんを買った話はない.", "庭の写真は撮りたかったが撮れなかった.", "歴史の話は午後の茶屋でのこと.", ""] },
+      { id: "r231q3", q: "What will the writer probably do tomorrow?", c: ["Leave Kyoto early", "Stay in the hotel", "Go back to the museum", "Visit the temples"], a: 3, qj: "筆者は明日おそらく何をするか.", cj: ["早く京都を出る", "ホテルにいる", "博物館に戻る", "寺を訪ねる"], ev: [6], d: 400, why: "Tomorrow the weather will be sunny, so I will finally see the temples. とある.", x: ["京都を出る話はない.", "晴れるので出かける.", "博物館に戻るとは書いていない.", ""] }
+    ]
+  },
+  {
+    id: "r232",
+    kind: "一般:説明文",
+    title: "Penguins",
+    target: 110,
+    s: [
+      "Penguins are birds, but they cannot fly.",
+      "Instead, their wings work like flippers, and they are excellent swimmers.",
+      "Almost all penguins live in the Southern Hemisphere.",
+      "Some live in very cold places like Antarctica, but others live in warmer areas, such as South Africa.",
+      "The largest kind is the emperor penguin, which can be more than one meter tall.",
+      "Penguins eat fish and other small sea animals.",
+      "They spend much of their lives in the sea but come onto land to raise their young."
+    ],
+    ja: "ペンギンは鳥だが飛べない.その代わり,翼はひれのように働き,泳ぐのがとても得意だ.ほとんどすべてのペンギンは南半球に住む.南極のようなとても寒い所に住むものもいれば,南アフリカのような暖かい地域に住むものもいる.いちばん大きいのはコウテイペンギンで,身長が1メートルを超えることもある.ペンギンは魚やほかの小さな海の生き物を食べる.一生の多くを海で過ごすが,子育てのために陸に上がる.",
+    qs: [
+      { id: "r232q1", q: "What is true about penguins' wings?", c: ["They keep penguins warm only.", "They help penguins fly.", "They are used to catch fish.", "They help penguins swim."], a: 3, qj: "ペンギンの翼について正しいものはどれか.", cj: ["体を温めるだけのもの.", "飛ぶのに役立つ.", "魚を捕まえるのに使う.", "泳ぐのに役立つ."], ev: [0, 1], d: 400, why: "their wings work like flippers, and they are excellent swimmers とある.", x: ["温めるためとは書いていない.", "ペンギンは飛べない.", "魚を捕まえる道具とは書いていない.", ""] },
+      { id: "r232q2", q: "Where do almost all penguins live?", c: ["In the Southern Hemisphere", "Only in Antarctica", "In the Northern Hemisphere", "Only in warm countries"], a: 0, qj: "ほとんどすべてのペンギンはどこに住むか.", cj: ["南半球", "南極だけ", "北半球", "暖かい国だけ"], ev: [2, 3], d: 500, why: "Almost all penguins live in the Southern Hemisphere. とあり,寒い所にも暖かい所にもいる.", x: ["", "南極以外(南アフリカなど)にも住む.", "北半球ではない.", "寒い所にも住む."] },
+      { id: "r232q3", q: "Why do penguins come onto land?", c: ["To learn to fly", "To escape the cold", "To find fish", "To raise their young"], a: 3, qj: "ペンギンはなぜ陸に上がるのか.", cj: ["飛ぶのを覚えるため", "寒さから逃れるため", "魚を見つけるため", "子育てのため"], ev: [6], d: 500, why: "come onto land to raise their young とある.", x: ["飛べない.", "寒さの話は陸に上がる理由として書いていない.", "魚は海で食べる.", ""] }
+    ]
+  },
+  {
+    id: "r233",
+    kind: "一般:ブログ",
+    title: "Tips for Typing Faster",
+    target: 120,
+    s: [
+      "Typing quickly is a useful skill for school and work.",
+      "The most important tip is to keep your fingers on the home row, the middle row of keys.",
+      "From there, each finger is responsible for a few nearby keys.",
+      "At first, try not to look at the keyboard, even if you type slowly.",
+      "Accuracy is more important than speed in the beginning.",
+      "If you practice for fifteen minutes a day, you will notice a big difference in a few weeks.",
+      "There are many free websites with typing games, which make practice more fun."
+    ],
+    ja: "速くタイピングできることは,学校や仕事で役に立つ技能だ.いちばん大事なこつは,指をホームポジション(キーの真ん中の段)に置いておくことだ.そこから,各指が近くのいくつかのキーを受け持つ.初めは,遅くてもキーボードを見ないようにしよう.最初は速さより正確さの方が大事だ.1日15分練習すれば,数週間で大きな違いに気づくだろう.タイピングのゲームがある無料のサイトも多く,練習が楽しくなる.",
+    qs: [
+      { id: "r233q1", q: "What is the most important tip in the article?", c: ["Type as fast as you can.", "Keep your fingers on the home row.", "Buy a new keyboard.", "Look at the keys carefully."], a: 1, qj: "記事でいちばん大事なこつは何か.", cj: ["できるだけ速く打つ.", "指をホームポジションに置いておく.", "新しいキーボードを買う.", "キーをよく見る."], ev: [1], d: 400, why: "The most important tip is to keep your fingers on the home row とある.", x: ["初めは速さより正確さが大事とある.", "", "キーボードを買う話はない.", "キーボードを見ないようにとある."] },
+      { id: "r233q2", q: "What does the writer say about beginners?", c: ["They should focus on accuracy.", "They should avoid typing games.", "They should look at the keyboard.", "They should practice for hours every day."], a: 0, qj: "筆者は初心者について何と言っているか.", cj: ["正確さに集中すべきだ.", "タイピングのゲームは避けるべきだ.", "キーボードを見るべきだ.", "毎日何時間も練習すべきだ."], ev: [3, 4], d: 500, why: "Accuracy is more important than speed in the beginning. とある.", x: ["", "ゲームは練習を楽しくすると勧めている.", "見ないようにとある.", "1日15分と書いてある."] },
+      { id: "r233q3", q: "How long does the writer suggest practicing each day?", c: ["Fifteen minutes", "A few weeks", "Five minutes", "One hour"], a: 0, qj: "筆者は1日にどれくらい練習することを勧めているか.", cj: ["15分", "数週間", "5分", "1時間"], ev: [5], d: 400, why: "If you practice for fifteen minutes a day とある.", x: ["", "数週間は違いに気づくまでの期間.", "5分ではない.", "1時間ではない."] }
+    ]
+  },
+  {
+    id: "r234",
+    kind: "一般:説明文",
+    title: "Prime Numbers",
+    target: 120,
+    tag: "math",
+    s: [
+      "A prime number is a whole number greater than 1 that can be divided evenly only by 1 and itself.",
+      "For example, 2, 3, 5, 7, and 11 are prime numbers.",
+      "The number 9 is not prime, because it can be divided by 3.",
+      "The number 2 is the only even prime number, since every other even number can be divided by 2.",
+      "More than two thousand years ago, the Greek mathematician Euclid showed that there are infinitely many prime numbers.",
+      "Today, prime numbers are used to protect information on the internet.",
+      "For example, they help keep your password safe when you shop online."
+    ],
+    ja: "素数とは,1より大きい整数で,1とそれ自身でしか割り切れないもののことだ.たとえば2,3,5,7,11は素数だ.9は3で割り切れるので素数ではない.2はただ1つの偶数の素数だ.ほかの偶数はすべて2で割り切れるからだ.2000年以上前,ギリシャの数学者ユークリッドは,素数が無限にあることを示した.今日,素数はインターネット上の情報を守るのに使われている.たとえば,ネットで買い物をするときにパスワードを安全に保つのに役立っている.",
+    qs: [
+      { id: "r234q1", q: "Why is 9 not a prime number?", c: ["It can be divided by 3.", "It can be divided by 2.", "It is greater than 7.", "It is an odd number."], a: 0, qj: "9はなぜ素数ではないのか.", cj: ["3で割り切れるから.", "2で割り切れるから.", "7より大きいから.", "奇数だから."], ev: [2], d: 400, why: "The number 9 is not prime, because it can be divided by 3. とある.", x: ["", "9は2では割り切れない.", "大きさは関係ない(11も素数).", "奇数でも素数のものはある(3,5,7 など)."] },
+      { id: "r234q2", q: "What is special about the number 2?", c: ["It was found by Euclid.", "It is not a prime number.", "It is the only even prime number.", "It is the largest prime number."], a: 2, qj: "2の特別な点は何か.", cj: ["ユークリッドが見つけた.", "素数ではない.", "ただ1つの偶数の素数である.", "いちばん大きい素数である."], ev: [3, 4], d: 600, why: "The number 2 is the only even prime number とある.", x: ["ユークリッドが示したのは,素数が無限にあること.", "2は素数だと書いてある.", "", "素数は無限にあるので,いちばん大きい素数はない."] },
+      { id: "r234q3", q: "What did Euclid show?", c: ["There is no end to the list of prime numbers.", "Prime numbers can protect passwords.", "There are exactly two thousand prime numbers.", "Every number is prime."], a: 0, qj: "ユークリッドは何を示したか.", cj: ["素数の一覧には終わりがない.", "素数でパスワードを守れる.", "素数はちょうど2000個ある.", "すべての数は素数だ."], ev: [4], d: 700, why: "Euclid showed that there are infinitely many prime numbers. infinitely many = 終わりがない.", x: ["", "パスワードの話は今日の使い道で,ユークリッドの話ではない.", "two thousand は年数(2000年以上前).", "9のように素数でない数もある."] }
+    ]
+  },
+  {
+    id: "r235",
+    kind: "問題文",
+    title: "Problem A: Apples and Boxes",
+    target: 120,
+    tag: "cs",
+    s: [
+      "Takumi has N apples.",
+      "He wants to put all of them into boxes.",
+      "Each box can hold at most K apples.",
+      "Find the minimum number of boxes he needs.",
+      "Constraints: 1 ≤ N ≤ 100, 1 ≤ K ≤ 100, and all input values are integers.",
+      "Input: The input is given in one line in the format N K.",
+      "Output: Print the minimum number of boxes.",
+      "Sample Input 1: 10 3",
+      "Sample Output 1: 4",
+      "With 3 boxes, he can put in only 9 apples, so he needs one more box."
+    ],
+    ja: "タクミはりんごを N 個持っている.全部を箱に入れたい.1つの箱には最大 K 個まで入る.必要な箱の最小の数を求めよ.制約:1 ≤ N ≤ 100,1 ≤ K ≤ 100,入力はすべて整数.入力:N K の形で1行で与えられる.出力:箱の最小の数を出力せよ.入力例1:10 3.出力例1:4.箱3つでは9個しか入らないので,もう1箱要る.",
+    qs: [
+      { id: "r235q1", q: "What does the problem ask you to find?", c: ["The smallest number of boxes needed", "The largest number of apples in one box", "The price of the boxes", "The number of apples left over"], a: 0, qj: "この問題は何を求めさせているか.", cj: ["必要な箱のいちばん少ない数", "1つの箱に入るりんごのいちばん多い数", "箱の値段", "余るりんごの数"], ev: [3, 6], d: 500, why: "Find the minimum number of boxes he needs. minimum = いちばん少ない.", x: ["", "K は与えられる値で,求めるものではない.", "値段の話はない.", "余りを出力するのではない."] },
+      { id: "r235q2", q: "What does \"at most K apples\" mean?", c: ["Exactly K apples", "More than K apples", "K apples or fewer", "At least K apples"], a: 2, qj: "「at most K apples」はどういう意味か.", cj: ["ちょうど K 個", "K 個より多い", "K 個以下", "少なくとも K 個(K 個以上)"], ev: [2], d: 900, why: "at most は「多くても〜(以下)」.at least(少なくとも)と取り違えやすい.", x: ["exactly(ちょうど)ではない.", "more than は「より多い」で逆.", "", "at least は「以上」で逆の意味."] },
+      { id: "r235q3", q: "If N is 7 and K is 7, what should the program print?", c: ["49", "1", "0", "7"], a: 1, qj: "N が7,K が7なら,プログラムは何を出力すべきか.", cj: ["49", "1", "0", "7"], ev: [0, 2, 3], d: 800, why: "1つの箱に7個まで入るので,7個は1箱に収まる.", x: ["49 は掛け算で,問題と関係ない.", "", "りんごがあるので箱は少なくとも1つ要る.", "7 はりんごの数."] }
+    ]
+  },
+  {
+    id: "r236",
+    kind: "問題文",
+    title: "Problem B: Longest Sunny Streak",
+    target: 130,
+    tag: "cs",
+    s: [
+      "You are given the weather for N days as a string S of length N.",
+      "The i-th character of S is o if the i-th day was sunny and x if it was rainy.",
+      "Find the largest number of sunny days in a row.",
+      "If there were no sunny days, print 0.",
+      "Constraints: 1 ≤ N ≤ 100, and each character of S is o or x.",
+      "Input: N is given in the first line, and S is given in the second line.",
+      "Sample Input 1: 7 / ooxooox",
+      "Sample Output 1: 3",
+      "The fourth, fifth, and sixth days were sunny in a row, so the answer is 3."
+    ],
+    ja: "N 日間の天気が長さ N の文字列 S で与えられる.S の i 文字目は,i 日目が晴れなら o,雨なら x.連続した晴れの日のいちばん長い日数を求めよ.晴れの日がなければ0を出力せよ.制約:1 ≤ N ≤ 100,S の各文字は o か x.入力:1行目に N,2行目に S.入力例1:7 / ooxooox.出力例1:3.4・5・6日目が連続して晴れなので,答えは3.",
+    qs: [
+      { id: "r236q1", q: "What does the character x mean in S?", c: ["The day was sunny.", "The day was rainy.", "The day is the last day.", "The day is unknown."], a: 1, qj: "S の文字 x は何を意味するか.", cj: ["その日は晴れだった.", "その日は雨だった.", "その日が最後の日.", "その日は分からない."], ev: [1], d: 500, why: "o if the i-th day was sunny and x if it was rainy とある.", x: ["晴れは o.", "", "最後の日という意味ではない.", "分からない日はない."] },
+      { id: "r236q2", q: "What does \"in a row\" mean in this problem?", c: ["One after another without a break", "In a straight line on a map", "In total", "In the same month"], a: 0, qj: "この問題で「in a row」はどういう意味か.", cj: ["途切れずに続けて", "地図の上で一直線に", "合計で", "同じ月の中で"], ev: [2, 8], d: 900, why: "in a row は「連続して」.例でも 4・5・6日目の連続を数えて3になる.", x: ["", "地図の話ではない(row には「列」の意味もある).", "合計ではない(合計なら例は5になる).", "月の話はない."] },
+      { id: "r236q3", q: "What is the answer for S = xxxx?", c: ["1", "-1", "4", "0"], a: 3, qj: "S = xxxx のとき答えは何か.", cj: ["1", "-1", "4", "0"], ev: [3], d: 700, why: "If there were no sunny days, print 0. とある.", x: ["晴れの日がないので1ではない.", "-1 を出力せよとは書いていない.", "4 は日数で,晴れの日はない.", ""] }
+    ]
+  },
+  {
+    id: "r237",
+    kind: "問題文",
+    title: "Problem C: Climbing Stairs",
+    target: 130,
+    tag: "cs",
+    s: [
+      "There is a staircase with N steps.",
+      "You are standing at the bottom, and you want to reach the top step.",
+      "In one move, you can climb either one step or two steps.",
+      "Find the number of different ways to reach the top.",
+      "Two ways are different if the order of the moves is different.",
+      "Constraints: 1 ≤ N ≤ 45, and N is an integer.",
+      "Sample Input 1: 3",
+      "Sample Output 1: 3",
+      "The three ways are 1+1+1, 1+2, and 2+1."
+    ],
+    ja: "N 段の階段がある.あなたは下にいて,いちばん上の段に行きたい.1回の動きで,1段か2段のどちらかを上れる.上まで行く異なる方法の数を求めよ.動きの順番が違えば,2つの方法は異なるとする.制約:1 ≤ N ≤ 45,N は整数.入力例1:3.出力例1:3.3通りは 1+1+1,1+2,2+1.",
+    qs: [
+      { id: "r237q1", q: "How many steps can you climb in one move?", c: ["Any number", "One or two", "Only one", "Only two"], a: 1, qj: "1回の動きで何段上れるか.", cj: ["何段でも", "1段か2段", "1段だけ", "2段だけ"], ev: [2], d: 500, why: "you can climb either one step or two steps とある.", x: ["either one step or two steps に限られる.", "", "2段も上れる.", "1段も上れる."] },
+      { id: "r237q2", q: "Why are 1+2 and 2+1 counted as different ways?", c: ["One of them is not allowed.", "They end on different steps.", "The order of the moves is different.", "They use a different number of moves."], a: 2, qj: "1+2 と 2+1 はなぜ別の方法として数えるのか.", cj: ["片方は許されないから.", "終わる段が違うから.", "動きの順番が違うから.", "動きの回数が違うから."], ev: [4], d: 800, why: "Two ways are different if the order of the moves is different. とある.", x: ["どちらも許される.", "どちらも3段目(上)で終わる.", "", "どちらも2回の動き."] },
+      { id: "r237q3", q: "What is the answer when N is 4?", c: ["3", "5", "4", "8"], a: 1, qj: "N が4のとき,答えは何か.", cj: ["3", "5", "4", "8"], ev: [2, 3, 4], d: 1200, why: "1+1+1+1,1+1+2,1+2+1,2+1+1,2+2 の5通り(N = 2 の2通りと N = 3 の3通りの和).", x: ["3は N = 3 のときの答え.", "", "4は段の数.", "8は N = 5 のときの答え."] }
+    ]
+  },
+  {
+    id: "r238",
+    kind: "問題文",
+    title: "Problem D: Even Sums",
+    target: 130,
+    tag: "cs",
+    s: [
+      "You are given a sequence of N integers A_1, A_2, ..., A_N.",
+      "Count the number of pairs (i, j) such that 1 ≤ i < j ≤ N and A_i + A_j is even.",
+      "Note that the pair (i, j) and the pair (j, i) are not counted separately.",
+      "Constraints: 2 ≤ N ≤ 200,000, and 1 ≤ A_i ≤ 10^9.",
+      "Input: N is given in the first line, and A_1, ..., A_N are given in the second line, separated by spaces.",
+      "Sample Input 1: 4 / 1 2 3 4",
+      "Sample Output 1: 2",
+      "The pairs are (1, 3) and (2, 4), because 1 + 3 and 2 + 4 are even."
+    ],
+    ja: "N 個の整数の列 A_1,A_2,…,A_N が与えられる.1 ≤ i < j ≤ N かつ A_i + A_j が偶数となる組 (i, j) の数を数えよ.組 (i, j) と組 (j, i) は別々に数えないことに注意.制約:2 ≤ N ≤ 200,000,1 ≤ A_i ≤ 10^9.入力:1行目に N,2行目に A_1,…,A_N が空白区切りで与えられる.入力例1:4 / 1 2 3 4.出力例1:2.1 + 3 と 2 + 4 が偶数なので,組は (1, 3) と (2, 4).",
+    qs: [
+      { id: "r238q1", q: "Which pairs should be counted?", c: ["Pairs of next numbers only", "Pairs whose sum is even", "Pairs whose sum is odd", "Pairs of equal numbers"], a: 1, qj: "どの組を数えるべきか.", cj: ["隣どうしの数の組だけ", "和が偶数の組", "和が奇数の組", "等しい数の組"], ev: [1, 7], d: 600, why: "A_i + A_j is even となる組を数える.", x: ["隣どうしに限らない(例でも (1, 3) を数える).", "", "odd(奇数)ではなく even(偶数).", "等しい必要はない."] },
+      { id: "r238q2", q: "What does the note in the third sentence tell you?", c: ["The input has no spaces.", "Each pair is counted only once.", "The answer can be negative.", "N can be 1."], a: 1, qj: "3文目の注意書きは何を伝えているか.", cj: ["入力に空白はない.", "それぞれの組は1回だけ数える.", "答えは負になりうる.", "N は1になりうる."], ev: [2], d: 1000, why: "(i, j) と (j, i) を別々に数えない = 1回だけ数える.i < j という条件もそれを表す.", x: ["空白区切りと書いてある.", "", "数えるので負にはならない.", "制約は 2 ≤ N."] },
+      { id: "r238q3", q: "Where are the values A_1, ..., A_N given in the input?", c: ["In the second line", "In the first line", "One value per line", "After the output"], a: 0, qj: "入力で A_1,…,A_N はどこに与えられるか.", cj: ["2行目", "1行目", "1行に1つずつ", "出力のあと"], ev: [4], d: 600, why: "A_1, ..., A_N are given in the second line, separated by spaces とある.", x: ["", "1行目は N.", "2行目に空白区切りでまとめて与えられる.", "入力と出力の順番の話ではない."] }
+    ]
+  },
+  {
+    id: "r239",
+    kind: "問題文",
+    title: "Problem E: Shop Line",
+    target: 130,
+    tag: "cs",
+    s: [
+      "N customers are waiting in line at a shop, and the shop has only one cashier.",
+      "The cashier serves the customers one by one, starting from the front of the line.",
+      "Serving the i-th customer takes T_i minutes.",
+      "The cashier starts serving the first customer at time 0.",
+      "For each customer, print the time when the cashier finishes serving that customer.",
+      "Sample Input 1: 3 / 2 5 1",
+      "Sample Output 1: 2 7 8",
+      "The first customer leaves at time 2, the second at time 2 + 5 = 7, and the third at time 7 + 1 = 8."
+    ],
+    ja: "N 人の客が店の列に並んでいて,店のレジ係は1人だけだ.レジ係は列の先頭から1人ずつ客に対応する.i 番目の客の対応には T_i 分かかる.レジ係は時刻0に最初の客の対応を始める.それぞれの客について,対応が終わる時刻を出力せよ.入力例1:3 / 2 5 1.出力例1:2 7 8.1人目は時刻2,2人目は 2 + 5 = 7,3人目は 7 + 1 = 8 に帰る.",
+    qs: [
+      { id: "r239q1", q: "How many customers can the cashier serve at the same time?", c: ["Two", "N", "Any number", "One"], a: 3, qj: "レジ係は同時に何人の客に対応できるか.", cj: ["2人", "N 人", "何人でも", "1人"], ev: [0, 1], d: 500, why: "only one cashier が one by one で対応するので,同時には1人.", x: ["2人とは書いていない.", "N は客の総数.", "one by one(1人ずつ)とある.", ""] },
+      { id: "r239q2", q: "What should the program print for each customer?", c: ["The time that customer waited", "How much that customer paid", "The time when that customer's service ends", "The number of people behind that customer"], a: 2, qj: "プログラムはそれぞれの客について何を出力すべきか.", cj: ["その客が待った時間", "その客が払った額", "その客の対応が終わる時刻", "その客の後ろの人数"], ev: [4, 7], d: 800, why: "print the time when the cashier finishes serving that customer とある.", x: ["待った時間ではない(例の出力 2 7 8 は終わる時刻).", "支払額の話はない.", "", "後ろの人数の話はない."] },
+      { id: "r239q3", q: "If the input is 2 / 4 4, what is the output?", c: ["8 8", "0 4", "4 8", "4 4"], a: 2, qj: "入力が 2 / 4 4 なら出力は何か.", cj: ["8 8", "0 4", "4 8", "4 4"], ev: [3, 7], d: 1000, why: "1人目は 0 + 4 = 4,2人目は 4 + 4 = 8 に終わる.", x: ["1人目は時刻4に終わる.", "0 4 は対応を始める時刻.", "", "2人目は1人目が終わってから始まるので 4 ではない."] }
+    ]
+  },
+  {
+    id: "r240",
+    kind: "問題文",
+    title: "How to Read a Problem Statement",
+    target: 140,
+    tag: "cs",
+    s: [
+      "In programming contests, most problem statements follow the same structure.",
+      "The first part describes the story and the task, such as what you must count or find.",
+      "Next, the constraints tell you the range of each value, for example, 1 ≤ N ≤ 100,000.",
+      "These limits are important, because they tell you how fast your program must be.",
+      "Then the input and output sections explain the exact format of the data.",
+      "Finally, sample cases show an example of input together with the correct output.",
+      "Many people skip the samples, but checking them by hand is the best way to make sure you understand the task.",
+      "Words such as \"at least,\" \"at most,\" and \"distinct\" often decide the answer, so read them carefully."
+    ],
+    ja: "プログラミングコンテストでは,ほとんどの問題文が同じ構成になっている.最初の部分は話と課題,たとえば何を数えるか・求めるかを説明する.次に制約が,それぞれの値の範囲(たとえば 1 ≤ N ≤ 100,000)を示す.この範囲は大事だ.プログラムがどれくらい速くなければならないかが分かるからだ.それから入力と出力の節が,データの正確な形式を説明する.最後に,例が入力と正しい出力を一緒に示す.例を飛ばす人は多いが,手で確かめるのが課題を理解したと確かめるいちばんの方法だ.「at least(少なくとも)」「at most(多くても)」「distinct(互いに異なる)」のような語が答えを決めることが多いので,注意して読もう.",
+    qs: [
+      { id: "r240q1", q: "Why are the constraints important?", c: ["They explain the output format.", "They give the correct answer.", "They show how fast the program needs to be.", "They describe the story of the problem."], a: 2, qj: "制約はなぜ大事なのか.", cj: ["出力の形式を説明するから.", "正しい答えを示すから.", "プログラムがどれくらい速くなければならないかが分かるから.", "問題の話を説明するから."], ev: [2, 3], d: 700, why: "These limits are important, because they tell you how fast your program must be. とある.", x: ["形式は入力と出力の節.", "正しい出力を示すのは例.", "", "話と課題は最初の部分."] },
+      { id: "r240q2", q: "What does the writer recommend doing with the sample cases?", c: ["Skipping them", "Checking them by hand", "Reading them first", "Copying them into the program"], a: 1, qj: "筆者は例について何をすることを勧めているか.", cj: ["飛ばす", "手で確かめる", "最初に読む", "プログラムに写す"], ev: [6], d: 600, why: "checking them by hand is the best way to make sure you understand the task とある.", x: ["飛ばす人が多いが,勧めてはいない.", "", "最初に読むとは書いていない.", "写すとは書いていない."] },
+      { id: "r240q3", q: "Which statement best describes the order of a typical problem statement?", c: ["Constraints, samples, task, input", "Input, output, task, samples", "Samples, task, constraints, output", "Task, constraints, input and output, samples"], a: 3, qj: "ふつうの問題文の順番をいちばんよく表しているのはどれか.", cj: ["制約,例,課題,入力", "入力,出力,課題,例", "例,課題,制約,出力", "課題,制約,入力と出力,例"], ev: [1, 2, 4, 5], d: 900, why: "The first part → Next → Then → Finally の順:課題 → 制約 → 入力と出力 → 例.", x: ["制約は課題の次(Next).", "課題が最初(The first part).", "例は最後(Finally).", ""] }
+    ]
   }
 ];

@@ -129,4 +129,26 @@ module.exports = T => {
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".launch .lbtn.locked").length), 0);
     await p.done();
   });
+  T.test("数学・プログラミングの語と問題文:練習では解けて印が出るが,本番・今日の問題・週間コンテストには出ない.問題一覧の種類別にやさしい文章と問題文がある", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const tw = WORDS.filter(w => w.tag), tp = READING.filter(p => p.tag);
+      startSolve("word", "v_integer", ["v_integer"], "", "list");
+      const chip = document.querySelector(".wtag") && document.querySelector(".wtag").textContent;
+      backToList();
+      const tags = new Set([...tw.map(w => w.id), ...tp.flatMap(p => p.qs.map(q => q.id))]);
+      let bad = 0;
+      for (let i = 0; i < 15; i++) { startContest("all"); bad += cState.items.filter(x => tags.has(x.q.id)).length; cState = null; S.live = null; }
+      const daily = dailySet ? dailySet() : [], wk = weeklySet();
+      LIST.dom = "reading"; LIST.group = "kind"; go("list");
+      const txt = document.getElementById("main").textContent;
+      return { nw: tw.length, np: tp.length, chip, bad, daily: daily.filter(u => tags.has(u.id) || (PASS_BY.get(u.id) || {}).tag).length, weekly: wk.filter(x => tags.has(x.id || (x.q && x.q.id))).length, easy: /やさしい一般の文章/.test(txt), stmt: /問題文/.test(txt) };
+    });
+    assert.ok(r.nw >= 30 && r.np >= 5, JSON.stringify(r));
+    assert.strictEqual(r.chip, "数学");
+    assert.strictEqual(r.bad, 0, "本番に数学・プログラミングの問題が出た");
+    assert.strictEqual(r.daily, 0); assert.strictEqual(r.weekly, 0);
+    assert.ok(r.easy && r.stmt, "問題一覧の種類別に新しい種類がない");
+    await p.done();
+  });
 };

@@ -6,6 +6,8 @@
 //   id はつづりから自動で決まる(v_schedule など).つづりを変えると進捗が引き継がれないので注意.
 (function () {
   const V = (w, pos, m, d, ex, ja, n, f) => ({ id: "v_" + w.toLowerCase().replace(/[^a-z]+/g, "_"), w, pos, m, d, ex, ja, n: n || "", f: f ? f.split(" ") : [], p: [] });
+  // T(タグ, …):数学・プログラミングの用語など,TOEIC では一般的でない語(tag: "math" | "cs").練習と問題一覧には出すが,本番・週間コンテスト・今日の問題には出さない
+  const T = (tag, ...a) => Object.assign(V(...a), { tag });
   window.WORDS.push(
     // ---- A ----
     V("according to", "x", "〜によると", 600, "According to the report, sales rose in May.", "報告書によると,5月に売上が伸びた.", "情報の出どころを示す.Part 7 の設問 According to the article, ... で必ず見る."),
@@ -4262,11 +4264,98 @@
     V("teller", "n", "(銀行の)窓口係", 1300, "Please take a number and wait for the next available teller.", "番号札を取って,次に空いた窓口係をお待ちください.", "tell(数える)から.bank teller."),
     V("real estate", "x", "不動産", 1300, "She works for a real estate agency downtown.", "彼女は中心街の不動産会社で働いている.", "real estate agent(不動産業者)."),
     V("metro", "n", "地下鉄・都市の鉄道", 900, "The hotel is a five-minute walk from the nearest metro station.", "そのホテルは最寄りの地下鉄の駅から歩いて5分だ.", "subway(アメリカ)・underground(イギリス)とも言う."),
-    V("windowsill", "n", "窓台・窓の下枠", 1600, "Some plants are sitting on the windowsill.", "窓台にいくつか植物が置いてある.", "window + sill(敷居).")
+    V("windowsill", "n", "窓台・窓の下枠", 1600, "Some plants are sitting on the windowsill.", "窓台にいくつか植物が置いてある.", "window + sill(敷居)."),
+
+    // ---- ICPC 2026 横浜大会の問題文に出てくる語:一般の語と,数学・プログラミングの用語(tag: math / cs.本番・週間コンテスト・今日の問題には出さない) ----
+    V("central", "a", "中心の・主要な", 700, "Our new office is in central Tokyo.", "新しい事務所は東京の中心部にある.", "center(中心)の形容詞.", "centrally"),
+    V("champion", "n", "優勝者・チャンピオン", 400, "She became the national chess champion last year.", "彼女は昨年,チェスの全国優勝者になった.", "championship は「選手権(大会)」.", "champions championship championships"),
+    V("kingdom", "n", "王国", 500, "The United Kingdom is made up of four countries.", "イギリス(連合王国)は4つの国からなる.", "king(王)+ dom(領域).freedom の dom と同じ.", "kingdoms"),
+    V("exhaust", "v", "使い果たす・ひどく疲れさせる", 1300, "The team exhausted its budget before the end of the year.", "チームは年度末より前に予算を使い果たした.", "ex(外へ)+ haust(くみ出す).中身を全部くみ出す.exhausting は「くたくたにさせる」.", "exhausting exhaustion"),
+    V("plane", "n", "飛行機・(数学の)平面", 300, "Our plane landed in Osaka on time.", "飛行機は予定どおり大阪に着いた.", "数学では「平面」(the xy-plane).plain(平らな・簡素な)とつづりが近い.", "planes airplane airplanes"),
+    V("tournament", "n", "トーナメント・勝ち抜き戦", 600, "Our company sponsors a local tennis tournament.", "わが社は地元のテニス大会に協賛している.", "", "tournaments"),
+    V("forth", "d", "前へ・先へ(back and forth で「行ったり来たり」)", 1200, "He walked back and forth while waiting for the call.", "彼は電話を待つ間,行ったり来たりした.", "and so forth は「〜など」.four(4)と発音が同じ."),
+    V("construct", "v", "建設する・組み立てる", 1000, "The city plans to construct a new bridge.", "市は新しい橋を建設する予定だ.", "con(一緒に)+ struct(積む).structure と同じ語根.名詞は construction.", "constructs constructed constructing"),
+    V("unable", "a", "(be unable to do で)〜できない", 500, "I am unable to attend the meeting tomorrow.", "明日の会議には出席できません.", "un(〜でない)+ able(できる).can't より丁寧で,メールでよく使う."),
+    V("unlike", "p", "〜と違って", 700, "Unlike the old model, the new printer is very quiet.", "古い型と違って,新しいプリンターはとても静かだ.", "un + like(〜のような).dislike(嫌う)と混同しない."),
+    V("dreadful", "a", "恐ろしい・ぞっとする", 1400, "The weather was dreadful during our trip.", "旅行中の天気はひどかった.", "dread(恐れる)+ ful.", "dreadfully"),
+    V("lurk", "v", "潜む・待ち伏せする", 2000, "Hidden risks may lurk in a contract that looks simple.", "簡単に見える契約にも,隠れた危険が潜んでいることがある.", "", "lurks lurking lurked"),
+    V("magic", "n", "魔法・手品", 300, "The children enjoyed the magic show.", "子どもたちは手品のショーを楽しんだ.", "", "magical magician magicians"),
+    V("monster", "n", "怪物", 300, "My son likes stories about friendly monsters.", "息子は優しい怪物の話が好きだ.", "", "monsters"),
+    V("wrestler", "n", "レスリング選手・(相撲の)力士", 800, "Sumo wrestlers train early every morning.", "力士は毎朝早くから稽古をする.", "wrestle(取っ組み合う)+ er.wrestling は「レスリング」.", "wrestlers wrestling wrestle"),
+    V("cheer", "v", "応援する・歓声を上げる", 500, "Fans cheered loudly when the team scored.", "チームが点を取ると,ファンは大声で歓声を上げた.", "cheer up は「元気づける」.Cheers! は乾杯.", "cheers cheered cheering"),
+    V("handicap", "n", "不利な条件・ハンディキャップ", 1500, "Starting late was a handicap, but she still won.", "出だしが遅れたのは不利だったが,それでも彼女は勝った.", "", "handicaps"),
+    V("alternatively", "d", "あるいは・代わりに", 1300, "You can pay by card. Alternatively, you can pay in cash at the counter.", "カードで払えます.あるいは,窓口で現金でも払えます.", "alternative(代わりの)+ ly.文頭で別の方法を示す."),
+    V("dungeon", "n", "地下牢・(ゲームの)ダンジョン", 1600, "The old castle has a dark dungeon under the main hall.", "その古い城には,大広間の下に暗い地下牢がある.", "", "dungeons"),
+    V("tree", "n", "木・(数学の)木構造", 100, "There is a large tree in front of the station.", "駅の前に大きな木がある.", "グラフ理論では,輪(cycle)のない,つながったグラフを tree と呼ぶ.", "trees"),
+    V("digit", "n", "数字(0〜9)・桁", 900, "Please enter the four-digit code on the screen.", "画面に4桁の番号を入れてください.", "指(digit)で数えたことから.digital は「数字の」.", "digits"),
+    V("graph", "n", "グラフ・(数学の)点と辺の図", 600, "The graph shows our sales for the past five years.", "そのグラフは過去5年の売上を示している.", "数学では,点(vertex)と辺(edge)でできた図も graph と呼ぶ.", "graphs"),
+    V("inequality", "n", "不平等・不等式", 1800, "The report discusses income inequality in large cities.", "その報告書は大都市の所得の不平等を論じている.", "in(〜でない)+ equality(平等).数学では a < b のような「不等式」.", "inequalities"),
+    V("string", "n", "ひも・(プログラムの)文字列", 600, "Tie the box with a piece of string.", "その箱をひもで縛ってください.", "プログラミングでは文字の並び(\"abc\" など)を string と呼ぶ.", "strings"),
+    V("query", "n", "問い合わせ・質問・(プログラムの)クエリ", 1500, "Our support team answers customer queries within a day.", "サポート担当は,顧客の問い合わせに1日以内に答える.", "question と同じく「尋ねる」が元.競技プログラミングでは「処理の要求」.", "queries"),
+    V("queue", "n", "(順番を待つ)列・待ち行列", 1500, "There was a long queue at the ticket office.", "切符売り場に長い列ができていた.", "イギリス英語で line の意味.発音は cue と同じ「キュー」.", "queues queued queuing"),
+    V("index", "n", "索引・指数・(数学の)添字", 1300, "Look up the term in the index at the back of the book.", "本の後ろの索引でその用語を調べてください.", "複数形は indexes か indices.数学・プログラミングでは i 番目の i(添字).", "indexes indices"),
+    V("algorithm", "n", "アルゴリズム・計算の手順", 1600, "The app uses an algorithm to recommend new products.", "そのアプリはアルゴリズムで新しい商品を勧める.", "9世紀の数学者アル=フワーリズミーの名から.", "algorithms"),
+    V("array", "n", "ずらりと並んだもの・(多くの)品ぞろえ・配列", 1500, "The store offers a wide array of kitchen goods.", "その店は台所用品を幅広くそろえている.", "a wide array of は TOEIC で頻出(幅広い〜).プログラミングでは「配列」.", "arrays"),
+    V("compute", "v", "計算する(コンピュータで)", 1300, "The system computes the total cost automatically.", "そのシステムは合計の費用を自動で計算する.", "com(一緒に)+ pute(考える).computer は「計算するもの」.", "computes computed computing computation"),
+    V("grid", "n", "格子・(電力の)送電網", 1500, "The city streets are laid out in a grid.", "その市の通りは碁盤の目のように配置されている.", "power grid は「送電網」.問題文では「マス目」.", "grids"),
+    V("traverse", "v", "横断する・(順に)たどる", 2000, "Hikers traverse the valley in about three hours.", "ハイカーはその谷を3時間ほどで横断する.", "trans(越えて)+ verse(向ける).", "traverses traversed traversing traversal"),
+    V("proportional", "a", "比例した・釣り合った", 1700, "The fee is proportional to the size of the room.", "料金は部屋の広さに比例する.", "proportion(割合)+ al.be proportional to で「〜に比例する」.", "proportionally"),
+    T("math", "integer", "n", "整数", 1400, "The answer must be a positive integer.", "答えは正の整数でなければならない.", "小数や分数でない数.whole number とも言う.", "integers"),
+    T("math", "decimal", "a", "小数の・十進法の", 1200, "Round the result to one decimal place.", "結果を小数第1位に丸めてください.", "deci(10)から.decimal point は「小数点」.", "decimals"),
+    T("math", "permutation", "n", "順列・並べかえ", 2200, "There are six permutations of the letters A, B, and C.", "A,B,C の文字の順列は6通りある.", "per(すっかり)+ mut(変える).1〜n を1回ずつ並べたもの.", "permutations"),
+    T("math", "notation", "n", "表記法・記号", 1900, "This book uses the standard notation for sets.", "この本は集合を表す標準の表記法を使う.", "note(書き留める)+ ation.", "notations"),
+    T("math", "orthogonal", "a", "直交する(向きが直角の)", 2600, "The two lines are orthogonal to each other.", "その2本の直線は互いに直交している.", "ortho(まっすぐ)+ gon(角).", ""),
+    T("math", "pairwise", "a", "どの2つの組でも", 2400, "The given numbers are pairwise distinct.", "与えられる数は,どの2つも互いに異なる.", "pair(組)+ wise(〜の方法で).pairwise distinct は問題文の決まり文句.", ""),
+    T("math", "divisor", "n", "約数・割る数", 1900, "The number 12 has six divisors.", "12には約数が6つある.", "divide(割る)+ or.divisible は「割り切れる」.", "divisors"),
+    T("math", "divisible", "a", "割り切れる", 1700, "The total must be divisible by three.", "合計は3で割り切れなければならない.", "divide(割る)+ ible(できる).be divisible by で「〜で割り切れる」.", ""),
+    T("math", "modulo", "p", "〜を法として(〜で割った余り)", 2400, "Output the answer modulo 998244353.", "答えを 998244353 で割った余りを出力せよ.", "問題文では「答えが大きいので〜で割った余りを出せ」の形でよく出る.mod と略す.", ""),
+    T("math", "quotient", "n", "商(割り算の答え)", 2000, "When 17 is divided by 5, the quotient is 3 and the remainder is 2.", "17を5で割ると,商は3,余りは2.", "quot(いくつ)から.余りは remainder.", "quotients"),
+    T("math", "subsequence", "n", "部分列(順番を保って取り出した列)", 2400, "A subsequence keeps the original order of the elements.", "部分列は,要素のもとの順番を保つ.", "sub(下の)+ sequence(列).連続している必要はない.連続した部分は substring / subarray.", "subsequences"),
+    T("math", "vertex", "n", "頂点", 2000, "Each vertex of the triangle has a label.", "三角形の各頂点にはラベルが付いている.", "複数形は vertices.グラフでは「点」(node とも言う).", "vertices"),
+    T("math", "matrix", "n", "行列・(組織の)母体", 2200, "Multiply the matrix by a vector.", "行列にベクトルを掛けよ.", "複数形は matrices.", "matrices"),
+    T("math", "polygon", "n", "多角形", 1900, "A hexagon is a polygon with six sides.", "六角形は辺が6本の多角形だ.", "poly(多い)+ gon(角).", "polygons"),
+    T("math", "diagonal", "a", "対角線の・斜めの", 1600, "Draw a diagonal line from one corner to the other.", "角から角へ斜めの線を引いてください.", "dia(横切って)+ gon(角).名詞で「対角線」.", "diagonally diagonals"),
+    T("math", "perpendicular", "a", "垂直な", 2200, "The two streets are perpendicular to each other.", "その2本の通りは互いに垂直に交わっている.", "be perpendicular to で「〜に垂直な」.", ""),
+    T("math", "triangle", "n", "三角形", 400, "The logo is a blue triangle.", "そのロゴは青い三角形だ.", "tri(3)+ angle(角).", "triangles triangular"),
+    T("math", "rectangle", "n", "長方形", 600, "The table is a long rectangle.", "そのテーブルは細長い長方形だ.", "rect(まっすぐな)+ angle(角).", "rectangles"),
+    T("math", "polynomial", "n", "多項式", 2400, "Find the roots of the polynomial.", "その多項式の根を求めよ.", "poly(多い)+ nomial(名・項).", "polynomials"),
+    T("math", "logarithm", "n", "対数", 2500, "The logarithm of 1000 to base 10 is 3.", "10を底とする1000の対数は3だ.", "log と略す.", "logarithms logarithmic"),
+    T("math", "theorem", "n", "定理", 2000, "The proof of the theorem is only one page long.", "その定理の証明は1ページしかない.", "このアプリの文法の説明でも「定理」と呼んでいる.", "theorems"),
+    T("math", "lemma", "n", "補題(定理を示すための小さな定理)", 2800, "We first prove a simple lemma.", "まず簡単な補題を証明する.", "", "lemmas"),
+    T("math", "parity", "n", "偶奇(偶数か奇数か)・同等", 2500, "The parity of the sum does not change.", "和の偶奇は変わらない.", "par(等しい)から.even / odd を合わせて言う語.", ""),
+    T("math", "undirected", "a", "(グラフの辺が)向きのない・無向の", 2600, "The roads form an undirected graph.", "道路は無向グラフを作る.", "un + directed(向きのある).向きのあるものは directed graph(有向グラフ).", "directed"),
+    T("math", "binary", "a", "二進法の・2つからなる", 1700, "Computers store data in binary form.", "コンピュータはデータを二進法の形で保存する.", "bi(2)から.binary search は「二分探索」.", ""),
+    T("cs", "bitwise", "a", "ビットごとの", 2800, "Compute the bitwise XOR of all the numbers.", "すべての数のビットごとの排他的論理和を計算せよ.", "bit + wise(〜ごとに).", ""),
+    T("cs", "substring", "n", "部分文字列(連続した一部分)", 2600, "The word \"cat\" is a substring of \"concatenate\".", "cat は concatenate の部分文字列だ.", "sub + string.subsequence と違い,連続した部分.", "substrings"),
+    T("cs", "recursion", "n", "再帰(関数が自分を呼び出すこと)", 2600, "The function uses recursion to visit every node.", "その関数は再帰を使って全部の節点をたどる.", "re(再び)+ cur(走る).形容詞は recursive.", "recursive recursively"),
+    T("cs", "lexicographically", "d", "辞書順に", 2900, "Print the lexicographically smallest string.", "辞書順で最小の文字列を出力せよ.", "lexicon(辞書)から.形容詞は lexicographical / lexicographic.", "lexicographical lexicographic"),
+    T("cs", "ascending", "a", "昇順の・上昇する", 1800, "Sort the numbers in ascending order.", "数を昇順(小さい順)に並べよ.", "ascend(上がる)の -ing 形.反対は descending.", ""),
+    T("cs", "descending", "a", "降順の・下降する", 1800, "The list is in descending order of price.", "その一覧は値段の高い順に並んでいる.", "descend(下がる)の -ing 形.反対は ascending.", ""),
+    T("cs", "bidirectional", "a", "双方向の", 2000, "Each road is bidirectional.", "それぞれの道路は双方向に通れる.", "bi(2)+ directional(方向の).反対は one-way.", ""),
+    // ---- やさしい一般の文章に出てくる基本の語 ----
+    V("bet", "n", "賭け", 800, "I made a bet with my friend about the game.", "その試合について友達と賭けをした.", "動詞でも「賭ける」.I bet ... は「きっと〜だ」.", "bets betting"),
+    V("centimeter", "n", "センチメートル", 300, "The box is 30 centimeters wide.", "その箱は幅30センチだ.", "centi(100分の1)+ meter.", "centimeters"),
+    V("embarrassed", "a", "恥ずかしい・きまりが悪い", 700, "I felt embarrassed when I forgot his name.", "彼の名前を忘れて恥ずかしかった.", "embarrassing は「(物事が)恥ずかしい」.", "embarrassing embarrass"),
+    V("emperor", "n", "皇帝・天皇", 900, "The emperor lived in a large palace.", "皇帝は大きな宮殿に住んでいた.", "emperor penguin は「コウテイペンギン」.", "emperors"),
+    V("fan", "n", "ファン・扇・扇風機", 200, "She is a big fan of jazz.", "彼女はジャズの大ファンだ.", "「うちわ・扇」の意味もある.", "fans"),
+    V("favorite", "a", "いちばん好きな", 200, "What is your favorite food?", "いちばん好きな食べ物は何ですか.", "イギリス英語では favourite.", "favorites favourite"),
+    V("flipper", "n", "(ペンギン・アザラシの)ひれ足", 1500, "Seals use their flippers to swim.", "アザラシはひれ足を使って泳ぐ.", "", "flippers"),
+    V("forever", "d", "永遠に・いつまでも", 400, "Nothing lasts forever.", "永遠に続くものはない.", "for + ever."),
+    V("soccer", "n", "サッカー", 100, "The children play soccer after school.", "子どもたちは放課後サッカーをする.", "イギリスでは football と言う."),
+    V("someday", "d", "(未来の)いつか", 300, "I want to visit Brazil someday.", "いつかブラジルを訪れたい.", "過去の「ある日」は one day."),
+    V("sunlight", "n", "日光", 400, "Plants need sunlight to grow.", "植物が育つには日光が必要だ.", "sun + light."),
+    V("swim", "v", "泳ぐ", 100, "I swim in the pool every morning.", "毎朝プールで泳ぐ.", "過去形は swam.swimmer は「泳ぐ人」.", "swims swam swimming swimmer swimmers"),
+    V("village", "n", "村", 200, "My grandparents live in a small village.", "祖父母は小さな村に住んでいる.", "", "villages"),
+    V("wing", "n", "翼・(建物の)棟", 300, "The bird opened its wings.", "その鳥は翼を広げた.", "病院やホテルの「棟」(the east wing)の意味でも出る.", "wings"),
+    V("wood", "n", "木材・(woods で)森", 200, "The table is made of wood.", "そのテーブルは木でできている.", "生えている木は tree,材料は wood.", "woods wooden")
   );
 
   // 語形 → 元の単語.不規則変化と,つづりの変わる派生形(長文に出てきた語を単語データと結びつけるために使う)
   window.IRREG = {
+    descriptions: "describe", separated: "separately", participating: "participant", max: "maximum",
+    weaker: "weak", hunters: "hunt", hunter: "hunt", sixth: "six", beginner: "begin", beginners: "begin",
+    hidden: "hide", louder: "loud", loudness: "loud", loudnesses: "loud", popularity: "popular", precision: "precise", contradiction: "contradict", exhausted: "exhaust",
+    limitation: "limited", symmetric: "symmetry", identifies: "identify", varies: "vary",
     impressive: "impress", reviewers: "review", softer: "soft", uncomfortable: "comfort", dies: "die",
     amendment: "amend", analytical: "analysis", dependence: "depend", desirable: "desire", extraction: "extract", printings: "print", printing: "print", statistical: "statistics", unnoticed: "notice", unpopular: "popular", occasional: "occasion", geologists: "geology", geologist: "geology", worn: "wear", dirtiest: "dirty", inspectors: "inspect", scientific: "scientist", dictionaries: "dictionary", contaminated: "contaminate", contamination: "contaminate", barnacles: "barnacle", cardholders: "cardholder", fibers: "fiber", hulls: "hull", navies: "navy", vessels: "vessel", worms: "worm", lingered: "linger", linked: "link", spelled: "spell", shipbuilders: "shipbuilder", reread: "read", misread: "read",
     successfully: "succeed", consideration: "consider", travelers: "travel", traveler: "travel", modernized: "modern", modernize: "modern", growers: "grow", shippers: "ship", resistant: "resist", revision: "revise", uniformity: "uniform", bookings: "book", mobility: "mobile", cuttings: "cut", exceptions: "except", railways: "railroad", railway: "railroad", ripens: "ripen", decoded: "decode", spanning: "span", genetically: "genetic", waggling: "waggle",
@@ -4340,6 +4429,6 @@
     ["forward", "backward"], ["wide", "narrow"], ["deep", "shallow"], ["rich", "poor"], ["loose", "tight"], ["ascend", "descend"],
     ["attach", "detach"], ["domestic", "foreign"], ["inbound", "outbound"], ["incoming", "outgoing"], ["superior", "inferior"],
     ["interviewer", "interviewee"], ["junior", "senior"], ["plus", "minus"], ["rural", "urban"], ["upward", "downward"],
-    ["vertical", "horizontal"], ["internal", "external"], ["optimism", "pessimism"], ["frequently", "rarely"], ["lower", "raise"]
+    ["vertical", "horizontal"], ["ascending", "descending"], ["divisor", "divisible"], ["plane", "plain"], ["internal", "external"], ["optimism", "pessimism"], ["frequently", "rarely"], ["lower", "raise"]
   ];
 })();

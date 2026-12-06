@@ -10,8 +10,10 @@ function units(dom) {
   return READING.map(p => ({ id: p.id, d: passageD(p), label: `<span class="pid">R${p.id.slice(1)}</span>${esc(p.kind)}` }));
 }
 // 長文の種類(問題一覧の「種類別」)
-const READING_KINDS = { edu: "教養(科学・歴史・経済など)", part6: "Part 6(穴埋め)", multi: "複数の文書", fig: "図表つき", other: "そのほか(メール・お知らせ・記事など)" };
+const READING_KINDS = { edu: "教養(科学・歴史・経済など)", easy: "やさしい一般の文章(説明文・物語・ブログ)", stmt: "問題文(競技プログラミング風の英語)", part6: "Part 6(穴埋め)", multi: "複数の文書", fig: "図表つき", other: "そのほか(メール・お知らせ・記事など)" };
 function readingKind(p) {
+  if (/^問題文/.test(p.kind)) return "stmt";
+  if (/^一般/.test(p.kind)) return "easy";
   if (/教養/.test(p.kind)) return "edu";
   if (p.part6) return "part6";
   if (p.s.some(b => b && b.t === "doc")) return "multi";

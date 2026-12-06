@@ -10,11 +10,11 @@ function startContest(kind = "all") {
   // 最近3回の本番に出た問題と,今 AC の問題を避ける
   const recent = new Set(S.contests.slice(-3).flatMap(c => c.items.map(x => x.id)));
   const pen = id => (recent.has(id) ? 400 : 0) + (statusOf(id) === "AC" ? 150 : 0);
-  const passages = READING.map(p => ({ id: p.id, d: passageD(p) }));
+  const passages = READING.filter(toeicOK).map(p => ({ id: p.id, d: passageD(p) }));
   const pps = K.reading ? pickNear(passages, estimate("reading"), K.reading, u => (p => (p.qs.some(q => recent.has(q.id)) ? 400 : 0) + (passageStatus(p) === "AC" ? 150 : 0))(PASS_BY.get(u.id))) : [];
   if (kind === "mock") { startMock(K, recent, pen); return; }
   const items = [
-    ...(K.word ? pickNear(WORDS, estimate("word"), K.word, q => pen(q.id)).map(q => ({ dom: "word", q })) : []),
+    ...(K.word ? pickNear(WORDS.filter(toeicOK), estimate("word"), K.word, q => pen(q.id)).map(q => ({ dom: "word", q })) : []),
     ...(K.grammar ? pickNear(GRAM, estimate("grammar"), K.grammar, q => pen(q.id)).map(q => ({ dom: "grammar", q })) : []),
     ...pps.flatMap(u => { const p = PASS_BY.get(u.id); return p.qs.map(q => ({ dom: "reading", q, p })); })
   ];

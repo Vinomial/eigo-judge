@@ -23,9 +23,9 @@ function dailySet(k = dateKey(Date.now())) {
   let slot = 0;
   const one = list => { const tag = `eigo-judge:${k}:${slot++}:`; let best = null, bv = 2; for (const q of list) { const v = seeded(tag + q.id)(); if (v < bv) { bv = v; best = q; } } return best; };
   const band = (list, lo, hi) => list.filter(q => q.d0 >= lo && q.d0 < hi);
-  const short = READING.filter(p => !p.part6 && p.qs.length === 3 && p.s.length <= 9 && avg(p.qs.map(q => q.d0)) < 1100);
+  const short = READING.filter(p => toeicOK(p) && !p.part6 && p.qs.length === 3 && p.s.length <= 9 && avg(p.qs.map(q => q.d0)) < 1100);
   return [
-    { dom: "word", id: one(band(WORDS, 300, 800)).id }, { dom: "word", id: one(band(WORDS, 800, 1400)).id },
+    { dom: "word", id: one(band(WORDS.filter(toeicOK), 300, 800)).id }, { dom: "word", id: one(band(WORDS.filter(toeicOK), 800, 1400)).id },
     { dom: "grammar", id: one(band(GRAM, 300, 900)).id }, { dom: "grammar", id: one(band(GRAM, 900, 1500)).id },
     { dom: "reading", id: one(short.length ? short : READING).id }
   ];

@@ -1,6 +1,7 @@
 // 問題データの検査.使い方: node tools/check.js
 // 問題を追加・修正したら実行し,エラーが 0 件であることを確かめる.
 //   node tools/check.js --vocab   長文に出てくるのに単語データにない語を一覧する
+//   node tools/check.js --text ファイル   任意の英文に出てくるのに単語データにない語を,回数の多い順に出す
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -179,6 +180,21 @@ const baseOf = t => { // 基本語の変化形を元の形に戻す
   return null;
 };
 const known = t => forms.has(t) || forms.has((IRREG || {})[t]) || baseOf(t) != null || basic.has((IRREG || {})[t]);
+// --text ファイル:任意の英文(問題文・論文など)に出てくるのに単語データにない語を,出てきた回数の多い順に出して終わる(語を足す候補を探すため)
+const ti = process.argv.indexOf("--text");
+if (ti > 0) {
+  const cnt = new Map(), txt = fs.readFileSync(process.argv[ti + 1], "utf8");
+  for (const line of txt.split(/\n/)) {
+    (line.match(/[A-Za-z]+(?:[-'’][A-Za-z]+)*/g) || []).forEach(tok => {
+      tok = tok.replace(/n['’]t$/i, "").replace(/['’]\w+$/, "");
+      if (/^[A-Z]/.test(tok) && tok.slice(1) !== tok.slice(1).toLowerCase()) return; // 全部大文字・途中に大文字の語(略語・名前)は除く
+      const t = tok.toLowerCase();
+      (t.includes("-") && !known(t) ? t.split("-") : [t]).forEach(x => { if (x.length >= 3 && !known(x)) cnt.set(x, (cnt.get(x) || 0) + 1); });
+    });
+  }
+  console.log([...cnt].sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w}(${n})`).join(" "));
+  process.exit(0);
+}
 const missing = new Map();
 for (const r of READING) {
   const texts = [];

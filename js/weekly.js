@@ -21,9 +21,9 @@ function weeklySet(wk = weekKey()) {
   const band = (list, lo, hi) => { const b = list.filter(q => q.d0 >= lo && q.d0 < hi); return b.length ? b : list; };
   const BANDS = [[400, 800], [800, 1100], [1100, 1500], [1500, 2200]];
   const used = new Set();
-  const words = BANDS.map(([lo, hi]) => one(band(WORDS, lo, hi), used));
+  const words = BANDS.map(([lo, hi]) => one(band(WORDS.filter(toeicOK), lo, hi), used));
   const grams = BANDS.map(([lo, hi]) => one(band(GRAM, lo, hi), used));
-  const pass = READING.filter(p => !p.part6 && p.qs.length === 3 && avg(p.qs.map(q => q.d0)) >= 900 && avg(p.qs.map(q => q.d0)) < 1500);
+  const pass = READING.filter(p => toeicOK(p) && !p.part6 && p.qs.length === 3 && avg(p.qs.map(q => q.d0)) >= 900 && avg(p.qs.map(q => q.d0)) < 1500);
   const p = one(pass.length ? pass : READING, used);
   return [...words.map(q => ({ dom: "word", q })), ...grams.map(q => ({ dom: "grammar", q })), ...p.qs.map(q => ({ dom: "reading", q, p }))];
 }

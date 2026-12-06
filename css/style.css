@@ -1686,6 +1686,7 @@ button.hsi { cursor: pointer; }
 .hguide { margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
 .hguide p { margin: 4px 0; }
 .hgtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wtag { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: .68rem; font-weight: 700; color: #0F6E6E; background: color-mix(in srgb, #2BB3B3 18%, var(--surface)); }
 /* 間違えた理由(WA のあと) */
 .whybar { margin: 10px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
 .whybtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

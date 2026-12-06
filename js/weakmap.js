@@ -32,8 +32,10 @@ const WM_READ = {
   multi: { name: "複数の文書", f: p => !p.part6 && p.s.filter(b => typeof b === "object" && b.t === "doc").length >= 1 },
   fig: { name: "図表つき", f: p => !p.part6 && p.s.some(b => typeof b === "object" && (b.t === "table" || b.t === "bar")) },
   edu: { name: "教養", f: p => /教養/.test(p.kind) },
+  gen: { name: "一般の文章", f: p => /^一般/.test(p.kind) },
+  stmt: { name: "問題文", f: p => /^問題文/.test(p.kind) },
   long: { name: "長い文書", f: p => /長文/.test(p.kind) || p.s.length >= 14 },
-  one: { name: "ふつうの文書(1つ)", f: p => !p.part6 && !p.s.some(b => typeof b === "object") }
+  one: { name: "ふつうの文書(1つ)", f: p => !p.part6 && !/^(一般|問題文)/.test(p.kind) && !p.s.some(b => typeof b === "object") }
 };
 const wmCellAttr = (key, s) => `data-wm="${key}" class="wmc wl${wmLevel(s)}${wmSel.has(key) ? " sel" : ""}" aria-pressed="${wmSel.has(key)}" title="${s.n ? `${s.ac} AC / ${s.wa} WA` : "まだ解いていない"}"`;
 function renderWeakMap() {

@@ -276,7 +276,8 @@ function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } 
 /* ---------------- 問題と解説の描画 ---------------- */
 // id があれば右に ☆(解く前・本番の途中でも,自信のない問題をブックマークできる.js/marks.js の qMarkHTML)
 function metaHTML(dom, d, id) {
-  return `<div class="qmeta"><span>${DOMAINS[dom]}</span><span class="qmr"><span><span class="dot" style="${rc(d)}"></span>難易度 ${d}</span>${id ? qMarkHTML(id) : ""}</span></div>`;
+  const x = id && (WORD_BY.get(id) || Q_PASSAGE.get(id)), tg = x && x.tag ? `<span class="wtag" title="TOEIC では一般的でない語(本番には出ません)">${TAG_NAME[x.tag] || x.tag}</span>` : "";
+  return `<div class="qmeta"><span>${DOMAINS[dom]}${tg}</span><span class="qmr"><span><span class="dot" style="${rc(d)}"></span>難易度 ${d}</span>${id ? qMarkHTML(id) : ""}</span></div>`;
 }
 // list は元の並び.st.order があればその順に表示する(data-i は元の添字なので,判定はそのまま)
 function choicesHTML(list, st, en) {
