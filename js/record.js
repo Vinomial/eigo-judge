@@ -58,6 +58,7 @@ function renderRecord() {
     ${S.legacy ? `<p class="small muted">旧方式(Elo)の本番 ${S.legacy.history.length} 回分の記録は,レート計算方式の変更により新しいレートには含めていません.</p>` : ""}`;
   else if (recTab === "study") body = `
     <div class="streak"><div><b>${sk.cur}</b><span>日連続</span></div><div><b>${sk.max}</b><span>最長連続</span></div><div><b>${sk.total}</b><span>学習日数</span></div></div>
+    ${sec("1週間のふりかえり", `<button class="btn grow" data-go="review">📊 ふりかえりを見る</button>`, "週ごとの AC 数・伸びた分野・間違えた理由と,来週のおすすめ.")}
     ${sec("草", `<div class="seg sm" role="group" aria-label="数える対象">${[["ac", "AC した数"], ["all", "解いた数"]].map(([k, v]) => `<button data-hm="${k}" aria-pressed="${hmKey === k}">${v}</button>`).join("")}</div>${heatmapHTML()}`)}
     ${sec("日ごとの記録", `${dailyControlsHTML()}<div class="chart" id="daily"></div><p class="small muted" id="daily-sum"></p>`)}
     ${sec("進捗(今 AC の問題)", progressHTML())}

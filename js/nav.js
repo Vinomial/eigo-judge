@@ -7,6 +7,16 @@
 let view = "home", pState = null, cState = null, timerId = null, pendingNav = null;
 const LIST = Object.assign({ dom: "word", filter: "all", group: "d" }, S.prefs.list || {});
 let contestKind = "all";
+// 画面の中の場所へ飛び,少しの間光らせる(お知らせ・すべての機能から).sel は CSS のセレクター
+function jumpTo(sel) {
+  const el = sel && document.querySelector(sel);
+  if (!el) return false;
+  if (getComputedStyle(el).scrollMarginTop === "0px") el.style.scrollMarginTop = "64px"; // 少し手前(見出しが見える位置)で止める
+  el.scrollIntoView({ block: "start" });
+  el.classList.remove("jumpflash"); void el.offsetWidth; el.classList.add("jumpflash");
+  setTimeout(() => el.classList.remove("jumpflash"), 1800);
+  return true;
+}
 function contestRunning() { return cState && !cState.done; }
 
 $("#nav").addEventListener("click", e => {
@@ -30,7 +40,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record", review: "home" };
 function render() {
   const tab = PARENT_TAB[view] || view;
   $$("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); b.classList.toggle("parent", b.dataset.v === tab && tab !== view); });
@@ -63,6 +73,7 @@ function render() {
   else if (view === "rank") renderRank();
   else if (view === "event") renderEvent();
   else if (view === "marks") renderMarks();
+  else if (view === "review") renderReview(); // 1週間のふりかえり(js/review.js)
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
   else if (view === "features") renderFeatures();
@@ -93,7 +104,7 @@ function bindGo() {
     else if (to === "menu") startMenu(from); // 今日のおすすめ(js/drill.js)
     else if (to === "thm") startTheorem(b.dataset.thm, from);
     else go(to);
-    if (b.dataset.jump) { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ block: "start" }); } // 画面の中の場所へ
+    if (b.dataset.jump) jumpTo("#" + b.dataset.jump); // 画面の中の場所へ
   });
   // 過去の本番を開く(記録)・過去の今日の問題を解き直す(いろいろな練習)
   $$("[data-pastc]").forEach(b => b.onclick = () => openPastContest(+b.dataset.pastc));

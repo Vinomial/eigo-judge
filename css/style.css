@@ -1710,3 +1710,27 @@ button.hsi { cursor: pointer; }
 .wyb > span { display: block; height: 100%; background: var(--accent); }
 @media (max-width: 400px) { .whyrow { grid-template-columns: 6em 1fr auto; } .whyrow .btn { grid-column: 1 / -1; justify-self: end; } }
 .lookednote { margin: 4px 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--hl); color: var(--ink); }
+/* 1週間のふりかえり(js/review.js) */
+.revbox { max-height: calc(100dvh - 32px); overflow-y: auto; width: min(420px, 100%); text-align: left; }
+.revbox .gnhead, .revbox .gntitle, .revbox > .small { text-align: center; }
+.revcard { display: grid; gap: 10px; }
+.revstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.revstats > div { display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.revstats b { font-size: 1.35rem; line-height: 1.2; }
+.revstats b small { font-size: .7rem; font-weight: 400; }
+.revstats .small { font-size: .72rem; white-space: nowrap; }
+.revsec h3 { margin: 4px 0; font-size: .95rem; }
+.revsec p { margin: 2px 0; }
+.revdoms { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.revdoms th, .revdoms td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.revdoms tr.grow td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.revrecs { display: grid; gap: 6px; margin-top: 6px; }
+.revrec { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.revrec > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.rve { font-size: 1.3rem; flex-shrink: 0; }
+.revnav { justify-content: space-between; margin: 8px 0; }
+/* 飛んだ先を少しの間光らせる(お知らせ・すべての機能から) */
+.jumpflash { animation: jumpflash 1.6s ease-out; }
+@keyframes jumpflash { 0%, 30% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .jumpflash { animation: none; outline: 2px solid var(--accent); } }
+.revrec b { font-size: .95rem; line-height: 1.35; }

@@ -8,25 +8,26 @@
  * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く. */
 
 const BELL_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`;
-// 今の「やること」の一覧.urgent は今日のうちにやらないと失うもの
+// 今の「やること」の一覧.urgent は今日のうちにやらないと失うもの.jump は移ったあとに飛ぶ場所(CSS のセレクター.jumpTo)
 function notices(now = Date.now()) {
   const out = [], sk = streaks(), k = dateKey(now), hour = new Date(now).getHours();
-  const add = (id, e, text, go, urgent) => out.push({ id, e, text, go, urgent: !!urgent });
+  const add = (id, e, text, go, urgent, jump) => out.push({ id, e, text, go, urgent: !!urgent, jump: jump || "" });
   if (sk.today === 0 && sk.cur >= 2 && hour >= 18) add("streak", "🔥", `今日まだ1問も解いていません.解かないと ${sk.cur} 日連続が途切れます`, "menu", true);
   if (!(S.daily || {})[k]) add("daily", "📅", "今日の問題がまだです(5題)", "daily");
   const due = dueQueue("all").length;
-  if (due >= 5) add("due", "🔁", `復習の時期が来た問題が ${due} 問あります`, "drill");
-  if (typeof weeklyRec === "function" && !weeklyRec()) { const left = weekLeft(now); add("weekly", "🏁", `今週の週間コンテストにまだ参加していません(あと ${left} 日)`, "rank", left <= 1); }
+  if (due >= 5) add("due", "🔁", `復習の時期が来た問題が ${due} 問あります`, "drill", false, "#dr-due");
+  if (typeof weeklyRec === "function" && !weeklyRec()) { const left = weekLeft(now); add("weekly", "🏁", `今週の週間コンテストにまだ参加していません(あと ${left} 日)`, "rank", left <= 1, ".wkhero"); }
   if (typeof eventOf === "function") {
     const ev = eventOf(), p = evPointsNow(), next = EV_STEPS.find(s => s.p > p), left = weekLeft(now);
-    if (next) add("event", ev.e, `${ev.name}:あと ${next.p - p} pt で次のごほうび(残り ${left} 日)`, "event", left <= 1 && next.p - p <= 30);
+    if (next) add("event", ev.e, `${ev.name}:あと ${next.p - p} pt で次のごほうび(残り ${left} 日)`, "event", left <= 1 && next.p - p <= 30, ".evstep:not(.got)");
   }
   if (typeof gachaNews === "function") { const n = gachaNews(); if (n && S.prefs.gnVisit !== n.key) add("gacha", "🎉", `新しいガチャ:${gachaNewsText(n)}`, "gacha"); }
-  if (typeof petOn === "function" && petOn() && petBelly().now < BELLY_HUNGRY) add("hungry", "🍽️", `${petName()}がおなかをすかせています`, "home");
-  if (typeof dailyState === "function") { const left = dailyState(k).filter(x => !x.done).length; if (left) add("mission", "🎯", `デイリーミッションが残り ${left} つ(全部でコイン +${MS_ALL_D})`, "missions"); }
+  if (typeof petOn === "function" && petOn() && petBelly().now < BELLY_HUNGRY) add("hungry", "🍽️", `${petName()}がおなかをすかせています`, "care");
+  if (typeof dailyState === "function") { const left = dailyState(k).filter(x => !x.done).length; if (left) add("mission", "🎯", `デイリーミッションが残り ${left} つ(全部でコイン +${MS_ALL_D})`, "missions", false, ".msrow:not(.done)"); }
   if (typeof evAnnounces === "function") evAnnounces(now).forEach(a => add(a.id, a.e, a.text, "evcal", false));
-  if (typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < EV_LOGIN.length) add("evlogin", "🎁", `${eventOf().name}のログインボーナスを受け取れます`, "home");
-  if (typeof stampedToday === "function" && !stampedToday()) add("stamp", "💮", "ログインスタンプをまだ押していません", "home");
+  if (typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < EV_LOGIN.length) add("evlogin", "🎁", `${eventOf().name}のログインボーナスを受け取れます`, "home", false, ".evlhome");
+  if (typeof stampedToday === "function" && !stampedToday()) add("stamp", "💮", "ログインスタンプをまだ押していません", "home", false, ".stampcard");
+  if (typeof reviewReady === "function" && S.prefs.revOpen !== weekKey(now) && reviewReady()) add("review", "📊", "先週のふりかえり:伸びた分野・間違えた理由・来週のおすすめ", "review");
   if (typeof unreadLog === "function" && unreadLog()) add("log", "📰", `新しいお知らせ:${LOG[0].title}`, "log");
   return out;
 }
@@ -51,7 +52,7 @@ function openNotices() {
   el.id = "ntp"; el.className = "ntp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "お知らせ");
   const rm = S.prefs.remind || { time: "20:00", weekend: true };
   el.innerHTML = `<div class="ntbox"><div class="nthead"><b>お知らせ</b><button class="wpx" id="nt-x" aria-label="閉じる">×</button></div>
-    ${list.length ? `<div class="ntlist">${list.map(n => `<button class="ntrow${n.urgent ? " urgent" : ""}${ntSeen()[n.id] === today ? "" : " new"}" data-nt="${n.go}"><span class="nte" aria-hidden="true">${n.e}</span><span>${esc(n.text)}</span></button>`).join("")}</div>` : `<p class="small muted">今やることはありません.おつかれさまでした!</p>`}
+    ${list.length ? `<div class="ntlist">${list.map(n => `<button class="ntrow${n.urgent ? " urgent" : ""}${ntSeen()[n.id] === today ? "" : " new"}" data-nt="${n.go}" data-ntj="${esc(n.jump)}"><span class="nte" aria-hidden="true">${n.e}</span><span>${esc(n.text)}</span></button>`).join("")}</div>` : `<p class="small muted">今やることはありません.おつかれさまでした!</p>`}
     <details class="ntset"><summary>毎日のリマインダー・アイコンの数字</summary>
       <p class="small muted">アプリを閉じているときに届く通知はありません.代わりに,毎日決まった時刻の予定をスマホのカレンダーに登録すると,カレンダーのアプリが知らせてくれます.</p>
       <div class="row"><label class="small" for="rm-time">時刻</label><input type="time" id="rm-time" value="${esc(rm.time)}"><label class="small"><input type="checkbox" id="rm-we"${rm.weekend ? " checked" : ""}> 土日も</label></div>
@@ -64,7 +65,7 @@ function openNotices() {
   renderBell();
   el.onclick = e => { if (e.target === el) closeNotices(); };
   el.querySelector("#nt-x").onclick = closeNotices;
-  el.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { closeNotices(); noticeGo(b.dataset.nt); });
+  el.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { closeNotices(); noticeGo(b.dataset.nt, b.dataset.ntj); });
   el.querySelector("#rm-ics").onclick = () => {
     const time = el.querySelector("#rm-time").value || "20:00", weekend = el.querySelector("#rm-we").checked;
     S.prefs.remind = { time, weekend }; save();
@@ -74,12 +75,13 @@ function openNotices() {
   if (bd) bd.onchange = () => { S.prefs.appBadge = bd.checked; save(); renderBell(); };
 }
 function closeNotices() { const el = document.getElementById("ntp"); if (el) el.remove(); }
-function noticeGo(to) {
+function noticeGo(to, jump) {
   const from = view === "list" ? "list" : view;
   if (contestRunning()) { pendingNav = to; view = "contest"; render(); return; }
   if (to === "menu") startMenu(from);
   else if (to === "daily") startDaily(from);
-  else { pState = null; go(to); }
+  else if (to === "care") { pState = null; closetTab = "care"; go("closet"); } // 相棒の部屋の「お世話」(おやつ)
+  else { pState = null; go(to); if (jump) jumpTo(jump); } // 対象の場所へ(次のごほうび・まだのミッションなど)
 }
 // 毎日のリマインダー(.ics).時刻はその端末の時刻(タイムゾーンを書かない「浮動の時刻」)で,毎日くり返す
 function icsText(time = "20:00", weekend = true, now = Date.now()) {

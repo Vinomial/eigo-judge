@@ -129,7 +129,7 @@ function homeHTML() {
   return `
   ${titleChipHTML()}
   ${unlockGuideHTML()}
-  <div class="htodo">${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
+  <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
   <section class="hstage">
     ${statusHTML()}
     ${petCardHTML()}

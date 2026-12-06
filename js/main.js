@@ -36,5 +36,6 @@ restoreContest();
 unlockCheck(); // 前から使っている人は,今解放されている段階を見たことにする(起動のたびに知らせない)
 render();
 comebackFx(); // 何日かあいて戻ってきたら「おかえり」(js/bonus.js)
+reviewFx(); // 週の最初に開いたとき,先週のふりかえり(js/review.js)
 gachaNewsFx(); // 新しいガチャが来ていたら,開いたときに1回だけ知らせる(js/gacha.js.おかえりが出ているときは次に開いたとき)
 if (window.Sync) { Sync.on(onSyncChange); Sync.start(); }
