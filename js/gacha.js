@@ -219,6 +219,58 @@ const activeRun = () => (activeKey() === "std" ? "std" : bannerRun());
 const bannerPool = (k = bannerKey()) => GACHA_POOL.filter(x => (!x.banner || x.banner === k) && (!x.evg || (typeof eventOf === "function" && eventOf(weekKey(shopNow())).id === x.evg)));
 const bannerPick = (k = bannerKey()) => ITEM_BY.get(BANNERS[k].pick);
 
+/* ---------------- まだ来ていないガチャの品は見せない ----------------
+ * 季節のガチャの品(banner)とイベントの品(evg)は,そのガチャ(季節・イベントの週)が一度来るまで,
+ * ショップ・相棒の部屋・集めた数に出さない(先に中身が分かると,新しいガチャが来たときの楽しみが減るため).
+ * 「来た」は,ガチャを始めた日 GACHA_EPOCH から今日までに,その季節・イベントの週があったか.持っている品はいつでも出す. */
+const GACHA_EPOCH = "2026-11-30";
+let arrivedCache = { k: "", banners: new Set(), events: new Set() };
+function gachaArrivals() {
+  const now = shopNow(), k = dateKey(now);
+  if (arrivedCache.k === k) return arrivedCache;
+  const banners = new Set(), events = new Set();
+  for (let t = new Date(GACHA_EPOCH + "T12:00:00").getTime(); t <= now + DAY / 2; t += DAY) { const b = bannerKey(t); if (b !== "std") banners.add(b); }
+  if (typeof eventOf === "function") for (let w = weekKey(new Date(GACHA_EPOCH + "T12:00:00").getTime()); w <= weekKey(now); w = nextWeek(w)) events.add(eventOf(w).id);
+  return (arrivedCache = { k, banners, events });
+}
+const gachaArrived = x => !x || !x.gacha || ((!x.banner || gachaArrivals().banners.has(x.banner)) && (!x.evg || gachaArrivals().events.has(x.evg))) || ownsItem(x.id);
+
+/* ---------------- 新しいガチャの告知(新マスコット登場) ----------------
+ * 季節のガチャが始まったら,その回(bannerRun)ごとに1回だけ画面いっぱいに知らせ(gachaNewFx),ホームの上にもカードを出す.
+ * イベントの週のガチャの品(evg)も,その週の新しい品として知らせる.見た印は S.prefs.gnSeen(知らせを見た)と S.prefs.gnVisit(ガチャの画面を開いた). */
+function gachaNews() {
+  const k = bannerKey(), wk = weekKey(shopNow());
+  const evItems = GACHA_POOL.filter(x => x.evg && typeof eventOf === "function" && eventOf(wk).id === x.evg);
+  if (k === "std" && !evItems.length) return null;
+  const key = `${k === "std" ? "" : bannerRun()}|${evItems.length ? wk : ""}`;
+  const pick = k === "std" ? null : bannerPick(k), items = k === "std" ? [] : GACHA_POOL.filter(x => x.banner === k);
+  return { key, k, pick, items, evItems, ev: evItems.length ? eventOf(wk) : null, name: k === "std" ? "恒常ガチャ" : BANNERS[k].name };
+}
+// short:画面いっぱいの知らせ用(新マスコットの名前は大きく出すので,ここでは言わない)
+const gachaNewsText = (n, short) => (n.pick ? `${short ? "" : `新マスコット「${n.pick.name}」登場!`}${n.name}に,季節だけの品が ${n.items.length} 種類` : "") + (n.evItems.length ? `${n.pick ? "." : ""}${n.ev.name}の品「${n.evItems.map(x => x.name).join("」「")}」も出ます` : "");
+// ホームの上のカード(まだガチャの画面を開いていない間)
+function gachaNewsHomeHTML() {
+  const n = gachaNews();
+  if (!n || S.prefs.gnVisit === n.key) return "";
+  return `<button class="okhome gnews" data-go="gacha"><span class="gnpet" aria-hidden="true">${n.pick ? petSVG(n.pick.id, { stage: 2, mood: "happy" }) : `<span class="gemo">🎰</span>`}</span><span><b>🎉 新しいガチャが来ました!</b><span class="small">${esc(gachaNewsText(n))}</span><span class="small muted">押すとガチャの画面へ →</span></span></button>`;
+}
+// 画面いっぱいの告知(アプリを開いたとき.その回に1回だけ.まだ何も解いていない人には出さない)
+function gachaNewsFx() {
+  const n = gachaNews();
+  if (!n || S.prefs.gnSeen === n.key || !S.att.length || document.querySelector(".gnfx")) return;
+  S.prefs.gnSeen = n.key; save();
+  const el = document.createElement("div");
+  el.className = "gnfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "新しいガチャ");
+  el.innerHTML = `<div class="gnbox"><div class="gnrays" aria-hidden="true"></div><p class="gnhead">NEW!</p><b class="gntitle">${esc(n.name)}${n.pick ? "" : ` · ${esc(n.ev.name)}`}</b>
+    ${n.pick ? `<div class="gnbig">${petSVG(n.pick.id, { stage: 2, mood: "happy" })}</div><p class="gnname">新マスコット「<b>${esc(n.pick.name)}</b>」登場!</p>` : `<div class="gnbig gnemo">🎰</div>`}
+    <p class="small">${esc(gachaNewsText(n, true))}.</p>
+    <div class="row"><button class="btn" id="gn-go">ガチャを見る</button><button class="btn ghost" id="gn-close">あとで</button></div></div>`;
+  document.body.append(el);
+  const close = () => el.remove();
+  el.querySelector("#gn-close").onclick = close;
+  el.querySelector("#gn-go").onclick = () => { close(); go("gacha"); };
+}
+
 /* ---------------- 引いた記録 ---------------- */
 // 前の版で id が重なっていた品(深海は,ショップのテーマ「深夜」と同じ "midnight" だった)の記録を読みかえる
 const GACHA_RENAME = { midnight: "deepsea" };
@@ -363,7 +415,7 @@ function gachaPullHTML() {
   const have = Math.max(0, coins()), own = gachaOwned(), left = GACHA_PITY - sinceSSR();
   const season = bannerKey(), k = activeKey(), b = BANNERS[k], pick = bannerPick(k), sp = sparkPoints(), sk = petSkill(), tk = tickets();
   const pool = bannerPool(k), limited = pool.filter(x => x.banner === k || x.evg);
-  const byR = Object.keys(RARITY).map(r => { const all = GACHA_POOL.filter(x => x.gacha === r); return `<span class="${RARITY[r].cls} gcount"><b>${r}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
+  const byR = Object.keys(RARITY).map(r => { const all = GACHA_POOL.filter(x => x.gacha === r && gachaArrived(x)); return `<span class="${RARITY[r].cls} gcount"><b>${r}</b> ${all.filter(x => own.has(x.id)).length}/${all.length}</span>`; }).join("");
   const total = Object.values(RARITY).reduce((a, r) => a + r.w, 0), half = !dailyHalfUsed();
   return `<div class="gacha">
     ${season !== "std" ? `<div class="seg gsel" role="group" aria-label="ガチャの種類">${[["limited", BANNERS[season].name], ["std", "恒常ガチャ"]].map(([v, t]) => `<button data-gsel="${v}" aria-pressed="${(gachaSel === "std" ? "std" : "limited") === v}">${t}</button>`).join("")}</div>` : ""}
@@ -394,6 +446,7 @@ function gachaPullHTML() {
 }
 // ガチャの画面(ショップから独立.ヘッダーのボタンとホームから)
 function renderGachaPage() {
+  const nw = gachaNews(); if (nw && S.prefs.gnVisit !== nw.key) { S.prefs.gnVisit = nw.key; S.prefs.gnSeen = nw.key; save(); } // 開いたら告知は済み
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">コイン ${Math.max(0, coins())} 枚 · 🎫 ${tickets()} 枚</div><b class="dtitle">🎰 ガチャ</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>${gachaHTML()}`;
   bindGacha(); bindGo();
 }

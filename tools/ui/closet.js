@@ -75,6 +75,56 @@ module.exports = T => {
     assert.ok(new RegExp(`持っている 1/${r.n}`).test(r.head), "見出しに持っている数がない:" + r.head);
     await p.done();
   });
+  T.test("ガチャ:まだ来ていないガチャの品はショップと集めた数に出ず,来たら出る.持っている品はいつでも出る", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const shown = (tab, id) => { shopTab = tab; go("shop"); return !!document.querySelector(`[data-item="${CSS.escape(id)}"]`); };
+      const ny = GACHA_POOL.find(x => x.banner === "newyear" && kindOf(x.id) === "pet"), wi = GACHA_POOL.find(x => x.banner === "winter" && kindOf(x.id) === "pet");
+      SHOP_NOW = new Date(2026, 11, 10, 12).getTime(); // 冬.お正月のガチャはまだ
+      const a = { ny: shown("pet", ny.id), wi: shown("pet", wi.id), arrived: gachaArrived(ny) };
+      gachaView = "pull"; go("gacha");
+      const total = +document.querySelector(".gcounts").textContent.match(/\d+\/(\d+)/g).map(s => +s.split("/")[1]).reduce((x, y) => x + y, 0);
+      const all = GACHA_POOL.length;
+      SHOP_NOW = new Date(2027, 0, 2, 12).getTime(); // お正月が来た
+      const b = { ny: shown("pet", ny.id) };
+      // 一度来れば,季節が過ぎても並ぶ
+      SHOP_NOW = new Date(2027, 1, 10, 12).getTime();
+      b.after = shown("pet", ny.id);
+      // まだ来ていない春の品も,持っていれば出る
+      SHOP_NOW = new Date(2026, 11, 10, 12).getTime();
+      const sp = GACHA_POOL.find(x => x.banner === "spring" && kindOf(x.id) === "pet");
+      S.uses = Object.assign({}, S.uses, { 31: `gacha2:std:100:${sp.id}` }); save();
+      b.own = shown("pet", sp.id);
+      return { a, b, total, all };
+    });
+    assert.deepStrictEqual(r.a, { ny: false, wi: true, arrived: false });
+    assert.ok(r.total < r.all, "集めた数にまだ来ていない品が入っている");
+    assert.deepStrictEqual(r.b, { ny: true, after: true, own: true });
+    await p.done();
+  });
+  T.test("新しいガチャの告知:季節のガチャが始まると新マスコット登場を1回だけ知らせ,ホームとお知らせに出る.ガチャを開くと消える", async () => {
+    const p = await open({ width: 375 });
+    // アプリを開いたときに知らせる(記録を作って開き直す.日付は冬に固定)
+    await p.evaluate(() => { S.att = [[WORDS[0].id, Date.now() - 1000, 1]]; save(); });
+    p.keepNews = true;
+    await p.reload();
+    // 開いたとき:今日に新しいガチャがあれば知らせが出ている
+    assert.strictEqual(await p.evaluate(() => !!document.querySelector(".gnfx")), await p.evaluate(() => !!gachaNews()), "開いたときに知らせが出ない");
+    const r = await p.evaluate(() => {
+      document.querySelectorAll(".gnfx").forEach(e => e.remove());
+      SHOP_NOW = new Date(2026, 11, 10, 12).getTime(); S.prefs.gnSeen = S.prefs.gnVisit = ""; // 冬のガチャが来た日として
+      gachaNewsFx();
+      const fx = document.querySelector(".gnfx"), text = fx && fx.textContent;
+      document.getElementById("gn-close").click();
+      gachaNewsFx(); go("home");
+      const again = !!document.querySelector(".gnfx"), card = !!document.querySelector(".gnews"), bell = notices().some(n => n.id === "gacha");
+      go("gacha"); go("home");
+      return { text, again, card, bell, cardAfter: !!document.querySelector(".gnews"), bellAfter: notices().some(n => n.id === "gacha") };
+    });
+    assert.ok(r.text && /新マスコット「ゆきうさぎ」登場/.test(r.text), "告知が出ない:" + r.text);
+    assert.deepStrictEqual([r.again, r.card, r.bell, r.cardAfter, r.bellAfter], [false, true, true, false, false]);
+    await p.done();
+  });
   for (const w of [320, 375]) {
     T.test(`文字の重なり(${w}px):ホーム・着せ替え・ショップ・ガチャ・記録で,文字どうしが重ならない`, async () => {
       const p = await open({ width: w });

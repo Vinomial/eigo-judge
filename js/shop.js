@@ -136,7 +136,7 @@ const kindOf = id => Object.keys(ITEMS).find(k => ITEMS[k].some(x => x.id === id
 const onSale = x => (!x.reward && !x.ev && !x.love && (!x.season || inSeason(x.season)) && (!x.weekly || inWeekly(x)) && (!x.evshop || eventOf().id === x.evshop)) || ownsItem(x.id);
 // ショップの一覧に出すもの(スタンプカードのごほうびは,まだ届いていなくても見せる)
 // なかよしのごほうびは,その相棒を持っているときだけ並べる
-const listed = x => onSale(x) || !!x.reward || !!x.ev || (!!x.love && (!x.love.pet || ownsItem(x.love.pet)));
+const listed = x => (typeof gachaArrived !== "function" || gachaArrived(x)) && (onSale(x) || !!x.reward || !!x.ev || (!!x.love && (!x.love.pet || ownsItem(x.love.pet))));
 const currentItem = kind => (ownsItem(S.prefs[PREF_KEY[kind]]) ? S.prefs[PREF_KEY[kind]] : DEFAULT_ITEM[kind]);
 
 // フォント:Google Fonts の CSS を1度だけ読み込み,画面の文字の変数を変える

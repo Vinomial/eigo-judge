@@ -21,6 +21,7 @@ function notices(now = Date.now()) {
     const ev = eventOf(), p = evPointsNow(), next = EV_STEPS.find(s => s.p > p), left = weekLeft(now);
     if (next) add("event", ev.e, `${ev.name}:あと ${next.p - p} pt で次のごほうび(残り ${left} 日)`, "event", left <= 1 && next.p - p <= 30);
   }
+  if (typeof gachaNews === "function") { const n = gachaNews(); if (n && S.prefs.gnVisit !== n.key) add("gacha", "🎉", `新しいガチャ:${gachaNewsText(n)}`, "gacha"); }
   if (typeof petOn === "function" && petOn() && petBelly().now < BELLY_HUNGRY) add("hungry", "🍽️", `${petName()}がおなかをすかせています`, "home");
   if (typeof dailyState === "function") { const left = dailyState(k).filter(x => !x.done).length; if (left) add("mission", "🎯", `デイリーミッションが残り ${left} つ(全部でコイン +${MS_ALL_D})`, "missions"); }
   if (typeof evAnnounces === "function") evAnnounces(now).forEach(a => add(a.id, a.e, a.text, "evcal", false));

@@ -18,6 +18,9 @@ async function open(opt = {}) {
   p.on("dialog", d => d.accept());
   p.on("request", r => { if (/gstatic\.com\/firebasejs|firestore\.googleapis|identitytoolkit/.test(r.url())) p.fb.push(r.url()); });
   await p.goto(ctx.url + "index.html");
+  // 開き直したときの「新しいガチャ」の知らせ(画面いっぱい)は閉じる(ボタンを押せなくなるため.知らせのテストは p.keepNews = true)
+  const reload = p.reload.bind(p);
+  p.reload = async (...a) => { const r = await reload(...a); if (!p.keepNews) await p.evaluate(() => document.querySelectorAll(".gnfx").forEach(e => e.remove())); return r; };
   p.done = async () => { assert.deepStrictEqual(p.errs, [], "ページでエラーが起きた"); await c.close(); };
   return p;
 }

@@ -66,6 +66,7 @@ function homeHTML() {
   const weakCells = wmWeakest(2), weakW = weakWords().length;
   return `
   ${titleChipHTML()}
+  ${gachaNewsHomeHTML()}
   ${dailyHomeHTML()}
   ${omikujiHomeHTML(true)}
   ${claimAllHTML()}
