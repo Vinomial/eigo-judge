@@ -196,7 +196,7 @@ function renderEvent() {
     <p class="small muted">ごほうびの品はこのイベントだけのものです.次に同じイベントが来たときも,まだの品をもらえます.</p>
     <h2>イベントの間だけ</h2>
     <div class="items">${(() => { const keep = shopTab; shopTab = "theme"; const h = shop.map(x => itemCardHTML(x, have)).join(""); shopTab = keep; return h; })()}</div>
-    ${gacha.length ? `<p class="small">ガチャに「${gacha.map(x => esc(x.name)).join("」「")}」が入っています. <button class="linkbtn small" data-go="gacha">ガチャを引く →</button></p>` : ""}
+    ${gacha.length ? `<p class="small">ガチャに${gacha.map(x => `「${esc(x.name)}」${gachaOwned().has(x.id) ? `<b class="gown">(✓ 持っている)</b>` : "(まだ持っていない)"}`).join("")}が入っています. <button class="linkbtn small" data-go="gacha">ガチャを引く →</button></p>` : ""}
     <h2>今月のイベント</h2><ul class="small evsched">${monthEvents().map(x => `<li${x.ev.sp ? ' class="sp"' : ""}>${weekRange(x.wk)}:${x.ev.e} ${esc(x.ev.name)}${x.ev.sp ? " 🎉" : ""}</li>`).join("")}</ul>
     <h2>これからのイベント</h2><ul class="small evsched">${sched}</ul>
     <div class="row"><button class="btn ghost" data-go="evcal">📆 イベントカレンダーを見る</button></div>`;

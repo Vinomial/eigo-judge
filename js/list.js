@@ -76,7 +76,7 @@ function renderList() {
     <div class="seg" role="group" aria-label="分野">${Object.keys(DOMAINS).map(k => `<button data-dom="${k}" aria-pressed="${dom === k}">${DOMAINS[k]}</button>`).join("")}</div>
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
       <div class="seg sm" role="group" aria-label="絞り込み">${[["all", "すべて"], ["notac", "未 AC"], ["wa", "WA"]].map(([k, v]) => `<button data-f="${k}" aria-pressed="${LIST.filter === k}">${v}</button>`).join("")}</div>
-      <button class="btn" data-go="auto">おまかせ</button>
+      <span class="row"><button class="btn ghost" data-go="defs">📖 定義集</button><button class="btn" data-go="auto">おまかせ</button></span>
     </div>
     ${dom !== "word" ? `<div class="seg sm" role="group" aria-label="並べ方" style="margin:6px 0">${[["d", "難易度順"], dom === "grammar" ? ["thm", "定理別"] : ["kind", "種類別"]].map(([k, v]) => `<button data-g="${k}" aria-pressed="${k === "d" ? !(byThm || byKind) : LIST.group === k}">${v}</button>`).join("")}</div>` : ""}
     ${dom === "word" ? `<div class="seg sm" role="group" aria-label="出題の向き" style="margin:6px 0">${[["mix", "混ぜる"], ["ej", "英語→意味"], ["je", "意味→英語"]].map(([k, v]) => `<button data-wd="${k}" aria-pressed="${(S.prefs.wdir || "mix") === k}">${v}</button>`).join("")}</div>` : ""}

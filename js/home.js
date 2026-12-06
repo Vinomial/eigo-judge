@@ -90,7 +90,8 @@ function homeHTML() {
     ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `おまかせ(未 AC ${gLeft} 問)` : "全問 AC.おまかせで復習", "", "📐")}
     ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `おまかせ(未 AC ${rLeft} 題)` : "全題 AC.おまかせで復習", "", "📰")}
     ${tile('data-go="list"', "問題一覧から選ぶ", "色帯・定理別・種類別・検索", "", "📋")}
-    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "wide", "⚡")}
+    ${tile('data-go="defs"', "定義集", "語根・接辞と文法の定理.定理ごとに練習", "", "📖")}
+    ${tile('data-go="modes"', "いろいろな練習", "早解き・語根・つづり・自動詞と他動詞など", "", "⚡")}
   </div>`)}
   ${homeSec("hs-weak", "🎯", "苦手をなくす", "間違えた所を集中して", `<div class="tiles">
     ${tile('data-go="weakmap"', "弱点の地図・特訓", weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "正答率を色で見て,マスを選んで特訓", "wide", "🎯")}
@@ -181,7 +182,7 @@ function claimAllHTML() {
 function claimAll() {
   const msgs = [pressStamp(true), claimEvLogin(true)].filter(Boolean);
   if (!msgs.length) return;
-  toast(msgs.join("<br>")); checkBadges(); render();
+  checkBadges(msgs.join("<br>")); render(); // 実績やミッションの達成も同じ1枚の通知にまとめる
 }
 // やることがあるときの赤い点(下のタブの「ホーム」とヘッダーのガチャ)
 function renderDots() {

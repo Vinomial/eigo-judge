@@ -118,10 +118,13 @@ function titleText() {
 }
 
 /* ---------------- 画面:相棒の部屋 ---------------- */
-const CLOSET_TABS = { pet: "相棒", wear: "着せ替え", face: "表情", room: "部屋", title: "称号" };
-let closetTab = "pet";
+// 下のタブ「着せ替え」の画面.世話(おなか・おやつ・なかよし・話す)と,相棒・着せ替え・見た目(テーマなど)を持っている品から選ぶ
+const CLOSET_TABS = { care: "お世話", pet: "相棒", wear: "着せ替え", face: "表情", room: "部屋", title: "称号", look: "テーマ" };
+// 「テーマ」のタブで選ぶ見た目の種類(ショップの種類と同じ)
+const LOOK_KINDS = ["theme", "bg", "motion", "card", "grass", "font", "icon", "fx", "stamp", "appicon"];
+let closetTab = "care";
 function closetTile(kind, x, sel) {
-  const pv = kind === "tpre" || kind === "tsuf" ? `<span class="sw titlesw"><span class="titlechip">${esc(x.name)}</span></span>` : previewHTML(kind, x);
+  const pv = previewHTML(kind, x);
   return `<button class="ctile${sel ? " sel" : ""}" data-cuse="${kind}|${x.id}" aria-pressed="${sel}">${pv}<b>${esc(x.name)}</b>${x.gacha ? `<span class="crar ${RARITY[x.gacha].cls}">${x.gacha}</span>` : ""}${kind === "pet" && x.id !== "pet:none" ? `<span class="clove">♥ Lv.${loveOf(x.id).lv}</span>` : ""}</button>`;
 }
 const ownedOf = kind => ITEMS[kind].filter(x => ownsItem(x.id) && (kind !== "title" || !x.need || x.need(badgeCtx()) || x.gacha || (S.owned || {})[x.id]));
@@ -129,7 +132,32 @@ function closetMore(kind) {
   const all = ITEMS[kind].filter(x => x.price || x.gacha || x.reward || x.ev || x.love), have = all.filter(x => ownsItem(x.id)).length;
   return `<p class="small muted cmore">持っている ${have} / ${all.length} 個(無料の品をのぞく). <button class="linkbtn small" data-go="shop" data-stab="${kind}">ショップで探す →</button> <button class="linkbtn small" data-go="gacha">ガチャを引く →</button></p>`;
 }
+// お世話:話しかける・おなかとおやつ・なかよし度・お守り
+function closetCareHTML() {
+  if (!petOn()) return `<p>まだ相棒がいません.「相棒」のタブから選ぶと,おやつをあげたり話しかけたりできます(ねこ・ペンギン・ふくろうは無料).</p><button class="btn" data-ctab="pet">相棒をえらぶ</button>`;
+  const sk = streaks(), f = petBelly().now, have = Math.max(0, coins());
+  const treats = TREATS.filter(x => onSale(x)).sort((a, b) => (a.lv || 0) - (b.lv || 0) || a.price - b.price);
+  return `<div class="ccare">
+    <p class="bubble" id="pet-say">${esc(petLine(sk, petMood(sk)))}</p>
+    <div class="row"><button class="btn ghost sm" id="care-talk">💬 話しかける</button><button class="btn ghost sm" id="care-quiz">🔤 単語クイズ</button></div>
+    <h3>おなか</h3><span class="belly small"><span class="nw">おなか</span><span class="pbar b-${f < BELLY_HUNGRY ? "low" : f >= BELLY_FULL ? "full" : "mid"}"><span style="width:${f}%"></span></span><span class="nw">${bellyLabel(f)}</span></span>
+    <p class="small muted">いっしょに勉強するとおなかがすきます(AC 1問で −1,1時間で −${BELLY_DECAY}).ぺこぺこのときにあげると,なかよしが2倍.</p>
+    <h3>おやつをあげる <span class="small muted">コイン ${have} 枚</span></h3>
+    <div class="treats">${treats.map(x => { const ok = treatOk(x), full = f >= BELLY_FULL; return `<button class="treat" data-feed="${x.id}"${!ok || full || have < x.price ? " disabled" : ""}><span class="te" aria-hidden="true">${x.e}</span><b>${esc(x.name)}</b><span class="small">${COIN_SVG}${x.price} · +${x.pt}</span>${!ok ? `<span class="small muted">Lv.${x.lv} から</span>` : ""}</button>`; }).join("")}</div>
+    <h3>なかよし度</h3>${loveHTML()}
+    ${charmBarHTML()}
+  </div>`;
+}
+// テーマ:テーマ・背景・カード・フォントなど,持っている見た目を種類ごとに選ぶ
+function closetLookHTML() {
+  return `<p class="small muted">持っている品から選ぶとすぐに変わります.新しい品はショップとガチャで.</p>` + LOOK_KINDS.filter(k => ITEMS[k]).map(k => {
+    const cur = k === "theme" ? currentTheme() : currentItem(k), list = ITEMS[k].filter(x => ownsItem(x.id));
+    return `<h3>${SHOP_TABS[k]}</h3><div class="ctiles">${list.map(x => closetTile(k, x, cur === x.id)).join("")}</div>${closetMore(k)}`;
+  }).join("");
+}
 function closetBodyHTML() {
+  if (closetTab === "care") return closetCareHTML();
+  if (closetTab === "look") return closetLookHTML();
   if (closetTab === "wear") {
     const w = currentWear();
     return Object.entries(WEAR_SLOTS).map(([slot, name]) => {
@@ -151,17 +179,21 @@ function closetBodyHTML() {
 function renderCloset() {
   const m = $("#main"), sk = streaks(), on = petOn();
   const pet = on ? currentPet() : "pet:cat";
-  m.innerHTML = `<div class="shophead"><div><div class="lab">マスコット</div><b class="dtitle">相棒の部屋</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
+  m.innerHTML = `<div class="shophead"><div><div class="lab">着せ替え</div><b class="dtitle">相棒の部屋</b></div><span class="chead"><button class="btn ghost sm" data-go="shop">ショップ</button><button class="btn ghost sm" data-go="gacha">ガチャ</button></span></div>
     <section class="rsec closethead">
       <div class="cbig">${petSVG(pet, { stage: petStage(sk.total), mood: petFace() || "happy", wear: currentWear(), room: currentItem("room") })}</div>
       <div class="cinfo">${on ? `<b class="cname">${esc(petName())}</b> <button class="linkbtn small" id="closet-rename">名前を変える</button>${skillLineHTML()}` : `<b>相棒をえらぼう</b><span class="small muted">ねこ・ペンギン・ふくろうは無料です.</span>`}
         ${titleText() ? `<span class="titlechip">🏷 <b>${esc(titleText())}</b></span>` : ""}</div>
     </section>
-    <div class="seg rtabs" role="tablist" aria-label="選ぶもの">${Object.entries(CLOSET_TABS).map(([k, v]) => `<button role="tab" data-ctab="${k}" aria-pressed="${closetTab === k}" aria-selected="${closetTab === k}">${v}</button>`).join("")}</div>
+    <div class="seg rtabs ctabs" role="tablist" aria-label="選ぶもの">${Object.entries(CLOSET_TABS).map(([k, v]) => `<button role="tab" data-ctab="${k}" aria-pressed="${closetTab === k}" aria-selected="${closetTab === k}">${v}</button>`).join("")}</div>
     <section class="rsec">${closetBodyHTML()}</section>`;
   m.querySelectorAll("[data-ctab]").forEach(b => b.onclick = () => { closetTab = b.dataset.ctab; renderCloset(); });
   m.querySelectorAll("[data-cuse]").forEach(b => b.onclick = () => { const [kind, id] = b.dataset.cuse.split("|"); closetUse(kind, id); renderCloset(); });
   const rn = $("#closet-rename"); if (rn) rn.onclick = renamePet;
+  const tk = $("#care-talk"), qz = $("#care-quiz");
+  if (tk) tk.onclick = petChat;
+  if (qz) qz.onclick = petTalk;
+  m.querySelectorAll("[data-feed]").forEach(b => b.onclick = () => feedPet(b.dataset.feed));
   bindGo();
 }
 // 選ぶ.称号は1つの称号と上の句・下の句のどちらか一方を使う.着せ替えは同じ品をもう一度選ぶと外す

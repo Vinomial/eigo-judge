@@ -25,14 +25,14 @@ const ICONSETS = [
   { id: "icon:emoji", name: "絵文字", desc: "にぎやかな絵文字", price: 100 },
   { id: "icon:pixel", name: "ドット絵", desc: "8×8 のドット絵", price: 150 }
 ];
-const NAV_EMOJI = { home: "🏠", list: "📝", contest: "⏱️", record: "📈", defs: "📖" };
+const NAV_EMOJI = { home: "🏠", list: "📝", contest: "⏱️", record: "📈", closet: "👕" };
 // ドット絵:8行の文字列(# が塗る点)
 const NAV_PIXEL = {
   home: ["...##...", "..####..", ".######.", "########", ".##..##.", ".##..##.", ".##..##.", ".######."],
   list: ["##.#####", "##......", "........", "##.#####", "##......", "........", "##.#####", "##......"],
   contest: ["..####..", "...##...", ".######.", "##..#.##", "##..#.##", "##.###.#", ".#.....#", "..#####."],
   record: ["#.......", "#.....##", "#....##.", "#.#.##..", "#.###...", "#..#....", "#.......", "########"],
-  defs: [".######.", ".#....##", ".#.##..#", ".#....##", ".#.##..#", ".#....##", ".#......", ".#######"]
+  closet: ["..#..#..", ".##..##.", "########", "#.####.#", "..####..", "..####..", "..####..", "..####.."]
 };
 const pixelSVG = rows => `<svg viewBox="0 0 8 8" aria-hidden="true" class="pix"><path d="${rows.flatMap((r, y) => [...r].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("")}"/></svg>`;
 /* ---------------- 正解したときの演出(練習モードの AC) ---------------- */
@@ -301,6 +301,7 @@ function previewHTML(kind, x) {
   if (kind === "wear") return `<span class="sw petsw">${petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } })}</span>`;
   if (kind === "sticker" || kind === "treat") return `<span class="sw stksw"><span>${x.e}</span></span>`;
   if (kind === "room") return `<span class="sw petsw roomsw">${x.art ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", room: x.id }) : "—"}</span>`;
+  if (kind === "tpre" || kind === "tsuf") return `<span class="sw titlesw">${/:none$/.test(x.id) ? "—" : `<span class="titlechip">${esc(x.name)}</span>`}</span>`; // 称号の上の句・下の句(見本がないと札が名前に重なった)
   if (kind === "title") return `<span class="sw titlesw">${x.id === "title:none" ? "—" : `<span class="titlechip">🏷 <b>${esc(x.name)}</b></span>`}</span>`;
   if (kind === "charm") return `<span class="sw stksw"><svg viewBox="0 0 40 52" width="40" height="52" aria-hidden="true"><path d="M20 2c-4 0-6 3-6 6h12c0-3-2-6-6-6z" fill="none" stroke="#C99A1E" stroke-width="2"/><rect x="6" y="8" width="28" height="40" rx="5" fill="#D62C2C"/><rect x="11" y="14" width="18" height="26" rx="2" fill="#F7D774"/><text x="20" y="31" font-size="11" text-anchor="middle" fill="#8E2A20" font-weight="700">守</text></svg></span>`;
   return "";

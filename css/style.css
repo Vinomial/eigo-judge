@@ -823,7 +823,7 @@ html[data-bg="diamond"] .app::before { opacity: .5; }
 .shophead { align-items: center; padding: 10px 14px; position: sticky; top: 0; z-index: 3; }
 .shcoin { display: flex; align-items: center; gap: 10px; }
 .shcoin > svg { width: 34px; height: 34px; }
-.shcoin b { font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.shcoin b { display: block; margin-top: 2px; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .shcoin .lab { font-size: .75rem; color: var(--muted); }
 .shbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 /* 限定品は横にすべらせて見る */
@@ -849,7 +849,7 @@ html[data-bg="diamond"] .app::before { opacity: .5; }
 .ipv { position: relative; background: var(--sunk); }
 .ipv .sw { width: 100%; height: 96px; border: 0; border-radius: 0; }
 .ipv .petsw .pet, .ipv .roomsw .pet { width: 84px; height: 84px; }
-.ipv .stksw { font-size: 2.6rem; }
+.ipv .stksw { font-size: 2.4rem; padding-top: 18px; } /* 左上の札(ガチャ・Lv.)と絵文字が重ならないよう下げる */
 .rib { position: absolute; top: 6px; left: 6px; font-size: .64rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--wa); color: #fff; }
 .rib.lux { background: linear-gradient(135deg, #F7E7A1, #D4AF37 60%, #FFF3C4); color: #5A3E00; }
 .rib.sale { background: #D9363E; }
@@ -926,6 +926,11 @@ details.bonus[open] > summary::after { content: "▴"; }
 .gemo { font-size: 2.2rem; }
 .gapp svg, .gappsw svg { width: 44px; height: 44px; border-radius: 10px; }
 .grar { position: absolute; top: 4px; left: 6px; font-size: .7rem; font-weight: 700; }
+/* このガチャだけの品:持っている品は右上に ✓ を付け,持っていない品と見分ける */
+.gownmark { position: absolute; top: 4px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ac, #2E9E5B); color: #fff; font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
+.gown { color: var(--ac, #2E9E5B); }
+.glim .gcard:not(.owned) { border-style: dashed; }
+.glim .gcard:not(.owned) .gpv { opacity: .55; }
 .gcard.rn { border-color: var(--line); }
 .gcard.rr { border-color: #6FA8DC; }
 .gcard.rsr { border-color: #B69CFF; box-shadow: 0 0 0 2px color-mix(in srgb, #B69CFF 30%, transparent); }
@@ -1419,3 +1424,25 @@ header h1 { white-space: nowrap; min-width: 0; }
 /* ---------------- 問題一覧を速く描く ---------------- */
 /* 問題のボタンは数千個あるので,画面の外の色帯は描く処理を後回しにする(見えたときに描く.content-visibility) */
 .band > .chips { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+
+/* 着せ替えのタブ(相棒の部屋):7つのタブは2段に折り返す(スマホの幅で詰まらないように) */
+.rtabs.ctabs { flex-wrap: wrap; overflow: visible; }
+.rtabs.ctabs button { flex: 1 0 22%; padding: 6px 4px; min-height: 36px; font-size: .9rem; }
+.ccare h3 { margin: 14px 0 6px; }
+.ccare .row { gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ccare .belly { display: flex; align-items: center; gap: 8px; }
+.ccare .belly .pbar { flex: 1; }
+.treats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.treat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-width: 0; text-align: center; }
+.treat .te { font-size: 1.6rem; line-height: 1.2; }
+.treat b { font-size: .85rem; overflow-wrap: anywhere; }
+.treat .small { display: inline-flex; align-items: center; gap: 2px; }
+.treat svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.treat:disabled { opacity: .5; cursor: default; }
+.chead { display: flex; gap: 6px; flex-shrink: 0; }
+/* ガチャの中身:見出しの珍しさの札は,カードの中と違って位置を固定しない(4つが画面の左上に重なっていた) */
+.glsec h3 .grar, h3 > .grar { position: static; }
+/* 狭い画面で「限定品」「マスコット」などが1文字だけ次の行に折れないように */
+.limited > h2 { flex-wrap: wrap; }
+.limited > h2 > :first-child { white-space: nowrap; }
+@media (max-width: 360px) { .sgroups button { font-size: .72rem; letter-spacing: -.02em; white-space: nowrap; } }

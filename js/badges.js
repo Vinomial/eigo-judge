@@ -312,14 +312,15 @@ const BADGES = [
   mkBadge("msw4", "継続", "4週の制覇", "ウィークリーミッションを全部達成した週が4週", badgeN("msWeeks", 4)),
   mkBadge("coin20000", "マスコット・ショップ", "大富豪", "コインを合計20000枚ためる", badgeN("earned", 20000))
 ];
-function checkBadges() {
+// pre:同じ通知の先頭に入れる文(まとめて受け取ったときの知らせ.ミッションの達成と2枚に分かれないように)
+function checkBadges(pre = "") {
   if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
   const ms = typeof missionCheck === "function" ? missionCheck() : ""; // ミッションの達成(js/mission.js)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
-  if (!fresh.length) { if (ms) toast(ms); return; }
+  if (!fresh.length) { if (ms || pre) toast([pre, ms].filter(Boolean).join("<br>")); return; }
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });
   // 同時にいくつも解除したときや,ミッションの達成と重なったときは1枚の通知にまとめる(重なって画面を覆わないように)
-  toast((fresh.length === 1 ? `<b>実績解除</b> ${esc(fresh[0].name)}<br><span class="small">${esc(fresh[0].desc)}</span>`
+  toast((pre ? pre + "<br>" : "") + (fresh.length === 1 ? `<b>実績解除</b> ${esc(fresh[0].name)}<br><span class="small">${esc(fresh[0].desc)}</span>`
     : `<b>実績を ${fresh.length} 個解除</b><br><span class="small">${fresh.map(b => esc(b.name)).join(" · ")}</span>`) + (ms ? `<br>${ms}` : ""));
   save();
 }

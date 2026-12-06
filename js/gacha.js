@@ -313,11 +313,13 @@ function swapPick() {
 function gachaPreview(x) {
   const kind = kindOf(x.id);
   return kind === "appicon" ? `<span class="gapp">${x.svg}</span>` : kind === "pet" ? petSVG(x.id, { stage: 2, mood: "happy" }) : kind === "sticker" ? `<span class="gemo">${x.e}</span>`
-    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : `<span class="titlechip gtitle">${esc(x.name)}</span>`; // 称号は名前の札で見せる
+    : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : kind === "room" ? previewHTML(kind, x) : `<span class="titlechip gtitle">${esc(x.name)}</span>`; // 称号は名前の札で見せる
 }
-function gachaCardHTML({ x, dup }) {
-  const r = RARITY[x.gacha], kind = kindOf(x.id);
-  return `<div class="gcard ${r.cls}"><span class="grar">${r.name}</span><div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${dup ? ` · ダブり(コイン +${r.back})` : " · NEW"}</span></div>`;
+// own を渡すと(このガチャだけの品の一覧),ダブり / NEW の代わりに持っているかを出す
+function gachaCardHTML({ x, dup, own }) {
+  const r = RARITY[x.gacha], kind = kindOf(x.id), list = own !== undefined;
+  const note = list ? (own ? ` · <b class="gown">✓ 持っている</b>` : " · まだ持っていない") : dup ? ` · ダブり(コイン +${r.back})` : " · NEW";
+  return `<div class="gcard ${r.cls}${list && own ? " owned" : ""}"><span class="grar">${r.name}</span>${list && own ? `<span class="gownmark" aria-hidden="true">✓</span>` : ""}<div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${note}</span></div>`;
 }
 // ガチャの画面:「引く」と「中身(ラインナップ)」を切り替える
 let gachaView = "pull", gachaKindF = "all", gachaOwnOnly = false;
@@ -383,7 +385,7 @@ function gachaPullHTML() {
     </div>
     ${sk.gacha ? `<p class="small petskill">相棒の特技:${esc(skillText(sk))}</p>` : ""}
     ${gachaLast.length ? `<h3>結果</h3><div class="gres">${gachaLast.map(gachaCardHTML).join("")}</div><p class="small muted">出た品はショップのそれぞれの種類のタブで「使う」から使えます.</p>` : ""}
-    ${limited.length ? `<h3>このガチャだけの品</h3><div class="gres">${limited.map(x => gachaCardHTML({ x, dup: own.has(x.id) })).join("").replace(/ · ダブり\(コイン \+\d+\)| · NEW/g, "")}</div><p class="small muted">季節やイベントが過ぎると出なくなります(出た品はずっと使えます).</p>` : ""}
+    ${limited.length ? `<h3>このガチャだけの品 <span class="small muted">持っている ${limited.filter(x => own.has(x.id)).length}/${limited.length}</span></h3><div class="gres glim">${limited.map(x => gachaCardHTML({ x, own: own.has(x.id) })).join("")}</div><p class="small muted">季節やイベントが過ぎると出なくなります(出た品はずっと使えます).</p>` : ""}
     <h3>集めた数</h3><div class="gcounts">${byR}</div>
     <details class="small"><summary>出る確率・天井・ダブり</summary>
       <p>${Object.entries(RARITY).map(([r, x]) => `${r} ${Math.round(1000 * x.w / total) / 10}%(ダブりはコイン ${x.back} 枚)`).join(" · ")}</p>

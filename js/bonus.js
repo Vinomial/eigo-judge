@@ -117,7 +117,7 @@ function limitedHTML() {
     return `<div class="lim"><span class="ltag">${label}</span>${previewHTML(kind, x)}<b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}</span>
       ${limitedAction(x, kind, own, price, have)}</div>`;
   };
-  return `<section class="limited"><h2>限定品 <span class="small muted">今週はあと ${weekLeft()} 日</span> <button class="linkbtn small" data-golim="1">期間限定をすべて見る →</button></h2>
+  return `<section class="limited"><h2><span class="nw">限定品</span> <span class="small muted">今週はあと ${weekLeft()} 日</span> <button class="linkbtn small" data-golim="1">期間限定をすべて見る →</button></h2>
     <div class="lims">${s ? card(s, "本日限定 30%OFF", priceNow(s)) : ""}${w.map(x => card(x, "今週だけ", priceNow(x))).join("")}</div></section>`;
 }
 

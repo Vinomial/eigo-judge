@@ -1,0 +1,100 @@
+// 画面のテスト:下のタブ「着せ替え」(相棒の部屋のお世話・テーマ),定義集の入口,ガチャの限定品の「持っている」の印,文字の重なり.tools/test-ui.js から読み込む
+"use strict";
+const assert = require("assert");
+const { open, overflowX, textOverlaps } = require("./helpers");
+
+const giveCoins = (p, n) => p.evaluate(n => { S.earn = Object.assign({}, S.earn, { 1: `skill:2000-01-01:stamp:cat:${n}` }); save(); }, n);
+
+module.exports = T => {
+  T.test("着せ替えのタブ:下のタブから相棒の部屋が開き,定義集はホームと問題一覧から開ける", async () => {
+    const p = await open({ width: 375 });
+    const tabs = await p.evaluate(() => [...document.querySelectorAll("#nav button")].map(b => b.dataset.v + ":" + b.textContent.trim()));
+    assert.deepStrictEqual(tabs, ["home:ホーム", "list:問題", "contest:本番", "record:記録", "closet:着せ替え"]);
+    await p.click('#nav button[data-v="closet"]');
+    assert.strictEqual(await p.evaluate(() => view), "closet");
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="closet"]').getAttribute("aria-current") === "page"));
+    // ショップ・ガチャは「着せ替え」のタブを光らせる
+    await p.click('#main [data-go="shop"]');
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="closet"]').classList.contains("parent")), "ショップで着せ替えのタブが光らない");
+    // 定義集:ホームの「学ぶ」から
+    await p.evaluate(() => go("home"));
+    await p.click('#hs-learn [data-go="defs"]');
+    assert.strictEqual(await p.evaluate(() => view), "defs");
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="list"]').classList.contains("parent")), "定義集で問題のタブが光らない");
+    // 問題一覧の上から
+    await p.evaluate(() => go("list"));
+    await p.click('#main [data-go="defs"]');
+    assert.strictEqual(await p.evaluate(() => view), "defs");
+    await p.done();
+  });
+  T.test("着せ替え:お世話のタブでおやつをあげられ,テーマのタブで持っているテーマに切り替えられる", async () => {
+    const p = await open({ width: 375 });
+    await giveCoins(p, 2000);
+    // 相棒がいないときは選ぶ案内
+    await p.evaluate(() => { closetTab = "care"; go("closet"); });
+    assert.ok(await p.evaluate(() => !document.querySelector("[data-feed]") && /相棒をえらぶ/.test(document.getElementById("main").textContent)));
+    await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); renderCloset(); });
+    const n0 = await p.evaluate(() => treatsEaten().length);
+    await p.click('[data-feed="treat:cookie"]');
+    assert.strictEqual(await p.evaluate(() => treatsEaten().length), n0 + 1, "おやつをあげられない");
+    assert.strictEqual(await p.evaluate(() => [view, closetTab].join()), "closet,care", "おやつのあと画面が変わった");
+    // 話しかける
+    await p.click("#care-talk");
+    assert.ok(await p.evaluate(() => document.getElementById("pet-say").textContent.length > 3));
+    // テーマ:買ったテーマに切り替える
+    const r = await p.evaluate(() => {
+      const t = THEMES.find(x => x.price > 0 && !x.lux && !x.season && !x.evshop && !x.weekly);
+      S.owned = Object.assign({}, S.owned, { [t.id]: Date.now() }); save();
+      closetTab = "look"; renderCloset();
+      const kinds = [...document.querySelectorAll("#main h3")].map(h => h.textContent);
+      document.querySelector(`[data-cuse="theme|${t.id}"]`).click();
+      return { id: t.id, cur: currentTheme(), kinds, sel: !!document.querySelector(`[data-cuse="theme|${t.id}"].sel`) };
+    });
+    assert.strictEqual(r.cur, r.id, "テーマが切り替わらない");
+    assert.ok(r.sel, "選んだテーマに印がない");
+    for (const k of ["テーマ", "背景の柄", "フォント", "アイコン"]) assert.ok(r.kinds.includes(k), `テーマのタブに「${k}」がない`);
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+  T.test("ガチャ:このガチャだけの品とイベントの品に,持っているかの印が付く", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      SHOP_NOW = new Date(2026, 11, 10, 12).getTime(); // 冬のガチャの間
+      gachaSel = "limited"; gachaView = "pull";
+      const k = activeKey(), lim = bannerPool(k).filter(x => x.banner === k || x.evg);
+      const got = lim[0];
+      S.uses = Object.assign({}, S.uses, { 21: `gacha2:${activeRun()}:100:${got.id}` }); save();
+      go("gacha");
+      const cards = [...document.querySelectorAll(".glim .gcard")];
+      return { n: lim.length, cards: cards.length, owned: cards.filter(c => c.classList.contains("owned")).length, text: cards.filter(c => c.classList.contains("owned")).map(c => c.textContent).join(), head: document.querySelector(".glim").previousElementSibling.textContent };
+    });
+    assert.ok(r.n > 0, "このガチャだけの品がない");
+    assert.strictEqual(r.cards, r.n);
+    assert.strictEqual(r.owned, 1, "持っている印の数が合わない");
+    assert.ok(/持っている/.test(r.text));
+    assert.ok(new RegExp(`持っている 1/${r.n}`).test(r.head), "見出しに持っている数がない:" + r.head);
+    await p.done();
+  });
+  for (const w of [320, 375]) {
+    T.test(`文字の重なり(${w}px):ホーム・着せ替え・ショップ・ガチャ・記録で,文字どうしが重ならない`, async () => {
+      const p = await open({ width: w });
+      await giveCoins(p, 500);
+      await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); });
+      const scenes = [
+        ["ホーム", 'go("home")'], ["定義集", 'go("defs")'],
+        ...["care", "pet", "wear", "title", "look"].map(t => [`着せ替え ${t}`, `closetTab="${t}";go("closet")`]),
+        ...["theme", "treat", "sticker", "tpre", "tsuf", "title", "limited"].map(t => [`ショップ ${t}`, `shopTab="${t}";go("shop")`]),
+        ["ガチャ", 'gachaView="pull";go("gacha")'], ["ガチャの中身", 'gachaView="list";go("gacha")'],
+        ...["score", "study", "badge"].map(t => [`記録 ${t}`, `recTab="${t}";go("record")`])
+      ];
+      const bad = [];
+      for (const [name, js] of scenes) {
+        await p.evaluate(js => (0, eval)(js), js);
+        const o = await textOverlaps(p);
+        if (o.length) bad.push(`${name}:${o.join(" / ")}`);
+      }
+      assert.deepStrictEqual(bad, [], "文字が重なっている");
+      await p.done();
+    });
+  }
+};
