@@ -15,7 +15,6 @@ module.exports = T => {
       const later = Date.now() + 50;
       const other = Object.assign(freshState(), { res: { g1: { ac: 1, wa: 0, last: "AC", t: later } }, att: [["g1", later, 1]] });
       await importData(new File([JSON.stringify(other)], "x.json"));
-      await new Promise(r => setTimeout(r, 200));
       return { wiped, w2: statusOf("w2"), g1: statusOf("g1") };
     });
     assert.ok(r.wiped, "削除しても時刻が残らない");

@@ -103,8 +103,9 @@ function deleteData(k) {
   save(); render(); toTop();
   toast(`「${esc(d.name)}」を削除しました.`);
 }
+// 終わるまで待てるように Promise を返す(テストが待つ.遅い機械で時間を決めて待つと間に合わなかった)
 function importData(file) {
-  file.text().then(txt => {
+  return file.text().then(txt => {
     const o = JSON.parse(txt);
     if (!o || typeof o !== "object" || !(o.res || o.stats)) throw new Error("bad");
     if (!confirm("読み込んだデータを,今の記録に合わせます(どちらの記録も残ります).よろしいですか?")) return;

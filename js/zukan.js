@@ -40,7 +40,13 @@ function cardState() {
 const ZK_KINDS = ["pet", "wear", "room", "face", "theme", "bg", "motion", "card", "grass", "font", "icon", "fx", "stamp", "appicon", "title", "tpre", "tsuf", "sticker"];
 const zkFree = x => !x.price && !x.gacha && !x.reward && !x.ev && !x.love && !x.own;
 const zkItems = k => (ITEMS[k] || []).filter(x => !zkFree(x) && x.id !== "auto");
-const zkOwned = () => ZK_KINDS.reduce((a, k) => a + zkItems(k).filter(x => ownsItem(x.id)).length, 0);
+// 持っている品の数(全部の品を調べるので重い.記録が変わったときだけ数え直す)
+let zkOwnCache = { key: "", n: 0 };
+function zkOwned() {
+  const key = [S.att.length, S.att.length ? S.att[S.att.length - 1][1] : 0, Object.keys(S.uses || {}).length, Object.keys(S.owned || {}).length, Object.keys(S.stamps || {}).length, Object.keys(S.badges || {}).length, dateKey(shopNow())].join(":");
+  if (zkOwnCache.key !== key) zkOwnCache = { key, n: ZK_KINDS.reduce((a, k) => a + zkItems(k).filter(x => ownsItem(x.id)).length, 0) };
+  return zkOwnCache.n;
+}
 // チケット(ticketParts から)
 function zukanTickets() {
   const c = cardState(), n = c.own.size;
