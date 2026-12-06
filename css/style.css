@@ -119,7 +119,13 @@ details.band { margin-bottom: 14px; border-bottom: 0; padding: 0; }
 .pid { font-size: .75rem; color: var(--muted); margin-right: 4px; font-variant-numeric: tabular-nums; }
 
 /* 問題 */
-.qmeta { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-bottom: 10px; }
+.qmeta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); margin-bottom: 10px; }
+.qmr { display: inline-flex; align-items: center; gap: 6px; }
+/* 問題の上の ☆(解く前・本番の途中でもブックマークできる) */
+.qmark { display: inline-flex; align-items: center; gap: 4px; min-width: 34px; min-height: 30px; justify-content: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: .95rem; line-height: 1; cursor: pointer; }
+.qmark.on { color: #E0A100; border-color: #E0A100; background: color-mix(in srgb, #F5C518 14%, var(--surface)); }
+.qmark .ql { font-size: .78rem; }
+.prevmark { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--rc); margin-right: .35em; }
 .word { font-size: 2rem; font-weight: 600; margin: 0 0 4px; }
 .sentence { font-size: 1.15rem; margin: 6px 0 16px; }
@@ -918,26 +924,39 @@ details.bonus[open] > summary::after { content: "▴"; }
 .gbtns .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px; }
 .gbtns .btn svg { width: 14px; height: 14px; vertical-align: -2px; }
 .gres { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
-.gcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border-radius: 12px; background: var(--surface); border: 2px solid var(--line); text-align: center; min-width: 0; }
-.gcard b { font-size: .85rem; overflow-wrap: anywhere; }
-.gpv { height: 64px; display: grid; place-items: center; overflow: hidden; }
-.gpv svg { width: 60px; height: 60px; }
-.gpv .sw { transform: scale(.8); }
+/* ガチャのカード:全部同じ大きさの縦長.外枠は珍しさの色のグラデーション,中は暗い面に光.名前は2行,種類と結果は1行で切る */
+.gcard { --g1: #D5DAE1; --g2: #7E8794; --glow: transparent; position: relative; aspect-ratio: 5 / 7; padding: 3px; border-radius: 14px; background: linear-gradient(150deg, var(--g1), var(--g2) 55%, var(--g1)); box-shadow: 0 4px 12px rgba(0, 0, 0, .25), 0 0 14px var(--glow); min-width: 0; text-align: center; }
+.gcin { position: relative; height: 100%; display: grid; grid-template-rows: 18px minmax(0, 1fr) 33px 15px; justify-items: center; align-items: center; gap: 1px; padding: 6px 6px 7px; border-radius: 11px; overflow: hidden; color: #F4F6FB;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--g1) 45%, transparent), transparent 62%), linear-gradient(180deg, #2A2F45, #151827); }
+.gcin::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .16) 45%, transparent 60%); }
+.gcard.rr { --g1: #9CCBF5; --g2: #2F6DB5; }
+.gcard.rsr { --g1: #D9C4FF; --g2: #6A42C9; --glow: rgba(160, 120, 255, .55); }
+.gcard.rssr { --g1: #FFE9A3; --g2: #C98A12; --glow: rgba(255, 200, 60, .75); background: linear-gradient(150deg, #FFF3C4, #E0A21E 30%, #FF7AB6 55%, #7FD3FF 75%, #FFE08A); }
+.gcard .grar { justify-self: start; display: inline-flex; align-items: baseline; gap: 2px; padding: 1px 5px; border-radius: 999px; font-size: .68rem; font-weight: 900; letter-spacing: .04em; color: #1B1F2E; background: linear-gradient(180deg, var(--g1), var(--g2)); line-height: 1.4; }
+.gcard .gst { font-size: .5rem; letter-spacing: -1.5px; }
+.gcard .gpv { position: relative; width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.gcard .gpv > * { max-width: 100%; max-height: 100%; }
+.gcard .gpv svg { width: 64px; height: 64px; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
+.gcard .gpv svg.gplate { width: 100%; max-width: 112px; height: auto; }
+.gcard .gpv .sw { transform: scale(.72); background: transparent; box-shadow: none; }
+.gcard .gpv .stksw span, .gcard .gpv .emo { filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
+.gcard .gnm { width: 100%; font-size: .8rem; line-height: 1.25; height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.gcard .gkd { width: 100%; font-size: .66rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
+.gcard .gnote { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); max-width: 100%; padding: 1px 8px; border-radius: 999px; font-size: .64rem; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; background: rgba(10, 12, 24, .78); border: 1px solid rgba(255, 255, 255, .25); }
+.gcard .gback { color: #FFD866; }
+.gcard .gback svg { width: 10px; height: 10px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.gcard .gnewb { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 6px; font-size: .6rem; font-weight: 900; letter-spacing: .05em; color: #fff; background: linear-gradient(180deg, #FF6B6B, #D62C55); box-shadow: 0 0 8px rgba(255, 80, 110, .7); }
+.gcard .gownmark { position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--ac, #2E9E5B); color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; }
+.gcard .gown { color: #7BE3A4; }
+.glim .gcard:not(.owned) { filter: saturate(.55); }
+.gcount.rr b { color: #3D7EC2; }
+.gcount.rsr b { color: #7B5BD6; }
+.gcount.rssr b { color: #B8860B; }
 .gemo { font-size: 2.2rem; }
 .gapp svg, .gappsw svg { width: 44px; height: 44px; border-radius: 10px; }
-.grar { position: absolute; top: 4px; left: 6px; font-size: .7rem; font-weight: 700; }
 /* このガチャだけの品:持っている品は右上に ✓ を付け,持っていない品と見分ける */
-.gownmark { position: absolute; top: 4px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ac, #2E9E5B); color: #fff; font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
 .gown { color: var(--ac, #2E9E5B); }
-.glim .gcard:not(.owned) { border-style: dashed; }
 .glim .gcard:not(.owned) .gpv { opacity: .55; }
-.gcard.rn { border-color: var(--line); }
-.gcard.rr { border-color: #6FA8DC; }
-.gcard.rsr { border-color: #B69CFF; box-shadow: 0 0 0 2px color-mix(in srgb, #B69CFF 30%, transparent); }
-.gcard.rssr { border-color: #E2B33C; box-shadow: 0 0 12px color-mix(in srgb, #E2B33C 60%, transparent); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, #F2C94C 18%, var(--surface))); }
-.rr .grar, .gcount.rr b { color: #3D7EC2; }
-.rsr .grar, .gcount.rsr b { color: #7B5BD6; }
-.rssr .grar, .gcount.rssr b { color: #B8860B; }
 .gcounts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
 .rib.gacha { background: linear-gradient(90deg, #6B4FBB, #C2549A); color: #fff; }
 .petskill { color: var(--accent); }
@@ -1007,8 +1026,24 @@ details.bonus[open] > summary::after { content: "▴"; }
 @keyframes gup { 0% { transform: scale(.4); opacity: 0; } 40% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
 .gskip { color: rgba(255, 255, 255, .6); }
 .gfxcards { display: grid; grid-template-columns: minmax(0, 220px); gap: 8px; width: 100%; max-width: 560px; justify-content: center; }
-.gfxcards.many { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-.gflip { opacity: 0; transform: rotateY(90deg) scale(.9); animation: gflip .45s ease-out forwards; animation-delay: calc(var(--i) * .12s); }
+.gfxcards.many { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); max-width: 640px; }
+@media (min-width: 600px) { .gfxcards.many { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gflip { opacity: 0; transform: rotateY(90deg) scale(.9); animation: gflip .4s ease-out forwards; }
+/* 裏向きのカード(全部同じ大きさ.SR・SSR はめくる前に色の光でためる) */
+.gslot { position: relative; aspect-ratio: 5 / 7; min-width: 0; perspective: 600px; animation: gdeal .35s ease-out backwards; animation-delay: calc(var(--i) * .05s); }
+.gfxcards:not(.many) .gslot { width: 220px; }
+@keyframes gdeal { from { opacity: 0; transform: translateY(24px) scale(.85); } }
+.gslot > .gflip, .gslot > .gflip > .gcard { height: 100%; }
+.gcback { width: 100%; height: 100%; padding: 0; border: 3px solid #C9CED6; border-radius: 14px; cursor: pointer; display: grid; place-items: center;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .06) 0 8px, transparent 8px 16px), radial-gradient(circle at 50% 45%, #4B3C8F, #1A1733 70%); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.gcbmark { width: 46%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; color: #fff; background: radial-gradient(circle, rgba(255, 255, 255, .25), rgba(255, 255, 255, .05)); border: 2px solid rgba(255, 255, 255, .5); text-shadow: 0 0 8px rgba(255, 255, 255, .8); }
+.gslot.charge .gcback { animation: gcharge .25s ease-in-out infinite alternate; }
+.gslot.charge .gcback.r-SR { border-color: #C6A8FF; box-shadow: 0 0 18px #A07BFF, 0 0 40px rgba(160, 120, 255, .6); }
+.gslot.charge .gcback.r-SSR { border-color: #FFE08A; box-shadow: 0 0 20px #FFD24A, 0 0 50px rgba(255, 120, 200, .7); }
+@keyframes gcharge { from { transform: scale(1) rotate(-1.5deg); } to { transform: scale(1.05) rotate(1.5deg); } }
+.gslot.burst::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 255, 255, .9), rgba(255, 220, 120, .4) 40%, transparent 70%); animation: gburst .6s ease-out forwards; }
+@keyframes gburst { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
+.gfxcount { margin: 0; color: #fff; font-weight: 800; letter-spacing: .08em; }
 @keyframes gflip { to { opacity: 1; transform: none; } }
 .gflip .gcard.rssr { animation: grainbow 2.4s linear infinite; }
 @keyframes grainbow { 0% { box-shadow: 0 0 14px #F2C94C; } 33% { box-shadow: 0 0 14px #F06292; } 66% { box-shadow: 0 0 14px #5AA9FF; } 100% { box-shadow: 0 0 14px #F2C94C; } }
@@ -1024,7 +1059,7 @@ details.bonus[open] > summary::after { content: "▴"; }
 .pfxtitle { font-size: 2rem; font-weight: 800; color: var(--rc); letter-spacing: .1em; }
 .pfxname { color: var(--rc); font-size: 1.15rem; }
 @media (prefers-reduced-motion: reduce) {
-  .gfx, .pfx, .pfxbox, .pfxring, .gflip, .gup.pop, .gcap.shake, .gcap.up, .gcap.burst, .gflip .gcard.rssr { animation: none !important; }
+  .gfx, .pfx, .pfxbox, .pfxring, .gflip, .gslot, .gslot.charge .gcback, .gslot.burst::after, .gup.pop, .gcap.shake, .gcap.up, .gcap.burst, .gflip .gcard.rssr { animation: none !important; }
   .gflip { opacity: 1; transform: none; }
 }
 /* 10連のカードが画面より高いときも上が切れないように(中央寄せは余白の auto で行う) */
@@ -1441,7 +1476,8 @@ header h1 { white-space: nowrap; min-width: 0; }
 .treat:disabled { opacity: .5; cursor: default; }
 .chead { display: flex; gap: 6px; flex-shrink: 0; }
 /* ガチャの中身:見出しの珍しさの札は,カードの中と違って位置を固定しない(4つが画面の左上に重なっていた) */
-.glsec h3 .grar, h3 > .grar { position: static; }
+.glsec h3 .grar, h3 > .grar { position: static; font-size: .8rem; font-weight: 900; }
+.grar.rr { color: #3D7EC2; } .grar.rsr { color: #7B5BD6; } .grar.rssr { color: #B8860B; }
 /* 狭い画面で「限定品」「マスコット」などが1文字だけ次の行に折れないように */
 .limited > h2 { flex-wrap: wrap; }
 .limited > h2 > :first-child { white-space: nowrap; }
@@ -1488,9 +1524,13 @@ button.hsi { cursor: pointer; }
 .lbadge { position: absolute; top: 0; right: calc(50% - 30px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .65rem; font-weight: 800; display: grid; place-items: center; }
 .lbadge.dot { min-width: 12px; width: 12px; height: 12px; padding: 0; background: #E5484D; top: 2px; right: calc(50% - 26px); }
 .lbtn:active .lic { transform: scale(.94); }
-.hbanners { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -2px 10px; padding: 2px 2px 6px; scrollbar-width: none; }
+.hbwrap { margin: 0 0 10px; }
+.hbanners { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; }
 .hbanners::-webkit-scrollbar { display: none; }
-.hbanners > * { flex: 0 0 86%; scroll-snap-align: start; margin: 0 !important; min-height: 96px; }
+.hbanners > * { flex: 0 0 100%; scroll-snap-align: start; margin: 0 !important; min-height: 96px; box-shadow: none !important; }
+.hbdots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.hbdot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width .25s, background .25s; }
+.hbdot[aria-selected="true"] { width: 22px; background: var(--accent); }
 .hbn { display: flex; gap: 10px; align-items: center; text-align: left; border: 0; border-radius: 16px; padding: 10px 12px; cursor: pointer; color: #fff; font: inherit; box-shadow: 0 6px 18px rgba(0,0,0,.15); }
 .hbn .hbt { display: grid; gap: 4px; min-width: 0; flex: 1; }
 .hbn .hbt b { font-size: .95rem; }
@@ -1513,7 +1553,7 @@ button.hsi { cursor: pointer; }
 .tiles.compact .tile.daily b, .tiles.compact .tile.main b { flex-direction: row; }
 .hmore { margin-top: 8px; }
 .hmore > summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
-@media (min-width: 768px) { .launch { grid-template-columns: repeat(10, minmax(0, 1fr)); } .hbanners > * { flex-basis: 46%; } .tiles.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .launch { grid-template-columns: repeat(10, minmax(0, 1fr)); } .tiles.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 360px) { .lic { width: 42px; height: 42px; font-size: 1.3rem; } .hsi b { font-size: .95rem; } .hstat { gap: 4px; } }
 
 /* 月のパス */
@@ -1628,3 +1668,33 @@ button.hsi { cursor: pointer; }
 .fab { transition: opacity .2s, transform .2s; }
 /* 相棒のステージのリンクは1行に(相棒の部屋・名前は,下のタブ「着せ替え」から) */
 .hstage .petlinks button:nth-child(n+4) { display: none; }
+.mkstar { color: #E0A800; }
+
+.gpv { height: 64px; display: grid; place-items: center; overflow: hidden; }
+.gpv svg { width: 60px; height: 60px; }
+.gitem .gpv svg.gplate { width: 72px; height: auto; }
+/* ゲームの機能の解放(js/unlock.js) */
+.tutdots { display: inline-flex; gap: 4px; margin-left: auto; }
+.tutdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tutdots i.done { background: var(--ac); }
+.tutdots i.cur { background: var(--accent); width: 16px; border-radius: 999px; }
+.hgrow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.hgmain { display: grid; gap: 2px; min-width: 0; flex: 1; font-size: .9rem; }
+.hgrow .btn { flex: none; }
+.lbtn.locked { opacity: .55; filter: grayscale(.8); }
+.lbtn .llock { position: absolute; top: 0; right: 4px; font-size: .8rem; }
+.hguide { margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+.hguide p { margin: 4px 0; }
+.hgtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* 間違えた理由(WA のあと) */
+.whybar { margin: 10px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.whybtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.wbtn { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; font: inherit; font-size: .82rem; cursor: pointer; }
+.wbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.whyrows { display: grid; gap: 8px; }
+.whyrow { display: grid; grid-template-columns: 6.5em 1fr auto auto; align-items: center; gap: 8px; }
+.wyl { font-size: .88rem; }
+.wyb { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.wyb > span { display: block; height: 100%; background: var(--accent); }
+@media (max-width: 400px) { .whyrow { grid-template-columns: 6em 1fr auto; } .whyrow .btn { grid-column: 1 / -1; justify-self: end; } }
+.lookednote { margin: 4px 0 8px; padding: 6px 10px; border-radius: 8px; background: var(--hl); color: var(--ink); }

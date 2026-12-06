@@ -1,0 +1,128 @@
+// 画面のテスト:問題の上の ☆(解く前・本番の途中・自動で次へ進んだあと),間違えた理由,長文で調べた単語の復習,ゲームの機能の段階的な解放.tools/test-ui.js から読み込む
+"use strict";
+const assert = require("assert");
+const { open, overflowX, textOverlaps } = require("./helpers");
+
+module.exports = T => {
+  T.test("ブックマーク:問題の上の ☆ は解く前でも押せ,自動で次へ進んだあとは「前の問題」を,本番の途中でも付けられる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const ids = GRAM.slice(0, 3).map(q => q.id);
+      startSolve("grammar", ids[0], ids, "テスト", "list");
+      document.querySelector("#qcard .qmark").click(); // 解く前に ☆
+      const before = marked(ids[0]) && document.querySelector("#qcard .qmark").classList.contains("on");
+      // AC なら自動で次へ:前の問題の ☆ が次の問題の上に出る
+      S.prefs.autoNext = true;
+      const q = pState.item.q; document.querySelectorAll(".choice")[pState.st.order.indexOf(q.a)].click();
+      clearTimeout(autoT); nextSolve(true);
+      const prev = document.querySelector(".prevmark .qmark");
+      const prevId = prev && prev.dataset.mark, wasOn = prev.classList.contains("on");
+      prev.click(); // もう一度押すと外れる(1問目は解く前に付けてある)
+      const off = !marked(ids[0]) && !document.querySelector(".prevmark .qmark").classList.contains("on");
+      return { before, prevOk: prevId === ids[0] && wasOn && off, shown: !!document.querySelector(".prevmark") };
+    });
+    assert.ok(r.before, "解く前に ☆ を押せない");
+    assert.ok(r.shown && r.prevOk, "自動で次へ進んだあとに前の問題を ☆ できない");
+    // 本番の途中
+    const c = await p.evaluate(() => {
+      S.prefs.autoNext = false; pState = null; startContest("grammar");
+      const id = cState.items[0].q.id; document.querySelector("#qcard .qmark").click();
+      return { id, on: marked(id) };
+    });
+    assert.ok(c.on, "本番の途中で ☆ を付けられない");
+    await p.done();
+  });
+  T.test("間違えた理由:WA のあとに一押しで残り,もう一度で取り消し.弱点の地図で数え,理由ごとに解き直せる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const ids = GRAM.slice(0, 2).map(q => q.id);
+      startSolve("grammar", ids[0], ids, "テスト", "list");
+      const q = pState.item.q, wrong = pState.st.order.find(i => i !== q.a);
+      document.querySelectorAll(".choice")[pState.st.order.indexOf(wrong)].click();
+      const bar = !!document.querySelector(".whybar");
+      document.querySelector('[data-why$="|gram"]').click();
+      const a = whyOf(q.id), pressed = document.querySelector('[data-why$="|gram"]').getAttribute("aria-pressed");
+      document.querySelector('[data-why$="|gram"]').click();
+      const b = whyOf(q.id);
+      document.querySelector('[data-why$="|vocab"]').click();
+      // AC のときは出ない
+      nextSolve(); const q2 = pState.item.q; document.querySelectorAll(".choice")[pState.st.order.indexOf(q2.a)].click();
+      const acBar = !!document.querySelector(".whybar");
+      backToList(); go("weakmap");
+      const map = document.getElementById("whymap").textContent;
+      document.querySelector('[data-whygo="vocab"]').click();
+      return { bar, a, pressed, b, acBar, map, label: pState && pState.label, id: pState && pState.id, qid: q.id };
+    });
+    assert.ok(r.bar, "WA のあとに理由の帯が出ない");
+    assert.deepStrictEqual([r.a, r.pressed, r.b], ["gram", "true", ""]);
+    assert.ok(!r.acBar, "AC のときに理由の帯が出た");
+    assert.match(r.map, /知らない単語/);
+    assert.match(r.label, /知らない単語/); assert.strictEqual(r.id, r.qid);
+    await p.done();
+  });
+  T.test("長文で調べた単語:今日のおすすめに,その語が出る別の長文が入り,解く前に知らせる.その長文で AC すると外れる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      // 単語を2つ以上の長文で含むものを探す
+      const w = WORDS.find(x => READING.filter(p => passageWords(p).some(y => y.id === x.id)).length >= 2);
+      const ps = READING.filter(p => passageWords(p).some(y => y.id === w.id));
+      startSolve("reading", ps[0].id, null, "", "list");
+      pState.dict = true; wordPopup(w.id); closeWordPopup(); backToList();
+      const pend = lookedPending().map(x => x.id), m = menuQueue(), rd = m.q.find(u => u.dom === "reading");
+      const target = rd && PASS_BY.get(rd.id), has = target && passageWords(target).some(y => y.id === w.id);
+      startQueue([rd], "reading", rd.id, "今日のおすすめ", "home");
+      const note = document.querySelector(".lookednote") && document.querySelector(".lookednote").textContent;
+      // その長文の設問を AC すると,まだの語から外れる
+      target.qs.forEach(q => record(q.id, true, Date.now() + 10));
+      return { w: w.w, pend, from: ps[0].id, rd: rd && rd.id, has, part: m.parts.look, note, after: lookedPending().map(x => x.id) };
+    });
+    assert.ok(r.pend.length === 1, "調べた単語が残らない");
+    assert.ok(r.rd && r.rd !== r.from && r.has, "調べた語が出る別の長文が選ばれない:" + JSON.stringify(r));
+    assert.strictEqual(r.part, 1);
+    assert.ok(r.note && r.note.includes(r.w), "解く前の知らせがない");
+    assert.deepStrictEqual(r.after, [], "別の長文で AC しても外れない");
+    await p.done();
+  });
+  T.test("はじめてガイド:ゲームの機能に鍵がかかり,ミッション(解く → ガチャ → イベント → ボス → パス)を順に達成すると1つずつ解放し,チケットをもらえる", async () => {
+    const p = await open({ width: 375, locked: true });
+    const r = await p.evaluate(() => {
+      go("home");
+      const lockedOf = () => [...document.querySelectorAll(".launch .lbtn.locked")].map(b => b.dataset.go).sort();
+      const out = { locked: lockedOf(), guide: !!document.querySelector(".hguide .tutdots"), hdr: document.getElementById("hdr-gacha").hidden, banners: document.querySelectorAll(".hbanners > *").length };
+      go("gacha"); out.blocked = view === "home" && /まだ解放されていません/.test([...document.querySelectorAll(".toast")].map(t => t.textContent).join());
+      // 1. 3問解く → ガチャ・ショップが解放,チケット1枚
+      const t0 = tickets();
+      WORDS.slice(0, 3).forEach((w, i) => record(w.id, true, Date.now() - 100 + i));
+      checkBadges();
+      out.msg = [...document.querySelectorAll(".toast")].map(t => t.textContent).join();
+      out.tk = tickets() - t0;
+      go("home"); out.locked1 = lockedOf();
+      out.again = (checkBadges(), unlockCheck());
+      // 2. ガチャを1回引く(もらったチケットで)→ イベント
+      go("gacha"); out.opened = view === "gacha";
+      pullGacha(1, false, true); closeGachaFx();
+      go("home"); out.locked2 = lockedOf();
+      // 3 から 5 を飛ばさずに:イベントのポイントがないとボスは解放しない
+      out.lv2 = unlockLevel();
+      return out;
+    });
+    assert.deepStrictEqual(r.locked, ["boss", "event", "gacha", "pass", "rank", "shop", "zukan"]);
+    assert.ok(r.guide && r.hdr && r.banners === 0, JSON.stringify(r));
+    assert.ok(r.blocked, "鍵のかかった画面へ移れてしまう");
+    assert.match(r.msg, /ガチャ・ショップ を解放/);
+    assert.strictEqual(r.tk, 1, "ミッションのチケットがもらえない");
+    assert.deepStrictEqual(r.locked1, ["boss", "event", "pass", "rank", "zukan"]);
+    assert.strictEqual(r.again, "", "解放の知らせが2回出た");
+    assert.ok(r.opened);
+    assert.deepStrictEqual(r.locked2, ["boss", "pass", "rank", "zukan"]);
+    assert.strictEqual(r.lv2, 2);
+    assert.ok(!(await overflowX(p)));
+    assert.deepStrictEqual(await textOverlaps(p), []);
+    // たくさん解いている人は全部解放.「すべて今すぐ表示する」でも出る
+    assert.strictEqual(await p.evaluate(() => { S.att = WORDS.slice(0, 150).map((w, i) => [w.id, Date.now() - 1000 + i, 1]); return unlockLevel(); }), 5);
+    await p.evaluate(() => { S.att = []; S.uses = {}; save(); go("home"); });
+    await p.click("#unl-all");
+    assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".launch .lbtn.locked").length), 0);
+    await p.done();
+  });
+};

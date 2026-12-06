@@ -208,8 +208,8 @@ function contestResultHTML() {
       }
     }
     if (item.dom === "reading" && q.qj) extra += `<p class="small muted" style="margin:8px 0 0">設問の訳:${esc(q.qj)}</p>`;
-    return `<details><summary><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}</summary>
-      ${extra}<p class="small">あなたの解答:${yours}<br>正解:${ans}</p>${editorialHTML(item)}</details>`;
+    return `<details><summary><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}${marked(q.id) ? ` <span class="mkstar" title="ブックマーク中">★</span>` : ""}</summary>
+      ${extra}<p class="small">あなたの解答:${yours}<br>正解:${ans}</p>${ok ? "" : whyBarHTML(q.id, item.dom)}${editorialHTML(item)}</details>`;
   }).join("");
   return `${promoHTML}
     <p style="margin-top:0"><b>結果:${score} / ${c.items.length} 問正解</b></p>
@@ -278,7 +278,7 @@ function renderPastContest() {
       shown.add(item.p.id);
       extra = passageHTML(item.p, item.p.qs.flatMap(z => z.ev), { fill: true }) + `<p class="small muted">本文の訳:${item.p.ja}</p>`;
     }
-    return `<details class="pastq"><summary><span class="verdict ${x.ok ? "ac" : "wa"}">${x.ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}</summary>
+    return `<details class="pastq"><summary><span class="verdict ${x.ok ? "ac" : "wa"}">${x.ok ? "AC" : "WA"}</span> ${i + 1}. ${DOMAINS[item.dom]}:${title}${marked(q.id) ? ` <span class="mkstar" title="ブックマーク中">★</span>` : ""}</summary>
       ${extra}<p class="small">${has ? `あなたの解答:${yours}<br>` : ""}正解:${ans}</p>${editorialHTML(item)}</details>`;
   }).join("");
   const perf = c.perf[k] != null ? c.perf[k] : c.perf.all;

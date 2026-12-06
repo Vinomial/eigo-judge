@@ -25,47 +25,58 @@ const BOSS_ITEMS = [
 BOSS_ITEMS.forEach(x => { ITEMS.sticker.push(x); ITEM_BY.set(x.id, x); });
 
 const wkStartT = wk => new Date(wk + "T00:00:00").getTime();
-let bossCache = { key: "", by: {} };
-function bossCacheKey() { return S.att.length + ":" + (S.att.length ? S.att[S.att.length - 1][1] : 0); }
-// その週のボス(定理の鍵)
-function bossOf(wk = weekKey()) {
-  const key = bossCacheKey();
-  if (bossCache.key !== key) bossCache = { key, by: {} };
-  if (bossCache.by[wk]) return bossCache.by[wk];
-  const t0 = wkStartT(wk), st = {};
-  for (const [id, t, ok] of S.att) {
-    if (t >= t0) continue;
-    const g = GRAM_BY.get(id); if (!g) continue;
-    const s = st[g.t] || (st[g.t] = { ac: 0, n: 0 }); s.n++; if (ok) s.ac++;
-  }
+const bossCacheKey = () => S.att.length + ":" + (S.att.length ? S.att[S.att.length - 1][1] : 0);
+// 定理ごとの正答率から,一番苦手な定理(3回以上・80% 未満).なければ週から決まる定理
+function bossPick(st, wk) {
   const weak = Object.entries(st).filter(([k, s]) => THM[k] && s.n >= 3 && s.ac / s.n < 0.8).sort((a, b) => a[1].ac / a[1].n - b[1].ac / b[1].n || b[1].n - a[1].n);
-  const k = weak.length ? weak[0][0] : pickBy("boss:" + wk, Object.keys(THM).map(id => ({ id })), 1)[0].id;
-  return (bossCache.by[wk] = k);
+  return weak.length ? weak[0][0] : pickBy("boss:" + wk, Object.keys(THM).map(id => ({ id })), 1)[0].id;
+}
+// その週の戦い(list はその週の文法の解答.時刻順)
+function bossFight(k, list) {
+  const seen = new Set();
+  let hp = BOSS_HP, win = null, hits = 0, heals = 0;
+  for (const [id, t, ok, g] of list) {
+    if (g.t !== k || win) continue;
+    const key = id + "|" + dateKey(t) + "|" + (ok ? 1 : 0); if (seen.has(key)) continue; seen.add(key);
+    if (ok) { hp = Math.max(0, hp - BOSS_HIT); hits++; } else { hp = Math.min(BOSS_HP, hp + BOSS_HEAL); heals++; }
+    if (hp === 0) win = t;
+  }
+  return { hp, win, hits, heals };
+}
+// 文法の解答を時刻順にたどり,週ごとのボスと戦いの様子を1回でまとめて出す(att が変わったときだけ数え直す)
+let bossCache = { key: "", weeks: {}, st: {}, last: "" };
+function bossAll() {
+  const key = bossCacheKey();
+  if (bossCache.key === key) return bossCache;
+  const byWk = new Map();
+  for (const a of S.att) { const g = GRAM_BY.get(a[0]); if (!g) continue; const wk = weekKey(a[1]); if (!byWk.has(wk)) byWk.set(wk, []); byWk.get(wk).push([a[0], a[1], a[2], g]); }
+  const st = {}, weeks = {};
+  for (const wk of [...byWk.keys()].sort()) {
+    const list = byWk.get(wk).sort((a, b) => a[1] - b[1]), k = bossPick(st, wk);
+    weeks[wk] = Object.assign({ k }, bossFight(k, list), { list });
+    for (const [, , ok, g] of list) { const s = st[g.t] || (st[g.t] = { ac: 0, n: 0 }); s.n++; if (ok) s.ac++; }
+  }
+  bossCache = { key, weeks, st, last: [...byWk.keys()].sort().pop() || "" };
+  return bossCache;
+}
+// その週のボス(定理の鍵).週の途中で解いてもボスは変わらない
+function bossOf(wk = weekKey()) {
+  const c = bossAll();
+  if (c.weeks[wk]) return c.weeks[wk].k;
+  // 解答のない週:それより前の解答だけで選ぶ
+  if (!c.last || wk > c.last) return bossPick(c.st, wk);
+  const t0 = wkStartT(wk), st = {};
+  for (const [id, t, ok] of S.att) { if (t >= t0) continue; const g = GRAM_BY.get(id); if (!g) continue; const s = st[g.t] || (st[g.t] = { ac: 0, n: 0 }); s.n++; if (ok) s.ac++; }
+  return bossPick(st, wk);
 }
 // 戦いの様子(その週の att から)
 function bossState(wk = weekKey()) {
-  const k = bossOf(wk), t0 = wkStartT(wk), t1 = t0 + 7 * DAY, seen = new Set(), log = [];
-  let hp = BOSS_HP, win = null, hits = 0, heals = 0;
-  for (const [id, t, ok] of S.att.filter(a => a[1] >= t0 && a[1] < t1).sort((a, b) => a[1] - b[1])) {
-    const g = GRAM_BY.get(id); if (!g || g.t !== k || win) continue;
-    const key = id + "|" + dateKey(t) + "|" + (ok ? 1 : 0); if (seen.has(key)) continue; seen.add(key);
-    if (ok) { hp = Math.max(0, hp - BOSS_HIT); hits++; } else { hp = Math.min(BOSS_HP, hp + BOSS_HEAL); heals++; }
-    log.push(ok);
-    if (hp === 0) win = t;
-  }
+  const w = bossAll().weeks[wk], k = w ? w.k : bossOf(wk), f = w || { hp: BOSS_HP, win: null, hits: 0, heals: 0 };
   const h = [...k].reduce((a, c) => a + c.charCodeAt(0), 0) + [...wk].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return { k, wk, hp, win, hits, heals, kind: BOSS_KINDS[h % BOSS_KINDS.length], left: GRAM.filter(q => q.t === k).length };
+  return { k, wk, hp: f.hp, win: f.win, hits: f.hits, heals: f.heals, kind: BOSS_KINDS[h % BOSS_KINDS.length], left: GRAM.filter(q => q.t === k).length };
 }
-// これまでに勝った回数(att のある週と今週)
-let bossWinCache = { key: "", n: 0, weeks: [] };
-function bossWinList() {
-  const key = bossCacheKey();
-  if (bossWinCache.key === key) return bossWinCache.weeks;
-  const wks = new Set(S.att.map(a => weekKey(a[1])));
-  const weeks = [...wks].filter(wk => bossState(wk).win).sort();
-  bossWinCache = { key, n: weeks.length, weeks };
-  return weeks;
-}
+// これまでに勝った週
+const bossWinList = () => Object.keys(bossAll().weeks).filter(wk => bossAll().weeks[wk].win).sort();
 const bossWins = () => bossWinList().length;
 const bossName = s => `「${THM[s.k].name}」の${s.kind.n}`;
 

@@ -201,10 +201,10 @@ function startRoots(kind = "all", from = "modes") {
 function rootItemHTML(item, st) {
   const q = item.q, ex = q.ws.slice(0, 3).map(w => w.w).join(" / ");
   if (st.rev) {
-    return `<div class="qmeta"><span>${q.label}</span></div><p class="small muted" style="margin:0">意味から${q.label}を選ぶ</p><p class="word jm">${esc(q.m)}</p>
+    return `<div class="qmeta"><span>${q.label}</span>${qMarkHTML(q.id)}</div><p class="small muted" style="margin:0">意味から${q.label}を選ぶ</p><p class="word jm">${esc(q.m)}</p>
       <p class="small muted">この意味の${q.label}は?</p>` + choicesHTML(st.choices.map(id => ROOTQ_BY.get(id).key), st, true);
   }
-  return `<div class="qmeta"><span>${q.label}</span></div><p class="word en">${esc(q.key)}</p><p class="sentence en small">例:${esc(ex)}</p>
+  return `<div class="qmeta"><span>${q.label}</span>${qMarkHTML(q.id)}</div><p class="word en">${esc(q.key)}</p><p class="sentence en small">例:${esc(ex)}</p>
     <p class="small muted">この${q.label}の意味は?</p>` + choicesHTML(st.choices.map(id => ROOTQ_BY.get(id).m), st, false);
 }
 function rootEditorialHTML(item) {
@@ -236,7 +236,7 @@ function startSpell(from = "modes") {
 function spellItemHTML(item, st) {
   const q = item.q;
   const blank = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), '<span class="blank">&nbsp;</span>');
-  return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味を見て英単語を打ち込む</p><p class="word jm">${esc(maskM(q.m, q))}</p>
+  return metaHTML("word", q.d, SPELL(q.id)) + `<p class="small muted" style="margin:0">意味を見て英単語を打ち込む</p><p class="word jm">${esc(maskM(q.m, q))}</p>
     <p class="sentence en">${blank}</p><p class="en sphint" aria-label="ヒント">${esc(spellHint(q.w))} <span class="small muted">(${q.w.replace(/ /g, "").length} 文字)</span></p>
     <form class="spform" id="sp-form" autocomplete="off"><input id="sp-in" class="search en" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="英単語" value="${esc(st.ans || "")}"${st.done ? " disabled" : ""}>
     <button class="btn" id="sp-ok" type="submit"${st.done ? " disabled" : ""}>答える</button></form>
@@ -285,8 +285,8 @@ function startUsage(kind = "all", from = "modes") {
 }
 function usageItemHTML(item, st) {
   const q = item.q, K = USAGE_KIND[q.k];
-  if (st.form === "sent") return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}.正しい英文はどれ?</p>` + choicesHTML(st.choices, st, true);
-  return `<div class="qmeta"><span>語法 · ${K.name}</span></div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}</p>
+  if (st.form === "sent") return `<div class="qmeta"><span>語法 · ${K.name}</span>${qMarkHTML(q.id)}</div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}.正しい英文はどれ?</p>` + choicesHTML(st.choices, st, true);
+  return `<div class="qmeta"><span>語法 · ${K.name}</span>${qMarkHTML(q.id)}</div><p class="word en">${esc(usageHead(q))}</p><p class="small muted">${esc(q.m)}</p>
     <p class="small muted">${USAGE_ASK[q.k]}</p>` + choicesHTML(st.choices, st, q.k === "p");
 }
 function usageEditorialHTML(item) {

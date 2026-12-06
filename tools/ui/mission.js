@@ -54,13 +54,14 @@ module.exports = T => {
       WORDS.slice(0, 55).forEach((w, i) => record(w.id, true, now - 1000 + i)); // 単語 55 語 → 2段(20・50)
       save(); checkBadges();
       const w = normalState().find(s => s.id === "word"), rw = normalRewards();
-      const t0 = tickets(), c0 = coins();
+      const t0 = tickets(), c0 = coins(), g0 = tutTickets().n;
       shopTab = "gacha"; go("shop");
       const btn = !!document.querySelector("#gacha-t1") && !document.querySelector("#gacha-t1").disabled;
       pullGacha(1, false, true);
       document.getElementById("gfx") && closeGachaFx();
       const last = Object.values(S.uses).pop();
-      return { done: w.done, next: w.next, ticketsFromWord: rw.t >= 1, t0, t1: tickets(), c0, c1: coins(), btn, last, seen: (S.prefs.nmSeen || {}).word };
+      // はじめてガイドの「ガチャを1回引く」を達成した分(チケット +1)は除く
+      return { done: w.done, next: w.next, ticketsFromWord: rw.t >= 1, t0, t1: tickets() - (tutTickets().n - g0), c0, c1: coins(), btn, last, seen: (S.prefs.nmSeen || {}).word };
     });
     assert.strictEqual(r.done, 2); assert.strictEqual(r.next, 100);
     assert.ok(r.ticketsFromWord && r.t0 >= 1, "2段目でチケットがもらえない");

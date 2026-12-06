@@ -72,7 +72,8 @@ function launcherHTML() {
     ["rank", "👑", "ランキング", "", ""],
     ["record", "🏅", "実績", "", 'data-rtab="badge"']
   ];
-  return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
+  // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
+  return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>` : `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
 }
 // 横に送るバナー(新しいガチャ・イベント・ボス・パス・図鑑)
 function bannersHTML() {
@@ -80,13 +81,33 @@ function bannersHTML() {
   const k = bannerKey(), gb = k === "std" ? null : BANNERS[k];
   const gacha = n && S.prefs.gnVisit !== n.key ? gachaNewsHomeHTML()
     : `<button class="hbn hb-gacha" data-go="gacha"><span class="hbpv">${gb ? petSVG(bannerPick(k).id, { stage: 2, mood: "happy" }) : `<span class="hbe">🎰</span>`}</span><span class="hbt"><b>${esc(gb ? gb.name : "恒常ガチャ")} 開催中</b><span class="small">${gb ? `目玉「${esc(bannerPick(k).name)}」 · ステップアップは5段目で SSR 確定` : "いつでも引けるガチャ"}</span></span></button>`;
-  return `<div class="hbanners" role="region" aria-label="お知らせのバナー">
-    ${gacha}
-    ${eventHomeHTML()}
-    <button class="hbn hb-boss" data-go="boss"><span class="hbpv">${bossSVG(bs)}</span><span class="hbt"><b>⚔️ ボス戦:${esc(bossName(bs))}</b>${bossBarHTML(bs)}<span class="small">${bs.win ? "今週のボスを倒しました!" : `あと ${Math.ceil(bs.hp / BOSS_HIT)} 回の AC で勝てる`}</span></span></button>
-    <button class="hbn hb-pass" data-go="pass"><span class="hbpv">${petSVG(passPetId(pm.m), { stage: 2, mood: "happy" })}</span><span class="hbt"><b>🎟️ ${pm.m}月のパス</b><span class="pbar"><span style="width:${(100 * passTier() / PASS_TIERS).toFixed(0)}%"></span></span><span class="small">${esc(passLineText())}</span></span></button>
-    <button class="hbn hb-zukan" data-go="zukan"><span class="hbpv"><span class="hbe">🃏</span></span><span class="hbt"><b>📚 単語カード図鑑</b><span class="small">${esc(zukanLineText())}</span></span></button>
-  </div>`;
+  const bs2 = [lockOf("gacha") ? "" : gacha, lockOf("event") ? "" : eventHomeHTML(),
+    lockOf("boss") ? "" : `<button class="hbn hb-boss" data-go="boss"><span class="hbpv">${bossSVG(bs)}</span><span class="hbt"><b>⚔️ ボス戦:${esc(bossName(bs))}</b>${bossBarHTML(bs)}<span class="small">${bs.win ? "今週のボスを倒しました!" : `あと ${Math.ceil(bs.hp / BOSS_HIT)} 回の AC で勝てる`}</span></span></button>`,
+    lockOf("pass") ? "" : `<button class="hbn hb-pass" data-go="pass"><span class="hbpv">${petSVG(passPetId(pm.m), { stage: 2, mood: "happy" })}</span><span class="hbt"><b>🎟️ ${pm.m}月のパス</b><span class="pbar"><span style="width:${(100 * passTier() / PASS_TIERS).toFixed(0)}%"></span></span><span class="small">${esc(passLineText())}</span></span></button>`,
+    lockOf("zukan") ? "" : `<button class="hbn hb-zukan" data-go="zukan"><span class="hbpv"><span class="hbe">🃏</span></span><span class="hbt"><b>📚 単語カード図鑑</b><span class="small">${esc(zukanLineText())}</span></span></button>`].filter(Boolean);
+  // 1枚ずつ見せて,自動で次へ送る(bindBanners).下の点で今の位置が分かり,押すとその1枚へ
+  return bs2.length ? `<div class="hbwrap"><div class="hbanners" id="hbanners" role="region" aria-label="お知らせのバナー">${bs2.join("")}</div>
+    ${bs2.length > 1 ? `<div class="hbdots" role="tablist" aria-label="バナーの切り替え">${bs2.map((_, i) => `<button class="hbdot" data-hb="${i}" aria-label="${i + 1}枚目" aria-selected="${i === 0}"></button>`).join("")}</div>` : ""}</div>` : "";
+}
+// バナーを HB_SEC 秒ごとに自動で送る.指で送ったり点を押したりすると,しばらく止める.ホームを離れたら止まる
+const HB_SEC = 4.5;
+let hbTimer = null;
+function bindBanners() {
+  clearInterval(hbTimer);
+  const box = document.getElementById("hbanners"); if (!box) return;
+  const n = box.children.length, dots = [...document.querySelectorAll(".hbdot")];
+  const cur = () => Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+  const show = i => box.scrollTo({ left: i * box.clientWidth, behavior: reduceMotion() ? "auto" : "smooth" });
+  let hold = 0;
+  box.addEventListener("scroll", () => { const i = cur(); dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === i))); }, { passive: true });
+  box.addEventListener("pointerdown", () => { hold = Date.now(); }, { passive: true });
+  dots.forEach(d => d.onclick = () => { hold = Date.now(); show(+d.dataset.hb); });
+  if (n < 2) return;
+  hbTimer = setInterval(() => {
+    if (!document.body.contains(box)) { clearInterval(hbTimer); return; }
+    if (Date.now() - hold < 8000 || document.hidden) return;
+    show((cur() + 1) % n);
+  }, HB_SEC * 1000);
 }
 // 相棒のステージの上の帯:連続日数・今日の数・総合レート
 function statusHTML() {
@@ -107,7 +128,8 @@ function homeHTML() {
   const weakCells = wmWeakest(2), weakW = weakWords().length;
   return `
   ${titleChipHTML()}
-  <div class="htodo">${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${evLoginHomeHTML()}</div>
+  ${unlockGuideHTML()}
+  <div class="htodo">${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
   <section class="hstage">
     ${statusHTML()}
     ${petCardHTML()}

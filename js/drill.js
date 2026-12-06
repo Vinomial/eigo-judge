@@ -76,15 +76,43 @@ function weakTheorems(n = 5) {
     return { k, n: ac + wa, rate: ac + wa ? ac / (ac + wa) : 1 };
   }).filter(x => x.n >= 3 && x.rate < 0.8).sort((a, b) => a.rate - b.rate || b.n - a.n).slice(0, n);
 }
+/* 長文で調べた単語を,別の長文の中で復習する.
+ * まだの語:LOOK_DAYS 日以内に調べ,そのあと「その語が出る別の長文」の設問を AC していない語.
+ * 今日のおすすめの長文は,まだの語を一番多く含む長文(調べた長文と,最近7日に解いた長文は除く.未挑戦 → WA → AC の順)にする */
+const LOOK_DAYS = 30;
+function lookedPending() {
+  const now = Date.now(), lk = Object.entries(S.looked || {}).filter(([id, v]) => v && now - v.t < LOOK_DAYS * DAY && WORD_BY.has(id));
+  if (!lk.length) return [];
+  const acAt = new Map(); // 長文ごとの最後の AC の時刻
+  for (const [id, t, ok] of S.att) { if (!ok) continue; const p = Q_PASSAGE.get(id); if (p && t > (acAt.get(p.id) || 0)) acAt.set(p.id, t); }
+  return lk.filter(([id, v]) => !READING.some(p => p.id !== v.p && (acAt.get(p.id) || 0) > v.t && passageWords(p).some(w => w.id === id))).map(([id, v]) => ({ id, t: v.t, p: v.p }));
+}
+function lookedReading(pend = lookedPending()) {
+  if (!pend.length) return null;
+  const ids = new Set(pend.map(x => x.id)), from = new Set(pend.map(x => x.p)), recent = Date.now() - 7 * DAY;
+  const last = new Map();
+  for (const [id, t] of S.att) { const p = Q_PASSAGE.get(id); if (p && t > (last.get(p.id) || 0)) last.set(p.id, t); }
+  const rank = p => { const s = passageStatus(p); return !s ? 0 : s === "WA" ? 1 : 2; };
+  let best = null;
+  for (const p of READING) {
+    if (from.has(p.id) || (last.get(p.id) || 0) > recent) continue;
+    const n = passageWords(p).filter(w => ids.has(w.id)).length;
+    if (!n) continue;
+    if (!best || n > best.n || (n === best.n && rank(p) < best.r)) best = { p, n, r: rank(p) };
+  }
+  return best;
+}
 function menuQueue() {
-  const q = [], seen = new Set(), parts = { due: 0, weak: 0, new: 0, wa: 0 };
+  const q = [], seen = new Set(), parts = { due: 0, weak: 0, new: 0, wa: 0, look: 0 };
   const add = (u, part) => { const k = u.dom + ":" + u.id; if (seen.has(k)) return; seen.add(k); q.push({ dom: u.dom, id: u.id }); parts[part]++; };
   dueQueue("all").slice(0, MENU.due).forEach(u => add(u, "due"));
   const wt = weakTheorems(1)[0];
   if (wt) GRAM.filter(x => x.t === wt.k && statusOf(x.id) !== "AC").sort((a, b) => a.d - b.d).slice(0, MENU.weak).forEach(x => add({ dom: "grammar", id: x.id }, "weak"));
   unseenQueue("word").slice(0, MENU.word).forEach(u => add(u, "new"));
   unseenQueue("grammar").slice(0, MENU.gram).forEach(u => add(u, "new"));
-  unseenQueue("reading").slice(0, MENU.read).forEach(u => add(u, "new"));
+  const lr = lookedReading();
+  if (lr) add({ dom: "reading", id: lr.p.id }, "look");
+  else unseenQueue("reading").slice(0, MENU.read).forEach(u => add(u, "new"));
   if (q.length < MENU.min) waQueue("all").filter(u => u.dom !== "reading").slice(0, MENU.min - q.length).forEach(u => add(u, "wa"));
   return { q, parts, thm: wt ? THM[wt.k].name : null };
 }
@@ -95,7 +123,7 @@ function startMenu(from = "home") {
 }
 function menuTileText() {
   const { q, parts, thm } = menuQueue();
-  return [parts.due ? `復習 ${parts.due}` : "", parts.weak ? `苦手な定理「${thm}」${parts.weak}` : "", parts.new ? `未挑戦 ${parts.new}` : "", parts.wa ? `解き直し ${parts.wa}` : ""].filter(Boolean).join(" · ") + `(${q.length} 問)`;
+  return [parts.due ? `復習 ${parts.due}` : "", parts.weak ? `苦手な定理「${thm}」${parts.weak}` : "", parts.new ? `未挑戦 ${parts.new}` : "", parts.look ? "調べた単語が出る長文 1" : "", parts.wa ? `解き直し ${parts.wa}` : ""].filter(Boolean).join(" · ") + `(${q.length} 問)`;
 }
 // 互換:前のホームの「WA を解き直す」
 function startWaReview(dom = "all") { startDrill("wa", dom, "home"); }
@@ -182,4 +210,11 @@ function bindDrill() {
   bindRnd();
   bindMarks();
   const tk = $("#dr-tk"); if (tk) tk.onclick = () => startTraining(wmWeakest(), "drill");
+}
+// 長文を解く前に:前に別の長文で調べた単語がこの長文に出ることを知らせる(意味は出さない)
+function lookedNoteHTML(p) {
+  const pend = lookedPending().filter(x => x.p !== p.id);
+  if (!pend.length) return "";
+  const ws = passageWords(p).filter(w => pend.some(x => x.id === w.id));
+  return ws.length ? `<p class="small lookednote">📖 前に調べた単語が出てきます:${ws.slice(0, 6).map(w => `<b class="en">${esc(w.w)}</b>`).join(", ")}${ws.length > 6 ? ` ほか ${ws.length - 6} 語` : ""}.意味を思い出しながら読みましょう.</p>` : "";
 }

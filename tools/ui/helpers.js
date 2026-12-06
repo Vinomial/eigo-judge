@@ -17,6 +17,8 @@ async function open(opt = {}) {
   p.on("pageerror", e => p.errs.push(e.message));
   p.on("dialog", d => d.accept());
   p.on("request", r => { if (/gstatic\.com\/firebasejs|firestore\.googleapis|identitytoolkit/.test(r.url())) p.fb.push(r.url()); });
+  // ゲームの機能は最初は鍵がかかる(js/unlock.js).ほかのテストのために,新しい端末では全部を出しておく(鍵のテストは opt.locked)
+  if (!opt.locked) await c.addInitScript(() => { const k = "eigo-judge-v1"; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ ver: 2, att: [], prefs: { unlockAll: 1 } })); });
   await p.goto(ctx.url + "index.html");
   // 開き直したときの「新しいガチャ」の知らせ(画面いっぱい)は閉じる(ボタンを押せなくなるため.知らせのテストは p.keepNews = true)
   const reload = p.reload.bind(p);

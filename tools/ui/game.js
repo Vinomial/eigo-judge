@@ -22,6 +22,11 @@ module.exports = T => {
       assert.strictEqual(r.n, 10); assert.ok(r.ok, "ランチャーから移れない画面がある");
       assert.ok(r.banners >= 5, "バナーが足りない");
       assert.ok(r.stageH < 420, `相棒のステージが縦に長い(${Math.round(r.stageH)}px)`);
+      // バナーは1枚ずつ.下の点で切り替えられ,自動でも次へ送る
+      const hb = await p.evaluate(() => ({ dots: document.querySelectorAll(".hbdot").length, n: document.querySelectorAll(".hbanners > *").length, full: Math.abs(document.querySelector(".hbanners > *").getBoundingClientRect().width - document.getElementById("hbanners").clientWidth) < 2 }));
+      assert.ok(hb.dots === hb.n && hb.full, JSON.stringify(hb));
+      await p.click('.hbdot[data-hb="2"]');
+      await p.waitForFunction(() => document.querySelector('.hbdot[data-hb="2"]').getAttribute("aria-selected") === "true", null, { timeout: 3000 });
       assert.ok(!(await overflowX(p)), `${w}px でホームが横にはみ出した`);
       assert.deepStrictEqual(await textOverlaps(p), [], `${w}px でホームの文字が重なった`);
       await p.done();

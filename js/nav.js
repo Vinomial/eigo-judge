@@ -20,10 +20,15 @@ function renderHeader() {
   const r = ratingOf("all");
   $("#hdr-rate").innerHTML = r == null ? "" : `<span class="pill" style="${rc(r)}">総合 ${r}</span>`;
   // 相棒の部屋のボタン:今の相棒の顔(いなければ足あと)
+  const hg = $("#hdr-gacha"); if (hg) hg.hidden = !!lockOf("gacha");
   const pb = $("#hdr-pet");
   if (pb) pb.innerHTML = typeof petOn === "function" && petOn() ? petSVG(currentPet(), { stage: 2, mood: "happy" }) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8.5 16.5c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.6-1.5 2.5-3.5 2.5s-3.5-.9-3.5-2.5z"/></svg>`;
 }
-function go(to) { view = to; pendingNav = null; render(); toTop(); }
+function go(to) {
+  const lk = lockOf(to); // まだ解放していないゲームの機能(js/unlock.js)
+  if (lk) { lockToast(lk); return; }
+  view = to; pendingNav = null; render(); toTop();
+}
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
 const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record" };
 function render() {
@@ -37,7 +42,7 @@ function render() {
   renderBell(); // お知らせの数(js/notify.js)
   renderDots(); // 赤い点(js/home.js)
   if (view === "home") {
-    $("#main").innerHTML = homeHTML() + fabHTML(); bindPet();
+    $("#main").innerHTML = homeHTML() + fabHTML(); bindPet(); bindUnlock(); bindBanners();
     const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
     const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
     $("#fab-go").onclick = () => startMenu("home");

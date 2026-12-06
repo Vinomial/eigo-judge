@@ -53,9 +53,11 @@ function setupItem() {
   }
 }
 let autoT = null; // 「AC なら自動で次へ」のタイマー
-function nextSolve() {
+// auto:「AC なら自動で次へ」で進んだとき.次の問題の上に「☆ 前の問題」を出す(すぐ進むので解説の帯を押せないため)
+function nextSolve(auto) {
   stopTimer(); clearTimeout(autoT);
   const { dom, queue, id } = pState;
+  pState.autoPrev = auto === true && pState.item ? itemId(pState.item) : null;
   if (queue) {
     const i = queuePos();
     if (i < 0 || i + 1 >= queue.length) { backToList(true); return; }
@@ -101,7 +103,7 @@ function renderSolve() {
     : "";
   // 単語・文法は「AC なら自動で次へ」を選べる(テンポよく解くため.WA のときは解説を読めるよう止まる)
   const auto = pState.dom !== "reading" ? `<label class="autonext"><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label>` : "";
-  m.innerHTML = solveTop() + `<div class="notebar">${note ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div><div class="card" id="qcard"></div>`;
+  m.innerHTML = solveTop() + `<div class="notebar">${note ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
   const an = $("#auto-next");
   if (an) an.onchange = () => { S.prefs.autoNext = an.checked; save(); };
   $("#back-btn").onclick = backToList;
@@ -152,7 +154,7 @@ function renderSolveSingle() {
   const show = fresh => {
     const ok = isCorrect(item, st);
     const idk = st.sel === IDK || st.idk;
-    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + editorialHTML(item, st);
+    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
     if (st.dMove) $("#verdict").insertAdjacentHTML("afterend", dMoveHTML(st));
     if (item.dom === "spell") markSpell(card, item, st); else markChoices(card, item, st);
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
@@ -175,7 +177,7 @@ function renderSolveSingle() {
     if (fresh && ok && S.prefs.autoNext) {
       const me = pState;
       clearTimeout(autoT);
-      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(); }, 900);
+      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(true); }, 900);
     }
   };
   if (st.done) { show(false); return; }
@@ -194,7 +196,7 @@ function bindSpell(card, st, onDone) {
   card.querySelector("#sp-idk").onclick = () => { st.idk = true; st.ans = inp.value; onDone(); };
 }
 function markSpell(card, item, st) {
-  card.querySelectorAll("input, button").forEach(b => { if (!b.closest("#result")) b.disabled = true; });
+  card.querySelectorAll("input, button").forEach(b => { if (!b.closest("#result") && !b.classList.contains("qmark")) b.disabled = true; });
   const inp = card.querySelector("#sp-in"), ok = isCorrect(item, st);
   if (inp) inp.classList.add(ok ? "right" : "wrong");
 }
@@ -207,8 +209,9 @@ function renderSolveReading() {
   card.innerHTML = `
     <div class="timebar"><span class="muted">${esc(p.kind)} · 目標 ${fmtSec(p.target)}</span><span class="timer" id="ptimer"></span></div>
     ${done ? `<p class="small muted dictnote">本文の単語を押すと意味が出ます.</p>` : pState.dict ? `<p class="small dictnote on">📖 単語を調べています(本文の単語を押すと意味が出ます).この長文は全問 WA として記録します.</p>` : `<button class="linkbtn small dictbtn" id="dict-btn">📖 単語を調べる(この長文は WA になります)</button>`}
+    ${done ? "" : lookedNoteHTML(p)}
     ${passageHTML(p, evs, { fill: done, box: !done, dict })}
-    ${p.qs.map((q, k) => `<div class="rq" data-k="${k}">${metaHTML("reading", q.d)}<p class="qtext en">${qLabel(p, k)}</p>${choicesHTML(q.c, sts[k], true)}<div class="rres"></div></div>`).join("")}
+    ${p.qs.map((q, k) => `<div class="rq" data-k="${k}">${metaHTML("reading", q.d, q.id)}<p class="qtext en">${qLabel(p, k)}</p>${choicesHTML(q.c, sts[k], true)}<div class="rres"></div></div>`).join("")}
     <div id="rsum"></div>
     <div class="row actions" id="actions"></div>`;
   const blocks = card.querySelectorAll(".rq");
@@ -222,7 +225,7 @@ function renderSolveReading() {
       if (ok) score++;
       markChoices(el, item, sts[k]);
       if (item.q.qj && !el.querySelector(".qj")) el.querySelector(".qtext").insertAdjacentHTML("afterend", `<p class="qj small muted">${esc(item.q.qj)}</p>`);
-      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok && !used ? "ac" : "wa"}">${ok && !used ? "AC" : "WA"}</span>${used && ok ? ` <span class="small muted">答えは合っています(単語を調べたので WA)</span>` : ""}</p>` + editorialHTML(item);
+      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok && !used ? "ac" : "wa"}">${ok && !used ? "AC" : "WA"}</span>${used && ok ? ` <span class="small muted">答えは合っています(単語を調べたので WA)</span>` : ""}</p>` + (ok ? "" : whyBarHTML(item.q.id, "reading")) + editorialHTML(item);
     });
     const diff = sec - p.target;
     const looked = [...(pState.looked || [])].map(id => WORD_BY.get(id)).filter(Boolean);
@@ -271,8 +274,9 @@ function renderSolveReading() {
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 
 /* ---------------- 問題と解説の描画 ---------------- */
-function metaHTML(dom, d) {
-  return `<div class="qmeta"><span>${DOMAINS[dom]}</span><span><span class="dot" style="${rc(d)}"></span>難易度 ${d}</span></div>`;
+// id があれば右に ☆(解く前・本番の途中でも,自信のない問題をブックマークできる.js/marks.js の qMarkHTML)
+function metaHTML(dom, d, id) {
+  return `<div class="qmeta"><span>${DOMAINS[dom]}</span><span class="qmr"><span><span class="dot" style="${rc(d)}"></span>難易度 ${d}</span>${id ? qMarkHTML(id) : ""}</span></div>`;
 }
 // list は元の並び.st.order があればその順に表示する(data-i は元の添字なので,判定はそのまま)
 function choicesHTML(list, st, en) {
@@ -318,15 +322,15 @@ function itemHTML(item, st) {
     const ex = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), "<b>$1</b>");
     if (st.rev) { // 意味 → 英単語.例文の単語は空所にする
       const blank = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), '<span class="blank">&nbsp;</span>');
-      return metaHTML("word", q.d) + `<p class="small muted" style="margin:0">意味から英単語を選ぶ</p><p class="word jm">${esc(maskM(q.m, q))}</p><p class="sentence en">${blank}</p><p class="small muted">この意味の英単語は?</p>` + choicesHTML(st.choices.map(id => WORD_BY.get(id).w), st, true);
+      return metaHTML("word", q.d, q.id) + `<p class="small muted" style="margin:0">意味から英単語を選ぶ</p><p class="word jm">${esc(maskM(q.m, q))}</p><p class="sentence en">${blank}</p><p class="small muted">この意味の英単語は?</p>` + choicesHTML(st.choices.map(id => WORD_BY.get(id).w), st, true);
     }
-    return metaHTML("word", q.d) + `<p class="word en">${esc(q.w)}${speakBtn(q.w)}</p><p class="sentence en">${ex}</p><p class="small muted">この単語の意味は?</p>` + choicesHTML(st.choices.map(m => stripM(m)), st, false);
+    return metaHTML("word", q.d, q.id) + `<p class="word en">${esc(q.w)}${speakBtn(q.w)}</p><p class="sentence en">${ex}</p><p class="small muted">この単語の意味は?</p>` + choicesHTML(st.choices.map(m => stripM(m)), st, false);
   }
   if (item.dom === "grammar") {
-    return metaHTML("grammar", q.d) + `<p class="sentence en">${esc(q.q).replace("____", '<span class="blank">&nbsp;</span>')}</p>` + choicesHTML(q.c, st, true);
+    return metaHTML("grammar", q.d, q.id) + `<p class="sentence en">${esc(q.q).replace("____", '<span class="blank">&nbsp;</span>')}</p>` + choicesHTML(q.c, st, true);
   }
   const k = item.p.qs.indexOf(q);
-  return metaHTML("reading", q.d) + passageHTML(item.p, null, { cur: k + 1, box: true }) + `<p class="qtext en"><b>${qLabel(item.p, k)}</b></p>` + choicesHTML(q.c, st, true);
+  return metaHTML("reading", q.d, q.id) + passageHTML(item.p, null, { cur: k + 1, box: true }) + `<p class="qtext en"><b>${qLabel(item.p, k)}</b></p>` + choicesHTML(q.c, st, true);
 }
 // 解説(問題ごとの難易度の推移を最後に付ける)
 // ブックマーク・メモ・報告の帯(js/marks.js)を解説のすぐ下に出す

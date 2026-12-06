@@ -257,7 +257,7 @@ function gachaNewsHomeHTML() {
 // 画面いっぱいの告知(アプリを開いたとき.その回に1回だけ.まだ何も解いていない人には出さない)
 function gachaNewsFx() {
   const n = gachaNews();
-  if (!n || S.prefs.gnSeen === n.key || !S.att.length || document.querySelector(".gnfx")) return;
+  if (!n || S.prefs.gnSeen === n.key || !S.att.length || lockOf("gacha") || document.querySelector(".gnfx")) return;
   S.prefs.gnSeen = n.key; save();
   const el = document.createElement("div");
   el.className = "gnfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "新しいガチャ");
@@ -386,10 +386,32 @@ function gachaPreview(x) {
     : kind === "theme" ? swatchHTML(x) : kind === "wear" ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } }) : kind === "stamp" ? stampHTML(x.id) : kind === "room" ? previewHTML(kind, x) : `<span class="titlechip gtitle">${esc(x.name)}</span>`; // 称号は名前の札で見せる
 }
 // own を渡すと(このガチャだけの品の一覧),ダブり / NEW の代わりに持っているかを出す
+// ガチャのカード:どの品も同じ大きさ(縦長のカード.名前は2行まで,種類と結果は1行).珍しさで枠と光が変わる
+const RAR_STARS = { N: 1, R: 2, SR: 3, SSR: 4 };
+const RAR_PLATE = { N: ["#C9CED6", "#8A93A0"], R: ["#7FB6EA", "#2F6DB5"], SR: ["#C6A8FF", "#6A42C9"], SSR: ["#FFE08A", "#C98A12"] };
+// 称号(上の句・下の句・称号)の絵:文字だけにせず,リボンの付いた金属の札にする(長い名前は札の幅に縮める)
+function titlePlateSVG(name, rar = "N") {
+  const [a, b] = RAR_PLATE[rar] || RAR_PLATE.N, id = "gpl" + rar, len = [...name].length, fit = len * 15 > 96 ? ` textLength="96" lengthAdjust="spacingAndGlyphs"` : "";
+  return `<svg class="gplate" viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    <path d="M8 40l14-8v28l-14-8 6-6z" fill="${b}"/><path d="M112 40l-14-8v28l14-8-6-6z" fill="${b}"/>
+    <rect x="16" y="26" width="88" height="36" rx="8" fill="url(#${id})" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>
+    <rect x="20" y="30" width="80" height="28" rx="5" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"/>
+    <path d="M60 6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="${a}" stroke="${b}" stroke-width="1.5"/>
+    <text x="60" y="49.5" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="2.5" paint-order="stroke"${fit}>${esc(name)}</text></svg>`;
+}
+function gachaArt(x) {
+  const kind = kindOf(x.id);
+  return kind === "tpre" || kind === "tsuf" || kind === "title" ? titlePlateSVG(x.name, x.gacha) : gachaPreview(x);
+}
 function gachaCardHTML({ x, dup, own }) {
-  const r = RARITY[x.gacha], kind = kindOf(x.id), list = own !== undefined;
-  const note = list ? (own ? ` · <b class="gown">✓ 持っている</b>` : " · まだ持っていない") : dup ? ` · ダブり(コイン +${r.back})` : " · NEW";
-  return `<div class="gcard ${r.cls}${list && own ? " owned" : ""}"><span class="grar">${r.name}</span>${list && own ? `<span class="gownmark" aria-hidden="true">✓</span>` : ""}<div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b><span class="small muted">${SHOP_TABS[kind]}${note}</span></div>`;
+  const r = RARITY[x.gacha], kind = kindOf(x.id), list = own !== undefined, isNew = !list && !dup;
+  // 結果(持っている・ダブり)は絵の下に重ねる札にする(行を増やさず,どのカードも同じ並びにするため)
+  const note = list ? (own ? `<b class="gown">✓ 持っている</b>` : "") : dup ? `ダブり <span class="gback">${COIN_SVG}+${r.back}</span>` : "";
+  return `<div class="gcard ${r.cls}${list && own ? " owned" : ""}${isNew ? " isnew" : ""}"><div class="gcin">
+    <span class="grar"><span class="gst" aria-hidden="true">${"★".repeat(RAR_STARS[x.gacha])}</span>${r.name}</span>
+    ${list && own ? `<span class="gownmark" aria-hidden="true">✓</span>` : ""}${isNew ? `<span class="gnewb">NEW</span>` : ""}
+    <div class="gpv">${gachaArt(x)}${note ? `<span class="gnote">${note}</span>` : ""}</div>
+    <b class="gnm">${esc(x.name)}</b><span class="gkd">${SHOP_TABS[kind]}</span></div></div>`;
 }
 // ガチャの画面:「引く」と「中身(ラインナップ)」を切り替える
 let gachaView = "pull", gachaKindF = "all", gachaOwnOnly = false;
@@ -416,7 +438,7 @@ function gachaLineupHTML() {
     const all = pool.filter(x => x.gacha === r);
     return `<section class="glsec"><h3><span class="grar ${RARITY[r].cls}">${r}</span> <span class="small muted">持っている ${all.filter(x => own.has(x.id)).length}/${all.length} · この珍しさが出る確率 ${pctText(RARITY[r].w / Object.values(RARITY).reduce((a, y) => a + y.w, 0))}</span></h3>
       <div class="gline">${list.map(x => `<div class="gitem ${RARITY[r].cls}${own.has(x.id) ? " own" : ""}${x === pick ? " pick" : ""}">
-        <div class="gpv">${gachaPreview(x)}</div><b>${esc(x.name)}</b>
+        <div class="gpv">${gachaArt(x)}</div><b>${esc(x.name)}</b>
         <span class="small muted">${SHOP_TABS[kindOf(x.id)]} · ${pctText(itemRate(x, k))}</span>
         <span class="small">${own.has(x.id) ? "✓ 持っている" : "まだ持っていない"}${x === pick ? " · 目玉" : x.banner || x.evg ? " · 期間限定" : ""}</span>
         ${kindOf(x.id) === "theme" ? `<button class="btn ghost sm" data-gtry="${x.id}">${previewTheme === x.id ? "試し中" : "試す"}</button>` : kindOf(x.id) === "appicon" ? `<button class="btn ghost sm" data-gtryicon="${x.id}">タブで試す</button>` : ""}
@@ -578,7 +600,7 @@ function skillTick(on) {
 const skillLineHTML = () => { const sk = petSkill(); return sk.desc ? `<span class="small petskill">特技:${esc(skillText(sk, sk.c ? skillCoins(sk) : null))}</span>` : ""; };
 
 /* ---------------- ガチャの演出 ----------------
- * 画面いっぱいにカプセルを出し,揺れて光ってから結果のカードを1枚ずつめくる.
+ * 画面いっぱいにカプセルを出し,揺れて光ってから,裏向きのカードを並べて1枚ずつめくる(10連でも中身が順に分かる).
  * カプセルの色は一番良い結果の珍しさ.SR・SSR のときは,ときどき低い色から始めて「昇格!」で色が上がる(昇格演出).
  * 画面を押すと飛ばせる.動きを減らす設定(prefers-reduced-motion)ではすぐにカードを出す. */
 const GFX_ORDER = ["N", "R", "SR", "SSR"];
@@ -592,33 +614,67 @@ function gfxSteps(best) {
   const r = Math.random(), from = best === "SSR" ? (r < 0.25 ? 1 : r < 0.55 ? 2 : 3) : (r < 0.4 ? 1 : 2);
   return GFX_ORDER.slice(from, i + 1);
 }
+// 結果のカードは,まず裏向きで並べ,1枚ずつめくる(GFX_FLIP ごと.SR・SSR はめくる前に光ってためる).
+// 裏のカードを押すとその1枚,カードの外を押すと全部をすぐにめくる.全部めくると OK が出る
+const GFX_FLIP = 420, GFX_HOLD = { SR: 650, SSR: 1100 };
 function gachaFx(results) {
   closeGachaFx();
   const best = results.reduce((b, { x }) => (GFX_ORDER.indexOf(x.gacha) > GFX_ORDER.indexOf(b) ? x.gacha : b), "N");
-  const steps = gfxSteps(best);
+  const steps = gfxSteps(best), many = results.length > 1;
   const el = document.createElement("div");
   el.id = "gfx"; el.className = "gfx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "ガチャの結果");
   el.innerHTML = `<div class="gstage"><div class="gcap r-${steps[0]}" id="gcap"><span class="gcap-top"></span><span class="gcap-band"></span></div><div class="gup" id="gup" hidden>昇格!</div></div>
-    <div class="gfxcards${results.length > 1 ? " many" : ""}" id="gfxcards" hidden></div>
+    <p class="gfxcount" id="gfxcount" hidden></p>
+    <div class="gfxcards${many ? " many" : ""}" id="gfxcards" hidden></div>
     <p class="gskip small" id="gskip">押すと飛ばせます</p>
     <button class="btn gfxok" id="gfxok" hidden>OK</button>`;
   document.body.append(el);
-  const cap = el.querySelector("#gcap"), up = el.querySelector("#gup");
-  let shown = false;
-  const reveal = () => {
-    if (shown) return; shown = true;
+  const cap = el.querySelector("#gcap"), up = el.querySelector("#gup"), box = el.querySelector("#gfxcards"), skip = el.querySelector("#gskip"), cnt = el.querySelector("#gfxcount");
+  const opened = new Set();
+  let dealt = false, celebrated = false;
+  // 1枚めくる
+  const flip = i => {
+    if (opened.has(i)) return;
+    opened.add(i);
+    const slot = box.querySelector(`.gslot[data-i="${i}"]`);
+    slot.classList.remove("charge");
+    slot.innerHTML = `<div class="gflip">${gachaCardHTML(results[i])}</div>`;
+    const g = results[i].x.gacha;
+    if (g === "SSR" || g === "SR") slot.classList.add("burst");
+    if (many) cnt.textContent = `${opened.size} / ${results.length}`;
+    if (opened.size === results.length) done();
+  };
+  const done = () => {
     gfxTimers.forEach(clearTimeout); gfxTimers = [];
-    el.querySelector(".gstage").hidden = true; el.querySelector("#gskip").hidden = true;
-    const box = el.querySelector("#gfxcards");
-    box.innerHTML = results.map((r, i) => `<div class="gflip" style="--i:${i}">${gachaCardHTML(r)}</div>`).join("");
-    box.hidden = false;
+    skip.hidden = true;
     el.querySelector("#gfxok").hidden = false;
-    if (best === "SSR") playFx("fx:goldshower"); else if (best === "SR") playFx("fx:stars");
+    if (!celebrated) { celebrated = true; if (best === "SSR") playFx("fx:goldshower"); else if (best === "SR") playFx("fx:stars"); }
+  };
+  const flipAll = () => results.forEach((_, i) => flip(i));
+  // 裏向きのカードを並べ,順にめくる
+  const deal = () => {
+    if (dealt) return; dealt = true;
+    gfxTimers.forEach(clearTimeout); gfxTimers = [];
+    el.querySelector(".gstage").hidden = true;
+    box.innerHTML = results.map((r, i) => `<div class="gslot" data-i="${i}" style="--i:${i}"><button class="gcback r-${r.x.gacha}" aria-label="${i + 1}枚目をめくる"><span class="gcbmark">?</span></button></div>`).join("");
+    box.hidden = false;
+    if (many) { cnt.hidden = false; cnt.textContent = `0 / ${results.length}`; skip.textContent = "カードを押すとめくれます · 外を押すと全部めくる"; }
+    box.querySelectorAll(".gcback").forEach(b => b.onclick = e => { e.stopPropagation(); flip(+b.closest(".gslot").dataset.i); });
+    if (reduceMotion()) { flipAll(); return; }
+    let t = many ? 500 : 250;
+    results.forEach((r, i) => {
+      const hold = GFX_HOLD[r.x.gacha] || 0;
+      if (hold) gfxTimers.push(setTimeout(() => { if (!opened.has(i)) box.querySelector(`.gslot[data-i="${i}"]`).classList.add("charge"); }, t));
+      t += hold;
+      gfxTimers.push(setTimeout(() => flip(i), t));
+      t += GFX_FLIP;
+    });
   };
   el.querySelector("#gfxok").onclick = e => { e.stopPropagation(); closeGachaFx(); };
-  el.onclick = () => reveal();
-  if (reduceMotion()) { reveal(); return; }
-  // 揺れる → (昇格のたびに光って色が上がる) → はじけてカード
+  // 1回目に押すとカプセルを飛ばして裏のカードへ,2回目は全部めくる
+  el.onclick = () => { if (!dealt) deal(); else flipAll(); };
+  if (reduceMotion()) { deal(); return; }
+  // 揺れる → (昇格のたびに光って色が上がる) → はじけて裏向きのカード
   let t = 900;
   cap.classList.add("shake");
   steps.slice(1).forEach(r => {
@@ -626,5 +682,5 @@ function gachaFx(results) {
     t += 800;
   });
   gfxTimers.push(setTimeout(() => { cap.classList.add("burst"); }, t));
-  gfxTimers.push(setTimeout(reveal, t + 450));
+  gfxTimers.push(setTimeout(deal, t + 450));
 }

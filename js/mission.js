@@ -248,7 +248,17 @@ function normalCheckText() {
  *   もらう:通常ミッション(2段ごと),ウィークリーミッションを全部達成した週,ログインスタンプのカードを1枚うめたとき.
  *   使う:ガチャ1回に1枚(10連は10枚).記録は "gacha2:ガチャの回:T:品物の id"(払った枚数の代わりに T.コインは0枚).
  *   どちらも記録から数えるので保存しない. */
+// コインと同じく,同じ処理の中で記録が変わっていなければ使い回す(coinSig は js/theme.js)
+let ticketMemo = null;
 function ticketParts() {
+  const sig = coinSig();
+  if (ticketMemo && ticketMemo.sig === sig && ticketMemo.s === S) return ticketMemo.v;
+  const v = ticketPartsNow();
+  ticketMemo = { sig, s: S, v };
+  queueMicrotask(() => { ticketMemo = null; });
+  return v;
+}
+function ticketPartsNow() {
   const wk = new Set(Object.keys(msDays()).map(k => weekKey(new Date(k + "T12:00:00").getTime())));
   const weeks = [...wk].filter(w => weekDays(w)[6] >= MS_EPOCH && weeklyState(w).every(x => x.done)).length;
   return [
@@ -260,6 +270,7 @@ function ticketParts() {
     { name: "カムバックボーナス", n: comebackTickets() },
     { name: "ボス戦(勝つたびに1枚)", n: typeof bossWins === "function" ? bossWins() : 0 },
     { name: "月のパス", n: typeof passTotals === "function" ? passTotals().t : 0 },
+    { name: "はじめてガイド", n: typeof tutTickets === "function" ? tutTickets().n : 0 },
     { name: "単語カード図鑑", n: typeof zukanTickets === "function" ? zukanTickets().cards : 0 },
     { name: "アイテム図鑑", n: typeof zukanTickets === "function" ? zukanTickets().items : 0 }
   ];

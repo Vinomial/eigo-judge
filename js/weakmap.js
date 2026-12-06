@@ -62,12 +62,14 @@ function renderWeakMap() {
     <section class="rsec"><h2>単語(品詞 × 難易度)</h2>
       <div class="wmscroll"><table class="wmtable"><thead><tr><th></th>${TIERS.map(t => `<th><span class="dot" style="--rc:var(${t.color})"></span>${t.name}</th>`).join("")}</tr></thead><tbody>${wordRows}</tbody></table></div>
       <p class="small muted">数字は正答率(%).難易度は色帯(灰 0〜,茶 400〜,緑 800〜 …).</p></section>
+    ${whyMapHTML()}
     <section class="rsec"><h2>長文(文書の種類)</h2>
       <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div></section>`;
   $$("[data-wms]").forEach(b => b.onclick = () => { wmSort = b.dataset.wms; renderWeakMap(); });
   $("#main").insertAdjacentHTML("beforeend", `<div class="wmbar" id="wmbar"></div>`);
   $$("[data-wm]").forEach(b => b.onclick = () => wmToggle(b.dataset.wm));
   bindTrain();
+  $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo));
   wmBar();
   bindGo();
 }
@@ -199,4 +201,24 @@ function renderTrain() {
     still.forEach(id => { const u = unitOfId(id); if (u && !seenP.has(u.id)) { seenP.add(u.id); units.push(u); } });
     if (units.length) startQueue(units, units[0].dom, units[0].id, "特訓で間違えた問題", "weakmap");
   };
+}
+
+/* ---------------- 間違えた理由(WA のあとに選んだもの.js/marks.js の WHY) ----------------
+ * 理由ごとの数と,その理由の問題を解き直すボタン.まだ AC していない問題を先に出す(長文は1題にまとめる).1回 TK_WHY 問まで */
+const TK_WHY = 20;
+function whyMapHTML() {
+  const rows = Object.keys(WHY).map(r => { const ids = whyIds(r); return { r, n: ids.length, wa: ids.filter(id => statusOf(id) !== "AC").length }; }).filter(x => x.n);
+  const all = rows.reduce((a, x) => a + x.n, 0), max = Math.max(1, ...rows.map(x => x.n));
+  return `<section class="rsec" id="whymap"><h2>間違えた理由</h2>
+    ${rows.length ? `<p class="small muted">WA のあとに選んだ理由です(${all} 問).多い理由から手を付けると効率よく伸びます.</p>
+    <div class="whyrows">${rows.sort((a, b) => b.n - a.n).map(x => `<div class="whyrow"><span class="wyl">${WHY[x.r]}</span><span class="wyb"><span style="width:${(100 * x.n / max).toFixed(0)}%"></span></span><span class="small nw">${x.n} 問${x.wa ? ` · 未 AC ${x.wa}` : ""}</span><button class="btn ghost sm" data-whygo="${x.r}">解き直す</button></div>`).join("")}</div>
+    ${rows.some(x => x.r === "vocab") ? `<p class="small muted">「知らない単語」が多いときは,単語の練習や長文の辞書で語彙を増やすのが近道です.</p>` : ""}`
+    : `<p class="small muted">まだありません.WA のとき,判定の下で「知らない単語」「文法の誤解」などを選ぶと,ここで数えます.</p>`}</section>`;
+}
+function startWhy(r, from = "weakmap") {
+  const seen = new Set(), us = [];
+  const ids = whyIds(r).map((id, i) => ({ id, i, ac: statusOf(id) === "AC" })).sort((a, b) => a.ac - b.ac || a.i - b.i).map(x => x.id);
+  for (const id of ids) { const u = unitOfId(id), k = u.dom + ":" + u.id; if (!seen.has(k) && us.length < TK_WHY) { seen.add(k); us.push(u); } }
+  if (!us.length) { toast("当てはまる問題はありません."); return; }
+  startQueue(us, us[0].dom, us[0].id, `間違えた理由:${WHY[r]}(${us.length} 問)`, from);
 }

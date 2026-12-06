@@ -324,7 +324,7 @@ const BADGES = [
 // pre:同じ通知の先頭に入れる文(まとめて受け取ったときの知らせ.ミッションの達成と2枚に分かれないように)
 function checkBadges(pre = "") {
   if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
-  const ms = typeof missionCheck === "function" ? missionCheck() : ""; // ミッションの達成(js/mission.js)
+  const ms = [typeof missionCheck === "function" ? missionCheck() : "", typeof unlockCheck === "function" ? unlockCheck() : ""].filter(Boolean).join("<br>"); // ミッションの達成(js/mission.js)と機能の解放(js/unlock.js)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
   if (!fresh.length) { if (ms || pre) toast([pre, ms].filter(Boolean).join("<br>")); return; }
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });

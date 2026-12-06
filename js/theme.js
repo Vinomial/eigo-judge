@@ -131,7 +131,19 @@ function setTheme(id) { if (!ownsTheme(id)) return false; S.prefs.theme = id; pr
  * 記録から数える:問題ごとにその日初めての AC で1枚,本番1回で10枚,1日に GOAL 問以上解いた日に10枚,実績1つで20枚,今日の問題を解き終えた日に5枚.
  * 使ったコイン = 買ったテーマの値段の合計.残りが負になったら(記録を消したときなど)0 と表示し,買えない. */
 const COIN = { ac: 1, contest: 10, goalDay: 10, badge: 20, daily: 5 };
+// 1回の画面の描画の中で何度も呼ばれる(ヘッダー・ホーム・お知らせ)ので,同じ処理の中で記録が変わっていなければ使い回す.
+// 処理が終われば(次のタスク)必ず数え直す
+let coinMemo = null;
+const coinSig = () => [S.att.length, S.att.length ? S.att[S.att.length - 1][1] : 0, ...["uses", "owned", "stamps", "badges", "earn", "daily", "days"].map(k => Object.keys(S[k] || {}).length), S.contests.length, S.prefs.pet, SHOP_NOW].join("|");
 function coinParts() {
+  const sig = coinSig();
+  if (coinMemo && coinMemo.sig === sig && coinMemo.s === S) return coinMemo.v;
+  const v = coinPartsNow();
+  coinMemo = { sig, s: S, v };
+  queueMicrotask(() => { coinMemo = null; });
+  return v;
+}
+function coinPartsNow() {
   const seen = new Set();
   for (const [id, t, ok] of S.att) if (ok) seen.add(id + "|" + dateKey(t));
   const goalDays = Object.values(S.days).filter(n => n >= GOAL).length;

@@ -193,8 +193,14 @@ module.exports = T => {
     await p.evaluate(() => { shopTab = "gacha"; go("shop"); });
     await p.click("#gacha-10");
     assert.ok(await p.isVisible("#gfx .gcap"), "カプセルが出ない");
-    await p.click("#gfx");
+    await p.click("#gfx"); // 1回目:カプセルを飛ばすと,裏向きのカードが10枚並び,順にめくれていく
+    const dealt = await p.evaluate(() => ({ backs: document.querySelectorAll("#gfx .gcback").length, open: document.querySelectorAll("#gfx .gflip").length, ok: !document.getElementById("gfxok").hidden }));
+    assert.deepStrictEqual(dealt, { backs: 10, open: 0, ok: false }, "裏向きのカードが並ばない");
+    await p.waitForFunction(() => document.querySelectorAll("#gfx .gflip").length >= 1 && document.querySelectorAll("#gfx .gflip").length < 10, null, { timeout: 3000 });
+    assert.ok(await p.evaluate(() => { const n = document.querySelectorAll("#gfx .gflip").length; document.querySelector("#gfx .gcback").click(); return document.querySelectorAll("#gfx .gflip").length === n + 1; }), "裏のカードを押してもめくれない");
+    await p.click("#gfx .gfxcount"); // 外を押すと全部めくる
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll("#gfx .gflip").length), 10, "カードが10枚並ばない");
+    assert.match(await p.evaluate(() => document.getElementById("gfxcount").textContent), /10 \/ 10/);
     await p.click("#gfxok");
     assert.strictEqual(await p.evaluate(() => !!document.getElementById("gfx")), false, "OK で閉じない");
     const steps = await p.evaluate(() => { const r = Math.random; Math.random = () => 0.1; const a = gfxSteps("SSR"), b = gfxSteps("SR"), c = gfxSteps("N"); Math.random = () => 0.9; const d = gfxSteps("SSR"); Math.random = r; return { a, b, c, d }; });

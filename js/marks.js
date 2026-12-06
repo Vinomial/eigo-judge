@@ -47,7 +47,12 @@ function markBarHTML(id) {
     <button class="mbtn rep" data-report="${esc(id)}">${sent ? "⚑ 報告済み" : "⚑ 報告"}</button></div>
     ${m && m.memo ? `<p class="memo">📝 ${esc(m.memo)}</p>` : ""}</div>`;
 }
-const refreshBar = id => document.querySelectorAll(`.markbar[data-mid="${CSS.escape(id)}"]`).forEach(el => { el.outerHTML = markBarHTML(id); });
+// 問題の上の小さな ☆(解く前・本番の途中・自動で次へ進んだあとでも押せる).label があれば文字も付ける
+const qMarkHTML = (id, label) => { const on = marked(id); return `<button class="qmark${on ? " on" : ""}${label ? " lab" : ""}" data-mark="${esc(id)}" aria-pressed="${on}" aria-label="${on ? "ブックマークを外す" : "ブックマークする(自信がないときに)"}" title="自信がないときはブックマーク"><span class="qs">${on ? "★" : "☆"}</span>${label ? `<span class="ql">${label}</span>` : ""}</button>`; };
+function refreshBar(id) {
+  document.querySelectorAll(`.markbar[data-mid="${CSS.escape(id)}"]`).forEach(el => { el.outerHTML = markBarHTML(id); });
+  document.querySelectorAll(`.qmark[data-mark="${CSS.escape(id)}"]`).forEach(el => { el.outerHTML = qMarkHTML(id, el.querySelector(".ql") ? el.querySelector(".ql").textContent : ""); });
+}
 function editMemo(id) {
   const bar = document.querySelector(`.markbar[data-mid="${CSS.escape(id)}"]`); if (!bar) return;
   const m = markOf(id);
@@ -61,6 +66,27 @@ function editMemo(id) {
 }
 // ブックマークかメモのある問題(新しい順)
 const markedIds = () => Object.entries(S.marks || {}).filter(([id, m]) => m && (m.on || m.memo) && unitOfId(id)).sort((a, b) => b[1].t - a[1].t).map(([id]) => id);
+/* ---------------- 間違えた理由(WA のあとに一押しで残す) ----------------
+ * S.why { 問題 id: { r, t } }(同期する.最後に選んだもの.もう一度押すと取り消し r: "").
+ * 弱点の地図(js/weakmap.js)の「間違えた理由」で数え,理由ごとに解き直せる. */
+const WHY = { vocab: "知らない単語", conf: "似た語と混同", gram: "文法の誤解", read: "読み違い", time: "時間がない", slip: "うっかり" };
+const WHY_BY_DOM = { word: ["vocab", "conf", "slip"], spell: ["vocab", "conf", "slip"], root: ["vocab", "conf", "slip"], grammar: ["vocab", "gram", "read", "slip"], usage: ["vocab", "gram", "read", "slip"], reading: ["vocab", "gram", "read", "time", "slip"] };
+const whyOf = id => { const w = (S.why || {})[id]; return w && WHY[w.r] ? w.r : ""; };
+function setWhy(id, r) {
+  const old = (S.why || {})[id];
+  S.why = Object.assign({}, S.why, { [id]: { r, t: Math.max(Date.now(), ((old && old.t) || 0) + 1) } });
+  save();
+}
+// 判定の下の帯(WA のときだけ出す)
+function whyBarHTML(id, dom) {
+  const cur = whyOf(id), ks = WHY_BY_DOM[dom] || WHY_BY_DOM.grammar;
+  return `<div class="whybar" data-wid="${esc(id)}"><span class="small muted">間違えた理由は?(弱点の地図で集計します)</span>
+    <div class="whybtns">${ks.map(k => `<button class="wbtn" data-why="${esc(id)}|${k}" aria-pressed="${cur === k}">${WHY[k]}</button>`).join("")}</div></div>`;
+}
+const refreshWhy = id => document.querySelectorAll(`.whybar[data-wid="${CSS.escape(id)}"]`).forEach(el => { const u = unitOfId(id); el.outerHTML = whyBarHTML(id, u ? u.dom : "grammar"); });
+// 理由ごとの問題 id(新しい順)
+const whyIds = r => Object.entries(S.why || {}).filter(([id, w]) => w && w.r === r && unitOfId(id)).sort((a, b) => b[1].t - a[1].t).map(([id]) => id);
+
 /* ---------------- ブックマークの画面(view "marks") ----------------
  * ブックマークした問題だけを,数の上限なしで全部続けて解く.分野・対象(ブックマーク / メモのある問題)・順番を選べる(S.prefs.mk.端末ごと). */
 const MK_DOMS = { all: "すべて", word: "単語", grammar: "文法", reading: "長文", other: "その他" };
@@ -178,6 +204,9 @@ function wordPopup(id) {
   closeWordPopup();
   // 練習で解答中に調べた語を覚えておく(提出したあとに一覧を出し,復習に回す)
   if (pState && pState.dom === "reading" && !pState.done && pState.dict) (pState.looked = pState.looked || new Set()).add(id);
+  // 長文で調べた語として残す(今日のおすすめで,この語が出る別の長文を選ぶ.js/drill.js の lookedPending)
+  const lp = pState && pState.dom === "reading" && pState.passage ? pState.passage.id : "";
+  S.looked = Object.assign({}, S.looked, { [id]: { t: Math.max(Date.now(), ((S.looked || {})[id] || {}).t + 1 || 0), p: lp } }); save();
   const s = statusOf(id), root = rootOf(w);
   const el = document.createElement("div");
   el.id = "wpop"; el.className = "wpop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "単語の意味");
@@ -200,6 +229,8 @@ document.addEventListener("click", e => {
   if (!t.closest("#wpop")) closeWordPopup();
   const mk = t.closest("[data-mark]");
   if (mk) { const id = mk.dataset.mark; setMark(id, { on: !marked(id) }); refreshBar(id); toast(marked(id) ? "ブックマークしました.解き直しの画面から続けて解けます." : "ブックマークを外しました."); return; }
+  const wy = t.closest("[data-why]");
+  if (wy) { const [id, r] = wy.dataset.why.split("|"); setWhy(id, whyOf(id) === r ? "" : r); refreshWhy(id); return; }
   const me = t.closest("[data-memo]");
   if (me) { editMemo(me.dataset.memo); return; }
   const rp = t.closest("[data-report]");
