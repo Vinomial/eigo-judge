@@ -1528,9 +1528,9 @@ button.hsi { cursor: pointer; }
 .lbadge.dot { min-width: 12px; width: 12px; height: 12px; padding: 0; background: #E5484D; top: 2px; right: calc(50% - 26px); }
 .lbtn:active .lic { transform: scale(.94); }
 .hbwrap { margin: 0 0 10px; }
-.hbanners { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px; }
-.hbanners::-webkit-scrollbar { display: none; }
-.hbanners > * { flex: 0 0 100%; scroll-snap-align: start; margin: 0 !important; min-height: 96px; box-shadow: none !important; }
+.hbview { overflow: hidden; border-radius: 16px; touch-action: pan-y; } /* 横に送るのは js(bindBanners).縦のスクロールはそのまま */
+.hbanners { display: flex; transition: transform .45s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+.hbanners > * { flex: 0 0 100%; margin: 0 !important; min-height: 96px; box-shadow: none !important; user-select: none; -webkit-user-drag: none; }
 .hbdots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
 .hbdot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; transition: width .25s, background .25s; }
 .hbdot[aria-selected="true"] { width: 22px; background: var(--accent); }

@@ -177,4 +177,22 @@ module.exports = T => {
     assert.ok(out, "「本番」のボタンがステージの外にはみ出した");
     await p.done();
   });
+
+  T.test("バナー:自動で次へ送り,最後の次は最初に戻る.指で左右に送れ,最初から右へ送ると最後に行く", async () => {
+    const p = await open({ width: 390 });
+    const n = await p.evaluate(() => document.querySelectorAll("#hbanners > *").length);
+    assert.ok(n >= 3, "バナーが少ない");
+    const sel = () => p.evaluate(() => [...document.querySelectorAll(".hbdot")].findIndex(d => d.getAttribute("aria-selected") === "true"));
+    // 最後の1枚から自動で最初へ
+    await p.evaluate(n => { hbPos = n - 1; bindBanners(); }, n);
+    assert.strictEqual(await sel(), n - 1);
+    await p.waitForFunction(() => document.querySelector('.hbdot[data-hb="0"]').getAttribute("aria-selected") === "true", null, { timeout: 7000 });
+    // 指で右へ送る(最初の前は最後)
+    const v = await p.evaluate(() => { const r = document.querySelector(".hbview").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.mouse.move(v.x, v.y); await p.mouse.down(); await p.mouse.move(v.x + 60, v.y, { steps: 5 }); await p.mouse.move(v.x + 120, v.y, { steps: 5 }); await p.mouse.up();
+    assert.strictEqual(await sel(), n - 1, "最初から右へ送っても最後に行かない");
+    assert.strictEqual(await p.evaluate(() => view), "home", "指で送ったのにバナーが押された");
+    await p.done();
+  });
 };
+

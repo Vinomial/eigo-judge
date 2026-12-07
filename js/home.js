@@ -86,28 +86,52 @@ function bannersHTML() {
     lockOf("pass") ? "" : `<button class="hbn hb-pass" data-go="pass"><span class="hbpv">${petSVG(passPetId(pm.m), { stage: 2, mood: "happy" })}</span><span class="hbt"><b>🎟️ ${pm.m}月のパス</b><span class="pbar"><span style="width:${(100 * passTier() / PASS_TIERS).toFixed(0)}%"></span></span><span class="small">${esc(passLineText())}</span></span></button>`,
     lockOf("zukan") ? "" : `<button class="hbn hb-zukan" data-go="zukan"><span class="hbpv"><span class="hbe">🃏</span></span><span class="hbt"><b>📚 単語カード図鑑</b><span class="small">${esc(zukanLineText())}</span></span></button>`].filter(Boolean);
   // 1枚ずつ見せて,自動で次へ送る(bindBanners).下の点で今の位置が分かり,押すとその1枚へ
-  return bs2.length ? `<div class="hbwrap"><div class="hbanners" id="hbanners" role="region" aria-label="お知らせのバナー">${bs2.join("")}</div>
+  return bs2.length ? `<div class="hbwrap"><div class="hbview"><div class="hbanners" id="hbanners" role="region" aria-label="お知らせのバナー">${bs2.join("")}</div></div>
     ${bs2.length > 1 ? `<div class="hbdots" role="tablist" aria-label="バナーの切り替え">${bs2.map((_, i) => `<button class="hbdot" data-hb="${i}" aria-label="${i + 1}枚目" aria-selected="${i === 0}"></button>`).join("")}</div>` : ""}</div>` : "";
 }
-// バナーを HB_SEC 秒ごとに自動で送る.指で送ったり点を押したりすると,しばらく止める.ホームを離れたら止まる
-const HB_SEC = 4.5;
-let hbTimer = null;
+// バナーを HB_SEC 秒ごとに自動で送る.最後の次は最初へ,最初の前は最後へ(輪になる).指で横に送ったり点を押したりすると,しばらく止める.ホームを離れたら止まる
+// 横スクロールで位置を読む作りは iPhone で自動送りが止まることがあったので,今の位置 hbPos を持って transform でずらす
+const HB_SEC = 4.5, HB_HOLD = 8000;
+let hbTimer = null, hbPos = 0;
 function bindBanners() {
   clearInterval(hbTimer);
   const box = document.getElementById("hbanners"); if (!box) return;
-  const n = box.children.length, dots = [...document.querySelectorAll(".hbdot")];
-  const cur = () => Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
-  const show = i => box.scrollTo({ left: i * box.clientWidth, behavior: reduceMotion() ? "auto" : "smooth" });
+  const view = box.parentNode, n = box.children.length, dots = [...document.querySelectorAll(".hbdot")];
+  hbPos = Math.min(hbPos, n - 1);
   let hold = 0;
-  box.addEventListener("scroll", () => { const i = cur(); dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === i))); }, { passive: true });
-  box.addEventListener("pointerdown", () => { hold = Date.now(); }, { passive: true });
+  const show = (i, anim = true) => {
+    hbPos = ((i % n) + n) % n;
+    box.style.transition = anim && !reduceMotion() ? "" : "none";
+    box.style.transform = `translateX(${-100 * hbPos}%)`;
+    dots.forEach((d, k) => d.setAttribute("aria-selected", String(k === hbPos)));
+    [...box.children].forEach((c, k) => { c.inert = k !== hbPos; }); // 見えていない1枚は押せない・読み上げない
+  };
+  show(hbPos, false);
   dots.forEach(d => d.onclick = () => { hold = Date.now(); show(+d.dataset.hb); });
   if (n < 2) return;
   hbTimer = setInterval(() => {
     if (!document.body.contains(box)) { clearInterval(hbTimer); return; }
-    if (Date.now() - hold < 8000 || document.hidden) return;
-    show((cur() + 1) % n);
+    if (Date.now() - hold < HB_HOLD || document.hidden) return;
+    show(hbPos + 1);
   }, HB_SEC * 1000);
+  if (view.dataset.hbBound) return; // 同じバナーに2回つないでも,指の処理は1回分だけ
+  view.dataset.hbBound = "1";
+  // 指で横に送る(縦のスクロールはそのまま).少しでも横に動かしたら,そのあとの「押す」は取り消す
+  let x0 = null, y0 = 0, dx = 0, drag = false;
+  view.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; hold = Date.now(); }, { passive: true });
+  view.addEventListener("pointermove", e => {
+    if (x0 == null) return;
+    dx = e.clientX - x0;
+    if (!drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) drag = true;
+    if (drag) { box.style.transition = "none"; box.style.transform = `translateX(calc(${-100 * hbPos}% + ${dx}px))`; }
+  }, { passive: true });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null; hold = Date.now();
+    if (drag) show(dx < -40 ? hbPos + 1 : dx > 40 ? hbPos - 1 : hbPos);
+  };
+  view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end); view.addEventListener("pointerleave", end);
+  view.addEventListener("click", e => { if (drag) { e.preventDefault(); e.stopPropagation(); drag = false; } }, true);
 }
 // 相棒のステージの上の帯:連続日数・今日の数・総合レート
 function statusHTML() {
