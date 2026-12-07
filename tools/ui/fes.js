@@ -58,8 +58,10 @@ module.exports = T => {
     const before = await p.evaluate(() => ({ claim: !!document.querySelector("#claim-all"), home: document.querySelector('#nav [data-v="home"]').classList.contains("hasdot"), gacha: $("#hdr-gacha").classList.contains("hasdot") }));
     assert.deepStrictEqual(before, { claim: true, home: true, gacha: true });
     await p.click("#claim-all");
-    const r = await p.evaluate(() => ({ stamp: stampedToday(), login: evLoginToday(), claim: !!document.querySelector("#claim-all"), toasts: document.querySelectorAll(".toast:not(.out)").length }));
-    assert.deepStrictEqual(r, { stamp: true, login: true, claim: false, toasts: 1 });
+    // 受け取ると,プレゼントボックスと同じ演出(rewardFx)で合計を見せる.通知を何枚も重ねない
+    const r = await p.evaluate(() => ({ stamp: stampedToday(), login: evLoginToday(), claim: !!document.querySelector("#claim-all"), fx: !!document.querySelector(".rwfx"), toasts: document.querySelectorAll(".toast:not(.out)").length <= 1 }));
+    assert.deepStrictEqual(r, { stamp: true, login: true, claim: false, fx: true, toasts: true });
+    await p.click("#rw-ok"); await p.waitForFunction(() => !document.querySelector(".rwfx"));
     // 右下の「解く」は,下へスクロールして相棒のステージが見えなくなると出る
     await p.evaluate(() => { const sc = document.getElementById("scroller"); sc.scrollTop = sc.scrollHeight; });
     await p.waitForFunction(() => !document.getElementById("fab-go").classList.contains("away"));

@@ -156,7 +156,7 @@ function homeHTML() {
   <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
   <section class="hstage">
     ${statusHTML()}
-    ${petCardHTML()}
+    <div class="hsrow">${petCardHTML()}${railHTML()}</div>
     <div class="hcta"><button class="btn hgo" data-go="menu"><span>▶ 今日のおすすめ</span><span class="small">${esc(menuTileText())}</span></button><button class="btn ghost hgo2" data-go="contest">🏆 本番</button></div>
   </section>
   ${launcherHTML()}
@@ -264,11 +264,8 @@ function claimAllHTML() {
   const c = claimables();
   return c.length >= 2 ? `<div class="claimall"><span>🎁 受け取れるものが <b>${c.length}</b> つ <span class="small muted">${c.join("・")}</span></span><button class="btn sm" id="claim-all">まとめて受け取る</button></div>` : "";
 }
-function claimAll() {
-  const msgs = [pressStamp(true), claimEvLogin(true), claimComeback(true)].filter(Boolean);
-  if (!msgs.length) return;
-  checkBadges(msgs.join("<br>")); render(); // 実績やミッションの達成も同じ1枚の通知にまとめる
-}
+// まとめて受け取る:プレゼントボックスと同じ処理と演出(js/gift.js)
+function claimAll() { giftReceive(); }
 // やることがあるときの赤い点(下のタブの「ホーム」とヘッダーのガチャ)
 function renderDots() {
   const home = document.querySelector('#nav [data-v="home"]'), g = $("#hdr-gacha");

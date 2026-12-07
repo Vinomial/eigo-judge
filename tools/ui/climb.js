@@ -188,11 +188,37 @@ module.exports = T => {
     assert.strictEqual(await sel(), n - 1);
     await p.waitForFunction(() => document.querySelector('.hbdot[data-hb="0"]').getAttribute("aria-selected") === "true", null, { timeout: 7000 });
     // 指で右へ送る(最初の前は最後)
-    const v = await p.evaluate(() => { const r = document.querySelector(".hbview").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const v = await p.evaluate(() => { document.querySelector(".hbview").scrollIntoView({ block: "center" }); const r = document.querySelector(".hbview").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await p.mouse.move(v.x, v.y); await p.mouse.down(); await p.mouse.move(v.x + 60, v.y, { steps: 5 }); await p.mouse.move(v.x + 120, v.y, { steps: 5 }); await p.mouse.up();
     assert.strictEqual(await sel(), n - 1, "最初から右へ送っても最後に行かない");
     assert.strictEqual(await p.evaluate(() => view), "home", "指で送ったのにバナーが押された");
     await p.done();
   });
-};
 
+  T.test("プレゼントボックス:前に受け取ってから増えたごほうびをもらい方ごとに並べ,ログインスタンプと一緒にまとめて受け取れる.ホームの右端のアイコンに数が出る", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      giftBase(); // ここから数える
+      const now = Date.now();
+      WORDS.slice(0, 55).forEach((w, i) => record(w.id, true, now - 1000 + i)); // 通常ミッション(単語 55 語)で2段 → コインとチケット
+      save(); go("home");
+      const badge = document.querySelector("#rail-gift .rbadge"), rail = document.querySelectorAll(".hrail .rbtn").length;
+      const list = giftList(), names = list.map(x => x.name);
+      document.getElementById("rail-gift").click();
+      const shown = view === "gifts" && document.querySelectorAll(".giftlist li").length;
+      document.getElementById("gift-all").click();
+      return { rail, badge: badge ? +badge.textContent : 0, names, shown, fx: !!document.querySelector(".rwfx"), stamp: stampedToday(), after: giftList().length, cl: claimables().length };
+    });
+    assert.strictEqual(r.rail, 3, "右端のアイコンが3つ並ばない");
+    assert.ok(r.badge >= 2, "プレゼントのアイコンに数が出ない");
+    assert.ok(r.names.includes("通常ミッション"), JSON.stringify(r.names));
+    assert.ok(!r.names.some(n => /^AC/.test(n)), "毎日の AC まで並べている");
+    assert.ok(r.shown >= 2, "プレゼントボックスに並ばない");
+    assert.deepStrictEqual([r.fx, r.stamp, r.after], [true, true, 0], "まとめて受け取れない");
+    assert.ok(!(await overflowX(p)), "プレゼントボックスが横にはみ出した");
+    await p.click("#rw-ok");
+    await p.evaluate(() => go("home"));
+    assert.strictEqual(await p.evaluate(() => document.querySelector("#rail-gift .rbadge")), null, "受け取ったあとも数が残る");
+    await p.done();
+  });
+};
