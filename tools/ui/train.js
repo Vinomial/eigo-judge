@@ -82,8 +82,9 @@ module.exports = T => {
     assert.deepStrictEqual(r.secs, ["hs-today", "hs-learn", "hs-weak", "hs-test", "hs-score", "hs-fun"]);
     assert.deepStrictEqual(r.chips, r.secs, "目次と区切りが合わない");
     await p.click('.jchip[data-to="hs-fun"]'); await p.waitForTimeout(700);
-    const top = await p.evaluate(() => document.getElementById("hs-fun").getBoundingClientRect().top);
-    assert.ok(top < 120, `目次で飛ばない(${top})`);
+    // 最後の区切りは,その下が短いと先頭まで上がりきれない(日によってホームの長さが変わる).一番下まで来ていればよい
+    const { top, bottom } = await p.evaluate(() => { const sc = document.getElementById("scroller"); return { top: document.getElementById("hs-fun").getBoundingClientRect().top, bottom: sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 }; });
+    assert.ok(top < 120 || bottom, `目次で飛ばない(${top})`);
     // 目次の帯は,ふだんは透明(テーマの背景の上で色の帯が見えないように).貼り付いたときだけ背景を付ける
     const bg = await p.evaluate(async () => {
       const j = document.querySelector(".jump"), sc = $("#scroller");
