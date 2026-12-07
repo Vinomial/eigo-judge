@@ -683,9 +683,9 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 .pet { display: block; width: 100%; height: 100%; overflow: visible; }
 .petcard { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px 10px 10px; margin: 14px 0 4px; }
 .petbox { width: 92px; height: 92px; padding: 4px; border: 0; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-radius: 50%; cursor: pointer; }
-.petbox .pet { animation: petbob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.petbox .petg { animation: petbob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; } /* 相棒だけを動かす(部屋・家具は動かさない) */
 @keyframes petbob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.02, .98); } }
-@media (prefers-reduced-motion: reduce) { .petbox .pet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .petbox .petg { animation: none; } }
 .petinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
 .bubble { position: relative; background: var(--sunk); border-radius: 12px; padding: 6px 10px; font-size: .9rem; line-height: 1.45; }
 .bubble::before { content: ""; position: absolute; left: -6px; top: 12px; border: 6px solid transparent; border-left: 0; border-right-color: var(--sunk); }
@@ -721,10 +721,9 @@ html[data-grass]:not([data-grass="square"]) :is(.hm i, .hmleg i), [data-grs] i {
 /* マスコットの部屋・話しかける・なかよし度,称号,お守り */
 .petbox { position: relative; overflow: hidden; }
 .petbox.room { padding: 0; background: none; }
-.petbox .pet.inroom { animation: none; }
-.petbox.hop .pet { animation: pethop .45s ease-out; }
+.petbox.hop .petg { animation: pethop .45s ease-out; }
 @keyframes pethop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
-@media (prefers-reduced-motion: reduce) { .petbox.hop .pet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .petbox.hop .petg { animation: none; } }
 .roomsw { padding: 0; }
 .roomsw .pet { width: 100%; height: 100%; }
 .pq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -1516,7 +1515,8 @@ button.hsi { cursor: pointer; }
 .hstage .petcard { margin: 0; box-shadow: none; background: transparent; padding: 4px; grid-template-columns: 84px 1fr; }
 .hstage .petbox { width: 84px; height: 84px; }
 .hstage .petinfo .lovenext { display: none; }
-.hcta { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+.hcta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; } /* 説明文が長くても「本番」が外にはみ出さない */
+.hcta .hgo { min-width: 0; }
 .hgo { flex-direction: column; align-items: flex-start; gap: 0; min-height: 52px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 .hgo .small { font-size: .7rem; font-weight: 400; opacity: .9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hgo2 { min-height: 52px; font-weight: 700; }
@@ -1787,3 +1787,12 @@ button.hsi { cursor: pointer; }
 .btrait.weak { background: color-mix(in srgb, #3DAA6B 16%, var(--surface)); color: color-mix(in srgb, #3DAA6B 70%, var(--ink)); border: 1px solid color-mix(in srgb, #3DAA6B 40%, transparent); }
 .btlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .btlist li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+
+/* 部屋・家具があるときは相棒の枠を大きく,角を丸める(ホームでは背景がよく見えるように) */
+.petbox.room { border-radius: 18px; }
+.hstage .petcard:has(.petbox.room) { grid-template-columns: 124px minmax(0, 1fr); }
+.hstage .petbox.room { width: 124px; height: 124px; }
+@media (max-width: 360px) { .hstage .petcard:has(.petbox.room) { grid-template-columns: 104px minmax(0, 1fr); } .hstage .petbox.room { width: 104px; height: 104px; } }
+/* ヘッダーの総合レート:狭い画面では出さない(ホームのステージの帯にも出ているため.2行に折り返してボタンを押しのけていた) */
+#hdr-rate .pill { white-space: nowrap; }
+@media (max-width: 520px) { #hdr-rate { display: none; } }

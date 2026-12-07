@@ -119,7 +119,7 @@ function titleText() {
 
 /* ---------------- 画面:相棒の部屋 ---------------- */
 // 下のタブ「着せ替え」の画面.世話(おなか・おやつ・なかよし・話す)と,相棒・着せ替え・見た目(テーマなど)を持っている品から選ぶ
-const CLOSET_TABS = { care: "お世話", pet: "相棒", wear: "着せ替え", face: "表情", room: "部屋", title: "称号", look: "テーマ" };
+const CLOSET_TABS = { care: "お世話", pet: "相棒", wear: "着せ替え", face: "表情", room: "部屋・家具", title: "称号", look: "テーマ" };
 // 「テーマ」のタブで選ぶ見た目の種類(ショップの種類と同じ)
 const LOOK_KINDS = ["theme", "bg", "motion", "card", "grass", "font", "icon", "fx", "stamp", "appicon"];
 let closetTab = "care";
@@ -173,6 +173,15 @@ function closetBodyHTML() {
       <h3>下の句</h3><div class="ctiles">${ownedOf("tsuf").map(x => closetTile("tsuf", x, suf === x.id)).join("")}</div>${closetMore("tsuf")}
       <h3>1つの称号</h3><p class="small muted">選ぶと上の句・下の句の組み合わせは外れます.</p><div class="ctiles">${ownedOf("title").map(x => closetTile("title", x, pre === "tpre:none" && suf === "tsuf:none" && t === x.id)).join("")}</div>${closetMore("title")}`;
   }
+  if (closetTab === "room") { // 部屋(背景)と家具(場所ごとに1つ)
+    const cur = currentItem("room"), f = currentFurn();
+    return `<h3>背景</h3><div class="ctiles">${ownedOf("room").map(x => closetTile("room", x, cur === x.id)).join("")}</div>${closetMore("room")}` +
+      Object.entries(FURN_SLOTS).map(([slot, name]) => {
+        const list = FURNS.filter(x => x.slot === slot && ownsItem(x.id));
+        return `<h3>家具(${name}) ${f[slot] ? `<button class="btn ghost sm" data-cuse="furn|${f[slot]}">片付ける</button>` : ""}</h3>
+          ${list.length ? `<div class="ctiles">${list.map(x => closetTile("furn", x, f[slot] === x.id)).join("")}</div>` : `<p class="small muted">まだありません.</p>`}`;
+      }).join("") + closetMore("furn");
+  }
   const cur = currentItem(closetTab);
   return `<div class="ctiles">${ownedOf(closetTab).map(x => closetTile(closetTab, x, cur === x.id)).join("")}</div>${closetMore(closetTab)}${closetTab === "pet" ? loveTableHTML() : ""}`;
 }
@@ -181,7 +190,7 @@ function renderCloset() {
   const pet = on ? currentPet() : "pet:cat";
   m.innerHTML = `<div class="shophead"><div><div class="lab">着せ替え</div><b class="dtitle">相棒の部屋</b></div><span class="chead"><button class="btn ghost sm" data-go="shop">ショップ</button><button class="btn ghost sm" data-go="gacha">ガチャ</button></span></div>
     <section class="rsec closethead">
-      <div class="cbig">${petSVG(pet, { stage: petStage(sk.total), mood: petFace() || "happy", wear: currentWear(), room: currentItem("room") })}</div>
+      <div class="cbig">${petSVG(pet, { stage: petStage(sk.total), mood: petFace() || "happy", wear: currentWear(), room: currentItem("room"), furn: currentFurn() })}</div>
       <div class="cinfo">${on ? `<b class="cname">${esc(petName())}</b> <button class="linkbtn small" id="closet-rename">名前を変える</button>${skillLineHTML()}` : `<b>相棒をえらぼう</b><span class="small muted">ねこ・ペンギン・ふくろうは無料です.</span>`}
         ${titleText() ? `<span class="titlechip">🏷 <b>${esc(titleText())}</b></span>` : ""}</div>
     </section>
@@ -205,3 +214,44 @@ function closetUse(kind, id) {
   useItem(kind, id);
   renderHeader();
 }
+
+/* ---------------- 家具(部屋に置く.ショップで買う) ----------------
+ * 着せ替えと同じく場所ごとに1つ(壁・左・右・床).置いている物は S.prefs.furn { wall, left, right, floor }(端末ごと).
+ * 絵は相棒の絵と同じ 100×100 の座標で,部屋(背景)の上・相棒の後ろに描く(petSVG の furn).相棒は真ん中(x 20〜80)にいるので,家具は端と床に置く. */
+const FURN_SLOTS = { wall: "壁", left: "左", right: "右", floor: "床" };
+const FURNS = [
+  // 壁(左上)
+  ["frame", "wall", "風景画", "額に入った山の絵", 60, `<rect x="5" y="7" width="24" height="18" rx="1.5" fill="#C9962E"/><rect x="7.5" y="9.5" width="19" height="13" fill="#BFE6FF"/><path d="M7.5 22.5l6 -8l4 5l3 -3l6 6z" fill="#5C9E5A"/><circle cx="22" cy="13" r="2" fill="#FFE07A"/>`],
+  ["clock", "wall", "かけ時計", "コチコチ鳴る丸い時計", 50, `<circle cx="16" cy="16" r="10" fill="#8A6A43"/><circle cx="16" cy="16" r="8" fill="#FFFDF5"/><path d="M16 16V10.5M16 16l4 2" stroke="#2B2622" stroke-width="1.4" stroke-linecap="round"/>${[0, 90, 180, 270].map(a => `<rect x="15.5" y="9" width="1" height="1.6" fill="#2B2622" transform="rotate(${a} 16 16)"/>`).join("")}`],
+  ["window", "wall", "出窓", "空が見える白い窓", 80, `<rect x="4" y="5" width="26" height="22" rx="2" fill="#FFFFFF"/><rect x="6" y="7" width="22" height="18" fill="#9FD6FF"/><path d="M17 7v18M6 16h22" stroke="#FFFFFF" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="3.5" ry="1.6" fill="#FFFFFF" opacity=".9"/><rect x="3" y="26" width="28" height="2.4" rx="1" fill="#E4D4BC"/>`],
+  ["garland", "wall", "ガーランド", "三角の旗のかざり", 40, `<path d="M2 8q48 12 96 0" stroke="#8A6A43" stroke-width=".8" fill="none"/>${[8, 22, 36, 50, 64, 78, 92].map((x, i) => `<path d="M${x - 4} ${8 + 3 * Math.sin(Math.PI * x / 100) * 1.6}l4 8l4 -8z" fill="${["#F28C8C", "#FFD36B", "#8ED1A5", "#8CB8F2"][i % 4]}"/>`).join("")}`],
+  // 左
+  ["sofa", "left", "ソファー", "ふかふかの2人がけ", 120, `<rect x="-6" y="66" width="30" height="16" rx="5" fill="#D9705F"/><rect x="-6" y="76" width="32" height="14" rx="4" fill="#E88C7A"/><rect x="20" y="72" width="7" height="18" rx="3.5" fill="#D9705F"/><rect x="0" y="89" width="3" height="6" fill="#7A4E2D"/><rect x="21" y="89" width="3" height="6" fill="#7A4E2D"/>`],
+  ["shelf", "left", "本棚", "本がならぶ小さな棚", 90, `<rect x="0" y="46" width="22" height="50" rx="1.5" fill="#9A6B43"/>${[50, 66, 82].map(y => `<rect x="2" y="${y}" width="18" height="13" fill="#6E4A2C"/>` + [["#C0392B", 2], ["#2C4895", 5.5], ["#E8A33D", 9], ["#3E7A4B", 12.5], ["#8E44AD", 16]].map(([c, x]) => `<rect x="${x + 0.3}" y="${y + 2}" width="3" height="11" fill="${c}"/>`).join("")).join("")}`],
+  ["plant", "left", "観葉植物", "大きな葉のモンステラ", 70, `<path d="M6 96h14l-2 -14h-10z" fill="#C46A3C"/><path d="M13 82c-10 -6 -12 -18 -6 -26c4 8 8 14 6 26zM13 82c8 -8 16 -12 22 -10c-6 6 -14 10 -22 10zM13 82c0 -12 4 -22 10 -28c2 10 -2 20 -10 28z" fill="#3E9A5B"/>`],
+  ["piano", "left", "グランドピアノ", "つやつやの黒いピアノ", 900, `<path d="M-4 60h22c8 0 10 8 6 12l-6 6h-22z" fill="#1E1E24"/><rect x="-4" y="76" width="28" height="5" fill="#FFFFFF"/>${[0, 4, 8, 12, 16].map(x => `<rect x="${x + 1}" y="76" width="1.6" height="3" fill="#1E1E24"/>`).join("")}<rect x="2" y="81" width="2.5" height="15" fill="#1E1E24"/><rect x="18" y="81" width="2.5" height="15" fill="#1E1E24"/>`],
+  // 右
+  ["lamp", "right", "フロアランプ", "あたたかい光のランプ", 70, `<ellipse cx="88" cy="56" rx="12" ry="12" fill="#FFE8A3" opacity=".35"/><path d="M80 48h16l-4 -12h-8z" fill="#F2C94C"/><rect x="87" y="48" width="2" height="44" fill="#7A6A5A"/><ellipse cx="88" cy="94" rx="7" ry="2.4" fill="#7A6A5A"/>`],
+  ["tv", "right", "テレビ", "台にのった薄型テレビ", 150, `<rect x="76" y="58" width="26" height="17" rx="1.5" fill="#22262E"/><rect x="78" y="60" width="22" height="13" fill="#5AA9E6"/><path d="M80 70l5 -5l4 3l6 -6l5 5v4h-20z" fill="#8FD18B"/><rect x="74" y="80" width="30" height="16" rx="2" fill="#B08463"/><rect x="88" y="75" width="2" height="5" fill="#22262E"/>`],
+  ["fishbowl", "right", "金魚鉢", "金魚がいる丸い鉢", 100, `<rect x="76" y="80" width="24" height="16" rx="2" fill="#B08463"/><circle cx="88" cy="70" r="10" fill="#BFE6FF" opacity=".85" stroke="#8CC8E8" stroke-width="1"/><path d="M84 71q4 -4 8 0q-4 4 -8 0zM92 71l3 -2v4z" fill="#F07A3E"/><rect x="81" y="60" width="14" height="2" rx="1" fill="#8CC8E8"/>`],
+  ["chest", "right", "宝箱", "金のふちどりの宝箱", 300, `<rect x="76" y="78" width="24" height="17" rx="2" fill="#9A5B2E"/><path d="M76 80q12 -10 24 0z" fill="#B06A35"/><path d="M76 80h24M88 72v23" stroke="#F2C94C" stroke-width="2"/><rect x="86" y="80" width="4" height="5" rx="1" fill="#F2C94C"/>`],
+  // 床(相棒の足もと)
+  ["rug", "floor", "まるいラグ", "相棒の足もとのふんわりラグ", 60, `<ellipse cx="50" cy="96" rx="36" ry="5" fill="#E9A8C0"/><ellipse cx="50" cy="96" rx="28" ry="3.4" fill="none" stroke="#FFFFFF" stroke-width=".8" stroke-dasharray="2 2"/>`],
+  ["cushion", "floor", "ざぶとん", "相棒がすわる赤いざぶとん", 50, `<rect x="30" y="91" width="40" height="8" rx="3" fill="#C7443A"/><circle cx="50" cy="95" r="1.2" fill="#F2C94C"/>`],
+  ["tatami", "floor", "たたみ", "い草のかおりの床", 80, `<path d="M0 90h100v10H0z" fill="#C9B97A"/><path d="M0 90h100" stroke="#5C7A3A" stroke-width="1.2"/><path d="M33 90v10M66 90v10" stroke="#A89A60" stroke-width=".6"/>`],
+  ["redcarpet", "floor", "赤じゅうたん", "金のふさがついた豪華なじゅうたん", 1200, `<path d="M10 99l8 -9h64l8 9z" fill="#B3222E"/><path d="M18 90h64" stroke="#F2C94C" stroke-width="1.4"/>${[14, 26, 38, 50, 62, 74, 86].map(x => `<path d="M${x} 99v1" stroke="#F2C94C" stroke-width="1.2"/>`).join("")}`]
+].map(([k, slot, name, desc, price, art]) => Object.assign({ id: "furn:" + k, slot, name, desc, price, art }, price >= 900 ? { lux: true } : {}));
+const FURN_BY = new Map(FURNS.map(f => [f.id, f]));
+ITEMS.furn = FURNS;
+FURNS.forEach(x => ITEM_BY.set(x.id, x));
+SHOP_TABS.furn = "家具";
+SHOP_GROUPS.find(g => g.k === "pet").tabs.splice(SHOP_GROUPS.find(g => g.k === "pet").tabs.indexOf("room") + 1, 0, "furn");
+SHOP_NOTE.furn = "相棒の部屋に置く家具です.壁・左・右・床に1つずつ置けます.置いている物をもう一度押すと片付けます.";
+// 今置いている家具(持っている物だけ)
+function currentFurn() {
+  const f = S.prefs.furn || {}, out = {};
+  for (const s of Object.keys(FURN_SLOTS)) if (f[s] && FURN_BY.has(f[s]) && ownsItem(f[s])) out[s] = f[s];
+  return out;
+}
+// 家具の絵(壁 → 左 → 右 → 床の順に重ねる)
+const furnArt = furn => Object.keys(FURN_SLOTS).map(s => (FURN_BY.get((furn || {})[s]) || {}).art || "").join("");

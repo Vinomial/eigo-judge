@@ -141,4 +141,40 @@ module.exports = T => {
     assert.strictEqual(r.tk, 2, "勝った回数だけチケットが入らない");
     await p.done();
   });
+
+  T.test("家具と部屋:ショップで買って壁・左・右・床に1つずつ置け,相棒の後ろに描かれる.押すと相棒だけが動き,部屋は動かない.ホームの枠は大きい", async () => {
+    const p = await open({ width: 390 });
+    const r = await p.evaluate(() => {
+      S.earn = { 1: "skill:2000-01-01:stamp:cat:5000" }; S.prefs.pet = "pet:cat"; save();
+      shopTab = "room"; go("shop"); buyItem("room:night");
+      shopTab = "furn"; go("shop");
+      const tab = !!document.querySelector('[data-stab="furn"]');
+      ["furn:sofa", "furn:lamp", "furn:rug", "furn:clock", "furn:shelf"].forEach(id => buyItem(id));
+      // 同じ場所(左)は1つだけ:本棚を買って置くとソファーと入れ替わる.置いている物をもう一度押すと片付ける
+      const f1 = currentFurn();
+      useItem("furn", "furn:sofa");
+      const f2 = currentFurn();
+      useItem("furn", "furn:sofa");
+      const f3 = currentFurn(); useItem("furn", "furn:sofa");
+      go("home");
+      const box = document.getElementById("pet-tap"), svg = box.querySelector("svg");
+      const html = svg.innerHTML, w = box.getBoundingClientRect().width;
+      const inG = !!svg.querySelector(".petg") && !svg.querySelector(".petg rect[fill='#1E2A4A']"); // 部屋の背景は相棒の動く部分に入れない
+      closetTab = "room"; go("closet");
+      const slots = [...document.querySelectorAll("#main h3")].map(h => h.textContent).filter(t => /家具/.test(t)).length;
+      return { tab, f1: Object.keys(f1).sort(), left1: f1.left, left2: f2.left, left3: f3.left || null, lamp: html.includes("#F2C94C"), w, inG, slots };
+    });
+    assert.ok(r.tab, "ショップに家具のタブがない");
+    assert.deepStrictEqual(r.f1, ["floor", "left", "right", "wall"], "買ってすぐ置かれていない");
+    assert.deepStrictEqual([r.left1, r.left2, r.left3], ["furn:shelf", "furn:sofa", null], "同じ場所の家具が入れ替わらないか,片付けられない");
+    assert.ok(r.lamp, "家具が相棒の絵に描かれない");
+    assert.ok(r.w >= 100, `部屋があるときのホームの枠が小さい(${r.w})`);
+    assert.ok(r.inG, "相棒だけを包む部分がないか,背景まで一緒に動く");
+    assert.strictEqual(r.slots, 4, "相棒の部屋に家具の場所が4つ並ばない");
+    // ホームのステージ:今日のおすすめの説明が長くても「本番」ボタンがはみ出さない
+    await p.evaluate(() => go("home"));
+    const out = await p.evaluate(() => { const st = document.querySelector(".hstage").getBoundingClientRect(), b = document.querySelector(".hgo2").getBoundingClientRect(); return b.right <= st.right + 1; });
+    assert.ok(out, "「本番」のボタンがステージの外にはみ出した");
+    await p.done();
+  });
 };

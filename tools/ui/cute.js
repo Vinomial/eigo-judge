@@ -420,7 +420,7 @@ module.exports = T => {
     await p.evaluate(() => { shopTab = "theme"; go("shop"); });
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".sgroups button").length), 6); // ガチャ・期間限定・見た目・演出・マスコット・そのほか
     await p.click('[data-sgroup="pet"]');
-    assert.deepStrictEqual(await p.evaluate(() => [shopTab, [...document.querySelectorAll(".shoptabs button")].map(b => b.dataset.stab).join()]), ["pet", "pet,face,wear,room,treat"]);
+    assert.deepStrictEqual(await p.evaluate(() => [shopTab, [...document.querySelectorAll(".shoptabs button")].map(b => b.dataset.stab).join()]), ["pet", "pet,face,wear,room,furn,treat"]);
     assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector(".items")).gridTemplateColumns.split(" ").length), 2, "品物が2列に並ばない");
     await p.click("#coin-how");
     assert.ok(await p.evaluate(() => document.getElementById("coinsec").open), "コインのもらい方が開かない");

@@ -196,6 +196,11 @@ function useItem(kind, id) {
     if (w[s] === id) delete w[s]; else w[s] = id;
     S.prefs.wear = w; save(); return;
   }
+  if (kind === "furn") { // 家具は場所ごとに1つ.置いている物をもう一度選ぶと片付ける(js/closet.js)
+    const f = Object.assign({}, S.prefs.furn), s = FURN_BY.get(id).slot;
+    if (f[s] === id) delete f[s]; else f[s] = id;
+    S.prefs.furn = f; save(); return;
+  }
   if (!PREF_KEY[kind]) return; // ステッカーは貼るだけ
   S.prefs[PREF_KEY[kind]] = id; save();
   if (kind === "theme") setTheme(id);
@@ -268,14 +273,14 @@ function buyItem(id) {
   if (price < x.price) S.uses = Object.assign({}, S.uses, { [t]: `disc:${id}:${x.price - price}` });
   const kind = kindOf(id);
   // 買ったあと,すぐ使うかを選ぶ(今の見た目のままにしておきたいこともあるため).ステッカーは貼るだけなので聞かない
-  const usable = kind === "wear" || !!PREF_KEY[kind];
-  const useLabel = kind === "wear" ? "着る" : kind === "pet" ? "えらぶ" : "使う";
-  const now = usable && confirm(`「${x.name}」を買いました.今すぐ${kind === "wear" ? "着せ" : "使い"}ますか?\n「キャンセル」なら今のままにします(あとでショップの「${useLabel}」からいつでも使えます).`);
+  const usable = kind === "wear" || kind === "furn" || !!PREF_KEY[kind];
+  const useLabel = kind === "wear" ? "着る" : kind === "furn" ? "置く" : kind === "pet" ? "えらぶ" : "使う";
+  const now = usable && confirm(`「${x.name}」を買いました.今すぐ${kind === "wear" ? "着せ" : kind === "furn" ? "置き" : "使い"}ますか?\n「キャンセル」なら今のままにします(あとでショップの「${useLabel}」からいつでも使えます).`);
   if (now) {
     if (kind === "wear" && !petOn()) S.prefs.pet = S.prefs.pet && S.prefs.pet !== "pet:none" ? S.prefs.pet : "pet:cat"; // 着せる相手がいなければねこを迎える
     useItem(kind, id);
   } else save();
-  toast(`<b>「${esc(x.name)}」を買いました</b><br><span class="small">${kind === "sticker" ? "記録の「実績」のステッカー帳に貼りました." : now ? (kind === "wear" ? "さっそく着ています." : "さっそく使っています.") : `ショップの「${useLabel}」からいつでも使えます.`}</span>`);
+  toast(`<b>「${esc(x.name)}」を買いました</b><br><span class="small">${kind === "sticker" ? "記録の「実績」のステッカー帳に貼りました." : now ? (kind === "wear" ? "さっそく着ています." : kind === "furn" ? "さっそく部屋に置きました." : "さっそく使っています.") : `ショップの「${useLabel}」からいつでも使えます.`}</span>`);
   checkBadges();
   render();
 }
@@ -301,6 +306,7 @@ function previewHTML(kind, x) {
   if (kind === "pet") return `<span class="sw petsw">${x.id === "pet:none" ? "—" : petSVG(x.id, { stage: 2, mood: "happy" })}</span>`;
   if (kind === "wear") return `<span class="sw petsw">${petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", wear: { [x.slot]: x.id } })}</span>`;
   if (kind === "sticker" || kind === "treat") return `<span class="sw stksw"><span>${x.e}</span></span>`;
+  if (kind === "furn") return `<span class="sw petsw roomsw">${petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", room: currentItem("room"), furn: Object.assign({}, currentFurn(), { [x.slot]: x.id }) })}</span>`;
   if (kind === "room") return `<span class="sw petsw roomsw">${x.art ? petSVG(petOn() ? currentPet() : "pet:cat", { stage: 2, mood: "happy", room: x.id }) : "—"}</span>`;
   if (kind === "tpre" || kind === "tsuf") return `<span class="sw titlesw">${/:none$/.test(x.id) ? "—" : `<span class="titlechip">${esc(x.name)}</span>`}</span>`; // 称号の上の句・下の句(見本がないと札が名前に重なった)
   if (kind === "title") return `<span class="sw titlesw">${x.id === "title:none" ? "—" : `<span class="titlechip">🏷 <b>${esc(x.name)}</b></span>`}</span>`;
@@ -320,6 +326,7 @@ function shopAction(x, have) {
   if (kind === "charm") { const c = charmTarget(); return c ? `<button class="btn sm" data-charm="1" ${have < x.price ? "disabled" : ""}>${COIN_SVG}${x.price}</button>` : `<span class="small muted">今は使えません</span>`; }
   if (kind === "title" && !own && !x.need(badgeCtx())) return `<span class="small muted">条件:${esc(x.desc)}</span>`;
   if (kind === "sticker") return own ? `<span class="tag on">帳に貼った</span>` : buy;
+  if (kind === "furn") return !own ? buy : currentFurn()[x.slot] === x.id ? `<span class="tag on">置いている</span><button class="btn ghost sm" data-use="${x.id}">片付ける</button>` : `<button class="btn sm" data-use="${x.id}">置く</button>`;
   if (kind === "wear") return !own ? buy : currentWear()[x.slot] === x.id ? `<span class="tag on">着ている</span><button class="btn ghost sm" data-use="${x.id}">外す</button>` : `<button class="btn sm" data-use="${x.id}">着る</button>`;
   const using = x.id === currentItem(kind);
   const tryBtn = kind === "theme" ? `<button class="btn ghost sm" data-try="${x.id}">試す</button>` : (kind === "fx" && x.id !== "fx:none") ? `<button class="btn ghost sm" data-fx="${x.id}">試す</button>` : "";
@@ -354,9 +361,9 @@ const SHOP_NOTE = {
 // 品物のカード(2列に並べる)
 function itemCardHTML(x, have) {
   const own = ownsItem(x.id), cur = currentItem(PREF_KEY[shopTab] ? shopTab : "theme"), shownTheme = previewTheme || currentTheme();
-  const sel = shopTab === "theme" ? x.id === shownTheme : shopTab === "wear" ? currentWear()[x.slot] === x.id : PREF_KEY[shopTab] ? x.id === cur : false;
+  const sel = shopTab === "theme" ? x.id === shownTheme : shopTab === "wear" ? currentWear()[x.slot] === x.id : shopTab === "furn" ? currentFurn()[x.slot] === x.id : PREF_KEY[shopTab] ? x.id === cur : false;
   const usedN = CONSUMABLE.has(shopTab) ? Object.values(S.uses || {}).filter(v => shopTab === "charm" ? String(v).startsWith("charm:") : treatOf(v) === x.id).length : 0;
-  const sub = [shopTab === "wear" ? WEAR_SLOTS[x.slot] : "", CONSUMABLE.has(shopTab) ? `${shopTab === "charm" ? "使った" : "あげた"}回数 ${usedN}` : x.gacha ? (own ? "ガチャで出た" : "ガチャ限定") : x.ev ? (own ? "イベントでもらった" : "イベントのごほうび") : x.love ? (own ? "なかよしでもらった" : "なかよしのごほうび") : x.reward ? (own ? "受け取り済み" : "スタンプカードのごほうび") : x.price ? (own ? "購入済み" : "") : "無料"].filter(Boolean).join(" · ");
+  const sub = [shopTab === "wear" ? WEAR_SLOTS[x.slot] : shopTab === "furn" ? `${FURN_SLOTS[x.slot]}に置く` : "", CONSUMABLE.has(shopTab) ? `${shopTab === "charm" ? "使った" : "あげた"}回数 ${usedN}` : x.gacha ? (own ? "ガチャで出た" : "ガチャ限定") : x.ev ? (own ? "イベントでもらった" : "イベントのごほうび") : x.love ? (own ? "なかよしでもらった" : "なかよしのごほうび") : x.reward ? (own ? "受け取り済み" : "スタンプカードのごほうび") : x.price ? (own ? "購入済み" : "") : "無料"].filter(Boolean).join(" · ");
   const ribbon = x.pass ? `<span class="rib event">月のパス</span>` : x.boss ? `<span class="rib event">ボス戦</span>` : x.gacha ? `<span class="rib gacha">ガチャ ${x.gacha}</span>` : x.ev || x.evshop ? `<span class="rib event">${EV_BY.get(x.ev || x.evshop).name}</span>` : x.love ? `<span class="rib love">なかよし Lv.${x.love.lv}</span>` : x.lv ? `<span class="rib love">Lv.${x.lv} から</span>` : x.lux ? `<span class="rib lux">ゴージャス</span>` : !own && saleItem() === x ? `<span class="rib sale">30%OFF</span>` : x.reward ? `<span class="rib">スタンプカード</span>` : x.weekly ? `<span class="rib">今週だけ</span>` : x.season ? `<span class="rib">${SEASONS[x.season].name}限定</span>` : "";
   const state = sel ? `<span class="istate">使用中</span>` : own && x.price ? `<span class="istate own">持っている</span>` : "";
   return `<div class="item${sel ? " sel" : ""}${x.lux ? " lux" : ""}${own ? " owned" : ""}" data-item="${x.id}">

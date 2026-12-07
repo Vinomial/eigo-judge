@@ -270,14 +270,15 @@ function petArt(key) {
   const b = PET_ART[a.base], re = s => Object.entries(a.map).reduce((t, [f, r]) => t.split(f).join(r), s);
   return { body: re(b.body), glow: a.glow, face: m => { let f = re(b.face(m)); if (a.ink) f = f.split("#2B2622").join(a.ink); return f; } };
 }
-function petSVG(pet, { stage = 2, mood = "normal", wear = {}, cls = "", room = "" } = {}) {
+function petSVG(pet, { stage = 2, mood = "normal", wear = {}, cls = "", room = "", furn = null } = {}) {
   const a = petArt(String(pet).replace(/^pet:/, ""));
   if (!a) return "";
   const sc = PET_SCALE[stage] || 1;
   const on = ["neck", "face", "head"].map(s => (WEAR_BY.get(wear[s]) || {}).art || "").join("");
-  const bg = (ROOM_BY.get(room) || {}).art || "";
+  const bg = ((ROOM_BY.get(room) || {}).art || "") + (furn && typeof furnArt === "function" ? furnArt(furn) : ""); // 部屋と家具(js/closet.js)
+
   const shine = a.glow ? `<circle cx="50" cy="60" r="44" fill="url(#petglow)"/><defs><radialGradient id="petglow"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".9"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient></defs>` : "";
-  return `<svg class="pet ${cls}${bg ? " inroom" : ""}${a.glow ? " glow" : ""}" viewBox="0 0 100 100" aria-hidden="true">${bg}${shine}<g transform="translate(50 97) scale(${sc}) translate(-50 -97)">${a.body}${a.face(mood)}${on}</g>${stage >= 3 || a.glow ? SPARKLE(12, 30) + SPARKLE(88, 22, 0.8) + SPARKLE(90, 66, 0.6) : ""}${mood === "sleepy" ? `<text x="78" y="${stage ? 30 : 44}" font-size="11" fill="#8A93A6" font-weight="700">z</text><text x="86" y="${stage ? 22 : 36}" font-size="8" fill="#8A93A6" font-weight="700">z</text>` : ""}</svg>`;
+  return `<svg class="pet ${cls}${bg ? " inroom" : ""}${a.glow ? " glow" : ""}" viewBox="0 0 100 100" aria-hidden="true">${bg}<g class="petg">${shine}<g transform="translate(50 97) scale(${sc}) translate(-50 -97)">${a.body}${a.face(mood)}${on}</g>${stage >= 3 || a.glow ? SPARKLE(12, 30) + SPARKLE(88, 22, 0.8) + SPARKLE(90, 66, 0.6) : ""}${mood === "sleepy" ? `<text x="78" y="${stage ? 30 : 44}" font-size="11" fill="#8A93A6" font-weight="700">z</text><text x="86" y="${stage ? 22 : 36}" font-size="8" fill="#8A93A6" font-weight="700">z</text>` : ""}</g></svg>`;
 }
 
 /* ---------------- 今の相棒 ---------------- */
@@ -303,7 +304,7 @@ function petCardHTML() {
   if (!petOn()) return "";
   const sk = streaks(), st = petStage(sk.total), mood = petMood(sk), next = PET_STAGES[st + 1], face = petFace();
   return `<div class="petcard">
-    <button class="petbox${currentItem("room") !== "room:none" ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: face || (petFedToday() ? "happy" : mood), wear: currentWear(), room: currentItem("room") })}</button>
+    <button class="petbox${currentItem("room") !== "room:none" || Object.keys(currentFurn()).length ? " room" : ""}" id="pet-tap" aria-label="${esc(petName())}に話しかける">${petSVG(currentPet(), { stage: st, mood: face || (petFedToday() ? "happy" : mood), wear: currentWear(), room: currentItem("room"), furn: currentFurn() })}</button>
     <div class="petinfo"><span class="bubble" id="pet-say">${esc(petBelly().now >= BELLY_FULL ? `おなかいっぱい!${petLine(sk, mood).replace(/^zzz…/, "")}` : petBelly().now < BELLY_HUNGRY && sk.today > 0 ? `おなかすいた…いっしょに勉強したからかな.${petLine(sk, mood)}` : petFedToday() ? `${TREAT_BY.get(petFedToday()).name},おいしかった!${petLine(sk, mood).replace(/^zzz…/, "")}` : petLine(sk, mood))}</span>
       <span class="small muted"><b>${esc(petName())}</b> · ${PET_STAGES[st].name} · 学習 ${sk.total} 日${next ? `(${next.name}まであと ${next.min - sk.total} 日)` : ""}</span>
       ${typeof skillLineHTML === "function" ? skillLineHTML() : ""}

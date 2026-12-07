@@ -37,7 +37,7 @@ function cardState() {
   return (cardCache = { key, own, shiny, shinyMax, sets });
 }
 // アイテム図鑑に載せる品(無料で最初から持っている品と,使い切りの品はのぞく)
-const ZK_KINDS = ["pet", "wear", "room", "face", "theme", "bg", "motion", "card", "grass", "font", "icon", "fx", "stamp", "appicon", "title", "tpre", "tsuf", "sticker"];
+const ZK_KINDS = ["pet", "wear", "room", "furn", "face", "theme", "bg", "motion", "card", "grass", "font", "icon", "fx", "stamp", "appicon", "title", "tpre", "tsuf", "sticker"];
 const zkFree = x => !x.price && !x.gacha && !x.reward && !x.ev && !x.love && !x.own;
 const zkItems = k => (ITEMS[k] || []).filter(x => !zkFree(x) && x.id !== "auto");
 // 持っている品の数(全部の品を調べるので重い.記録が変わったときだけ数え直す)
