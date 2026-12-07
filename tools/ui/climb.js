@@ -221,4 +221,27 @@ module.exports = T => {
     assert.strictEqual(await p.evaluate(() => document.querySelector("#rail-gift .rbadge")), null, "受け取ったあとも数が残る");
     await p.done();
   });
+
+  T.test("文が「…」で切れない:ショップの説明(マスコットの特技など)・問題一覧の長い単語・ホームなど主な画面で,省略された文がない", async () => {
+    for (const w of [320, 375]) {
+      const p = await open({ width: w });
+      const cut = await p.evaluate(() => {
+        S.earn = { 1: "skill:2000-01-01:stamp:cat:50000" }; S.prefs.pet = "pet:cat"; save();
+        const out = [], scan = where => document.querySelectorAll("#main *").forEach(e => {
+          const cs = getComputedStyle(e);
+          if ((cs.textOverflow === "ellipsis" || cs.webkitLineClamp !== "none") && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && e.textContent.trim()) out.push(`${where}: ${e.textContent.trim().slice(0, 30)}`);
+        });
+        go("home"); scan("home");
+        for (const k of Object.keys(SHOP_TABS)) { shopTab = k; go("shop"); scan("shop:" + k); }
+        gachaView = "lineup"; go("gacha"); scan("gacha"); gachaView = "pull";
+        for (const v of ["event", "drill", "modes", "features", "missions", "zukan", "boss", "pass", "weakmap", "thmtree", "gifts"]) { go(v); scan(v); }
+        for (const k of Object.keys(CLOSET_TABS)) { closetTab = k; go("closet"); scan("closet:" + k); }
+        for (const d of ["word", "grammar", "reading"]) { LIST.dom = d; go("list"); scan("list:" + d); }
+        return out;
+      });
+      assert.deepStrictEqual(cut.slice(0, 5), [], `${w}px で「…」で切れた文がある(${cut.length} 件)`);
+      await p.done();
+    }
+  });
 };
+
