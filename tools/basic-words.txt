@@ -60,3 +60,5 @@ austrian birch cedar corvane fennick lakemont von mid grand dance hobby
 akiko brennan coleridge dord halvorsen methane antifouling dioxide gummy onto eighteen ice field reddish waterline
 carlos dana elif marcus nadia ravi yuki seaview seaviewinn birthday headphones
 aya mika takumi ooxooox xxxx
+# 長文の固有名詞・問題文の例の文字列(r241〜r250)
+kenta mina hearthside fireside abc acb bca cab

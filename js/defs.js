@@ -27,5 +27,6 @@ function defsHTML() {
   <h2>接頭辞・接尾辞</h2>
   <table><tbody>${affix}</tbody></table>
   <h2>文法の定理</h2>
+  <p><button class="btn ghost sm" data-go="thmtree">🌳 定理の木(前提のつながりと正答率)</button></p>
   ${thm}`;
 }

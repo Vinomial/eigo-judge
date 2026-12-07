@@ -59,6 +59,7 @@ function renderWeakMap() {
     ${trainCardHTML()}
     <div class="wmlegend">${WM_LEGEND.map((t, i) => `<span><i class="wmc wl${i}"></i>${t}</span>`).join("")}</div>
     <section class="rsec"><h2>文法(定理ごと)</h2>
+      <p class="small"><button class="linkbtn" data-go="thmtree">🌳 定理の木で前提とのつながりを見る</button></p>
       <div class="seg sm" role="group" style="margin-bottom:8px">${[["order", "定理の順"], ["weak", "苦手な順"]].map(([v, t]) => `<button data-wms="${v}" aria-pressed="${wmSort === v}">${t}</button>`).join("")}</div>
       <div class="wmthms">${thms.map(({ k, s }) => `<button ${wmCellAttr(`t:${k}`, s)}><b>${esc(THM[k].name)}</b><span class="small">${wmPct(s)}${s.n ? ` · ${s.n}回` : ""}</span></button>`).join("")}</div></section>
     <section class="rsec"><h2>単語(品詞 × 難易度)</h2>
@@ -66,12 +67,13 @@ function renderWeakMap() {
       <p class="small muted">数字は正答率(%).難易度は色帯(灰 0〜,茶 400〜,緑 800〜 …).</p></section>
     ${whyMapHTML()}
     <section class="rsec"><h2>長文(文書の種類)</h2>
-      <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div></section>`;
+      <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div>${evpHTML()}</section>`;
   $$("[data-wms]").forEach(b => b.onclick = () => { wmSort = b.dataset.wms; renderWeakMap(); });
   $("#main").insertAdjacentHTML("beforeend", `<div class="wmbar" id="wmbar"></div>`);
   $$("[data-wm]").forEach(b => b.onclick = () => wmToggle(b.dataset.wm));
   bindTrain();
   $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo));
+  const eg = $("#evp-go"); if (eg) eg.onclick = startEvGuess;
   wmBar();
   bindGo();
 }
@@ -223,4 +225,21 @@ function startWhy(r, from = "weakmap") {
   for (const id of ids) { const u = unitOfId(id), k = u.dom + ":" + u.id; if (!seen.has(k) && us.length < TK_WHY) { seen.add(k); us.push(u); } }
   if (!us.length) { toast("当てはまる問題はありません."); return; }
   startQueue(us, us[0].dom, us[0].id, `間違えた理由:${WHY[r]}(${us.length} 問)`, from);
+}
+
+/* 根拠の文を選ぶ練習(js/solve.js)の集計:答えが合った設問のうち,根拠の文も合っていた割合 */
+// 答えは合ったが根拠が違った設問の長文(当てずっぽうかもしれない AC)
+const evGuessPassages = () => [...new Set(Object.entries(S.evp || {}).filter(([, v]) => v && v.a && !v.e).map(([id]) => Q_PASSAGE.get(id)).filter(Boolean).map(p => p.id))];
+function evpHTML() {
+  const vs = Object.values(S.evp || {}).filter(v => v && v.t), ea = vs.filter(v => v.a), eh = ea.filter(v => v.e), g = evGuessPassages();
+  if (!vs.length) return `<p class="small muted evpsum">長文の練習で「根拠の文も選ぶ」を入れると,答えが合った設問のうち根拠の文まで合っていた割合がここに出ます.</p>`;
+  return `<p class="small evpsum">📍 根拠の文の練習:答えが合った ${ea.length} 問のうち,根拠も合っていた <b>${eh.length}</b> 問(${ea.length ? Math.round(100 * eh.length / ea.length) : 0}%).根拠を選んだ設問は全部で ${vs.length} 問.</p>
+    ${g.length ? `<button class="btn ghost sm" id="evp-go">根拠が違った AC の長文を解き直す(${g.length} 題)</button>` : ""}`;
+}
+function startEvGuess() {
+  const ps = evGuessPassages().slice(0, 5);
+  if (!ps.length) { toast("根拠が違った AC はありません."); return; }
+  S.prefs.evPick = true; save();
+  const q = ps.map(id => ({ dom: "reading", id }));
+  startQueue(q, "reading", q[0].id, "根拠が違った AC", "weakmap");
 }

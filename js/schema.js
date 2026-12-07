@@ -29,6 +29,7 @@
     speed: { def: () => [], sync: true, clear: ["results"], desc: "早解きの記録 [{ t, dom, sec, ac, wa }]" },
     marks: { def: () => ({}), sync: true, clear: [], desc: "ブックマークとメモ { 問題 id: { on: 1 | 0, memo, t } }(外したものも t を残して,同期で他の端末に伝える)" },
     why: { def: () => ({}), sync: true, clear: ["results"], desc: "間違えた理由 { 問題 id: { r: WHY の鍵(js/marks.js.vocab・conf・gram・read・time・slip)か \"\"(取り消し), t } }(最後に選んだもの)" },
+    evp: { def: () => ({}), sync: true, clear: ["results"], desc: "長文の根拠の文を選ぶ練習 { 設問 id: { a: 答えが合ったか 1 | 0, e: 根拠の文が合ったか 1 | 0, t } }(最後に解いたとき.練習だけ)" },
     looked: { def: () => ({}), sync: true, clear: ["results"], desc: "長文の辞書で調べた単語 { 単語 id: { t, p(調べた長文の id.なければ \"\") } }(最後に調べたとき.今日のおすすめで,その語が出る別の長文を選ぶ)" },
     profile: { def: () => null, sync: true, clear: [], desc: "ランキングに出す名前 { nick, on(出すか), t }" },
     legacy: { def: () => null, sync: true, clear: ["contests"], desc: "v1(Elo 方式)の旧レート" },

@@ -46,14 +46,16 @@ function setupItem() {
   if (dom === "spell") { pState.item = { dom, q: WORD_BY.get(id) }; pState.st = { sel: null, ans: "", idk: false, done: false }; pState.done = false; return; }
   if (dom === "reading") {
     const p = PASS_BY.get(id);
-    Object.assign(pState, { passage: p, sts: p.qs.map(q => newSt({ dom, q })), start: Date.now(), done: false, st: null, item: { dom, p }, dict: false, dictUsed: false, looked: null });
+    Object.assign(pState, { passage: p, sts: p.qs.map(q => newSt({ dom, q })), start: Date.now(), done: false, st: null, item: { dom, p }, dict: false, dictUsed: false, looked: null, evq: null });
   } else {
     const q = dom === "word" ? WORD_BY.get(id) : GRAM_BY.get(id);
     pState.item = { dom, q }; pState.st = newSt(pState.item); pState.done = false;
   }
 }
 let autoT = null; // 「AC なら自動で次へ」のタイマー
-const AUTO_MS = 1600; // 自動で次へ進むまで(この間に「☆ ブックマークして止める」を押せる)
+// 自動で次へ進むまでの待ち時間(S.prefs.autoMs.この間に「☆ ブックマークして止める」を押せる).短いと止めるボタンは出さず,次の問題の上の「☆ 前の問題」で付ける
+const AUTO_OPTS = [[300, "すぐ"], [700, "0.7秒"], [1200, "1.2秒"], [2000, "2秒"]], AUTO_DEF = 700, AUTO_HOLD_MIN = 1000;
+const autoMs = () => (AUTO_OPTS.some(([v]) => v === S.prefs.autoMs) ? S.prefs.autoMs : AUTO_DEF);
 // 自動で次へ進むのを止める(☆ を押したときも.js/marks.js)
 function stopAuto(msg) {
   if (!autoT) return;
@@ -110,10 +112,12 @@ function renderSolve() {
     ? `練習モード:${pState.dom === "reading" ? "全問に答えて提出すると判定します" : "1問ごとにすぐ判定します"}.分からないときは「わからない」を選ぶと,当てずっぽうの AC を防げます.レートは動きません.`
     : "";
   // 単語・文法は「AC なら自動で次へ」を選べる(テンポよく解くため.WA のときは解説を読めるよう止まる)
-  const auto = pState.dom !== "reading" ? `<label class="autonext"><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label>` : "";
+  const auto = pState.dom !== "reading" ? `<span class="autonext"><label><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label><select id="auto-ms" class="automs" aria-label="次へ進むまでの時間"${S.prefs.autoNext ? "" : " hidden"}>${AUTO_OPTS.map(([v, t]) => `<option value="${v}"${v === autoMs() ? " selected" : ""}>${t}</option>`).join("")}</select></span>` : "";
   m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
   const an = $("#auto-next");
-  if (an) an.onchange = () => { S.prefs.autoNext = an.checked; save(); };
+  if (an) an.onchange = () => { S.prefs.autoNext = an.checked; $("#auto-ms").hidden = !an.checked; save(); };
+  const am = $("#auto-ms");
+  if (am) am.onchange = () => { S.prefs.autoMs = +am.value; save(); };
   $("#back-btn").onclick = backToList;
   if (pState.dom === "reading") renderSolveReading(); else renderSolveSingle();
 }
@@ -182,12 +186,16 @@ function renderSolveSingle() {
     }
     if (fresh && item.dom === "grammar") { const h = bossHitHTML(item.q, ok); if (h) $("#verdict").insertAdjacentHTML("afterend", h); } // ボス戦(js/boss.js)
     if (fresh) afterJudgeEst(st);
-    if (fresh && ok && S.prefs.autoNext) {
-      const me = pState;
+    // 最後の問題は自動で終えない(次の問題の上に「☆ 前の問題」を出せないので,ここで ☆ を付けられるように止まる)
+    const last = pState.queue && pState.qi + 1 >= pState.queue.length;
+    if (fresh && ok && S.prefs.autoNext && last) $("#verdict").insertAdjacentHTML("afterend", `<p class="small muted autolast">最後の問題なので止まりました.自信がなければ上の ☆ でブックマークできます.</p>`);
+    if (fresh && ok && S.prefs.autoNext && !last) {
+      const me = pState, ms = autoMs();
       clearTimeout(autoT);
-      $("#verdict").insertAdjacentHTML("afterend", `<div class="autohold" id="autohold"><span class="ahbar" style="--t:${AUTO_MS}ms"></span><button class="btn ghost sm" id="auto-hold">☆ ブックマークして止める</button><span class="small muted">なんとなく合っていたら</span></div>`);
-      $("#auto-hold").onclick = () => { const id = itemId(item); if (!marked(id)) setMark(id, { on: 1 }); refreshBar(id); stopAuto("ブックマークしました.ここで止めたので,解説を読んでから次へ進めます."); };
-      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(true); }, AUTO_MS);
+      $("#verdict").insertAdjacentHTML("afterend", `<div class="autohold" id="autohold"><span class="ahbar" style="--t:${ms}ms"></span>${ms >= AUTO_HOLD_MIN ? `<button class="btn ghost sm" id="auto-hold">☆ ブックマークして止める</button><span class="small muted">なんとなく合っていたら</span>` : `<span class="small muted">次へ進みます(前の問題の ☆ は次の問題の上に出ます)</span>`}</div>`);
+      const ah = $("#auto-hold");
+      if (ah) ah.onclick = () => { const id = itemId(item); if (!marked(id)) setMark(id, { on: 1 }); refreshBar(id); stopAuto("ブックマークしました.ここで止めたので,解説を読んでから次へ進めます."); };
+      autoT = setTimeout(() => { if (pState === me && pState.st === st && view === "list") nextSolve(true); }, ms);
     }
   };
   if (st.done) { show(false); return; }
@@ -216,12 +224,17 @@ function renderSolveReading() {
   const evs = done ? p.qs.flatMap(q => q.ev) : [];
   // 単語を調べる(辞書):解答中に入れると,この長文は全問 WA として記録する.判定後はいつでも押せる
   const dict = done || !!pState.dict;
+  // 根拠の文を選ぶ練習(練習だけ.Part 6 は除く).設問ごとに本文の文を1つ選ぶ(sts[k].ev は本文の添字)
+  const evOn = !p.part6 && !!S.prefs.evPick, mine = evMine(sts);
+  if (pState.evq == null) pState.evq = 0;
   card.innerHTML = `
     <div class="timebar"><span class="muted">${esc(p.kind)} · 目標 ${fmtSec(p.target)}</span><span class="timer" id="ptimer"></span></div>
     ${done ? `<p class="small muted dictnote">本文の単語を押すと意味が出ます.</p>` : pState.dict ? `<p class="small dictnote on">📖 単語を調べています(本文の単語を押すと意味が出ます).この長文は全問 WA として記録します.</p>` : `<button class="linkbtn small dictbtn" id="dict-btn">📖 単語を調べる(この長文は WA になります)</button>`}
     ${done ? "" : lookedNoteHTML(p)}
-    ${passageHTML(p, evs, { fill: done, box: !done, dict })}
-    ${p.qs.map((q, k) => `<div class="rq" data-k="${k}">${metaHTML("reading", q.d, q.id)}<p class="qtext en">${qLabel(p, k)}</p>${choicesHTML(q.c, sts[k], true)}<div class="rres"></div></div>`).join("")}
+    ${!done && !p.part6 ? `<label class="evtoggle small"><input type="checkbox" id="ev-on"${evOn ? " checked" : ""}> 根拠の文も選ぶ(答えの理由になる文を本文から1つ押す)</label>` : ""}
+    ${!done && evOn ? `<p class="small evhint" id="ev-hint"></p>` : ""}
+    ${passageHTML(p, evs, { fill: done, box: !done, dict, pick: evOn, mine })}
+    ${p.qs.map((q, k) => `<div class="rq${!done && evOn && pState.evq === k ? " evcur" : ""}" data-k="${k}">${metaHTML("reading", q.d, q.id)}<p class="qtext en">${qLabel(p, k)}</p>${choicesHTML(q.c, sts[k], true)}${evOn && !done ? `<p class="small evline"><button class="linkbtn" data-evk="${k}">根拠:<span class="evsel"></span></button></p>` : ""}<div class="rres"></div></div>`).join("")}
     <div id="rsum"></div>
     <div class="row actions" id="actions"></div>`;
   const blocks = card.querySelectorAll(".rq");
@@ -235,13 +248,14 @@ function renderSolveReading() {
       if (ok) score++;
       markChoices(el, item, sts[k]);
       if (item.q.qj && !el.querySelector(".qj")) el.querySelector(".qtext").insertAdjacentHTML("afterend", `<p class="qj small muted">${esc(item.q.qj)}</p>`);
-      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok && !used ? "ac" : "wa"}">${ok && !used ? "AC" : "WA"}</span>${used && ok ? ` <span class="small muted">答えは合っています(単語を調べたので WA)</span>` : ""}</p>` + (ok ? "" : whyBarHTML(item.q.id, "reading")) + editorialHTML(item);
+      el.querySelector(".rres").innerHTML = `<p style="margin-top:12px"><span class="verdict ${ok && !used ? "ac" : "wa"}">${ok && !used ? "AC" : "WA"}</span>${used && ok ? ` <span class="small muted">答えは合っています(単語を調べたので WA)</span>` : ""}</p>` + evResHTML(item.q, sts[k], ok) + (ok ? "" : whyBarHTML(item.q.id, "reading")) + editorialHTML(item);
     });
     const diff = sec - p.target;
     const looked = [...(pState.looked || [])].map(id => WORD_BY.get(id)).filter(Boolean);
     const lookedHTML = used ? `<h3>単語を調べたので,全問 WA として記録しました</h3><p class="small">選んだ答えは ${score} / ${p.qs.length} 問合っていました.${looked.length ? `調べた単語は復習に回します(10分後から).` : ""}</p>
       ${looked.length ? `<div class="cwlist">${looked.map(w => `<div class="cwrow"><b class="en">${esc(w.w)}</b><span>${esc(stripM(w.m))}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="looked-go">調べた単語を練習する(${looked.length} 語)</button></div>` : ""}` : "";
-    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${used ? `WA(単語を調べた) · 選んだ答えは ${score} / ${p.qs.length} 問正解` : `${score} / ${p.qs.length} 問正解`} · 所要時間 ${fmtSec(sec)}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
+    const evN = sts.filter(s => s.evOk != null), evHit = evN.filter(s => s.evOk).length;
+    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${used ? `WA(単語を調べた) · 選んだ答えは ${score} / ${p.qs.length} 問正解` : `${score} / ${p.qs.length} 問正解`}${evN.length ? ` · 根拠の文 ${evHit} / ${evN.length} 問正解` : ""} · 所要時間 ${fmtSec(sec)}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
       ${lookedHTML}<h3>本文の訳</h3><p>${p.ja}</p></div>${passageVocabHTML(p)}`;
     const lg = $("#looked-go");
     if (lg) lg.onclick = () => { const q = looked.map(w => ({ dom: "word", id: w.id })); startQueue(q, "word", q[0].id, "長文で調べた単語", pState.from); };
@@ -258,11 +272,14 @@ function renderSolveReading() {
     pState.dict = true; renderSolveReading();
   };
   blocks.forEach((el, k) => bindChoices(el, sts[k], refresh));
+  const eo = $("#ev-on");
+  if (eo) eo.onchange = () => { S.prefs.evPick = eo.checked; save(); pState.evq = 0; renderSolveReading(); };
+  if (evOn) bindEvPick(card, sts, refresh);
   $("#actions").innerHTML = `<button class="btn" id="submit-btn">提出する</button><span class="small muted" id="left"></span>`;
   function refresh() {
-    const left = sts.filter(s => s.sel == null).length;
-    $("#submit-btn").disabled = left > 0;
-    $("#left").textContent = left ? `あと ${left} 問` : "";
+    const left = sts.filter(s => s.sel == null).length, evLeft = evOn ? sts.filter(s => s.sel !== IDK && s.ev == null).length : 0;
+    $("#submit-btn").disabled = left > 0 || evLeft > 0;
+    $("#left").textContent = left ? `あと ${left} 問` : evLeft ? `根拠の文があと ${evLeft} 問` : "";
   }
   refresh();
   $("#submit-btn").onclick = () => {
@@ -271,6 +288,11 @@ function renderSolveReading() {
     pState.done = true;
     // 単語を調べたときは,答えが合っていても WA として記録する(調べて解いた AC でレートの推定や復習の間隔が狂わないように)
     const used = pState.dictUsed = !!pState.dict;
+    if (evOn) p.qs.forEach((q, k) => { // 根拠の文(答えの AC / WA とは別に残す.「わからない」は数えない)
+      const s = sts[k]; if (s.sel === IDK || s.ev == null) return;
+      s.evOk = q.ev.some(e => evKey(e) === s.ev);
+      (S.evp = S.evp || {})[q.id] = { a: isCorrect({ dom: "reading", q }, s) && !used ? 1 : 0, e: s.evOk ? 1 : 0, t: Date.now() };
+    });
     p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id: q.id, ok }); record(q.id, ok); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
     if (used) (pState.looked || new Set()).forEach(id => updateSrs(id, false)); // 調べた単語は復習に回す
     else if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
@@ -282,6 +304,50 @@ function renderSolveReading() {
   tick(); stopTimer(); timerId = setInterval(tick, 1000);
 }
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+/* ---------------- 根拠の文を選ぶ練習(長文・練習だけ) ---------------- */
+// 本文の添字 → それを根拠に選んだ設問の番号
+function evMine(sts) {
+  const m = new Map();
+  (sts || []).forEach((s, k) => { if (s.ev != null) { if (!m.has(s.ev)) m.set(s.ev, []); m.get(s.ev).push(k + 1); } });
+  return m;
+}
+const evSnippet = (p, i) => { const b = p.s[i]; const t = typeof b === "string" ? b : blockText(b); return t.length > 38 ? t.slice(0, 36) + "…" : t; };
+function bindEvPick(card, sts, refresh) {
+  const p = pState.passage;
+  const paint = () => {
+    const mine = evMine(sts);
+    card.querySelectorAll(".evb").forEach(el => {
+      const ks = mine.get(+el.dataset.bi);
+      el.classList.toggle("mine", !!ks); el.querySelector(".evtag").textContent = ks ? ks.map(n => `(${n})`).join("") : "";
+    });
+    card.querySelectorAll(".rq").forEach(el => {
+      const k = +el.dataset.k, s = sts[k];
+      el.classList.toggle("evcur", pState.evq === k);
+      const sp = el.querySelector(".evsel");
+      if (sp) sp.textContent = s.sel === IDK ? "(「わからない」なので不要)" : s.ev != null ? `「${evSnippet(p, s.ev)}」(変える)` : pState.evq === k ? "本文の文を押してください" : "まだ(押して選ぶ)";
+    });
+    const h = $("#ev-hint"); if (h) h.textContent = `今は (${pState.evq + 1}) の根拠を選んでいます.本文の文(表やグラフ)を押してください.`;
+  };
+  card.querySelectorAll(".evb").forEach(el => el.addEventListener("click", e => {
+    if (e.target.closest(".lw, button")) return; // 辞書の語を押したときは選ばない
+    const k = pState.evq; sts[k].ev = +el.dataset.bi;
+    const nx = sts.findIndex((s, j) => j > k && s.ev == null && s.sel !== IDK);
+    if (nx >= 0) pState.evq = nx;
+    paint(); refresh();
+  }));
+  card.querySelectorAll("[data-evk]").forEach(b => b.onclick = () => {
+    pState.evq = +b.dataset.evk; paint();
+    const box = card.querySelector(".pwrap"); if (box) box.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  paint();
+}
+// 判定のあと:根拠の文が合っていたか
+function evResHTML(q, s, ok) {
+  if (!s || s.evOk == null) return "";
+  const p = pState.passage, mineTxt = `「${esc(evSnippet(p, s.ev))}」`;
+  if (s.evOk) return `<p class="small evres ok">📍 根拠の文も合っています${ok ? "(読めて解けた AC)" : ""}.</p>`;
+  return `<p class="small evres ng">📍 根拠の文が違います(選んだのは ${mineTxt}).正しい根拠は下の解説の黄色の文です.${ok ? `<br>答えは合っていますが,なんとなく選んだなら上の ☆ でブックマークしておきましょう.` : ""}</p>`;
+}
 
 /* ---------------- 問題と解説の描画 ---------------- */
 // id があれば右に ☆(解く前・本番の途中でも,自信のない問題をブックマークできる.js/marks.js の qMarkHTML)
@@ -299,7 +365,13 @@ function choicesHTML(list, st, en) {
 // opt.cur: 今の設問の空所(Part 6),opt.fill: 空所に正解を入れて表示する
 function passageHTML(p, evs, opt = {}) {
   const ev = evMap(evs);
-  let html = p.s.map((b, i) => blockHTML(b, ev.get(i), opt.dict)).join("");
+  // opt.pick:根拠の文を選ぶ練習.文・図表を押せるように包む(opt.mine は 添字 → 選んだ設問の番号)
+  let html = p.s.map((b, i) => {
+    const h = blockHTML(b, ev.get(i), opt.dict);
+    if (!opt.pick || (b && b.t === "doc")) return h;
+    const mine = opt.mine && opt.mine.get(i);
+    return `<div class="evb${mine ? " mine" : ""}" data-bi="${i}"><span class="evtag">${mine ? mine.map(n => `(${n})`).join("") : ""}</span>${h}</div>`;
+  }).join("");
   html = p6Blanks(html, p, opt);
   const body = `<div class="passage en${opt.box ? " pbox" : ""}"><div class="ptitle">${esc(p.kind)}:${esc(p.title)}</div>${html}</div>`;
   return opt.box ? `<div class="pwrap">${body}<button class="pmore" type="button" hidden>本文を広げる ▼</button></div>` : body;

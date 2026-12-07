@@ -363,7 +363,10 @@ summary { cursor: pointer; }
 .notebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 4px 0 12px; }
 .notebar .mode-note { margin: 0; flex: 1 1 14em; }
 .autonext { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); min-height: 36px; cursor: pointer; }
+.autonext label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .autonext input { width: 18px; height: 18px; accent-color: var(--accent); }
+.automs { font: inherit; font-size: .8rem; padding: 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+.autolast { margin: 6px 0 0; }
 
 /* hidden 属性は,display を指定した要素(ボタンなど)にも必ず効かせる */
 [hidden] { display: none !important; }
@@ -1734,3 +1737,53 @@ button.hsi { cursor: pointer; }
 @keyframes jumpflash { 0%, 30% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .jumpflash { animation: none; outline: 2px solid var(--accent); } }
 .revrec b { font-size: .95rem; line-height: 1.35; }
+
+/* 精進グラフ(js/climb.js) */
+.climbleg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: .8rem; }
+.climbleg .cl { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.climbleg .cl.zero { opacity: .45; }
+.climbleg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+/* 定理の木(js/thmtree.js) */
+.tttree { display: grid; gap: 10px; }
+.ttrow { display: grid; gap: 4px; }
+.ttlab { font-size: .75rem; color: var(--muted); font-weight: 700; border-bottom: 1px dashed var(--line); padding-bottom: 2px; }
+.ttnodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 768px) { .ttnodes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ttn { display: grid; gap: 2px; text-align: left; padding: 6px 8px; min-height: 46px; transition: opacity .15s, box-shadow .15s; }
+.ttn b { font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; }
+.ttn.sel { box-shadow: 0 0 0 3px var(--accent); }
+.ttn.ttpre { box-shadow: 0 0 0 2px #3E7BFA; }
+.ttn.ttpost { box-shadow: 0 0 0 2px #B06AF0; }
+.ttn.ttdim { opacity: .35; }
+.ttk { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: .72rem; font-weight: 700; color: #fff; }
+.ttk.pre { background: #3E7BFA; } .ttk.post { background: #B06AF0; }
+.ttinfo p { margin: 0; flex: 1 1 100%; }
+.ttinfo .row { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; }
+.ttroot { color: var(--ink); }
+.ttnext { display: grid; gap: 6px; }
+.ttnx { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.ttnx > span:nth-child(2) { display: grid; min-width: 0; }
+.ttdot { width: 14px; height: 14px; display: inline-block; cursor: default; }
+/* 根拠の文を選ぶ練習(js/solve.js の bindEvPick) */
+.evtoggle { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--muted); cursor: pointer; }
+.evtoggle input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.evhint { margin: 0 0 6px; color: var(--accent); font-weight: 600; }
+.evb { position: relative; border-radius: 6px; }
+.pbox .evb { cursor: pointer; }
+.pbox .evb:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.evb.mine { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.evb .evtag { position: absolute; right: 2px; top: -2px; font: 700 .7rem/1 system-ui, sans-serif; color: var(--accent); }
+.evb .evtag:empty { display: none; }
+.rq.evcur { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 8px; }
+.evline { margin: 6px 0 0; }
+.evline .linkbtn { text-align: left; }
+.evres { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; }
+.evres.ok { background: color-mix(in srgb, #3DAA6B 14%, transparent); }
+.evres.ng { background: color-mix(in srgb, #F2A541 18%, transparent); }
+/* ボスの特性と弱点(js/boss.js) */
+.btraits { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 6px 0; }
+.btrait { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.btrait.bad { background: color-mix(in srgb, #E5484D 16%, var(--surface)); color: color-mix(in srgb, #E5484D 75%, var(--ink)); border: 1px solid color-mix(in srgb, #E5484D 40%, transparent); }
+.btrait.weak { background: color-mix(in srgb, #3DAA6B 16%, var(--surface)); color: color-mix(in srgb, #3DAA6B 70%, var(--ink)); border: 1px solid color-mix(in srgb, #3DAA6B 40%, transparent); }
+.btlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.btlist li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }

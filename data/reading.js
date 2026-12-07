@@ -5285,5 +5285,257 @@ window.READING = [
       { id: "r240q2", q: "What does the writer recommend doing with the sample cases?", c: ["Skipping them", "Checking them by hand", "Reading them first", "Copying them into the program"], a: 1, qj: "筆者は例について何をすることを勧めているか.", cj: ["飛ばす", "手で確かめる", "最初に読む", "プログラムに写す"], ev: [6], d: 600, why: "checking them by hand is the best way to make sure you understand the task とある.", x: ["飛ばす人が多いが,勧めてはいない.", "", "最初に読むとは書いていない.", "写すとは書いていない."] },
       { id: "r240q3", q: "Which statement best describes the order of a typical problem statement?", c: ["Constraints, samples, task, input", "Input, output, task, samples", "Samples, task, constraints, output", "Task, constraints, input and output, samples"], a: 3, qj: "ふつうの問題文の順番をいちばんよく表しているのはどれか.", cj: ["制約,例,課題,入力", "入力,出力,課題,例", "例,課題,制約,出力", "課題,制約,入力と出力,例"], ev: [1, 2, 4, 5], d: 900, why: "The first part → Next → Then → Finally の順:課題 → 制約 → 入力と出力 → 例.", x: ["制約は課題の次(Next).", "課題が最初(The first part).", "例は最後(Finally).", ""] }
     ]
+  },
+  {
+    id: "r241",
+    kind: "問題文",
+    title: "Problem B: Conveyor Sort",
+    target: 180,
+    tag: "cs",
+    s: [
+      "A factory has N boxes lined up on a conveyor, numbered 1 to N from the leftmost box.",
+      "The i-th box has a weight of w_i kilograms, and all the weights are distinct.",
+      "A worker can swap two adjacent boxes in one operation.",
+      "The manager wants the boxes to be sorted in ascending order of weight from left to right.",
+      "Find the minimum number of operations needed.",
+      "Constraints: 1 ≤ N ≤ 200000, 1 ≤ w_i ≤ 10^9, and the w_i are pairwise distinct.",
+      "Input: The first line contains N. The second line contains w_1, w_2, ..., w_N separated by spaces.",
+      "Output: Print the answer on a single line.",
+      "Sample Input 1: 3 / 3 1 2",
+      "Sample Output 1: 2",
+      "Note that the answer is equal to the number of inversions, that is, pairs (i, j) with i < j and w_i > w_j."
+    ],
+    ja: "工場でベルトコンベヤーに N 個の箱が並び,いちばん左から 1〜N の番号が付いている.i 番目の箱の重さは w_i キロで,重さはすべて異なる.作業員は1回の操作で隣り合う2つの箱を入れ替えられる.管理者は箱を左から右へ重さの昇順(軽い順)に並べたい.必要な操作の最小の回数を求めよ.制約:1 ≤ N ≤ 200000,1 ≤ w_i ≤ 10^9,w_i はどの2つも異なる.入力:1行目に N,2行目に w_1, …, w_N が空白区切りで与えられる.出力:答えを1行に出力せよ.入力例1:3 / 3 1 2.出力例1:2.答えは転倒の数,つまり i < j かつ w_i > w_j となる組 (i, j) の数に等しいことに注意.",
+    qs: [
+      { id: "r241q1", q: "What can the worker do in one operation?", c: ["Remove the heaviest box", "Exchange the positions of two boxes that are next to each other", "Move any box to the leftmost position", "Reverse the order of all the boxes"], a: 1, qj: "作業員は1回の操作で何ができるか.", cj: ["いちばん重い箱を取り除く", "隣り合う2つの箱の位置を入れ替える", "どの箱でもいちばん左に動かす", "すべての箱の順番を逆にする"], ev: [2], d: 1300, why: "swap two adjacent boxes = 隣り合う2つの箱を入れ替える.adjacent は「隣り合った」.", x: ["箱を取り除く操作はない.", "", "どこへでも動かせるわけではない.隣どうしの入れ替えだけ.", "全体を逆にする操作はない."] },
+      { id: "r241q2", q: "In the final arrangement, where should the lightest box be?", c: ["At the right end", "In the middle", "At the left end", "Anywhere, as long as the heaviest box is at the right end"], a: 2, qj: "最後の並びで,いちばん軽い箱はどこにあるべきか.", cj: ["右の端", "真ん中", "左の端", "いちばん重い箱が右の端なら,どこでもよい"], ev: [3], d: 1600, why: "ascending order of weight from left to right は「左から右へ軽い順(昇順)」.いちばん軽い箱は左の端.", x: ["右の端に来るのはいちばん重い箱.", "真ん中とは書かれていない.", "", "すべての箱が順に並ぶ必要がある."] },
+      { id: "r241q3", q: "Why is the answer for Sample Input 1 equal to 2?", c: ["Because there are two pairs in which a heavier box is to the left of a lighter one", "Because the heaviest box weighs 3 kilograms", "Because N is greater than 2", "Because two boxes have the same weight"], a: 0, qj: "入力例1の答えが2になるのはなぜか.", cj: ["重い箱が軽い箱より左にある組が2つあるから", "いちばん重い箱が3キロだから", "N が2より大きいから", "2つの箱の重さが同じだから"], ev: [8, 10], d: 2200, why: "3 1 2 では (3, 1) と (3, 2) の2組が逆の順になっている(転倒).答えは転倒の数に等しいと最後の文にある.", x: ["", "重さの値そのものは答えと関係ない.", "N の大きさだけでは決まらない.", "重さはすべて異なると書かれている."] }
+    ]
+  },
+  {
+    id: "r242",
+    kind: "問題文",
+    title: "Problem C: Password Rules",
+    target: 170,
+    tag: "cs",
+    s: [
+      "A company is updating the rules for employee passwords.",
+      "A password is considered strong if it satisfies all of the following conditions.",
+      "It contains at least one uppercase letter and at least one lowercase letter.",
+      "It contains at least one digit.",
+      "It consists only of alphanumeric characters; in particular, it must not contain any whitespace.",
+      "It does not have the employee's user name as a prefix or as a suffix.",
+      "You are given a user name and a password. Determine whether the password is strong.",
+      "Input: The first line contains the user name, and the second line contains the password. Each line ends with a newline.",
+      "Output: Print STRONG if the password is strong, and WEAK otherwise.",
+      "Sample Input 1: kenta / kenta2024X",
+      "Sample Output 1: WEAK"
+    ],
+    ja: "ある会社が社員のパスワードの規則を新しくしている.次の条件をすべて満たすパスワードを強いとする.大文字を少なくとも1つ,小文字を少なくとも1つ含む.数字を少なくとも1つ含む.英数字だけからなる.特に空白文字を含んではならない.社員のユーザー名を先頭(接頭辞)にも末尾(接尾辞)にも持たない.ユーザー名とパスワードが与えられる.パスワードが強いかどうか判定せよ.入力:1行目にユーザー名,2行目にパスワード.各行は改行で終わる.出力:強ければ STRONG,そうでなければ WEAK と出力せよ.入力例1:kenta / kenta2024X.出力例1:WEAK.",
+    qs: [
+      { id: "r242q1", q: "Which password breaks the rules because of a character it contains?", c: ["Sun2Moon", "Blue Sky7", "Tree5top", "aB3cD4"], a: 1, qj: "含んでいる文字のせいで規則に反するパスワードはどれか.", cj: ["Sun2Moon", "Blue Sky7(空白を含む)", "Tree5top", "aB3cD4"], ev: [4], d: 1500, why: "Blue Sky7 は空白文字(スペース)を含む.英数字だけで,空白を含んではならない.", x: ["大文字・小文字・数字がそろい,英数字だけ.", "", "大文字・小文字・数字がそろい,英数字だけ.", "大文字・小文字・数字がそろい,英数字だけ."] },
+      { id: "r242q2", q: "Why is the output for Sample Input 1 WEAK?", c: ["The password has no digit.", "The password has no lowercase letter.", "The password begins with the user name.", "The password is too short."], a: 2, qj: "入力例1の出力が WEAK なのはなぜか.", cj: ["パスワードに数字がない.", "パスワードに小文字がない.", "パスワードがユーザー名で始まっている.", "パスワードが短すぎる."], ev: [5, 9], d: 1800, why: "kenta2024X は user name の kenta で始まる.ユーザー名を prefix(先頭の部分)に持つので WEAK.", x: ["2024 という数字がある.", "kenta が小文字.", "", "長さの条件は書かれていない."] },
+      { id: "r242q3", q: "What does the word \"otherwise\" in the output section refer to?", c: ["When the password is not strong", "When the user name is empty", "When the input has more than two lines", "When the password is longer than the user name"], a: 0, qj: "出力の欄の「otherwise」は何を指すか.", cj: ["パスワードが強くないとき", "ユーザー名が空のとき", "入力が2行より多いとき", "パスワードがユーザー名より長いとき"], ev: [8], d: 1400, why: "otherwise は「そうでなければ」.直前の if the password is strong を受けて,強くないときは WEAK.", x: ["", "ユーザー名が空の場合は書かれていない.", "入力は2行と決まっている.", "長さの比較は条件にない."] }
+    ]
+  },
+  {
+    id: "r243",
+    kind: "問題文",
+    title: "Problem D: Circular Necklace",
+    target: 200,
+    tag: "cs",
+    s: [
+      "Mina is making a circular necklace from N beads.",
+      "Each bead has a lowercase letter written on it, and the letters are given as a string S in clockwise order.",
+      "Because the necklace is circular, she may choose any bead as the starting point and read the letters clockwise from there.",
+      "Among all N strings that can be read in this way, she wants the lexicographically smallest one, because she will engrave it on a small keychain.",
+      "She may not read the letters counterclockwise.",
+      "Constraints: 1 ≤ N ≤ 100000, and S consists of lowercase English letters.",
+      "Input: The input is given as a single string S.",
+      "Output: Print the lexicographically smallest string.",
+      "Sample Input 1: cab",
+      "Sample Output 1: abc",
+      "Reading from the second bead gives \"abc\", which is smaller than \"cab\" and \"bca\"."
+    ],
+    ja: "ミナは N 個のビーズで円形のネックレスを作っている.各ビーズには小文字が書かれ,文字は時計回りの順に文字列 S で与えられる.ネックレスは円形なので,どのビーズを始まりにして,そこから時計回りに文字を読んでもよい.こうして読める N 個の文字列のうち,辞書順で最小のものがほしい.それを小さなキーホルダーに彫るからだ.反時計回りに読んではいけない.制約:1 ≤ N ≤ 100000,S は英小文字からなる.入力:文字列 S が1つ与えられる.出力:辞書順で最小の文字列を出力せよ.入力例1:cab.出力例1:abc.2つ目のビーズから読むと abc になり,cab と bca より小さい.",
+    qs: [
+      { id: "r243q1", q: "How many different starting points can Mina choose?", c: ["Only one", "Two", "N", "Twice the number of beads"], a: 2, qj: "ミナは何通りの始まりを選べるか.", cj: ["1つだけ", "2つ", "N 通り", "ビーズの数の2倍"], ev: [2, 3], d: 1500, why: "any bead as the starting point で,読める文字列は all N strings とある.始まりは N 通り.", x: ["どのビーズでも始まりにできる.", "2つとは書かれていない.", "", "反時計回りは読めないので2倍にはならない."] },
+      { id: "r243q2", q: "If S is \"bca\", which string could Mina NOT read?", c: ["bca", "cab", "abc", "acb"], a: 3, qj: "S が「bca」のとき,ミナが読めない文字列はどれか.", cj: ["bca", "cab", "abc", "acb(反時計回りの読み方)"], ev: [2, 4], d: 2100, why: "時計回りに読めるのは bca, cab, abc の3つ.acb は逆向き(反時計回り)に読んだもので,読んではいけない.", x: ["1つ目から時計回りに読める.", "2つ目から時計回りに読める.", "3つ目から時計回りに読める.", ""] },
+      { id: "r243q3", q: "What will Mina do with the answer string?", c: ["Print it on a necklace box", "Engrave it on a keychain", "Send it to a jewelry store", "Write it on each bead"], a: 1, qj: "ミナは答えの文字列をどうするか.", cj: ["ネックレスの箱に印刷する", "キーホルダーに彫る", "宝石店に送る", "各ビーズに書く"], ev: [3], d: 1600, why: "she will engrave it on a small keychain とある.engrave は「彫る」.", x: ["箱に印刷するとは書かれていない.", "", "店に送るとは書かれていない.", "ビーズにはもう文字が書かれている."] }
+    ]
+  },
+  {
+    id: "r244",
+    kind: "問題文",
+    title: "Problem E: Find the Hidden Room",
+    target: 210,
+    tag: "cs",
+    s: [
+      "This is an interactive problem.",
+      "A museum has N rooms in a row, numbered from 1 to N, and a valuable statue is hidden in one of them.",
+      "Your program may ask the interactor questions of the form \"? x\", where x is a room number.",
+      "The interactor replies \"<\" if the statue is in a room with a smaller number than x, \">\" if it is in a room with a larger number, and \"=\" if it is in room x.",
+      "You may ask at most 30 questions.",
+      "After each question, print a newline and flush the output; otherwise, your program may not receive a reply.",
+      "When you have found the room, print \"! x\" and exit.",
+      "Asking more than 30 questions or printing a wrong answer results in a Wrong Answer verdict.",
+      "Constraints: 1 ≤ N ≤ 10^9.",
+      "Hint: Since 2^30 is greater than 10^9, binary search always finds the room within the limit."
+    ],
+    ja: "これは対話型の問題である.博物館には 1〜N の番号の部屋が一列に N 室あり,そのうちの1室に貴重な像が隠されている.プログラムは判定プログラムに「? x」(x は部屋の番号)の形で質問できる.判定プログラムは,像が x より小さい番号の部屋にあれば「<」,大きい番号の部屋にあれば「>」,部屋 x にあれば「=」と答える.質問は最大30回までできる.質問のたびに改行を出力し,出力を送り出せ(flush).そうしないと返事を受け取れないことがある.部屋が分かったら「! x」と出力して終了せよ.30回を超えて質問するか,間違った答えを出力すると WA になる.制約:1 ≤ N ≤ 10^9.ヒント:2^30 は 10^9 より大きいので,二分探索なら必ず制限内に部屋が見つかる.",
+    qs: [
+      { id: "r244q1", q: "What does the interactor reply if the statue is in room 7 and the program asks \"? 10\"?", c: ["=", ">", "<", "Nothing"], a: 2, qj: "像が7号室にあり,プログラムが「? 10」と聞いたら,判定プログラムは何と答えるか.", cj: ["=", ">", "<", "何も答えない"], ev: [3], d: 1800, why: "像の部屋(7)が x(10)より小さい番号なので「<」.", x: ["= は像が部屋 x(10)にあるとき.", "> は像が x より大きい番号の部屋にあるとき.", "", "質問には必ず答える(flush していれば)."] },
+      { id: "r244q2", q: "What must the program do after each question?", c: ["Wait for 30 seconds", "Print a newline and flush the output", "Print the answer \"! x\"", "Restart the interactor"], a: 1, qj: "プログラムは質問のたびに何をしなければならないか.", cj: ["30秒待つ", "改行を出力して出力を送り出す(flush)", "答え「! x」を出力する", "判定プログラムを再起動する"], ev: [5], d: 2000, why: "After each question, print a newline and flush the output とある.しないと返事を受け取れないことがある.", x: ["待つ時間は書かれていない.", "", "答えを出すのは部屋が分かったときだけ.", "判定プログラムを再起動するとは書かれていない."] },
+      { id: "r244q3", q: "According to the hint, why is 30 questions enough?", c: ["Because the museum has only 30 rooms", "Because the statue is always in room 1", "Because halving the range 30 times covers more than 10^9 rooms", "Because the interactor gives the answer after 30 questions"], a: 2, qj: "ヒントによれば,質問が30回で足りるのはなぜか.", cj: ["博物館には30室しかないから", "像はいつも1号室にあるから", "範囲を30回半分にすれば 10^9 室より多くを調べきれるから", "30回質問すると判定プログラムが答えを教えるから"], ev: [9], d: 2400, why: "2^30 > 10^9 なので,範囲を毎回半分にする二分探索は30回以内で1室にしぼれる.", x: ["部屋は最大 10^9 室ある.", "像の場所は決まっていない.", "", "判定プログラムが答えを教えるとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r245",
+    kind: "問題文",
+    title: "Problem F: Sentries on the Wall",
+    target: 220,
+    tag: "cs",
+    s: [
+      "An old castle has a circular wall with N towers, numbered 1 to N in clockwise order.",
+      "Tower N is next to tower 1, and every tower is next to exactly two other towers.",
+      "The king wants to place sentries in some of the towers, at most one sentry in each tower.",
+      "To avoid arguments, no two sentries may stand in towers that are next to each other.",
+      "Tower i has a view score v_i, and the king wants to maximize the total view score of the towers with a sentry.",
+      "Note that the chosen set does not have to be maximal; it may be possible to add another tower without breaking the rule, but doing so is optional.",
+      "Constraints: 3 ≤ N ≤ 100000, and 0 ≤ v_i ≤ 10^4.",
+      "Input: The first line contains N. The second line contains v_1, ..., v_N.",
+      "Output: Print the maximum total view score.",
+      "Sample Input 1: 4 / 5 1 1 5",
+      "Sample Output 1: 6",
+      "Towers 1 and 4 cannot both be chosen because they are next to each other on the circular wall."
+    ],
+    ja: "古い城に円形の壁があり,N 基の塔が時計回りに 1〜N の番号で並ぶ.塔 N は塔1の隣で,どの塔もちょうど2つの塔と隣り合う.王は塔のいくつかに見張りを置きたい.1つの塔には見張りは多くても1人.言い争いを避けるため,隣り合う塔の両方に見張りを置いてはならない.塔 i には眺めの点数 v_i があり,王は見張りのいる塔の眺めの点数の合計を最大にしたい.選んだ集合は極大でなくてよい.規則を破らずにもう1つ塔を足せることもあるが,足すかどうかは自由である.制約:3 ≤ N ≤ 100000,0 ≤ v_i ≤ 10^4.入力:1行目に N,2行目に v_1, …, v_N.出力:眺めの点数の合計の最大値を出力せよ.入力例1:4 / 5 1 1 5.出力例1:6.円形の壁では塔1と塔4は隣り合うので,両方は選べない.",
+    qs: [
+      { id: "r245q1", q: "Which two towers are next to each other?", c: ["Tower 1 and tower 3", "Tower 2 and tower 4", "Tower 1 and tower N", "Tower 1 and tower N - 1"], a: 2, qj: "隣り合っているのはどの2つの塔か.", cj: ["塔1と塔3", "塔2と塔4", "塔1と塔 N", "塔1と塔 N − 1"], ev: [1], d: 1700, why: "Tower N is next to tower 1 とある.壁が円形なので最後と最初が隣り合う.", x: ["1と3の間には塔2がある.", "2と4の間には塔3がある.", "", "N − 1 と1は(N が3より大きければ)隣ではない."] },
+      { id: "r245q2", q: "What does the problem say about a maximal set?", c: ["The answer must always be a maximal set.", "A maximal set is never allowed.", "The chosen set need not be maximal.", "A maximal set always gives the largest score."], a: 2, qj: "極大の集合について問題は何と言っているか.", cj: ["答えは必ず極大の集合でなければならない.", "極大の集合は決して許されない.", "選ぶ集合は極大でなくてもよい.", "極大の集合がいつも最大の点数になる."], ev: [5], d: 2500, why: "the chosen set does not have to be maximal とある.塔をもう1つ足すかどうかは optional(自由).", x: ["必ず極大とは書かれていない(逆).", "禁止とは書かれていない.", "", "点数が最大になるとは書かれていない."] },
+      { id: "r245q3", q: "Why is the answer for Sample Input 1 not 10?", c: ["Because tower 1 and tower 4 are next to each other", "Because view scores cannot be added", "Because only one sentry may be placed", "Because towers 2 and 3 must be chosen"], a: 0, qj: "入力例1の答えが10でないのはなぜか.", cj: ["塔1と塔4が隣り合っているから", "眺めの点数は足せないから", "見張りは1人しか置けないから", "塔2と塔3を必ず選ばなければならないから"], ev: [11], d: 2000, why: "5 + 5 = 10 にするには塔1と塔4を選ぶが,円形の壁では隣り合うので両方は選べない.", x: ["", "点数は合計する(total view score).", "見張りは何人でも置ける(隣り合わなければ).", "必ず選ぶ塔はない."] }
+    ]
+  },
+  {
+    id: "r246",
+    kind: "記事(長文)",
+    title: "Harbor City Picks Consortium to Rebuild Aging Drawbridge",
+    target: 240,
+    s: [
+      "HARBOR CITY — The city council voted on Tuesday to award a $180 million contract to a consortium of three engineering firms that will replace the Mill Street drawbridge.",
+      "The bridge, which opened in 1958, is raised about twenty times a day to let cargo ships reach the inner harbor.",
+      "In recent years, however, mechanical problems have become frequent.",
+      "Last spring, a cracked axle in the lifting machinery left the bridge stuck in the raised position for nine hours, triggering a cascade of delays across the city's road network.",
+      "Ambulances had to take detours of up to twenty minutes, and several ferry operators lost a full day of business.",
+      "Under the agreement, the consortium will build the new bridge beside the existing one, so that traffic can continue to cross while construction is under way.",
+      "Only in the final month will the old bridge be closed and barricades placed at both ends.",
+      "The new design also includes radio beacons that will warn approaching ships when the bridge is about to be lowered.",
+      "Council member Rosa Iglesias, who voted against the plan, said the price was difficult to justify.",
+      "\"Repairing the current bridge would cost roughly a third as much,\" she said.",
+      "Supporters countered that repairs would only delay a full replacement by about a decade.",
+      "Construction is scheduled to begin next March, provided that the state approves its share of the funding."
+    ],
+    ja: "ハーバー市 — 市議会は火曜日,ミル通りのはね橋を架け替える工事を,技術会社3社の共同事業体に1億8000万ドルで発注することを可決した.1958年に開通したこの橋は,貨物船が内港に入れるよう1日に約20回上がる.しかし近年,機械の故障が多くなっている.昨春には,持ち上げる機械の車軸にひびが入り,橋が上がったまま9時間動かなくなり,市内の道路網全体に次々と遅れを引き起こした.救急車は最大20分の回り道をしなければならず,いくつかのフェリー会社は丸1日の営業を失った.合意によれば,共同事業体は今の橋の横に新しい橋を造るので,工事中も車は渡り続けられる.古い橋を閉じ,両端に通行止めの柵を置くのは最後の1か月だけだ.新しい設計には,橋が下がる直前に近づく船に知らせる無線の発信機も含まれる.計画に反対したロサ・イグレシアス議員は,その値段は正当化しにくいと述べた.「今の橋を直せば,費用はおよそ3分の1ですむ」.賛成した議員らは,修理では全面的な架け替えを10年ほど先に延ばすだけだと反論した.工事は,州が分担分の資金を承認すれば,来年3月に始まる予定だ.",
+    qs: [
+      { id: "r246q1", q: "What happened last spring?", c: ["A ship damaged the bridge.", "The bridge could not be lowered for several hours.", "The council rejected a repair plan.", "A ferry company went out of business."], a: 1, qj: "昨春何が起きたか.", cj: ["船が橋を壊した.", "橋が何時間も下がらなかった.", "議会が修理の計画を却下した.", "フェリー会社が倒産した."], ev: [3], d: 1700, why: "a cracked axle ... left the bridge stuck in the raised position for nine hours.上がったまま9時間動かなかった=下げられなかった.", x: ["原因は車軸のひびで,船ではない.", "", "昨春に計画を却下したとは書かれていない.", "失ったのは丸1日の営業で,倒産ではない."] },
+      { id: "r246q2", q: "How will drivers be affected during most of the construction period?", c: ["They will have to use a ferry.", "They will be charged a toll.", "They will still be able to cross the river by car.", "They will need to take a twenty-minute detour."], a: 2, qj: "工事期間の大部分で,運転者はどんな影響を受けるか.", cj: ["フェリーを使わなければならない.", "通行料を取られる.", "引き続き車で川を渡れる.", "20分の回り道をする必要がある."], ev: [5, 6], d: 2100, why: "新しい橋は今の橋の横に造るので,工事中も traffic can continue to cross.閉じるのは最後の1か月だけ.", x: ["フェリーを使えとは書かれていない.", "通行料の話はない.", "", "20分の回り道は昨春の故障のときの話."] },
+      { id: "r246q3", q: "What can be inferred about Ms. Iglesias?", c: ["She believes repairing the existing bridge is the better choice.", "She is a member of the engineering consortium.", "She wants construction to begin earlier.", "She thinks the state should pay the full cost."], a: 0, qj: "イグレシアスさんについて何が推測できるか.", cj: ["今の橋を直すほうがよいと考えている.", "技術の共同事業体の一員だ.", "工事をもっと早く始めたいと思っている.", "州が費用の全部を払うべきだと考えている."], ev: [8, 9], d: 2300, why: "計画に反対し,修理なら費用はおよそ3分の1と言っている.修理のほうがよいと考えていると推測できる.", x: ["", "彼女は議員で,共同事業体の一員ではない.", "工事の時期を早めたいとは言っていない.", "州の負担について彼女は何も言っていない."] }
+    ]
+  },
+  {
+    id: "r247",
+    kind: "メールとお知らせ",
+    title: "Conference Meals / Reply from the Organizers",
+    target: 230,
+    s: [
+      { t: "doc", title: "Notice — Northwest Packaging Conference, October 14-16" },
+      "All registered attendees will receive lunch on each day of the conference and a dinner on the evening of October 15.",
+      "Attendees with dietary restrictions should notify the organizers no later than October 1.",
+      "Requests received after that date will be accommodated only if suitable ingredients are available.",
+      "Please note that the conference venue cannot guarantee that any dish is completely free of nuts, as all meals are prepared in a shared kitchen.",
+      { t: "doc", title: "E-mail — From: Anika Rao / To: Conference Organizers / Date: October 4" },
+      "I registered for the conference last week and have just realized that I did not mention that I am allergic to shellfish.",
+      "I understand that I have missed the deadline, but I would be grateful if you would let me know whether a shellfish-free meal could still be arranged for the dinner.",
+      "If it would make things easier, I am happy to bring my own lunch on all three days.",
+      "I would also like to know whether the dinner menu has been decided yet, as I may need to plan around it."
+    ],
+    ja: "【お知らせ】北西部包装会議(10月14〜16日).登録した参加者には,会議の各日の昼食と10月15日の夕食が出る.食事の制限がある参加者は10月1日までに主催者に知らせること.それ以降の依頼は,適した材料がある場合に限り対応する.食事はすべて共用の調理場で作るため,会場はどの料理にもナッツがまったく入っていないとは保証できない.【メール】差出人:アニカ・ラオ/宛先:会議の主催者/日付:10月4日.先週会議に登録しましたが,甲殻類のアレルギーがあることを伝えていなかったと気づきました.期限を過ぎたのは承知していますが,夕食に甲殻類を使わない食事を用意していただけるかどうか教えていただけるとありがたいです.そのほうがやりやすければ,3日とも昼食は自分で持っていきます.夕食の献立がもう決まっているかどうかも知りたいです.それに合わせて準備する必要があるかもしれないので.",
+    qs: [
+      { id: "r247q1", q: "Why is Ms. Rao's request likely to be handled differently from earlier requests?", c: ["She registered after the conference started.", "She sent it after the date given in the notice.", "She is not a registered attendee.", "She asked for a nut-free meal."], a: 1, qj: "ラオさんの依頼が,それ以前の依頼と違う扱いになりそうなのはなぜか.", cj: ["会議が始まってから登録したから.", "お知らせにある期限より後に送ったから.", "登録した参加者ではないから.", "ナッツを使わない食事を頼んだから."], ev: [2, 3, 5], d: 1800, why: "期限は10月1日で,メールは10月4日.期限後の依頼は,適した材料がある場合に限り対応する.", x: ["登録したのは先週で,会議の前.", "", "先週登録している.", "頼んだのは甲殻類を使わない食事."] },
+      { id: "r247q2", q: "What does Ms. Rao offer to do?", c: ["Pay an extra fee for the dinner", "Skip the dinner on October 15", "Provide her own lunches", "Cook in the shared kitchen"], a: 2, qj: "ラオさんは何をすると申し出ているか.", cj: ["夕食に追加の料金を払う", "10月15日の夕食を欠席する", "自分で昼食を用意する", "共用の調理場で料理する"], ev: [8], d: 1500, why: "I am happy to bring my own lunch on all three days とある.", x: ["料金の話はない.", "夕食を欠席するとは言っていない.", "", "自分で料理するとは言っていない."] },
+      { id: "r247q3", q: "What is suggested about meals at the conference?", c: ["They are cooked off-site by a catering company.", "A dinner is served on each of the three days.", "No dish can be promised to be completely nut-free.", "The dinner menu was announced on October 1."], a: 2, qj: "会議の食事について何が示されているか.", cj: ["外部の仕出し業者が会場の外で作る.", "3日とも夕食が出る.", "どの料理もナッツがまったく入っていないとは約束できない.", "夕食の献立は10月1日に発表された."], ev: [1, 4, 9], d: 1900, why: "cannot guarantee that any dish is completely free of nuts とある.共用の調理場で作るため.", x: ["作る場所は会場の共用の調理場.", "夕食は10月15日だけ.", "", "ラオさんは献立が決まったかどうかを尋ねている.発表されたとは書かれていない."] }
+    ]
+  },
+  {
+    id: "r248",
+    kind: "広告と表とメール",
+    title: "Curated Gift Boxes / Price List / Customer E-mail",
+    target: 330,
+    s: [
+      { t: "doc", title: "Advertisement — Hearthside Gifts" },
+      "Looking for a gift that shows you care? Every Hearthside box is curated by our team of buyers, who visit small farms and workshops across the region.",
+      "Corporate customers who order 20 or more boxes receive a 15 percent discount and free delivery to a single address.",
+      "Each box can include a handwritten card at no extra charge; simply enter your message when you place your order.",
+      { t: "table", cap: "Hearthside Gift Boxes — Winter Collection", head: ["Box", "Contents", "Price"], rows: [["Morning Table", "Coffee, honey, two mugs", "$48"], ["Fireside", "Tea, cookies, wool socks", "$55"], ["Garden Party", "Jam, crackers, cheese knife", "$62"], ["Grand Hearth", "Items from all three boxes", "$140"]] },
+      { t: "doc", title: "E-mail — From: Leo Brandt, Office Manager, Saltmarsh Design / To: Hearthside Gifts / Date: December 2" },
+      "Our firm would like to send gift boxes to our 24 clients before the holidays.",
+      "We plan to order the Fireside box for most of them, but for our four largest clients we would prefer something more generous.",
+      "All 24 boxes should be delivered to our office so that our designers can add a note before the boxes go out.",
+      "Since our team will be writing personal notes ourselves, we will not need your card service.",
+      "Could you confirm that the discount applies even if we order two different types of boxes?"
+    ],
+    ja: "【広告】ハースサイド・ギフト.心のこもった贈り物をお探しですか.ハースサイドの箱はどれも,地域の小さな農場や工房を回る仕入れ担当のチームが選んだ品を詰めています.20箱以上注文する法人のお客様は15パーセント引きで,1か所への配送が無料です.どの箱にも追加料金なしで手書きのカードを付けられます.注文時にメッセージを入れるだけです.【表】冬のコレクション:モーニング・テーブル(コーヒー,はちみつ,マグ2つ)48ドル,ファイアサイド(紅茶,クッキー,毛糸の靴下)55ドル,ガーデン・パーティー(ジャム,クラッカー,チーズナイフ)62ドル,グランド・ハース(3つの箱すべての品)140ドル.【メール】差出人:ソルトマーシュ・デザインの事務長レオ・ブラント/宛先:ハースサイド・ギフト/日付:12月2日.当社は休暇の前に24社の顧客に贈り物の箱を送りたい.ほとんどにはファイアサイドの箱を注文する予定だが,大口の4社にはもっと豪華なものにしたい.デザイナーが一言添えてから発送できるよう,24箱すべてを当社の事務所に届けてほしい.自分たちで手書きのメモを書くので,カードのサービスは要らない.2種類の箱を注文しても割引が適用されるか確認してほしい.",
+    qs: [
+      { id: "r248q1", q: "According to the advertisement, how are the items in the boxes chosen?", c: ["Customers select each item online.", "Buyers visit local producers to select them.", "They are chosen at random from a warehouse.", "Designers create them in the company's workshop."], a: 1, qj: "広告によると,箱の品物はどのように選ばれるか.", cj: ["客がオンラインで品物を1つずつ選ぶ.", "仕入れ担当者が地元の生産者を回って選ぶ.", "倉庫から無作為に選ばれる.", "デザイナーが会社の工房で作る."], ev: [1], d: 1600, why: "curated by our team of buyers, who visit small farms and workshops across the region.curate は「選んでまとめる」.", x: ["客が選ぶとは書かれていない.", "", "無作為ではなく選んでいる.", "デザイナーは客の会社(ソルトマーシュ)の社員."] },
+      { id: "r248q2", q: "Which box will Mr. Brandt most likely order for his four largest clients?", c: ["Morning Table", "Fireside", "Garden Party", "Grand Hearth"], a: 3, qj: "ブラントさんは大口の4社にどの箱を注文する可能性が高いか.", cj: ["モーニング・テーブル", "ファイアサイド", "ガーデン・パーティー", "グランド・ハース"], ev: [[4, 3], 7], d: 2000, why: "大口の4社には something more generous(もっと豪華なもの).表で一番豪華なのは3つの箱すべての品が入ったグランド・ハース.", x: ["ファイアサイドより安く,豪華とは言えない.", "ファイアサイドはほかの顧客向け.", "ファイアサイドより少し高いだけで,3つの箱すべての品が入ったグランド・ハースほど豪華ではない.", ""] },
+      { id: "r248q3", q: "What will Saltmarsh Design receive at no charge?", c: ["Delivery of the boxes", "Handwritten cards", "Wool socks for each client", "A cheese knife"], a: 0, qj: "ソルトマーシュ・デザインは何を無料で受けられるか.", cj: ["箱の配送", "手書きのカード", "顧客ごとの毛糸の靴下", "チーズナイフ"], ev: [2, 6, 8], d: 2200, why: "24箱(20以上)を1か所(自社の事務所)に届けるので,配送は無料.カードは無料だが,自分たちでメモを書くので使わない.", x: ["", "カードは無料だが,ブラントさんは要らないと言っている.", "靴下は箱の中身で,別に無料でもらうものではない.", "チーズナイフはガーデン・パーティーの中身."] },
+      { id: "r248q4", q: "Why does Mr. Brandt want the boxes delivered to his office?", c: ["His clients' addresses are not known.", "His staff want to add their own messages.", "He wants to check the quality of the items.", "Hearthside does not deliver to individuals."], a: 1, qj: "ブラントさんが箱を自分の事務所に届けてほしいのはなぜか.", cj: ["顧客の住所が分からないから.", "社員が自分たちのメッセージを添えたいから.", "品物の質を確かめたいから.", "ハースサイドは個人に配達しないから."], ev: [8], d: 1700, why: "so that our designers can add a note before the boxes go out とある.", x: ["住所の話はない.", "", "質を確かめるとは書かれていない.", "個人への配達について書かれていない."] },
+      { id: "r248q5", q: "What does Mr. Brandt ask Hearthside to confirm?", c: ["Whether the price includes tax", "Whether the boxes can arrive before December 2", "Whether a discount is available for an order of mixed boxes", "Whether the Fireside box is still in stock"], a: 2, qj: "ブラントさんはハースサイドに何を確認してほしいと頼んでいるか.", cj: ["値段に税が含まれるか", "12月2日より前に届くか", "種類を混ぜた注文に割引があるか", "ファイアサイドの箱にまだ在庫があるか"], ev: [10], d: 1900, why: "the discount applies even if we order two different types of boxes を確認してほしいと言っている.", x: ["税の話はない.", "12月2日はメールの日付.", "", "在庫を尋ねてはいない."] }
+    ]
+  },
+  {
+    id: "r249", part6: true,
+    kind: "Part 6 お知らせ",
+    title: "To: All employees / Subject: New laptop configuration",
+    target: 160,
+    s: [
+      "Next week, the IT department will begin updating the configuration of all company laptops.",
+      "The update installs new security software and [1] several programs that are no longer supported.",
+      "[2]",
+      "If you [3] like the update to be done on a particular day, please reply to this e-mail by Friday.",
+      "Otherwise, a technician will contact you to arrange a time.",
+      "[4] the update, please save all open files and restart your laptop when prompted."
+    ],
+    ja: "来週,IT 部門は会社のすべてのノートパソコンの設定の更新を始める.更新では新しいセキュリティのソフトを入れ,もうサポートされていないいくつかのプログラムを取り除く.[作業は1台につき約40分かかり,その間ノートパソコンは使えない.] 特定の日に更新してほしい場合は,金曜日までにこのメールに返信してください.そうでなければ,技術者が時間を決めるために連絡する.更新の前に,開いているファイルをすべて保存し,表示されたら再起動してください.",
+    qs: [
+      { id: "r249q1", q: "(1)", c: ["removes", "removal", "removing", "remove"], a: 0, ev: [1], d: 1300, why: "主語 The update に installs と並べる動詞.and でつなぐので同じ形の removes.", x: ["", "名詞では and の後ろに動詞がなくなる.", "-ing では installs と並ばない.", "主語が単数なので -s が要る."] },
+      { id: "r249q2", q: "(2)", c: ["The process takes about forty minutes per laptop, during which the laptop cannot be used.", "New employees will receive their laptops on their first day.", "The IT department moved to the third floor last month.", "Please return any borrowed cables to the front desk."], a: 0, cj: ["作業は1台につき約40分かかり,その間ノートパソコンは使えません.", "新入社員は初日にノートパソコンを受け取ります.", "IT 部門は先月3階に移りました.", "借りたケーブルは受付に返してください."], ev: [1, 2, 3], d: 1800, why: "前は更新の中身,後ろは更新の日を選ぶ話.かかる時間と使えない間を述べると,日を選ぶ理由につながる.", x: ["", "新入社員の話は更新と関係がない.", "部門の引っ越しは前後と関係がない.", "ケーブルの返却は前後と関係がない."] },
+      { id: "r249q3", q: "(3)", c: ["would", "will be", "are", "had"], a: 0, ev: [3], d: 1600, why: "If you would like 〜 は「〜をご希望なら」.would like は if 節でも使える丁寧な希望.", x: ["", "will be like では動詞の形にならない.", "are like では「〜のようだ」となり意味が通らない.", "had like という形はない."] },
+      { id: "r249q4", q: "(4)", c: ["Prior to", "Unless", "Although", "So that"], a: 0, ev: [5], d: 1700, why: "後ろが名詞 the update なので前置詞.prior to は「〜の前に」.", x: ["", "unless は接続詞で,後ろに節が要る.", "although は接続詞で,後ろに節が要る.", "so that は接続詞で,後ろに節が要る."] }
+    ]
+  },
+  {
+    id: "r250",
+    kind: "記事(長文)",
+    title: "Adaptive Pricing Spreads to Local Theaters",
+    target: 230,
+    s: [
+      "Movie theaters have long charged the same price for every seat at every showing, but that practice is beginning to change.",
+      "A growing number of regional chains have adopted adaptive pricing, in which ticket prices rise or fall depending on expected demand.",
+      "Under such systems, a Tuesday afternoon screening might cost half as much as a Saturday evening one, and seats in the center of the room might carry a small premium.",
+      "Executives argue that the approach fills seats that would otherwise remain empty.",
+      "\"An empty seat earns nothing,\" said Carmen Whitfield, chief operating officer of the Lakeshore Cinema group, which introduced the system at eleven locations last year.",
+      "According to Ms. Whitfield, attendance at weekday showings rose by 18 percent, while total ticket revenue increased by 6 percent.",
+      "Critics, however, worry that customers will find the pricing confusing.",
+      "Consumer advocates also note that any significant deviation from a posted price can feel unfair, even when the reasons are explained.",
+      "To address those concerns, Lakeshore displays the price of every showing a week in advance and has promised that no ticket will cost more than its former standard price.",
+      "Whether other chains will adopt the same limit remains to be seen."
+    ],
+    ja: "映画館は長い間,どの上映のどの席も同じ値段にしてきたが,そのやり方は変わり始めている.地域の映画館チェーンの中には,見込まれる需要に応じて券の値段を上げ下げする適応型の価格設定を取り入れるところが増えている.そうした仕組みでは,火曜の午後の上映は土曜の夜の半額になることもあり,真ん中の席には少し上乗せがあることもある.経営者たちは,このやり方でなければ空いたままの席が埋まると主張する.「空いた席は何も稼がない」と,昨年11館でこの仕組みを始めたレイクショア・シネマの最高執行責任者カルメン・ホイットフィールドは言う.ホイットフィールド氏によれば,平日の上映の入場者は18パーセント増え,券の売上の合計は6パーセント増えた.しかし批判する人々は,客が値段を分かりにくく感じるのではないかと心配する.消費者団体も,掲示された値段から大きく外れると,理由を説明されても不公平に感じられることがあると指摘する.そうした懸念に応えるため,レイクショアはすべての上映の値段を1週間前に掲示し,どの券も以前の通常料金より高くしないと約束した.ほかのチェーンが同じ上限を設けるかどうかは,まだ分からない.",
+    qs: [
+      { id: "r250q1", q: "What is the article mainly about?", c: ["A theater chain that is closing several locations", "A pricing method in which ticket prices change with demand", "A new type of seat being installed in theaters", "A government rule on posting ticket prices"], a: 1, qj: "この記事は主に何についてか.", cj: ["いくつかの館を閉める映画館チェーン", "需要によって券の値段が変わる価格の決め方", "映画館に取り付けられる新しい種類の席", "券の値段の掲示についての政府の規則"], ev: [1], d: 1700, why: "adaptive pricing, in which ticket prices rise or fall depending on expected demand が記事全体の話題.", x: ["閉館の話はない.", "", "席の種類の話ではない.", "政府の規則の話はない.値段の掲示はレイクショアの取り組み."] },
+      { id: "r250q2", q: "What does Ms. Whitfield suggest about the new system?", c: ["It has made weekday showings more popular.", "It has reduced total revenue.", "It was first tested in another country.", "It has been used for more than ten years."], a: 0, qj: "ホイットフィールド氏は新しい仕組みについて何を示しているか.", cj: ["平日の上映を人気にした.", "売上の合計を減らした.", "最初はほかの国で試された.", "10年以上使われてきた."], ev: [5], d: 2000, why: "attendance at weekday showings rose by 18 percent とある.", x: ["", "売上の合計は6パーセント増えた.", "ほかの国の話はない.", "始めたのは昨年."] },
+      { id: "r250q3", q: "What has Lakeshore promised its customers?", c: ["Center seats will cost the same as other seats.", "Prices will be announced on the day of each showing.", "No ticket will be priced above the previous standard price.", "Tuesday tickets will always be half price."], a: 2, qj: "レイクショアは客に何を約束したか.", cj: ["真ん中の席もほかの席と同じ値段にする.", "値段は上映の当日に発表する.", "どの券も以前の通常料金より高くしない.", "火曜の券はいつも半額にする."], ev: [8], d: 2400, why: "has promised that no ticket will cost more than its former standard price とある.", x: ["真ん中の席には上乗せがあることがあると書かれている.", "値段は1週間前に掲示する.", "", "火曜が半額になることもある(might)というだけで,約束ではない."] }
+    ]
   }
 ];

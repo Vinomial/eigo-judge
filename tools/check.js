@@ -12,7 +12,7 @@ vm.createContext(ctx);
 for (const f of ["words.js", "vocab.js", "grammar.js", "reading.js", "usage.js"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "data", f), "utf8"), ctx, { filename: f });
 }
-const { AFFIX, ROOT, WORDS, THM, GRAM, READING, IRREG, CONFUSE, USAGE } = ctx.window;
+const { AFFIX, ROOT, WORDS, THM, GRAM, READING, IRREG, CONFUSE, USAGE, THM_PRE } = ctx.window;
 
 const errors = [];
 const err = (id, msg) => errors.push(`${id}: ${msg}`);
@@ -116,6 +116,13 @@ for (const g of GRAM) {
   stems.set(g.q, g.id);
 }
 Object.keys(THM).forEach(k => { if (!GRAM.some(g => g.t === k)) err(`THM.${k}`, "どの問題にも使われていない"); });
+// 定理の木(THM_PRE):すべての定理に前提の一覧があり,ない定理を指さず,輪になっていない
+Object.keys(THM).forEach(k => { if (!THM_PRE || !Array.isArray(THM_PRE[k])) err(`THM_PRE.${k}`, "定理の前提(THM_PRE)がない"); });
+Object.entries(THM_PRE || {}).forEach(([k, ps]) => { if (!THM[k]) err(`THM_PRE.${k}`, "THM にない定理"); ps.forEach(x => { if (!THM[x]) err(`THM_PRE.${k}`, `前提 ${x} が THM にない`); }); });
+{
+  const st = {}, loop = k => { if (st[k] === 1) return true; if (st[k] === 2) return false; st[k] = 1; const r = (THM_PRE[k] || []).some(loop); st[k] = 2; return r; };
+  Object.keys(THM_PRE || {}).forEach(k => { if (loop(k)) err(`THM_PRE.${k}`, "前提が輪になっている"); });
+}
 
 // 長文(本文 s の要素は文か,表・グラフ・文書の見出しのブロック)
 for (const r of READING) {

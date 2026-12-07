@@ -268,7 +268,7 @@ function ticketPartsNow() {
     { name: "イベントのログインボーナス", n: typeof evLoginTotals === "function" ? evLoginTotals().t : 0 },
     { name: "フェスのごほうび", n: typeof evTickets === "function" ? evTickets() : 0 },
     { name: "カムバックボーナス", n: comebackTickets() },
-    { name: "ボス戦(勝つたびに1枚)", n: typeof bossWins === "function" ? bossWins() : 0 },
+    { name: "ボス戦(勝つたびに1枚.Lv.5 からは2枚)", n: typeof bossTickets === "function" ? bossTickets() : 0 },
     { name: "月のパス", n: typeof passTotals === "function" ? passTotals().t : 0 },
     { name: "はじめてガイド", n: typeof tutTickets === "function" ? tutTickets().n : 0 },
     { name: "単語カード図鑑", n: typeof zukanTickets === "function" ? zukanTickets().cards : 0 },

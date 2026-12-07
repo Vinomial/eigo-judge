@@ -154,7 +154,7 @@ module.exports = T => {
   T.test("ブックマーク:自動で次へ進む前に「☆ ブックマークして止める」,続けて解いた問題は「今回の問題」から,あとからは「最近解いた問題」から ☆ を付けられる", async () => {
     const p = await open({ width: 375 });
     await p.evaluate(() => {
-      S.prefs.autoNext = true; S.prefs.notes = 10; save();
+      S.prefs.autoNext = true; S.prefs.autoMs = 2000; S.prefs.notes = 10; save();
       const ids = GRAM.slice(0, 4).map(q => q.id);
       startSolve("grammar", ids[0], ids, "テスト", "list");
       const q = pState.item.q; document.querySelectorAll(".choice")[pState.st.order.indexOf(q.a)].click();

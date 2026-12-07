@@ -1,0 +1,144 @@
+// 画面のテスト:自動で次への待ち時間・精進グラフ・定理の木・根拠の文を選ぶ練習・ボスのレベル.tools/test-ui.js から読み込む
+"use strict";
+const assert = require("assert");
+const { open, overflowX } = require("./helpers");
+
+// 今の問題(単語・文法)を正解で答える
+const answerOk = p => p.evaluate(() => { const q = pState.item.q; document.querySelectorAll("#qcard .choice")[pState.st.order.indexOf(q.a)].click(); });
+
+module.exports = T => {
+  T.test("自動で次へ:待ち時間を選べ,短いときは止めるボタンを出さずに進む.最後の問題では自動で終えずに止まる(☆ を付けられる)", async () => {
+    const p = await open({ width: 375 });
+    await p.evaluate(() => {
+      S.prefs.notes = 10; save();
+      const ids = GRAM.slice(0, 2).map(q => q.id);
+      startSolve("grammar", ids[0], ids, "テスト", "list");
+    });
+    assert.ok(await p.evaluate(() => document.getElementById("auto-ms").hidden), "自動で次へが切れているのに待ち時間が出ている");
+    await p.check("#auto-next");
+    assert.ok(!(await p.evaluate(() => document.getElementById("auto-ms").hidden)), "待ち時間を選べない");
+    await p.selectOption("#auto-ms", "300");
+    assert.strictEqual(await p.evaluate(() => S.prefs.autoMs), 300);
+    await answerOk(p);
+    assert.ok(!(await p.evaluate(() => !!document.getElementById("auto-hold"))), "短い待ち時間で止めるボタンが出た");
+    await p.waitForFunction(() => pState && pState.qi === 1, null, { timeout: 2000 });
+    assert.ok(await p.isVisible(".prevmark .qmark"), "進んだあとに前の問題の ☆ が出ない");
+    // 最後の問題:AC でも止まる
+    await answerOk(p);
+    await p.waitForTimeout(700);
+    const r = await p.evaluate(() => ({ stay: !!pState && pState.qi === 1, note: !!document.querySelector(".autolast"), mark: !!document.querySelector("#qcard .qmark") }));
+    assert.deepStrictEqual(r, { stay: true, note: true, mark: true }, "最後の問題で止まらない");
+    await p.done();
+  });
+
+  T.test("精進グラフ:初めて AC した問題を色ごとに積み上げ,数と難易度の合計を切り替えられる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const now = Date.now(), easy = WORDS.filter(w => w.d < 400).slice(0, 3), hard = GRAM.filter(q => q.d >= 1600).slice(0, 2);
+      easy.forEach((w, i) => record(w.id, true, now - 3 * DAY + i));
+      hard.forEach((q, i) => record(q.id, true, now - DAY + i));
+      record(easy[0].id, true, now - 1000); // 同じ問題の2回目の AC は数えない
+      record(GRAM[0].id, false, now - 500); // WA は数えない
+      save(); recTab = "study"; go("record");
+      const polys = document.querySelectorAll("#climb svg polygon").length, sumN = document.getElementById("climb-sum").textContent;
+      document.querySelector('[data-clm="metric:d"]').click();
+      const sumD = document.getElementById("climb-sum").textContent, dsum = easy.reduce((a, w) => a + w.d, 0) + hard.reduce((a, q) => a + q.d, 0);
+      return { polys, sumN, sumD, dsum, last: climbData().pop().sum };
+    });
+    assert.ok(r.polys >= 2, "色ごとの面が描かれていない");
+    assert.match(r.sumN, /合計 5 問/, r.sumN);
+    assert.strictEqual(r.last, r.dsum, "難易度の合計が合わない");
+    assert.ok(!(await overflowX(p)), "記録の画面が横にはみ出した");
+    await p.done();
+  });
+
+  T.test("定理の木:全部の定理を段に並べ,押すと前提とその先が光る.苦手の根本(苦手な前提)と次に固める定理を出す", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const t0 = Date.now() - DAY;
+      // T9(前置詞と接続詞)と T5(時・条件の副詞節.前提に T9)を苦手にする
+      GRAM.filter(q => q.t === "T9").slice(0, 4).forEach((q, i) => record(q.id, false, t0 + i));
+      GRAM.filter(q => q.t === "T5").slice(0, 4).forEach((q, i) => record(q.id, i === 0, t0 + 10 + i));
+      save(); go("thmtree");
+      const nodes = document.querySelectorAll("[data-tt]").length;
+      document.querySelector('[data-tt="T5"]').click();
+      const pre = [...document.querySelectorAll(".ttn.ttpre")].map(b => b.dataset.tt).sort(), post = document.querySelectorAll(".ttn.ttpost").length;
+      const bar = document.getElementById("ttbar").textContent;
+      return { nodes, all: Object.keys(THM).length, pre, post, bar, depth: thmDepth().T52 > thmDepth().T22 };
+    });
+    assert.strictEqual(r.nodes, r.all, "定理が全部並んでいない");
+    assert.deepStrictEqual(r.pre, ["T34", "T9"], "前提が光らない");
+    assert.ok(r.post >= 3, "その先の定理が光らない");
+    assert.match(r.bar, /前提の「前置詞と接続詞」も苦手/, "苦手の根本が出ない");
+    assert.ok(r.depth, "前提より上の段に並んでいない");
+    await p.click("#ttbar [data-go='thm']");
+    assert.strictEqual(await p.evaluate(() => pState && GRAM_BY.get(pState.id).t), "T5", "その定理の練習が始まらない");
+    await p.evaluate(() => { backToList(); });
+    assert.strictEqual(await p.evaluate(() => view), "thmtree", "練習のあと定理の木に戻らない");
+    assert.ok(!(await overflowX(p)), "定理の木が横にはみ出した");
+    await p.done();
+  });
+
+  T.test("根拠の文:長文の練習で入れると,答えのほかに根拠の文を選ぶ.選ぶまで提出できず,判定で根拠の正誤を出して記録する.本番には出ない", async () => {
+    const p = await open({ width: 375 });
+    const id = await p.evaluate(() => READING.find(x => !x.part6 && x.qs.length === 3 && typeof x.s[x.qs[0].ev[0]] === "string").id);
+    await p.evaluate(id => { S.prefs.notes = 10; save(); startSolve("reading", id, [id], "テスト", "list"); }, id);
+    await p.check("#ev-on");
+    assert.ok(await p.evaluate(() => S.prefs.evPick && document.querySelectorAll(".evb").length > 3), "本文の文を押せるようにならない");
+    // 答えを全部選ぶ(正解)
+    await p.evaluate(() => pState.passage.qs.forEach((q, k) => document.querySelectorAll(".rq")[k].querySelector(`.choice[data-i="${q.a}"]`).click()));
+    assert.ok(await p.evaluate(() => document.getElementById("submit-btn").disabled), "根拠を選ぶ前に提出できる");
+    // 1問目は正しい根拠,2問目と3問目は根拠でない文を選ぶ
+    await p.evaluate(() => {
+      const ps = pState.passage, evs = new Set(ps.qs.flatMap(q => q.ev.map(evKey)));
+      const wrong = [...document.querySelectorAll(".evb")].find(el => !evs.has(+el.dataset.bi));
+      document.querySelector(`.evb[data-bi="${evKey(ps.qs[0].ev[0])}"]`).click();
+      wrong.click(); wrong.click();
+    });
+    assert.ok(!(await p.evaluate(() => document.getElementById("submit-btn").disabled)), "根拠を選んでも提出できない");
+    await p.click("#submit-btn");
+    const r = await p.evaluate(() => ({ ok: document.querySelectorAll(".evres.ok").length, ng: document.querySelectorAll(".evres.ng").length, rec: Object.values(S.evp).map(v => [v.a, v.e]), sum: document.getElementById("rsum").textContent }));
+    assert.deepStrictEqual([r.ok, r.ng], [1, 2], "根拠の正誤が出ない");
+    assert.deepStrictEqual(r.rec, [[1, 1], [1, 0], [1, 0]], "根拠の結果が記録されない");
+    assert.match(r.sum, /根拠の文 1 \/ 3/);
+    // 弱点の地図:根拠が違った AC の解き直し
+    await p.evaluate(() => { backToList(); go("weakmap"); });
+    assert.match(await p.textContent(".evpsum"), /根拠も合っていた 1 問/);
+    await p.click("#evp-go");
+    assert.strictEqual(await p.evaluate(() => pState.label), "根拠が違った AC");
+    // 本番では出さない
+    await p.evaluate(() => { backToList(); startContest("reading"); });
+    assert.ok(!(await p.evaluate(() => !!document.getElementById("ev-on") || !!document.querySelector(".evb"))), "本番に根拠の文を選ぶ練習が出た");
+    await p.done();
+  });
+
+  T.test("ボス戦:勝つたびに次の週のボスのレベルが上がり,HP と特性・弱点が増える.特性・弱点でダメージと回復が変わる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      // 2週前と1週前のボスを倒しておく(ボスの定理の問題を毎日別々に AC)
+      for (const back of [14, 7]) {
+        const t0 = new Date(weekKey() + "T12:00:00").getTime() - back * DAY, k = bossOf(weekKey(t0));
+        GRAM.filter(q => q.t === k).slice(0, 40).forEach((q, i) => record(q.id, true, t0 + Math.floor(i / 8) * DAY + i * 60000));
+      }
+      save();
+      const s = bossState(), w1 = bossAll().weeks[weekKey(new Date(weekKey() + "T12:00:00").getTime() - 7 * DAY)];
+      go("boss");
+      const shown = document.getElementById("main").textContent;
+      // 特性と弱点の働き(同じ日の解答)
+      const g = GRAM.filter(q => q.t === "T1"), t = Date.now(), mk = (q, ok, i) => [q.id, t + i, ok, q];
+      const tr = id => BOSS_TRAITS.find(x => x.id === id);
+      const guard = bossFight("T1", [mk(g[0], true, 0), mk(g[1], true, 1)], 1, [tr("guard")]);
+      const regen = bossFight("T1", [mk(g[0], true, 0), mk(g[1], false, 1)], 1, [tr("regen")]);
+      const combo = bossFight("T1", [mk(g[0], true, 0), mk(g[1], true, 1), mk(g[2], true, 2)], 1, [tr("combo")]);
+      return { lv: s.lv, max: s.max, traits: s.traits.length, prevLv: w1.lv, wins: bossWins(), shown: /Lv\.3/.test(shown) && document.querySelectorAll(".btrait").length >= 2, guard: guard.hp, regen: regen.hp, combo: combo.hp, tk: ticketParts().find(x => /ボス戦/.test(x.name)).n };
+    });
+    assert.strictEqual(r.wins, 2, "前の週のボスに勝てていない");
+    assert.deepStrictEqual([r.prevLv, r.lv, r.max, r.traits], [2, 3, 150, 2], "レベル・HP・特性の数が違う");
+    assert.ok(r.shown, "ボスの画面にレベルと特性が出ない");
+    assert.strictEqual(r.guard, 90, "朝の守り:その日最初の AC がガードされない");
+    assert.strictEqual(r.regen, 100, "再生:WA の回復が2倍にならない");
+    assert.strictEqual(r.combo, 60, "連撃に弱い:2回目からの +5 が効かない");
+    assert.strictEqual(r.tk, 2, "勝った回数だけチケットが入らない");
+    await p.done();
+  });
+};

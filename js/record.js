@@ -60,11 +60,12 @@ function renderRecord() {
     <div class="streak"><div><b>${sk.cur}</b><span>日連続</span></div><div><b>${sk.max}</b><span>最長連続</span></div><div><b>${sk.total}</b><span>学習日数</span></div></div>
     ${sec("1週間のふりかえり", `<button class="btn grow" data-go="review">📊 ふりかえりを見る</button>`, "週ごとの AC 数・伸びた分野・間違えた理由と,来週のおすすめ.")}
     ${sec("草", `<div class="seg sm" role="group" aria-label="数える対象">${[["ac", "AC した数"], ["all", "解いた数"]].map(([k, v]) => `<button data-hm="${k}" aria-pressed="${hmKey === k}">${v}</button>`).join("")}</div>${heatmapHTML()}`)}
+    ${sec("精進グラフ", climbHTML(), "初めて AC した問題を,難易度の色ごとに積み上げます(AtCoder Problems の Climbing).レートは本番でしか動きませんが,練習の積み上げはここで見えます.")}
     ${sec("日ごとの記録", `${dailyControlsHTML()}<div class="chart" id="daily"></div><p class="small muted" id="daily-sum"></p>`)}
     ${sec("進捗(今 AC の問題)", progressHTML())}
     ${sec("苦手な定理", weakHTML)}`;
   else if (recTab === "badge") body = stickerBookHTML() + badgesHTML();
-  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
+  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("定理の木", `<button class="btn grow" data-go="thmtree">🌳 定理の木を開く</button>`, "文法の定理を前提のつながりで段に並べます.苦手な定理の根本(苦手な前提)と,次に固める定理が分かります.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
   else body = `
     ${sec("端末間の同期", `<div id="sync-box">${syncHTML()}</div>`)}
     ${sec("データの引き継ぎ", `<div class="row"><button class="btn ghost" id="exp-btn">書き出す</button><label class="btn ghost" for="imp-file">読み込む</label><input type="file" id="imp-file" accept="application/json,.json" hidden></div>`, "進捗はこの端末のブラウザに保存されます.ログインしない場合は,書き出したファイルを別の端末で読み込むと,その端末の記録と合わせられます.")}
@@ -112,6 +113,7 @@ function renderRecord() {
   if (box) { box.dataset.w = box.clientWidth; drawChart(box, chartKey); if (chartRO) chartRO.observe(box); }
   const dbox = $("#daily");
   if (dbox) { dbox.dataset.w = dbox.clientWidth; drawDaily(dbox); if (chartRO) chartRO.observe(dbox); }
+  if ($("#climb")) bindClimb(m); // 精進グラフ(js/climb.js)
 }
 /* 日ごとの記録:日ごとの解いた数・AC 数・新しく AC した数(初めて正解できた問題の数)を棒で並べる.分野で絞れる */
 const DAILY = { span: 30, dom: "all", metric: "n" };
@@ -342,6 +344,6 @@ function drawChart(box, key) {
 const chartRO = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
   for (const e of entries) {
     const w = Math.round(e.contentRect.width);
-    if (e.target.isConnected && w && w !== +e.target.dataset.w) { e.target.dataset.w = w; e.target.id === "daily" ? drawDaily(e.target) : drawChart(e.target, chartKey); }
+    if (e.target.isConnected && w && w !== +e.target.dataset.w) { e.target.dataset.w = w; e.target.id === "daily" ? drawDaily(e.target) : e.target.id === "climb" ? drawClimb(e.target) : drawChart(e.target, chartKey); }
   }
 }) : null;

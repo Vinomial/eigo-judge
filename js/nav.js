@@ -40,7 +40,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record", review: "home" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", thmtree: "list", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record", review: "home" };
 function render() {
   const tab = PARENT_TAB[view] || view;
   $$("#nav button").forEach(b => { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); b.classList.toggle("parent", b.dataset.v === tab && tab !== view); });
@@ -76,6 +76,7 @@ function render() {
   else if (view === "review") renderReview(); // 1週間のふりかえり(js/review.js)
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
+  else if (view === "thmtree") renderThmTree(); // 定理の木(js/thmtree.js)
   else if (view === "features") renderFeatures();
   else if (view === "missions") renderMissions(); // ミッション(js/mission.js)
   else if (view === "gacha") renderGachaPage(); // ガチャ(js/gacha.js)

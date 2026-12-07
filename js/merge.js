@@ -9,7 +9,7 @@
  *   - days / dayAc(日ごとの数)は日ごとに大きい方.
  *   - badges と owned(買ったテーマ)は和集合(早い方の時刻),scores は時刻で和集合,goal は新しい方.
  *   - uses(おやつ・お守りなど使い切る品)は使った時刻で和集合(同じ時刻なら文字列の小さい方).stamps(ログインスタンプ)は日付で和集合(早い方の時刻).
- *   - marks(ブックマークとメモ)・why(間違えた理由)・looked(長文で調べた単語)は問題ごとに t の新しい方,profile(ランキングの名前)は新しい方.
+ *   - marks(ブックマークとメモ)・why(間違えた理由)・evp(根拠の文の練習)・looked(長文で調べた単語)は問題ごとに t の新しい方,profile(ランキングの名前)は新しい方.
  *   - daily(今日の問題)は日ごとに AC の多い方(同じなら早い方),speed(早解き)は時刻で和集合.
  *   - prefs と live(解答中の本番)はその端末だけのもの(手元を残す.seenLog だけは大きい方).
  * 削除:wipe = { contests, results, all }(削除した時刻)と del.scores(消した点数の時刻)を持つ.
@@ -72,6 +72,7 @@
       marks: knowsA ? obj(s.marks) : {},
       looked: Object.fromEntries(Object.entries(obj(s.looked)).filter(([, v]) => v && num(v.t) >= cut.results)),
       why: Object.fromEntries(Object.entries(obj(s.why)).filter(([, v]) => v && num(v.t) >= cut.results)),
+      evp: Object.fromEntries(Object.entries(obj(s.evp)).filter(([, v]) => v && num(v.t) >= cut.results)),
       profile: knowsA ? s.profile || null : null,
       scores: knowsA ? arr(s.scores) : [],
       goal: knowsA ? s.goal || null : null,
@@ -182,6 +183,13 @@
       if (!w || num(v && v.t) > num(w.t) || (num(v && v.t) === num(w.t) && JSON.stringify(v) > JSON.stringify(w))) wy[k] = v;
     }
     out.why = wy;
+    // 根拠の文を選ぶ練習:設問ごとに時刻 t の新しい方
+    const ep = Object.assign({}, b.evp);
+    for (const [k, v] of Object.entries(a.evp)) {
+      const w = ep[k];
+      if (!w || num(v && v.t) > num(w.t) || (num(v && v.t) === num(w.t) && JSON.stringify(v) > JSON.stringify(w))) ep[k] = v;
+    }
+    out.evp = ep;
     // 長文の辞書で調べた単語:単語ごとに時刻 t の新しい方
     const lk = Object.assign({}, b.looked);
     for (const [k, v] of Object.entries(a.looked)) {
@@ -221,7 +229,7 @@
     return out;
   }
   // 合わせ方を書いた項目(js/schema.js の sync が true の項目と一致させる.tools/test-merge.js で確かめる)
-  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "earn", "marks", "why", "looked", "profile", "daily", "speed", "legacy", "wipe", "del"];
+  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "earn", "marks", "why", "evp", "looked", "profile", "daily", "speed", "legacy", "wipe", "del"];
 
   // 同期で送らない項目(その端末だけのもの)を除いたもの
   // updatedAt は保存のたびに変わるので送らない(中身が同じなら書き込まないため)
