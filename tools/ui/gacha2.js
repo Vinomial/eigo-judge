@@ -63,4 +63,21 @@ module.exports = T => {
       await p.done();
     }
   });
+  T.test("ヘッダー:ミッション(今日のまだのデイリーの数)とプレゼント(受け取れる数)を数字つきで出し,押すとその画面へ移る.すべての機能のボタンは置かない", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      render();
+      const n = dailyState().filter(x => !x.done).length, g = giftCount();
+      const badge = id => { const b = document.querySelector(id + " .nbadge"); return b ? +b.textContent : 0; };
+      const out = { menu: !!document.querySelector("#hdr-menu"), ms: badge("#hdr-ms"), n, gift: badge("#hdr-gift"), g };
+      document.querySelector("#hdr-ms").click(); out.v1 = view;
+      document.querySelector("#hdr-gift").click(); out.v2 = view;
+      return out;
+    });
+    assert.strictEqual(r.menu, false, "すべての機能のボタンが残っている");
+    assert.ok(r.n > 0); assert.strictEqual(r.ms, r.n, "ミッションの数が合わない");
+    assert.strictEqual(r.gift, r.g, "プレゼントの数が合わない");
+    assert.deepStrictEqual([r.v1, r.v2], ["missions", "gifts"]);
+    await p.done();
+  });
 };

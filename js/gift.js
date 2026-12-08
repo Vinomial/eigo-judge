@@ -88,6 +88,18 @@ function renderGifts() {
 
 /* ---------------- ホームの右端のアイコン列(相棒のステージの中) ----------------
  * ミッション(今日のまだのデイリー)・プレゼント(届いたごほうび)・お知らせ(まだ見ていない数)を赤い数字つきで並べる. */
+// ヘッダーのミッション(今日のまだのデイリー)とプレゼント(受け取れる数).数は赤い丸で
+const HDR_MS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`;
+const HDR_GIFT_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/><path d="M12 7c-2-4-6-4-6-1.5S10 7 12 7c2 0 6 1 6-1.5S14 3 12 7z"/></svg>`;
+function renderHdrPlay() {
+  const set = (id, svg, name, n) => {
+    const b = $(id); if (!b) return;
+    b.innerHTML = svg + (n ? `<span class="nbadge urgent">${n > 99 ? "99+" : n}</span>` : "");
+    b.setAttribute("aria-label", n ? `${name} ${n} 件` : name);
+  };
+  set("#hdr-ms", HDR_MS_SVG, "ミッション", typeof dailyState === "function" ? dailyState().filter(x => !x.done).length : 0);
+  set("#hdr-gift", HDR_GIFT_SVG, "プレゼント", giftCount());
+}
 function railHTML() {
   const ms = typeof dailyState === "function" ? dailyState().filter(x => !x.done).length : 0, g = giftCount(), nt = typeof unseenNotices === "function" ? unseenNotices().length : 0;
   const b = (attrs, e, name, n, id) => `<button class="rbtn" id="${id}" ${attrs} aria-label="${name}${n ? ` ${n} 件` : ""}"><span class="ric" aria-hidden="true">${e}</span><span class="rname">${name}</span>${n ? `<span class="rbadge">${n > 99 ? "99+" : n}</span>` : ""}</button>`;

@@ -49,10 +49,11 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("すべての機能:全部の項目から画面へ移れ,検索で絞れる.ヘッダーとホームから開ける", async () => {
+  T.test("すべての機能:全部の項目から画面へ移れ,検索で絞れる.ホームから開ける", async () => {
     const p = await open({ width: 375 });
     await p.evaluate(() => { record(WORDS[0].id, false); save(); render(); }); // 苦手な単語があるように
-    await p.click("#hdr-menu");
+    await p.evaluate(() => go("home"));
+    await p.click('#main [data-go="features"]');
     assert.strictEqual(await p.evaluate(() => view), "features");
     assert.ok(!(await overflowX(p)), "すべての機能が横にはみ出した");
     const n = await p.evaluate(() => document.querySelectorAll(".ftrow").length);

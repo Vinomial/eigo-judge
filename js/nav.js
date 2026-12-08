@@ -71,6 +71,7 @@ function render() {
   renderHeader();
   renderCoin();
   renderBell(); // お知らせの数(js/notify.js)
+  renderHdrPlay(); // ヘッダーのミッションとプレゼントの数(js/gift.js)
   renderDots(); // 赤い点(js/home.js)
   if (view === "home") {
     $("#main").innerHTML = homeHTML() + fabHTML();
