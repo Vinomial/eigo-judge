@@ -113,9 +113,13 @@ function renderSolve() {
     : "";
   // 単語・文法は「AC なら自動で次へ」を選べる(テンポよく解くため.WA のときは解説を読めるよう止まる)
   const auto = pState.dom !== "reading" ? `<span class="autonext"><label><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label><select id="auto-ms" class="automs" aria-label="次へ進むまでの時間"${S.prefs.autoNext ? "" : " hidden"}>${AUTO_OPTS.map(([v, t]) => `<option value="${v}"${v === autoMs() ? " selected" : ""}>${t}</option>`).join("")}</select></span>` : "";
-  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
+  // 単語・つづりは「判定のあとに発音」を選べる(音とつづりを一緒に覚えるため.S.prefs.say)
+  const sayOpt = SPEAK && pState.dom !== "reading" && pState.dom !== "grammar" ? `<label class="autonext sayopt"><input type="checkbox" id="say-auto"${S.prefs.say ? " checked" : ""}> 🔊 判定のあとに発音</label>` : "";
+  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}${sayOpt}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
   const an = $("#auto-next");
   if (an) an.onchange = () => { S.prefs.autoNext = an.checked; $("#auto-ms").hidden = !an.checked; save(); };
+  const sa = $("#say-auto");
+  if (sa) sa.onchange = () => { S.prefs.say = sa.checked; save(); if (sa.checked) say("Hello"); };
   const am = $("#auto-ms");
   if (am) am.onchange = () => { S.prefs.autoMs = +am.value; save(); };
   $("#back-btn").onclick = backToList;
@@ -129,7 +133,8 @@ function judgeSingle(item, st) {
   pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id, ok });
   st.ms = st.t0 ? rtNow() - st.t0 : null;
   record(id, ok, Date.now(), st.sel === IDK || st.idk ? null : st.ms); // 「わからない」は速さを残さない
-  updateSrs(id, ok);
+  st.miss = ok ? null : noteMiss(item.dom, item.q, answerOf(item, st)); // 選んだ誤答の型(js/miss.js)
+  updateSrs(id, ok, ok ? rtClass(id, st.ms) : null); // 解く速さで復習の間隔を変える(即答は大きく,時間がかかった AC はあまり延ばさない)
   if (pState.train) trainJudge(id, ok, item.dom); // 特訓:間違えた問題を少しあとにもう一度出す(js/weakmap.js)
   dailyTick(id, ok);
   save();
@@ -161,6 +166,12 @@ function rtTagHTML(id, ms, idk) {
   const c = rtClass(id, ms);
   return ` <span class="rtag rt${c}" title="解くのにかかった時間">${fmtMs(ms)}${c == null ? "" : ` · ${RT_NAME[c]}`}</span>`;
 }
+// AC のあとの「次の復習は ◯日後」(解く速さで変わる.js/pick.js の updateSrs)
+function srsNoteHTML(id) {
+  const s = S.srs[id]; if (!s) return "";
+  const d = Math.round((s.due - Date.now()) / DAY);
+  return d >= 1 ? ` <span class="small muted srsnote">次の復習は ${d} 日後</span>` : "";
+}
 // 判定のあとに出す「難易度の推定」の変化
 function dMoveHTML(st) {
   if (!st.dMove) return "";
@@ -173,7 +184,7 @@ function renderSolveSingle() {
   const show = fresh => {
     const ok = isCorrect(item, st);
     const idk = st.sel === IDK || st.idk;
-    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${rtTagHTML(itemId(item), st.ms, idk)}${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
+    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${rtTagHTML(itemId(item), st.ms, idk)}${ok && fresh ? srsNoteHTML(itemId(item)) : ""}${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : missNoteHTML(st.miss) + whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
     if (st.dMove) $("#verdict").insertAdjacentHTML("afterend", dMoveHTML(st));
     if (item.dom === "spell") markSpell(card, item, st); else markChoices(card, item, st);
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
@@ -191,6 +202,7 @@ function renderSolveSingle() {
       $("#verdict").insertAdjacentHTML("beforeend", stampHTML());
       petPop();
     }
+    if (fresh && S.prefs.say && (item.dom === "word" || item.dom === "spell")) say(item.q.w); // 判定のあとに発音
     if (fresh && item.dom === "grammar") { const h = bossHitHTML(item.q, ok); if (h) $("#verdict").insertAdjacentHTML("afterend", h); } // ボス戦(js/boss.js)
     if (fresh) afterJudgeEst(st);
     // 最後の問題は自動で終えない(次の問題の上に「☆ 前の問題」を出せないので,ここで ☆ を付けられるように止まる)
@@ -404,7 +416,12 @@ function p6Blanks(html, p, opt) {
 }
 const qLabel = (p, k) => (p.part6 ? `(${k + 1}) に入る最も適切なものは?` : `${k + 1}. ${esc(p.qs[k].q)}`);
 const SPEAK = typeof window.speechSynthesis !== "undefined";
-const speakBtn = text => (SPEAK ? `<button class="speak" data-say="${esc(text)}" aria-label="発音を聞く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>` : "");
+// 発音する(端末の読み上げ機能.英語・少しゆっくり)
+function say(text) {
+  if (!SPEAK || !text) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* 読み上げに対応していない端末 */ }
+}
+const speakBtn = (text, label = "発音を聞く") => (SPEAK ? `<button class="speak" data-say="${esc(text)}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>` : "");
 function itemHTML(item, st) {
   const q = item.q;
   if (item.dom === "root") return rootItemHTML(item, st);
@@ -436,18 +453,20 @@ function editorialMain(item, st) {
   }
   return editorialBody(item).replace(/<\/div>$/, commHTML(item.q.id) + "</div>");
 }
+// 解説の例文(英文と訳.英文は読み上げられる.意味→英語では問題の例文が空所なので,ここで全文を見て聞ける)
+const exSayHTML = q => `<h3>例文</h3><p class="en exsay">${esc(q.ex)}${speakBtn(q.ex, "例文を聞く")}</p><p>${q.ja}</p>`;
 function editorialBody(item) {
   const q = item.q;
   if (item.dom === "word") {
     const root = rootOf(q);
     if (!root) { // 語根から導けない単語:意味と覚え方のメモを示す
       return `<div class="editorial"><h3>意味</h3><p class="derive"><b class="en">${esc(q.w)}</b>${speakBtn(q.w)} <b>${esc(q.m)}</b> <span class="small muted">${POS[posOf(q)] || ""}</span></p>${q.n ? `<p>${q.n}</p>` : ""}
-        <h3>例文の訳</h3><p>${q.ja}</p>${confHTML(q)}</div>`;
+        ${exSayHTML(q)}${confHTML(q)}</div>`;
     }
     const chain = q.p.map(partHTML).join(" + ");
     const sib = WORDS.filter(w => w.id !== q.id && rootOf(w) === root).map(w => `${w.w}(${w.m})`).join(", ");
     return `<div class="editorial"><h3>導出</h3><p class="derive">${chain} → <b>${q.m}</b></p><p>${q.n}</p>
-      <h3>例文の訳</h3><p>${q.ja}</p>${confHTML(q)}${sib ? `<h3>同じ語根から導ける単語</h3><p class="en">${esc(sib)}</p>` : ""}</div>`;
+      ${exSayHTML(q)}${confHTML(q)}${sib ? `<h3>同じ語根から導ける単語</h3><p class="en">${esc(sib)}</p>` : ""}</div>`;
   }
   if (item.dom === "grammar") {
     const t = THM[q.t];

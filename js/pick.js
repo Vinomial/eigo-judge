@@ -5,9 +5,15 @@
 
 /* ---------------- 出題 ---------------- */
 const INTERVAL = [0, 1, 2, 4, 8, 16, 32]; // 間隔反復の日数
-function updateSrs(id, ok) {
+// rc:解く速さ(js/core.js の rtClass.0 即答,1 考えた,2 時間がかかった.測っていなければ null)
+// 即答の AC は2段進め(大きく延ばす),時間がかかった AC は段を進めない(あやふやな問題を早めに戻す.ただし最低1日あける).考えた・測っていない AC は1段
+function updateSrs(id, ok, rc = null) {
   const s = S.srs[id] || { box: 0, due: 0 };
-  if (ok) { s.box = Math.min(s.box + 1, INTERVAL.length - 1); s.due = Date.now() + INTERVAL[s.box] * DAY; }
+  if (ok) {
+    const step = rc === 0 && s.box >= 1 ? 2 : rc === 2 ? 0 : 1; // 初めての AC は即答でも1段(たまたまの即答で大きく延ばさない)
+    s.box = Math.min(Math.max(s.box + step, rc === 2 ? 1 : 0), INTERVAL.length - 1);
+    s.due = Date.now() + INTERVAL[s.box] * DAY;
+  }
   else { s.box = 0; s.due = Date.now() + 10 * 60000; }
   s.t = Date.now(); // 最後に解いた時刻(端末間で合わせるとき,新しい方を採る)
   S.srs[id] = s;

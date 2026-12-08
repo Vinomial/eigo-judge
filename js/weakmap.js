@@ -66,6 +66,7 @@ function renderWeakMap() {
       <div class="wmscroll"><table class="wmtable"><thead><tr><th></th>${TIERS.map(t => `<th><span class="dot" style="--rc:var(${t.color})"></span>${t.name}</th>`).join("")}</tr></thead><tbody>${wordRows}</tbody></table></div>
       <p class="small muted">数字は正答率(%).難易度は色帯(灰 0〜,茶 400〜,緑 800〜 …).</p></section>
     ${whyMapHTML()}
+    ${missMapHTML()}
     <section class="rsec"><h2>長文(文書の種類)</h2>
       <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div>${evpHTML()}</section>`;
   $$("[data-wms]").forEach(b => b.onclick = () => { wmSort = b.dataset.wms; renderWeakMap(); });
@@ -73,6 +74,7 @@ function renderWeakMap() {
   $$("[data-wm]").forEach(b => b.onclick = () => wmToggle(b.dataset.wm));
   bindTrain();
   $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo));
+  $$("[data-missgo]").forEach(b => b.onclick = () => startMiss(b.dataset.missgo));
   const eg = $("#evp-go"); if (eg) eg.onclick = startEvGuess;
   wmBar();
   bindGo();

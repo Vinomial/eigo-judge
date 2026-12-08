@@ -60,28 +60,45 @@
   ];
   const tierOf = r => { let t = TIERS[0]; for (const x of TIERS) if (r >= x.min) t = x; return t; };
 
-  // 推定 TOEIC スコア(目安).レートの色の境目を TOEIC の点数に対応させ,間は直線でつなぐ.
-  // 緑(800)= 550点 を基準にしている.実測で合わせた式ではないので,あくまで目安.
-  const TOEIC_MAP = [[0, 250], [400, 400], [800, 550], [1200, 700], [1600, 850], [2000, 950], [2400, 990]];
-  function toeic(r) {
-    r = Math.max(0, r);
-    for (let i = 1; i < TOEIC_MAP.length; i++) {
-      const [r0, s0] = TOEIC_MAP[i - 1], [r1, s1] = TOEIC_MAP[i];
-      if (r <= r1) return Math.round((s0 + (s1 - s0) * (r - r0) / (r1 - r0)) / 5) * 5;
-    }
-    return 990;
+  /* 推定 TOEIC スコア(モデル.js/toeic.js から使う)
+   *   1. TOEIC のリーディングの問題の難しさを,このアプリの難易度の物差しで正規分布 N(TQ_MU, TQ_SD) と置く
+   *      (作った人の見積もり「TOEIC 550点の目安は難易度 800〜1000 帯」と,難易度 2400 以上は TOEIC の範囲を超える上級,に合わせた値).
+   *   2. 実力 X の人の予想正答率 = その分布で p(X, d) を平均した値(tqAcc).
+   *      Part 5(30問)は単語と文法の実力の平均,Part 6・7(16問・54問)は長文の実力(語彙も少し効く)で予想する.
+   *   3. リーディングの正答率を点数に換算する(R_CONV.公式の換算表は公開されていないので,よく言われる目安).
+   *   4. リスニングは測っていないので,リーディング + LR_GAP とする(日本の受験者の平均ではリスニングの方が高いと言われる).
+   *      実際の点数(L と R)を記録すると,その人の差 gap とモデルのずれ shift で合わせ直す(js/toeic.js). */
+  const TQ_MU = 820, TQ_SD = 550, LR_GAP = 55;
+  const R_CONV = [[0, 5], [0.1, 10], [0.2, 45], [0.3, 90], [0.4, 150], [0.5, 215], [0.6, 280], [0.7, 340], [0.8, 395], [0.9, 450], [0.95, 475], [1, 495]];
+  const TQ_Z = []; for (let z = -3; z <= 3.0001; z += 0.1) TQ_Z.push([z, Math.exp(-z * z / 2)]);
+  const TQ_W = TQ_Z.reduce((a, x) => a + x[1], 0);
+  const tqAcc = X => TQ_Z.reduce((a, [z, g]) => a + g * p(X, TQ_MU + TQ_SD * z), 0) / TQ_W;
+  function rScore(acc) {
+    for (let i = 1; i < R_CONV.length; i++) { const [a, s0] = R_CONV[i - 1], [b, s1] = R_CONV[i]; if (acc <= b) return s0 + (s1 - s0) * (acc - a) / (b - a); }
+    return 495;
   }
-  // perfs: 古い順のパフォーマンス列 → { score, lo, hi }.参加回数が少ないうちは幅を広くとる
-  function toeicEstimate(perfs) {
-    if (!perfs.length) return null;
-    const x = aperf(perfs); // perfs は 400 未満を写した後の値なので,そのまま使う
-    const w = 40 + 120 / Math.sqrt(perfs.length);
-    const clamp = s => Math.min(990, Math.max(10, Math.round(s / 5) * 5));
-    const score = toeic(x);
-    return { score, lo: clamp(score - w), hi: clamp(score + w) };
+  const r5 = v => Math.round(v / 5) * 5;
+  // ab: 分野ごとの実力 { word, grammar, reading }(ないものは null).opt: { shift(実力に足すずれ), gap(L − R) }
+  function toeicModel(ab, opt = {}) {
+    const vals = ["word", "grammar", "reading"].map(k => ab[k]).filter(v => v != null);
+    if (!vals.length) return null;
+    const mean = vals.reduce((a, v) => a + v, 0) / vals.length, g = k => (ab[k] != null ? ab[k] : mean) + (opt.shift || 0);
+    const a5 = tqAcc((g("word") + g("grammar")) / 2), a67 = tqAcc(0.8 * g("reading") + 0.2 * g("word"));
+    const acc = (30 * a5 + 70 * a67) / 100;
+    const R = Math.max(5, Math.min(495, r5(rScore(acc))));
+    const L = Math.max(5, Math.min(495, r5(R + (opt.gap != null ? opt.gap : LR_GAP))));
+    return { a5, a67, acc, R, L, total: R + L };
+  }
+  // 全分野が X の人の合計点(本番のパフォーマンスの換算など)
+  const toeic = (X, opt) => toeicModel({ word: X, grammar: X, reading: X }, opt).total;
+  // 合計点 → その点数に当たる実力(全分野が同じとして.目標の線など)
+  function toeicInv(score, opt) {
+    let lo = -1000, hi = 4000;
+    for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (toeic(m, opt) < score) lo = m; else hi = m; }
+    return Math.round((lo + hi) / 2);
   }
 
-  const api = { p, performance, rawPerformance, correction, aperf, rating, TIERS, tierOf, toeic, toeicEstimate };
+  const api = { p, performance, rawPerformance, correction, aperf, rating, TIERS, tierOf, toeic, toeicModel, toeicInv, tqAcc, rScore, LR_GAP };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Rating = api;
 })(typeof window !== "undefined" ? window : this);

@@ -115,7 +115,7 @@ const BADGES = [
   mkBadge("dperf1600", "本番", "得意分野", "どれかの分野でパフォーマンス1600以上を出す", badgeN("maxDomPerf", 1600)),
 
   mkBadge("brown", "レート", "茶色", "総合レート400に到達する", badgeN("maxAll", 400)),
-  mkBadge("green", "レート", "緑色", "総合レート800に到達する(TOEIC 550点の目安)", badgeN("maxAll", 800)),
+  mkBadge("green", "レート", "緑色", "総合レート800に到達する", badgeN("maxAll", 800)),
   mkBadge("cyan", "レート", "水色", "総合レート1200に到達する", badgeN("maxAll", 1200)),
   mkBadge("blue", "レート", "青色", "総合レート1600に到達する", badgeN("maxAll", 1600)),
   mkBadge("yellow", "レート", "黄色", "総合レート2000に到達する", badgeN("maxAll", 2000)),

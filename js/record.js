@@ -38,7 +38,8 @@ function renderRecord() {
   const m = $("#main"), sk = streaks();
   const H = {}; Object.keys(SERIES).forEach(k => H[k] = rateHistory(k));
   const scores = (S.scores || []).slice().sort((a, b) => b.t - a.t);
-  const scoreRows = scores.map(x => { const e = Rating.toeicEstimate(allPerfs(x.t + DAY)); return `<tr><td>${new Date(x.t).toLocaleDateString("ja-JP")}</td><td><b>${x.score}</b></td><td>${e ? e.score : "-"}</td><td>${e ? signed(x.score - e.score) : ""}</td><td><button class="btn ghost sm danger" data-sdel="${x.t}">削除</button></td></tr>`; }).join("");
+  // その時の推定は,実際の点数で合わせ直す前の値(モデルがどれだけずれていたか)
+  const scoreRows = scores.map(x => { const e = toeicAt(x.t + DAY, false); return `<tr><td>${new Date(x.t).toLocaleDateString("ja-JP")}</td><td><b>${x.score}</b>${x.l != null ? `<span class="small muted"> L ${x.l} · R ${x.r}</span>` : ""}</td><td>${e ? e.score : "-"}</td><td>${e ? signed(x.score - e.score) : ""}</td><td><button class="btn ghost sm danger" data-sdel="${x.t}">削除</button></td></tr>`; }).join("");
   // 苦手な定理:解いた回数が3回以上で,正答率の低い順
   const weak = weakTheorems(5);
   const weakHTML = weak.length ? `<div class="weak">${weak.map(x => `<div class="wrow"><span class="wn">${esc(THM[x.k].name)}</span><span class="small muted">正答率 ${Math.round(100 * x.rate)}%(${x.n}回)</span><button class="btn ghost sm" data-go="thm" data-thm="${x.k}">練習</button></div>`).join("")}</div>`
@@ -54,8 +55,9 @@ function renderRecord() {
     ${sec("レートの推移", `<div class="seg sm" role="group" aria-label="系列">${Object.keys(SERIES).map(k => `<button data-k="${k}" aria-pressed="${chartKey === k}">${SERIES[k]}</button>`).join("")}</div><div class="chart" id="chart"></div>`)}
     ${sec("本番の履歴", contestListHTML(H), S.contests.length > 30 ? "新しい30回を表示しています." : "")}
     ${sec("目標の点数", `<div class="row sform"><input type="number" id="goal-v" class="search" min="10" max="990" step="5" value="${toeicGoal()}" inputmode="numeric" aria-label="目標の点数"><button class="btn ghost" id="goal-set">変更する</button></div>`)}
-    ${sec("実際の TOEIC の点数", `<div class="row sform"><input type="number" id="sc-score" class="search" min="10" max="990" step="5" placeholder="点数(10〜990)" inputmode="numeric" aria-label="点数"><input type="date" id="sc-date" class="search" value="${dateKey(Date.now())}" aria-label="受けた日"><button class="btn" id="sc-add">記録する</button></div>
-      ${scoreRows ? `<div class="tscroll"><table><thead><tr><th>日付</th><th>実際</th><th>その時の推定</th><th>差</th><th></th></tr></thead><tbody>${scoreRows}</tbody></table></div>` : ""}`, "公式問題集や本番の点数を入れると,その日までの本番の出来と比べて,推定スコアを補正します(新しい記録ほど重く).")}
+    ${sec("実際の TOEIC の点数", `<div class="row sform"><input type="number" id="sc-l" class="search" min="5" max="495" step="5" placeholder="リスニング" inputmode="numeric" aria-label="リスニングの点数"><input type="number" id="sc-r" class="search" min="5" max="495" step="5" placeholder="リーディング" inputmode="numeric" aria-label="リーディングの点数"></div>
+      <div class="row sform"><input type="number" id="sc-score" class="search" min="10" max="990" step="5" placeholder="合計だけでも可" inputmode="numeric" aria-label="合計の点数"><input type="date" id="sc-date" class="search" value="${dateKey(Date.now())}" aria-label="受けた日"><button class="btn" id="sc-add">記録する</button></div>
+      ${scoreRows ? `<div class="tscroll"><table><thead><tr><th>日付</th><th>実際</th><th>その時の推定</th><th>差</th><th></th></tr></thead><tbody>${scoreRows}</tbody></table></div>` : ""}`, "公式問題集や本番の点数を入れると,その日の実力と比べて推定 TOEIC スコアを合わせ直します(新しい記録ほど重く).リスニングとリーディングを分けて入れると,リーディングで合わせ,リスニングはあなたの L と R の差を使うので,より正確になります.「その時の推定」は合わせ直す前の値です.")}
     ${S.legacy ? `<p class="small muted">旧方式(Elo)の本番 ${S.legacy.history.length} 回分の記録は,レート計算方式の変更により新しいレートには含めていません.</p>` : ""}`;
   else if (recTab === "study") body = `
     <div class="streak"><div><b>${sk.cur}</b><span>日連続</span></div><div><b>${sk.max}</b><span>最長連続</span></div><div><b>${sk.total}</b><span>学習日数</span></div></div>
@@ -92,10 +94,14 @@ function renderRecord() {
   const more = $("#dlog-more"); if (more) more.onclick = () => { dlogN += 100; renderRecord(); };
   m.querySelectorAll("[data-estq]").forEach(b => b.onclick = () => { const x = Q_BY.get(b.dataset.estq); startSolve(x.dom, x.dom === "reading" ? Q_PASSAGE.get(x.q.id).id : x.q.id, null, "", "record"); });
   on("#sc-add", () => {
-    const v = Math.round(+$("#sc-score").value / 5) * 5, d = $("#sc-date").value;
+    const r5 = id => { const x = $(id).value; return x === "" ? null : Math.round(+x / 5) * 5; };
+    const l = r5("#sc-l"), r = r5("#sc-r"), d = $("#sc-date").value, both = l != null && r != null;
+    const v = both ? l + r : r5("#sc-score");
+    if ((l != null || r != null) && !both) { toast("リスニングとリーディングは両方入れてください(合計だけでも記録できます)."); return; }
+    if (both && !(l >= 5 && l <= 495 && r >= 5 && r <= 495)) { toast("リスニング・リーディングは 5〜495 で入れてください."); return; }
     if (!(v >= 10 && v <= 990) || !d) { toast("点数(10〜990)と日付を入れてください."); return; }
-    S.scores = (S.scores || []).concat({ t: new Date(d + "T12:00:00").getTime(), score: v }); save(); renderRecord();
-    toast(`${v} 点を記録しました.`);
+    S.scores = (S.scores || []).concat(Object.assign({ t: new Date(d + "T12:00:00").getTime(), score: v }, both ? { l, r } : {})); save(); renderRecord();
+    toast(`${v} 点${both ? `(L ${l} · R ${r})` : ""}を記録しました.`);
   });
   m.querySelectorAll("[data-sdel]").forEach(b => b.onclick = () => {
     if (!confirm("この点数の記録を削除しますか?")) return;
@@ -283,7 +289,7 @@ function drawChart(box, key) {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.append(e); return e; };
   const W = Math.max(280, box.clientWidth), H = 240, M = { l: 40, r: 14, t: 10, b: 26 };
-  const top = Math.max(800, Math.ceil((Math.max(...h.map(x => x.rating)) + 100) / 400) * 400);
+  const top = Math.max(key === "all" ? Math.ceil((toeicGoalRate() + 100) / 400) * 400 : 800, Math.ceil((Math.max(...h.map(x => x.rating)) + 100) / 400) * 400);
   let t0 = h[0].t, t1 = h[h.length - 1].t;
   if (t1 - t0 < DAY) { t0 -= DAY / 2; t1 += DAY / 2; }
   const x = t => M.l + (t - t0) / (t1 - t0) * (W - M.l - M.r);
@@ -299,9 +305,10 @@ function drawChart(box, key) {
     el("line", { x1: M.l, x2: W - M.r, y1: y(r), y2: y(r), stroke: "var(--line)", "stroke-width": 1 }, svg);
     el("text", { x: M.l - 6, y: y(r) + 4, "text-anchor": "end", class: "ax" }, svg).textContent = r;
   }
-  if (key === "all") { // 目標の目安(緑 = TOEIC 550点)
-    el("line", { x1: M.l, x2: W - M.r, y1: y(800), y2: y(800), stroke: "var(--r-green)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
-    el("text", { x: W - M.r - 4, y: y(800) - 5, "text-anchor": "end", class: "ax" }, svg).textContent = `TOEIC 550 の目安`;
+  if (key === "all") { // 目標の点数に当たる実力(js/toeic.js.レートは補正のぶん低く出るので,回数を重ねるとこの線に近づく)
+    const gr = toeicGoalRate();
+    el("line", { x1: M.l, x2: W - M.r, y1: y(gr), y2: y(gr), stroke: "var(--r-green)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    el("text", { x: W - M.r - 4, y: y(gr) - 5, "text-anchor": "end", class: "ax" }, svg).textContent = `TOEIC ${toeicGoal()} の目安`;
   }
   const nt = Math.min(4, h.length);
   for (let i = 0; i < nt; i++) {

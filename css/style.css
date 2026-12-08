@@ -1866,3 +1866,14 @@ button.hsi { cursor: pointer; }
 .rtleg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
 .rtleg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .rtleg .r0 { background: var(--ac); } .rtleg .r1 { background: color-mix(in srgb, var(--ac) 45%, #E2A33C); } .rtleg .r2 { background: #E2A33C; } .rtleg .rw { background: var(--wa); }
+/* 推定 TOEIC スコアの内訳(リーディングとリスニング) */
+.tlr { display: grid; gap: 2px; margin: 8px 0 4px; font-size: .9rem; }
+.tlr > span { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+.tqhow { margin-top: 6px; }
+.tqhow summary { cursor: pointer; color: var(--accent); }
+.tqhow p { margin: 6px 0; }
+/* 選んだ誤答の傾向(js/miss.js) */
+.missnote { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--hl); line-height: 1.6; }
+#missmap h3 { margin: 12px 0 6px; font-size: 1rem; }
+#missmap .whyrow { grid-template-columns: minmax(7em, 10em) 1fr auto auto; }
+.exsay .speak { min-width: 36px; min-height: 36px; padding: 4px; }

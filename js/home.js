@@ -13,7 +13,7 @@ function ratingCells() {
 }
 function heroHTML() {
   const r = ratingOf("all");
-  if (r == null) return `<button class="hero0" data-go="contest"><b>総合レートはまだありません</b><span class="small muted">本番を1回解くと,レートと推定 TOEIC スコアがつきます →</span></button>`;
+  if (r == null) return `<button class="hero0" data-go="contest"><b>総合レートはまだありません</b><span class="small muted">本番を1回解くと,レートがつきます →</span></button>`;
   const t = tierOf(r), next = TIERS.find(x => x.min > r);
   const pct = next ? Math.round(100 * (r - t.min) / (next.min - t.min)) : 100;
   return `<div class="hero" style="${rc(r)}">
@@ -22,34 +22,26 @@ function heroHTML() {
     ${next ? `<div class="nextbar"><span style="width:${pct}%"></span></div><div class="small muted">${next.name}色まであと ${next.min - r}</div>` : ""}
   </div>`;
 }
-// 推定 TOEIC スコア(総合のパフォーマンスから.参加回数が少ないうちは幅が広い)
-// 実際の TOEIC の点数(S.scores)が記録されていれば,その時点の推定との差の平均で補正する(新しいものほど重く)
-const allPerfs = until => S.contests.filter(c => c.perf.all != null && (until == null || c.t <= until)).map(c => c.perf.all);
-function toeicOffset() {
-  let num = 0, den = 0;
-  (S.scores || []).slice().sort((a, b) => a.t - b.t).reverse().forEach((x, i) => {
-    const e = Rating.toeicEstimate(allPerfs(x.t + DAY));
-    if (!e) return;
-    const w = Math.pow(0.7, i);
-    num += (x.score - e.score) * w; den += w;
-  });
-  return den ? Math.max(-250, Math.min(250, Math.round(num / den / 5) * 5)) : 0;
-}
-function toeicEst() {
-  const e = Rating.toeicEstimate(allPerfs());
-  if (!e) return null;
-  const off = toeicOffset(), cl = v => Math.max(10, Math.min(990, v + off));
-  return { score: cl(e.score), lo: cl(e.lo), hi: cl(e.hi), off, raw: e.score };
-}
+// 推定 TOEIC スコア(js/toeic.js のモデル).分野ごとの実力 → Part 5 / Part 6・7 の予想正答率 → リーディング + リスニング
+const TQ_NAME = { word: "単語", grammar: "文法", reading: "長文" };
 function toeicHTML() {
-  const e = toeicEst(), goalPos = (100 * toeicGoal() / 990).toFixed(1);
-  if (!e) return `<div class="toeic"><div class="lab">推定 TOEIC スコア</div><div class="tv muted">-</div><div class="small muted">本番を1回解くと表示されます.</div></div>`;
+  const e = toeicEst(), goal = toeicGoal(), goalPos = (100 * goal / 990).toFixed(1);
+  if (!e) return `<div class="toeic"><div class="lab">推定 TOEIC スコア</div><div class="tv muted">-</div><div class="small muted">本番を1回解くか,練習で同じ分野を ${TQ_MIN} 問以上解くと表示されます.</div></div>`;
+  const r = ratingOf("all"), n = S.contests.filter(c => c.perf && c.perf.all != null).length, corr = n ? Math.round(Rating.correction(n)) : 0;
+  const pct = v => Math.round(v * 100) + "%";
+  const srcText = k => { const s = e.src[k]; if (e.ab[k] == null) return `${TQ_NAME[k]} -`; return `${TQ_NAME[k]} <b>${Math.round(e.ab[k])}</b><span class="muted">(${[s.contest ? `本番 ${s.contest} 回` : "", s.practice >= TQ_MIN ? `練習 ${s.practice} 問` : ""].filter(Boolean).join("・")})</span>`; };
   return `<div class="toeic">
     <div class="lab">推定 TOEIC スコア(目安)</div>
     <div class="tv">約 <b>${e.score}</b> 点 <span class="small muted">${e.lo}〜${e.hi} 点の範囲</span></div>
-    <div class="tbar" role="img" aria-label="推定 ${e.score} 点.目標 ${toeicGoal()} 点"><span class="range" style="left:${(100 * e.lo / 990).toFixed(1)}%;width:${(100 * (e.hi - e.lo) / 990).toFixed(1)}%"></span><span class="now" style="left:${(100 * e.score / 990).toFixed(1)}%"></span><span class="goal" style="left:${goalPos}%"></span></div>
-    <div class="tscale"><span>10</span><span style="left:${goalPos}%">目標 ${toeicGoal()}</span><span>990</span></div>
-    <div class="small muted">${e.score >= toeicGoal() ? `目標の ${toeicGoal()} 点に届く出来です.` : `目標の ${toeicGoal()} 点まで,あと約 ${toeicGoal() - e.score} 点.`}総合の本番 ${allPerfs().length} 回の出来からの換算です.${e.off ? `実際の点数の記録で ${e.off > 0 ? "+" : ""}${e.off} 点補正しています(補正前 ${e.raw} 点).` : "リスニングは測っていないので,「記録」画面で実際の点数を入れると補正されます."}</div>
+    <div class="tbar" role="img" aria-label="推定 ${e.score} 点.目標 ${goal} 点"><span class="range" style="left:${(100 * e.lo / 990).toFixed(1)}%;width:${(100 * (e.hi - e.lo) / 990).toFixed(1)}%"></span><span class="now" style="left:${(100 * e.score / 990).toFixed(1)}%"></span><span class="goal" style="left:${goalPos}%"></span></div>
+    <div class="tscale"><span>10</span><span style="left:${goalPos}%">目標 ${goal}</span><span>990</span></div>
+    <div class="tlr"><span>リーディング <b>約 ${e.R}</b><span class="small muted">(Part 5 の予想正答率 ${pct(e.a5)} · Part 6・7 ${pct(e.a67)})</span></span><span>リスニング <b>約 ${e.L}</b><span class="small muted">(${e.cal.lr ? `あなたの L と R の差 ${e.cal.gap >= 0 ? "+" : ""}${e.cal.gap} 点から` : "測っていないので,リーディング + " + Rating.LR_GAP + " 点の目安"})</span></span></div>
+    <div class="small muted">${e.score >= goal ? `目標の ${goal} 点に届く実力です.` : `目標の ${goal} 点まで,あと約 ${goal - e.score} 点.`}${e.cal.n ? `実際の点数 ${e.cal.n} 件に合わせて直しています(直す前 ${e.raw} 点).` : "実際の点数(できれば L と R)を「記録」画面に入れると,それに合わせて直します."}</div>
+    <details class="tqhow small"><summary>どうやって出しているか</summary>
+      <p>分野ごとの実力:${TQ_DOMS.map(srcText).join(" · ")}${e.cal.shift ? ` · 実際の点数による補正 ${e.cal.shift > 0 ? "+" : ""}${e.cal.shift}` : ""}</p>
+      <p>TOEIC のリーディングの問題の難しさを,このアプリの難易度で平均 820・ばらつき 550 と置き,実力から Part 5(単語と文法)と Part 6・7(長文)の予想正答率を出して,リーディングの点数に換算しています.リスニングは測っていません.</p>
+      ${r != null && corr > 50 ? `<p><b>レートとの違い</b>:表示のレート(${r})は,本番の回数が少ないうちは低めに出ます(今は ${n} 回で −${corr} の補正).推定 TOEIC スコアは補正のない実力から出すので,レートの色より高く見えることがあります.</p>` : ""}
+    </details>
   </div>`;
 }
 // ホームは勉強だけ:目的ごとの区切り(HOME_SECS:学ぶ・苦手をなくす・力を試す・成績)を上から順に並べる.

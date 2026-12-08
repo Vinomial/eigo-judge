@@ -154,7 +154,5 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-say]");
   if (!b || !SPEAK) return;
   e.preventDefault();
-  const u = new SpeechSynthesisUtterance(b.dataset.say);
-  u.lang = "en-US"; u.rate = 0.9;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  say(b.dataset.say);
 });
