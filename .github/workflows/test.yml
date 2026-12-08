@@ -2,7 +2,7 @@
 # main への push(と手で動かしたとき)でテストにすべて通ったときだけ,アプリを GitHub Pages に公開する(deploy).
 # 公開するのはアプリのファイルだけ(index.html,manifest,css/,js/,data/,icons/).テストの道具や CLAUDE.md は含めない.
 # 速くするため,画面のテスト(ui)と同期・規則のテスト(sync)は別の機械で同時に回す.エミュレーターのダウンロードは使い回す(cache).
-# Chromium は毎回 --with-deps で入れる(部品だけを別に入れる手順 install-deps が,一度10分止まったため).
+# Chromium の本体は CDN から入れ,部品(install-deps)は4分で打ち切って先へ進む(Ubuntu のミラーが遅く,--with-deps が5分の打ち切りで落ちて公開できないことが続いたため.一度10分止まったこともある).
 name: test
 on:
   push:
@@ -19,9 +19,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # ブラウザ本体は CDN から(速い).部品(フォント・ライブラリ)は Ubuntu のミラーから取るので,遅いときは打ち切って先へ進む
+      # (runner には Chrome が入っていてライブラリはそろっている.ミラーが遅くて5分で打ち切られ,公開できないことが続いたため)
       - name: Chromium(画面のテスト用)
-        timeout-minutes: 5
-        run: npx playwright-core install --with-deps chromium
+        timeout-minutes: 12
+        run: |
+          npx playwright-core install chromium
+          timeout 240 npx playwright-core install-deps chromium || echo "::warning::部品の追加が終わらなかったので,そのまま続けます"
       - name: lint・データの検査・合わせ方・画面のテスト
         run: npm test
 
@@ -36,8 +40,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Chromium(同期のテスト用)
-        timeout-minutes: 5
-        run: npx playwright-core install --with-deps chromium
+        timeout-minutes: 12
+        run: |
+          npx playwright-core install chromium
+          timeout 240 npx playwright-core install-deps chromium || echo "::warning::部品の追加が終わらなかったので,そのまま続けます"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
