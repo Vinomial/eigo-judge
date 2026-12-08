@@ -151,13 +151,15 @@ module.exports = T => {
       const out = { before: ghostState() };
       WORDS.slice(10, 17).forEach((w, i) => record(w.id, true, Date.now() + i));
       out.after = ghostState(); out.coin = partCoins(coinParts().find(x => x.name === "過去の自分に勝った日"));
+      out.live = dateKey(Date.now()) >= GHOST_EPOCH;
       save(); go("play"); out.html = document.querySelector(".ghost").textContent;
       return out;
     });
     assert.deepStrictEqual([r.before.full, r.before.me, r.before.win], [6, 0, false]);
-    assert.deepStrictEqual([r.after.me, r.after.win], [7, true]);
-    assert.strictEqual(r.coin, 10);
-    assert.match(r.html, /勝ち/);
+    // GHOST_EPOCH より前の日(GitHub Actions は UTC で動く)は勝ちに数えない
+    assert.deepStrictEqual([r.after.me, r.after.win], [7, r.live]);
+    assert.strictEqual(r.coin, r.live ? 10 : 0);
+    assert.match(r.html, r.live ? /勝ち/ : /あと/);
     await p.done();
   });
 
