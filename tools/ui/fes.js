@@ -64,6 +64,7 @@ module.exports = T => {
     assert.deepStrictEqual(r, { stamp: true, login: true, claim: false, fx: true, toasts: true });
     await p.click("#rw-ok"); await p.waitForFunction(() => !document.querySelector(".rwfx"));
     // 右下の「解く」は,ホームを下へスクロールして上の「今日のおすすめ」が見えなくなると出る
+    await p.setViewportSize({ width: 375, height: 520 }); // ホームが短いので,画面を低くして上の帯が見えなくなるようにする
     await p.evaluate(() => go("home"));
     await p.evaluate(() => { const sc = document.getElementById("scroller"); sc.scrollTop = sc.scrollHeight; });
     await p.waitForFunction(() => !document.getElementById("fab-go").classList.contains("away"));

@@ -77,7 +77,7 @@ function render() {
     $("#fab-go").onclick = () => startMenu("home");
     // 右下の「解く」は,上の大きな「今日のおすすめ」が見えている間は隠す
     const st = $(".hstage"), fab = $("#fab-go");
-    if (st && fab && window.IntersectionObserver) new IntersectionObserver(es => fab.classList.toggle("away", es[0].isIntersecting), { root: $("#scroller") }).observe(st);
+    if (st && fab && window.IntersectionObserver) new IntersectionObserver(es => fab.classList.toggle("away", es[es.length - 1].isIntersecting), { root: $("#scroller") }) // 同時に届いたときは一番新しい状態を使う.observe(st);
   }
   else if (view === "play") { // あそぶ(ゲームの部分.js/home.js の playHTML)
     $("#main").innerHTML = playHTML(); bindPet(); bindUnlock(); bindBanners();
