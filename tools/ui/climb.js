@@ -156,7 +156,7 @@ module.exports = T => {
       const f2 = currentFurn();
       useItem("furn", "furn:sofa");
       const f3 = currentFurn(); useItem("furn", "furn:sofa");
-      go("home");
+      go("play");
       const box = document.getElementById("pet-tap"), svg = box.querySelector("svg");
       const html = svg.innerHTML, w = box.getBoundingClientRect().width;
       const inG = !!svg.querySelector(".petg") && !svg.querySelector(".petg rect[fill='#1E2A4A']"); // 部屋の背景は相棒の動く部分に入れない
@@ -180,6 +180,7 @@ module.exports = T => {
 
   T.test("バナー:自動で次へ送り,最後の次は最初に戻る.指で左右に送れ,最初から右へ送ると最後に行く", async () => {
     const p = await open({ width: 390 });
+    await p.evaluate(() => go("play"));
     const n = await p.evaluate(() => document.querySelectorAll("#hbanners > *").length);
     assert.ok(n >= 3, "バナーが少ない");
     const sel = () => p.evaluate(() => [...document.querySelectorAll(".hbdot")].findIndex(d => d.getAttribute("aria-selected") === "true"));
@@ -191,7 +192,7 @@ module.exports = T => {
     const v = await p.evaluate(() => { document.querySelector(".hbview").scrollIntoView({ block: "center" }); const r = document.querySelector(".hbview").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await p.mouse.move(v.x, v.y); await p.mouse.down(); await p.mouse.move(v.x + 60, v.y, { steps: 5 }); await p.mouse.move(v.x + 120, v.y, { steps: 5 }); await p.mouse.up();
     assert.strictEqual(await sel(), n - 1, "最初から右へ送っても最後に行かない");
-    assert.strictEqual(await p.evaluate(() => view), "home", "指で送ったのにバナーが押された");
+    assert.strictEqual(await p.evaluate(() => view), "play", "指で送ったのにバナーが押された");
     await p.done();
   });
 
@@ -201,7 +202,7 @@ module.exports = T => {
       giftBase(); // ここから数える
       const now = Date.now();
       WORDS.slice(0, 55).forEach((w, i) => record(w.id, true, now - 1000 + i)); // 通常ミッション(単語 55 語)で2段 → コインとチケット
-      save(); go("home");
+      save(); go("play");
       const badge = document.querySelector("#rail-gift .rbadge"), rail = document.querySelectorAll(".hrail .rbtn").length;
       const list = giftList(), names = list.map(x => x.name);
       document.getElementById("rail-gift").click();
@@ -217,7 +218,7 @@ module.exports = T => {
     assert.deepStrictEqual([r.fx, r.stamp, r.after], [true, true, 0], "まとめて受け取れない");
     assert.ok(!(await overflowX(p)), "プレゼントボックスが横にはみ出した");
     await p.click("#rw-ok");
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.strictEqual(await p.evaluate(() => document.querySelector("#rail-gift .rbadge")), null, "受け取ったあとも数が残る");
     await p.done();
   });

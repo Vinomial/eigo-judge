@@ -153,7 +153,7 @@ module.exports = T => {
       const pt = evPointsNow(), stk = EV_ALL.find(x => x.ev === ev.id && x.id.startsWith("stk:")), pet = EV_ALL.find(x => x.ev === ev.id && x.id.startsWith("pet:"));
       const coin = coinParts().find(x => x.name === "イベントのごほうび");
       const th = EV_ALL.find(x => x.evshop === ev.id), other = EV_ALL.find(x => x.evshop && x.evshop !== ev.id);
-      go("home");
+      go("play");
       const home = !!document.querySelector(".evcard");
       go("event");
       return { seq, first, pt, ownsStk: ownsItem(stk.id), ownsPet: ownsItem(pet.id), buyable: buyItem(pet.id) === undefined && !ownsItem(pet.id), coin: coin.sum, sale: onSale(th), otherSale: onSale(other),
@@ -208,7 +208,7 @@ module.exports = T => {
       feedPet("treat:cookie");
       const blocked = Object.keys(S.uses).length === before;
       // 24時間たつとからっぽ.ホームにおなかとおやつのボタンが出る
-      S.uses = { [now - 24 * H]: "treat:cookie" }; save(); go("home");
+      S.uses = { [now - 24 * H]: "treat:cookie" }; save(); go("play");
       const empty = petBelly().now, bar = !!document.querySelector(".petcard .belly"), quick = document.querySelectorAll(".petcard [data-feed]").length;
       return { b1, bonus, love0, full, blocked, empty, bar, quick };
     });

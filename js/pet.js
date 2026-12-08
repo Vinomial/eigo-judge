@@ -468,9 +468,9 @@ function petTalk() {
 function bindPetQuiz() {
   const n = $("#pq-next"), s = $("#pq-solve");
   if (n) n.onclick = petTalk;
-  if (s) s.onclick = () => { const id = petQ.id; petQ = null; startSolve("word", id, null, `${petName()}からの問題`, "home"); };
+  if (s) s.onclick = () => { const id = petQ.id; petQ = null; startSolve("word", id, null, `${petName()}からの問題`, "play"); };
 }
-// ホームのマスコットのカードの操作(nav.js の render から呼ぶ)
+// 「あそぶ」のマスコットのカードの操作(nav.js の render から呼ぶ)
 function bindPet() {
   const t = $("#pet-tap"), r = $("#pet-rename");
   if (t) t.onclick = () => { t.classList.remove("hop"); void t.offsetWidth; t.classList.add("hop"); petChat(); };

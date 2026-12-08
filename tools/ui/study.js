@@ -86,22 +86,22 @@ module.exports = T => {
   T.test("はじめてガイド:ゲームの機能に鍵がかかり,ミッション(解く → ガチャ → イベント → ボス → パス)を順に達成すると1つずつ解放し(前より後の行動だけ数える),チケットをもらえる", async () => {
     const p = await open({ width: 375, locked: true });
     const r = await p.evaluate(() => {
-      go("home");
+      go("play");
       const lockedOf = () => [...document.querySelectorAll(".launch .lbtn.locked")].map(b => b.dataset.go).sort();
-      const out = { locked: lockedOf(), guide: !!document.querySelector(".hguide .tutdots"), hdr: document.getElementById("hdr-gacha").hidden, banners: document.querySelectorAll(".hbanners > *").length };
-      go("gacha"); out.blocked = view === "home" && /まだ解放されていません/.test([...document.querySelectorAll(".toast")].map(t => t.textContent).join());
+      const out = { locked: lockedOf(), guide: !!document.querySelector(".hguide .tutdots"), hdr: !document.getElementById("hdr-gacha"), banners: document.querySelectorAll(".hbanners > *").length };
+      go("gacha"); out.blocked = view === "play" && /まだ解放されていません/.test([...document.querySelectorAll(".toast")].map(t => t.textContent).join());
       // 1. 3問解く → ガチャ・ショップが解放,チケット1枚
       const t0 = tickets();
       WORDS.slice(0, 3).forEach((w, i) => record(w.id, true, Date.now() - 100 + i));
       checkBadges();
       out.msg = [...document.querySelectorAll(".toast")].map(t => t.textContent).join();
       out.tk = tickets() - t0;
-      go("home"); out.locked1 = lockedOf();
+      go("play"); out.locked1 = lockedOf();
       out.again = (checkBadges(), unlockCheck());
       // 2. ガチャを1回引く(もらったチケットで)→ イベント
       go("gacha"); out.opened = view === "gacha";
       pullGacha(1, false, true); closeGachaFx();
-      go("home"); out.locked2 = lockedOf();
+      go("play"); out.locked2 = lockedOf();
       // 3 から 5 を飛ばさずに:イベントのポイントがないとボスは解放しない
       out.lv2 = unlockLevel();
       // 3. ガチャを引いたあとに,今週のイベントの問題を AC → ボスが解放(引く前に解いた分では進まない)
@@ -124,7 +124,7 @@ module.exports = T => {
     assert.deepStrictEqual(await textOverlaps(p), []);
     // たくさん解いている人は全部解放.「すべて今すぐ表示する」でも出る
     assert.strictEqual(await p.evaluate(() => { S.att = WORDS.slice(0, 150).map((w, i) => [w.id, Date.now() - 1000 + i, 1]); return unlockLevel(); }), 5);
-    await p.evaluate(() => { S.att = []; S.uses = {}; save(); go("home"); });
+    await p.evaluate(() => { S.att = []; S.uses = {}; save(); go("play"); });
     await p.click("#unl-all");
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".launch .lbtn.locked").length), 0);
     await p.done();

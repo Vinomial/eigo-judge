@@ -139,9 +139,9 @@ module.exports = T => {
     assert.deepStrictEqual(r.missing, [], "特技のない相棒がいる");
     await p.done();
   });
-  T.test("相棒の部屋:ホームから開け,持っている品だけが並び,相棒・着せ替え・称号(上の句と下の句の組み合わせ)を選べる", async () => {
+  T.test("相棒の部屋:あそぶから開け,持っている品だけが並び,相棒・着せ替え・称号(上の句と下の句の組み合わせ)を選べる", async () => {
     const p = await open({ width: 375 });
-    await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); go("home"); });
+    await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); go("play"); });
     await p.click('[data-go="closet"][data-ctab="wear"]');
     assert.strictEqual(await p.evaluate(() => [view, closetTab].join()), "closet,wear");
     assert.ok(!(await overflowX(p)), "相棒の部屋が横にはみ出した");

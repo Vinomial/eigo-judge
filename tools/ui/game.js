@@ -9,13 +9,13 @@ module.exports = T => {
   T.test("ホーム:ランチャーのアイコンからそれぞれの画面へ移れ,横に送るバナーがあり,スマホで短くまとまる", async () => {
     for (const w of [320, 375]) {
       const p = await open({ width: w });
-      await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); go("home"); });
+      await p.evaluate(() => { S.prefs.pet = "pet:cat"; save(); go("play"); });
       const r = await p.evaluate(() => {
         const out = [];
         [...document.querySelectorAll(".launch .lbtn")].map(b => [b.dataset.go, b.dataset.rtab]).forEach(([v, rt]) => {
-          go("home"); document.querySelector(`.launch .lbtn[data-go="${v}"]`).click(); out.push(view === v || (v === "record" && view === "record" && recTab === rt));
+          go("play"); document.querySelector(`.launch .lbtn[data-go="${v}"]`).click(); out.push(view === v || (v === "record" && view === "record" && recTab === rt));
         });
-        go("home");
+        go("play");
         const sc = document.getElementById("scroller"), stage = document.querySelector(".hstage").getBoundingClientRect(), launch = document.querySelector(".launch").getBoundingClientRect();
         return { n: out.length, ok: out.every(Boolean), banners: document.querySelectorAll(".hbanners > *").length, launchBottom: launch.bottom - sc.getBoundingClientRect().top, stageH: stage.height };
       });
@@ -49,7 +49,7 @@ module.exports = T => {
       const s1 = bossState();
       save(); go("boss");
       const shown = document.getElementById("main").textContent;
-      return { k: s0.k, mid, healed, hp: s1.hp, win: !!s1.win, tk: tickets() - tk0, stk: ownsItem("stk:boss1"), shown: /勝ちました/.test(shown), home: (go("home"), document.querySelector(".hb-boss").textContent) };
+      return { k: s0.k, mid, healed, hp: s1.hp, win: !!s1.win, tk: tickets() - tk0, stk: ownsItem("stk:boss1"), shown: /勝ちました/.test(shown), home: (go("play"), document.querySelector(".hb-boss").textContent) };
     });
     assert.strictEqual(r.k, "T3", "苦手な定理がボスにならない");
     assert.deepStrictEqual([r.mid, r.healed, r.hp, r.win], [50, 55, 0, true]);

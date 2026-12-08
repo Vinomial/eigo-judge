@@ -23,11 +23,11 @@ module.exports = T => {
   T.test("おみくじ:今日まだ引いていなければホームの上に出て,その場で引ける.引いたあとは結果とことわざを出し,押すとショップのおみくじへ", async () => {
     const p = await open({ width: 375 });
     // コインがないうちは押せない
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.ok(await p.evaluate(() => { const b = document.querySelector("#omikuji-home"); return b && b.disabled; }), "コインがないのに引ける(または出ていない)");
     await rich(p);
-    await p.evaluate(() => go("home"));
-    const top = await p.evaluate(() => { const o = document.querySelector(".okhome.todo:not(.daily-todo)"), h = document.querySelector(".hero, .hero0, .today"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+    await p.evaluate(() => go("play"));
+    const top = await p.evaluate(() => { const o = document.querySelector(".okhome.todo:not(.daily-todo)"), h = document.querySelector(".hstage"); return !!o && !!h && (o.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
     assert.ok(top, "引いていないおみくじが上に出ない");
     await p.click("#omikuji-home");
     const r = await p.evaluate(() => ({ drawn: !!omikujiToday(), todo: !!document.querySelector("#omikuji-home"), done: (document.querySelector(".okhome.done") || {}).textContent || "" }));
@@ -131,19 +131,20 @@ module.exports = T => {
 
   T.test("マスコット:迎えるとホームにいて,学習日数で育ち,今日の数で表情が変わる.着せ替えは部位ごとに1つ.AC で顔を出し,スタンプが押される", async () => {
     const p = await open({ width: 375 });
+    await p.evaluate(() => go("play"));
     // まだ選んでいなければ案内が出て,押すと相棒の部屋(相棒を選ぶタブ)が開く
     assert.ok(await p.isVisible(".petinv"), "マスコットを迎える案内がない");
     await p.click(".petinv");
     assert.deepStrictEqual(await p.evaluate(() => [view, closetTab]), ["closet", "pet"]);
     await p.click('[data-cuse="pet|pet:penguin"]');
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.ok(await p.isVisible(".petcard svg.pet"), "ホームにマスコットがいない");
     assert.match(await p.textContent(".petcard"), /ペンギン · ちび · 学習 0 日/);
     assert.match(await p.textContent(".petcard .bubble"), /zzz/, "まだ解いていないのに眠そうでない");
     // 30日学習して今日の目標を達成すると,おとなになってにっこり
     await p.evaluate(() => {
       for (let i = 1; i <= 30; i++) S.days[dateKey(Date.now() - i * DAY)] = 3;
-      const now = Date.now(); for (let i = 0; i < GOAL + 80; i++) record(ALLQ[i][1].id, true, now - i); save(); go("home");
+      const now = Date.now(); for (let i = 0; i < GOAL + 80; i++) record(ALLQ[i][1].id, true, now - i); save(); go("play");
     });
     assert.match(await p.textContent(".petcard"), /おとな/);
     assert.match(await p.textContent(".petcard .bubble"), /達成/);
@@ -166,7 +167,7 @@ module.exports = T => {
     assert.match(await p.textContent("#verdict .stamp"), /よくできました/);
     assert.ok(await p.evaluate(() => !!document.querySelector(".petpop svg.pet")), "AC でマスコットが顔を出さない");
     // 「なし」を選ぶとホームから消え,案内も出ない
-    await p.evaluate(() => { useItem("pet", "pet:none"); pState = null; go("home"); });
+    await p.evaluate(() => { useItem("pet", "pet:none"); pState = null; go("play"); });
     assert.deepStrictEqual(await p.evaluate(() => [!!document.querySelector(".petcard"), !!document.querySelector(".petinv")]), [false, false]);
     await p.done();
   });
@@ -211,10 +212,10 @@ module.exports = T => {
     // 相棒がいないとおやつはあげられない
     await p.evaluate(() => { shopTab = "treat"; go("shop"); });
     assert.strictEqual(await p.$('[data-feed="treat:cookie"]'), null, "相棒がいないのにおやつをあげられる");
-    await p.evaluate(() => { useItem("pet", "pet:cat"); S.prefs.petName = "タマ"; save(); go("home"); });
+    await p.evaluate(() => { useItem("pet", "pet:cat"); S.prefs.petName = "タマ"; save(); go("play"); });
     assert.match(await p.textContent(".petcard"), /タマ/);
     // 話しかけると単語を聞き,答えを見られ,問題で解ける(WA の単語を先に聞く)
-    const weak = await p.evaluate(() => { const w = WORDS[3000]; record(w.id, false); save(); go("home"); return w; });
+    const weak = await p.evaluate(() => { const w = WORDS[3000]; record(w.id, false); save(); go("play"); return w; });
     await p.click("#pet-tap"); // 押すと話しかけてくる → 単語クイズ
     await p.click("#pq-quiz");
     assert.match(await p.textContent("#pet-say"), new RegExp(weak.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -230,7 +231,7 @@ module.exports = T => {
     });
     // 最初はおなかがからっぽ(ぺこぺこ)なので,なかよしは2倍の +10
     assert.deepStrictEqual(r, { spent: 40, love: 10, uses: ["treat:cake@pet:cat"], owned: false });
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.match(await p.textContent(".petcard .bubble"), /おいしかった/);
     // 同期:おやつの記録は合わせても消えず,コインの使った分も一致する
     const m = await p.evaluate(() => { const other = Object.assign(freshState(), { uses: { 1: "treat:cookie" } }); const x = Merge.merge(S, other); return Object.values(x.uses).sort(); });
@@ -243,7 +244,7 @@ module.exports = T => {
     await rich(p);
     await p.evaluate(() => { useItem("pet", "pet:owl"); shopTab = "room"; go("shop"); });
     await p.click('[data-buy="room:night"]');
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.ok(await p.isVisible(".petbox.room svg.pet.inroom"), "部屋が描かれない");
     // 条件を満たさない称号は買えない(本番10回)
     await p.evaluate(() => { shopTab = "title"; go("shop"); });
@@ -252,7 +253,7 @@ module.exports = T => {
     await p.evaluate(() => buyItem("title:hero"));
     assert.ok(!(await p.evaluate(() => !!S.owned["title:hero"])), "条件を満たさないのに買えた");
     await p.click('[data-buy="title:wordhunter"]');
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.match(await p.textContent(".titlechip"), /単語ハンター/);
     await p.done();
   });
@@ -263,7 +264,7 @@ module.exports = T => {
     const r0 = await p.evaluate(() => {
       // 今日・昨日以外で,3日前〜おとといに学習した(昨日は休み)
       S.days = {}; for (let i = 2; i <= 4; i++) S.days[dateKey(Date.now() - i * DAY)] = 25;
-      save(); go("home"); return { sk: streaks(), t: charmTarget() };
+      save(); go("play"); return { sk: streaks(), t: charmTarget() };
     });
     assert.strictEqual(r0.sk.cur, 0);
     assert.strictEqual(r0.t.n, 3);
@@ -296,6 +297,7 @@ module.exports = T => {
 
   T.test("ログインスタンプ:1日1回押せてコインが増え,7個でカードが満タンになり,3枚目でスタンプカード限定の相棒が届く", async () => {
     const p = await open({ width: 375 });
+    await p.evaluate(() => go("play"));
     assert.ok(await p.isVisible("#stamp-go"), "スタンプを押すボタンがない");
     // ミッションのコインは除く(その日のデイリーミッションが「ログインスタンプを押す」だと +10 が足され,日付で落ちた)
     const c0 = await p.evaluate(() => coinsEarned() - missionCoins("daily").c);
@@ -305,7 +307,7 @@ module.exports = T => {
     // 20日分押してあれば,今日で21個=カード3枚 → ドラゴンが届く(買わなくても持っている)
     const r = await p.evaluate(() => {
       S.stamps = {}; for (let i = 1; i <= 20; i++) S.stamps[dateKey(Date.now() - i * DAY)] = Date.now() - i * DAY;
-      save(); go("home"); const before = ownsItem("pet:dragon");
+      save(); go("play"); const before = ownsItem("pet:dragon");
       document.getElementById("stamp-go").click();
       return { before, after: ownsItem("pet:dragon"), cards: stampCards(), coins: stampCoins(), owned: !!S.owned["pet:dragon"] };
     });
@@ -361,7 +363,7 @@ module.exports = T => {
     await rich(p);
     await p.evaluate(() => { useItem("pet", "pet:cat"); shopTab = "face"; go("shop"); });
     await p.click('[data-buy="face:wink"]');
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     const html = await p.evaluate(() => document.querySelector(".petbox svg").innerHTML);
     assert.strictEqual(html, await p.evaluate(() => { const t = document.createElement("div"); t.innerHTML = petSVG("pet:cat", { stage: petStage(), mood: "wink", wear: currentWear(), room: currentItem("room") }); return t.querySelector("svg").innerHTML; }), "選んだ表情にならない");
     const lines = new Set();
@@ -388,7 +390,7 @@ module.exports = T => {
     await p.evaluate(() => { S.stamps = {}; for (let i = 0; i < 7000; i++) S.stamps["2000-01-01".replace("01-01", String(i))] = i; save(); shopTab = "pet"; go("shop"); });
     assert.ok(await p.evaluate(() => coins() >= 30000), "テストの準備でコインが足りない");
     await p.click('[data-buy="pet:golddragon"]');
-    await p.evaluate(() => { useItem("pet", "pet:golddragon"); go("home"); });
+    await p.evaluate(() => { useItem("pet", "pet:golddragon"); go("play"); });
     assert.ok(await p.isVisible(".petcard svg.pet.glow"), "黄金のドラゴンが光っていない");
     await p.evaluate(() => playFx("fx:fireworks"));
     assert.ok(await p.evaluate(() => document.querySelectorAll(".fx-fireworks i.fw").length >= 60), "大花火が出ない");

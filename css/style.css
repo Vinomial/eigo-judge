@@ -1840,3 +1840,13 @@ button.hsi { cursor: pointer; }
   .rbtn { width: 44px; }
   .rbtn .rname { font-size: .52rem; }
 }
+/* ホームの下の「あそぶ」への入口と,「あそぶ」の見出し */
+.playlink { display: flex; gap: 12px; align-items: center; width: 100%; margin: 16px 0 4px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface)); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.playlink > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.playlink .ple { font-size: 1.8rem; flex-shrink: 0; }
+.playlink .lbadge { position: static; display: inline-block; vertical-align: middle; }
+.playhead { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 8px; }
+.hstudy { padding: 10px; }
+.hscoin svg { width: 20px; height: 20px; flex: none; stroke-width: 2; }
+.hscoin svg circle:first-child { fill: #F3C64B; stroke: #C9971C; }
+.hscoin svg circle + circle { fill: none; stroke: #C9971C; }

@@ -25,8 +25,8 @@ function notices(now = Date.now()) {
   if (typeof petOn === "function" && petOn() && petBelly().now < BELLY_HUNGRY) add("hungry", "🍽️", `${petName()}がおなかをすかせています`, "care");
   if (typeof dailyState === "function") { const left = dailyState(k).filter(x => !x.done).length; if (left) add("mission", "🎯", `デイリーミッションが残り ${left} つ(全部でコイン +${MS_ALL_D})`, "missions", false, ".msrow:not(.done)"); }
   if (typeof evAnnounces === "function") evAnnounces(now).forEach(a => add(a.id, a.e, a.text, "evcal", false));
-  if (typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < EV_LOGIN.length) add("evlogin", "🎁", `${eventOf().name}のログインボーナスを受け取れます`, "home", false, ".evlhome");
-  if (typeof stampedToday === "function" && !stampedToday()) add("stamp", "💮", "ログインスタンプをまだ押していません", "home", false, ".stampcard");
+  if (typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < EV_LOGIN.length) add("evlogin", "🎁", `${eventOf().name}のログインボーナスを受け取れます`, "play", false, ".evlhome");
+  if (typeof stampedToday === "function" && !stampedToday()) add("stamp", "💮", "ログインスタンプをまだ押していません", "play", false, ".stampcard");
   if (typeof reviewReady === "function" && S.prefs.revOpen !== weekKey(now) && reviewReady()) add("review", "📊", "先週のふりかえり:伸びた分野・間違えた理由・来週のおすすめ", "review");
   if (typeof unreadLog === "function" && unreadLog()) add("log", "📰", `新しいお知らせ:${LOG[0].title}`, "log");
   return out;

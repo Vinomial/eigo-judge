@@ -28,7 +28,7 @@ module.exports = T => {
     assert.strictEqual(r.coins, 20 + 30 + 40 + 50 + 60 + 70 + 80 + 90 + 120 + 150);
     assert.strictEqual(r.earned, r.coins, "ごほうびのコインがコインに入らない");
     // ホームのカードと相棒の部屋に出る
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.match(await p.textContent(".petcard .love"), /なかよし Lv\.14/);
     assert.match(await p.textContent(".petcard"), /Lv\.15 のごほうび/);
     await p.evaluate(() => { closetTab = "pet"; go("closet"); });

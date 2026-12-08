@@ -31,7 +31,7 @@ module.exports = T => {
     await p.click('[data-gtryicon]');
     const icon = await p.evaluate(() => ({ fav: document.querySelector('link[rel="icon"]').href.startsWith("data:"), logo: document.querySelector("#hdr-logo img").src.startsWith("data:") }));
     assert.deepStrictEqual(icon, { fav: true, logo: true }, "アイコンを試せない");
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     const back = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, fav: document.querySelector('link[rel="icon"]').getAttribute("href") }));
     assert.deepStrictEqual(back, { theme: "auto", fav: "icons/icon.svg" }, "ほかの画面に移っても元に戻らない");
     await p.done();
@@ -49,14 +49,13 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("ヘッダーの相棒の部屋:今の相棒の顔のボタンで相棒の部屋が開く.狭い画面でも題は1行で,ヘッダーがはみ出さない", async () => {
+  T.test("ヘッダー:ゲームのボタン(相棒・ガチャ)は置かず,あそぶのタブの相棒から相棒の部屋が開く.狭い画面でも題は1行で,ヘッダーがはみ出さない", async () => {
     for (const w of [320, 375]) {
       const p = await open({ width: w });
-      const before = await p.evaluate(() => !!document.querySelector("#hdr-pet svg") && !document.querySelector("#hdr-pet svg.pet"));
-      assert.ok(before, "相棒がいないときに足あとが出ない");
-      await p.evaluate(() => { useItem("pet", "pet:penguin"); save(); render(); });
-      assert.ok(await p.evaluate(() => !!document.querySelector("#hdr-pet svg.pet")), "相棒の顔が出ない");
-      await p.click("#hdr-pet");
+      assert.deepStrictEqual(await p.evaluate(() => [!!document.querySelector("#hdr-pet"), !!document.querySelector("#hdr-gacha")]), [false, false], "ヘッダーにゲームのボタンがある");
+      await p.evaluate(() => { useItem("pet", "pet:penguin"); save(); go("play"); });
+      assert.ok(await p.evaluate(() => !!document.querySelector(".petcard svg.pet")), "あそぶに相棒がいない");
+      await p.click('.tile[data-go="closet"]');
       assert.strictEqual(await p.evaluate(() => view), "closet");
       const r = await p.evaluate(() => { const h = document.querySelector("header h1"); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight || 20)), right: document.querySelector(".hdr-r").getBoundingClientRect().right <= innerWidth }; });
       assert.ok(r.lines <= 1 && r.right, `${w}px でヘッダーが崩れた(${JSON.stringify(r)})`);

@@ -76,27 +76,19 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("ホーム:目的ごとの区切りと目次.下のタブは入口のタブを光らせる", async () => {
+  T.test("ホーム:勉強の区切り(学ぶ・苦手をなくす・力を試す・成績)だけを上から並べ,ゲームの部分はあそぶのタブにまとめる.下のタブは入口のタブを光らせる", async () => {
     const p = await open({ width: 375 });
-    const r = await p.evaluate(() => ({ secs: [...document.querySelectorAll(".hsec")].map(s => s.id), chips: [...document.querySelectorAll(".jchip[data-to]")].map(b => b.dataset.to) }));
-    assert.deepStrictEqual(r.secs, ["hs-today", "hs-learn", "hs-weak", "hs-test", "hs-score", "hs-fun"]);
-    assert.deepStrictEqual(r.chips, r.secs, "目次と区切りが合わない");
-    await p.click('.jchip[data-to="hs-fun"]');
-    // 滑らかなスクロールが止まるまで待つ(同時に動かすと 700ms では終わらないことがあった)
-    await p.waitForFunction(() => { const sc = document.getElementById("scroller"); return document.getElementById("hs-fun").getBoundingClientRect().top < 120 || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2; }, null, { timeout: 4000 }).catch(() => {});
-    // 最後の区切りは,その下が短いと先頭まで上がりきれない(日によってホームの長さが変わる).一番下まで来ていればよい
-    const { top, bottom } = await p.evaluate(() => { const sc = document.getElementById("scroller"); return { top: document.getElementById("hs-fun").getBoundingClientRect().top, bottom: sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 }; });
-    assert.ok(top < 120 || bottom, `目次で飛ばない(${top})`);
-    // 目次の帯は,ふだんは透明(テーマの背景の上で色の帯が見えないように).貼り付いたときだけ背景を付ける
-    const bg = await p.evaluate(async () => {
-      const j = document.querySelector(".jump"), sc = $("#scroller");
-      const stuck = getComputedStyle(j).backgroundColor;
-      sc.scrollTop = 0; sc.dispatchEvent(new Event("scroll")); await new Promise(r => setTimeout(r, 250));
-      return { stuck, top: getComputedStyle(j).backgroundColor };
-    });
-    assert.strictEqual(bg.top, "rgba(0, 0, 0, 0)", "目次の帯に背景の色が付いている");
-    assert.notStrictEqual(bg.stuck, "rgba(0, 0, 0, 0)", "貼り付いた目次に背景がない");
+    const r = await p.evaluate(() => ({ secs: [...document.querySelectorAll(".hsec")].map(s => s.id), game: [".launch", ".hbanners", ".petcard", ".petinv", ".stampcard", ".mscard"].filter(q => document.querySelector(q)), link: !!document.querySelector('.playlink[data-go="play"]') }));
+    assert.deepStrictEqual(r.secs, ["hs-learn", "hs-weak", "hs-test", "hs-score"]);
+    assert.deepStrictEqual(r.game, [], "ホームにゲームの部分が残っている");
+    assert.ok(r.link, "ホームにあそぶへの入口がない");
     assert.ok(!(await overflowX(p)), "ホームが横にはみ出した");
+    await p.click('.playlink');
+    const g = await p.evaluate(() => ({ view, secs: [...document.querySelectorAll(".hsec")].map(s => s.id), launch: !!document.querySelector(".launch"), pet: !!document.querySelector(".petcard, .petinv") }));
+    assert.deepStrictEqual(g, { view: "play", secs: ["hs-today", "hs-fun"], launch: true, pet: true });
+    assert.ok(!(await overflowX(p)), "あそぶが横にはみ出した");
+    await p.evaluate(() => go("gacha"));
+    assert.ok(await p.evaluate(() => document.querySelector('#nav [data-v="play"]').classList.contains("parent")), "ガチャの画面であそぶのタブが光らない");
     await p.evaluate(() => go("drill"));
     assert.ok(await p.evaluate(() => document.querySelector('#nav [data-v="home"]').classList.contains("parent")), "解き直しの画面でホームのタブが光らない");
     await p.evaluate(() => go("rank"));

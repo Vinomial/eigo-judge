@@ -29,10 +29,6 @@ $("#nav").addEventListener("click", e => {
 function renderHeader() {
   const r = ratingOf("all");
   $("#hdr-rate").innerHTML = r == null ? "" : `<span class="pill" style="${rc(r)}">総合 ${r}</span>`;
-  // 相棒の部屋のボタン:今の相棒の顔(いなければ足あと)
-  const hg = $("#hdr-gacha"); if (hg) hg.hidden = !!lockOf("gacha");
-  const pb = $("#hdr-pet");
-  if (pb) pb.innerHTML = typeof petOn === "function" && petOn() ? petSVG(currentPet(), { stage: 2, mood: "happy" }) : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="7" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8.5 16.5c0-2.5 1.6-4.5 3.5-4.5s3.5 2 3.5 4.5c0 1.6-1.5 2.5-3.5 2.5s-3.5-.9-3.5-2.5z"/></svg>`;
 }
 function go(to) {
   const lk = lockOf(to); // まだ解放していないゲームの機能(js/unlock.js)
@@ -40,7 +36,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "home", shop: "closet", defs: "list", log: "home", features: "home", missions: "home", gacha: "closet", evcal: "home", weakmap: "home", train: "home", gifts: "home", thmtree: "list", boss: "home", pass: "home", zukan: "home", rank: "contest", pastc: "record", review: "home" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
 let lastView = null; // 画面を移ったときだけ,本文を短く下からふわっと出す(.vin)
 function render() {
   const tab = PARENT_TAB[view] || view;
@@ -54,13 +50,16 @@ function render() {
   renderBell(); // お知らせの数(js/notify.js)
   renderDots(); // 赤い点(js/home.js)
   if (view === "home") {
-    $("#main").innerHTML = homeHTML() + fabHTML(); bindPet(); bindUnlock(); bindBanners();
-    const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
-    const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
+    $("#main").innerHTML = homeHTML() + fabHTML();
     $("#fab-go").onclick = () => startMenu("home");
-    // 右下の「解く」は,相棒のステージ(大きな「今日のおすすめ」)が見えている間は隠す
+    // 右下の「解く」は,上の大きな「今日のおすすめ」が見えている間は隠す
     const st = $(".hstage"), fab = $("#fab-go");
     if (st && fab && window.IntersectionObserver) new IntersectionObserver(es => fab.classList.toggle("away", es[0].isIntersecting), { root: $("#scroller") }).observe(st);
+  }
+  else if (view === "play") { // あそぶ(ゲームの部分.js/home.js の playHTML)
+    $("#main").innerHTML = playHTML(); bindPet(); bindUnlock(); bindBanners();
+    const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
+    const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
   }
   else if (view === "list") renderList();
   else if (view === "contest") renderContest();

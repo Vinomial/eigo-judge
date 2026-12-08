@@ -53,16 +53,18 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("便利なボタン:受け取れるものはまとめて受け取れ,やることがあるとタブとガチャに赤い点.右下の「解く」で今日のおすすめが始まる", async () => {
+  T.test("便利なボタン:受け取れるものはまとめて受け取れ,やることがあるとホームとあそぶのタブに赤い点.右下の「解く」で今日のおすすめが始まる", async () => {
     const p = await open({ width: 375 });
-    const before = await p.evaluate(() => ({ claim: !!document.querySelector("#claim-all"), home: document.querySelector('#nav [data-v="home"]').classList.contains("hasdot"), gacha: $("#hdr-gacha").classList.contains("hasdot") }));
-    assert.deepStrictEqual(before, { claim: true, home: true, gacha: true });
+    await p.evaluate(() => go("play"));
+    const before = await p.evaluate(() => ({ claim: !!document.querySelector("#claim-all"), home: document.querySelector('#nav [data-v="home"]').classList.contains("hasdot"), play: document.querySelector('#nav [data-v="play"]').classList.contains("hasdot") }));
+    assert.deepStrictEqual(before, { claim: true, home: true, play: true });
     await p.click("#claim-all");
     // 受け取ると,プレゼントボックスと同じ演出(rewardFx)で合計を見せる.通知を何枚も重ねない
     const r = await p.evaluate(() => ({ stamp: stampedToday(), login: evLoginToday(), claim: !!document.querySelector("#claim-all"), fx: !!document.querySelector(".rwfx"), toasts: document.querySelectorAll(".toast:not(.out)").length <= 1 }));
     assert.deepStrictEqual(r, { stamp: true, login: true, claim: false, fx: true, toasts: true });
     await p.click("#rw-ok"); await p.waitForFunction(() => !document.querySelector(".rwfx"));
-    // 右下の「解く」は,下へスクロールして相棒のステージが見えなくなると出る
+    // 右下の「解く」は,ホームを下へスクロールして上の「今日のおすすめ」が見えなくなると出る
+    await p.evaluate(() => go("home"));
     await p.evaluate(() => { const sc = document.getElementById("scroller"); sc.scrollTop = sc.scrollHeight; });
     await p.waitForFunction(() => !document.getElementById("fab-go").classList.contains("away"));
     await p.click("#fab-go");

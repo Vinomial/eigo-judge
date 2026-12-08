@@ -9,13 +9,16 @@ module.exports = T => {
   T.test("着せ替えのタブ:下のタブから相棒の部屋が開き,定義集はホームと問題一覧から開ける", async () => {
     const p = await open({ width: 375 });
     const tabs = await p.evaluate(() => [...document.querySelectorAll("#nav button")].map(b => b.dataset.v + ":" + b.textContent.trim()));
-    assert.deepStrictEqual(tabs, ["home:ホーム", "list:問題", "contest:本番", "record:記録", "closet:着せ替え"]);
-    await p.click('#nav button[data-v="closet"]');
+    assert.deepStrictEqual(tabs, ["home:ホーム", "list:問題", "contest:本番", "record:記録", "play:あそぶ"]);
+    await p.click('#nav button[data-v="play"]');
+    assert.strictEqual(await p.evaluate(() => view), "play");
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="play"]').getAttribute("aria-current") === "page"));
+    // 相棒の部屋・ショップ・ガチャは「あそぶ」のタブを光らせる
+    await p.click('#main .tile[data-go="closet"]');
     assert.strictEqual(await p.evaluate(() => view), "closet");
-    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="closet"]').getAttribute("aria-current") === "page"));
-    // ショップ・ガチャは「着せ替え」のタブを光らせる
-    await p.click('#main [data-go="shop"]');
-    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="closet"]').classList.contains("parent")), "ショップで着せ替えのタブが光らない");
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="play"]').classList.contains("parent")), "相棒の部屋であそぶのタブが光らない");
+    await p.evaluate(() => go("shop"));
+    assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="play"]').classList.contains("parent")), "ショップであそぶのタブが光らない");
     // 定義集:ホームの「学ぶ」から
     await p.evaluate(() => go("home"));
     await p.click('#hs-learn [data-go="defs"]');
@@ -116,9 +119,9 @@ module.exports = T => {
       gachaNewsFx();
       const fx = document.querySelector(".gnfx"), text = fx && fx.textContent;
       document.getElementById("gn-close").click();
-      gachaNewsFx(); go("home");
+      gachaNewsFx(); go("play");
       const again = !!document.querySelector(".gnfx"), card = !!document.querySelector(".gnews"), bell = notices().some(n => n.id === "gacha");
-      go("gacha"); go("home");
+      go("gacha"); go("play");
       return { text, again, card, bell, cardAfter: !!document.querySelector(".gnews"), bellAfter: notices().some(n => n.id === "gacha") };
     });
     assert.ok(r.text && /新マスコット「ゆきうさぎ」登場/.test(r.text), "告知が出ない:" + r.text);

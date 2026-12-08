@@ -35,7 +35,7 @@ module.exports = T => {
     assert.strictEqual(r.coins, r.expect, "デイリーのコインが合わない");
     assert.strictEqual(r.seen, r.done + (await p.evaluate(() => weeklyState().filter(x => x.done).length)), "達成のお知らせの印が合わない");
     // ホームの「今日」にカード.押すとミッションの画面
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll(".mscard .msrow").length), 3);
     await p.click(".msweek");
     assert.strictEqual(await p.evaluate(() => view), "missions");

@@ -52,12 +52,13 @@ function toeicHTML() {
     <div class="small muted">${e.score >= toeicGoal() ? `目標の ${toeicGoal()} 点に届く出来です.` : `目標の ${toeicGoal()} 点まで,あと約 ${toeicGoal() - e.score} 点.`}総合の本番 ${allPerfs().length} 回の出来からの換算です.${e.off ? `実際の点数の記録で ${e.off > 0 ? "+" : ""}${e.off} 点補正しています(補正前 ${e.raw} 点).` : "リスニングは測っていないので,「記録」画面で実際の点数を入れると補正されます."}</div>
   </div>`;
 }
-// ホームは目的ごとの区切り(HOME_SECS)に分け,上の目次から飛べるようにする.どこに何があるかは「すべての機能」(js/features.js)
-const HOME_SECS = [["hs-today", "今日"], ["hs-learn", "学ぶ"], ["hs-weak", "苦手をなくす"], ["hs-test", "力を試す"], ["hs-score", "成績"], ["hs-fun", "楽しむ"]];
+// ホームは勉強だけ:目的ごとの区切り(HOME_SECS:学ぶ・苦手をなくす・力を試す・成績)を上から順に並べる.
+// ゲームの部分(相棒・ガチャ・イベント・ミッションなど)は下のタブ「あそぶ」(view play.playHTML)にまとめる(ホームがごちゃごちゃして,何があるか分かりにくかったため)
+const HOME_SECS = [["hs-learn", "学ぶ"], ["hs-weak", "苦手をなくす"], ["hs-test", "力を試す"], ["hs-score", "成績"]];
 const homeSec = (id, icon, title, note, body) => `<section class="hsec" id="${id}"><div class="hsh"><h2><span aria-hidden="true">${icon}</span>${title}</h2>${note ? `<span class="small muted">${note}</span>` : ""}</div>${body}</section>`;
 // ページの中の目次(押すとその区切りへ).「すべての機能」へも
 const jumpHTML = (secs, all) => `<div class="jump" role="navigation" aria-label="目次">${secs.map(([id, t]) => `<button class="jchip" data-to="${id}">${t}</button>`).join("")}${all ? `<button class="jchip all" data-go="features">☰ すべての機能</button>` : ""}</div>`;
-// ホームの上:ソシャゲのように,相棒のステージ・アイコンの並び(ランチャー)・横に送るバナーから,よく使う画面へすぐ行けるようにする
+// 「あそぶ」の上:ソシャゲのように,相棒のステージ・アイコンの並び(ランチャー)・横に送るバナーから,よく使う画面へすぐ行けるようにする
 function launcherHTML() {
   const d = dailyState(), bs = bossState(), ev = typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < loginOf().length;
   const items = [
@@ -68,7 +69,7 @@ function launcherHTML() {
     ["zukan", "📚", "図鑑", "", ""],
     ["gacha", "🎰", "ガチャ", tickets() > 0 || !dailyHalfUsed() ? "!" : "", ""],
     ["shop", "🪙", "ショップ", "", ""],
-    ["closet", "👕", "着せ替え", "", ""],
+    ["closet", "👕", "相棒の部屋", "", ""],
     ["rank", "👑", "ランキング", "", ""],
     ["record", "🏅", "実績", "", 'data-rtab="badge"']
   ];
@@ -133,46 +134,40 @@ function bindBanners() {
   view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end); view.addEventListener("pointerleave", end);
   view.addEventListener("click", e => { if (drag) { e.preventDefault(); e.stopPropagation(); drag = false; } }, true);
 }
-// 相棒のステージの上の帯:連続日数・今日の数・総合レート
+// ホームの上の帯:連続日数・今日の数・総合レート・学習した日
 function statusHTML() {
   const sk = streaks(), r = ratingOf("all"), pct = Math.min(100, 100 * sk.today / GOAL);
   return `<div class="hstat">
     <span class="hsi"><span aria-hidden="true">🔥</span><b>${sk.cur}</b><span class="small muted">日連続</span></span>
     <span class="hsi today"><span class="ring" style="--p:${pct.toFixed(0)}"><b>${sk.today}</b></span><span class="small muted">/ ${GOAL} 問</span></span>
     <button class="hsi" data-go="${r == null ? "contest" : "record"}">${r == null ? `<span class="small muted">総合レート</span><b class="muted">-</b>` : `<span class="small muted">総合</span><b class="rate" style="${rc(r)}">${r}</b>`}</button>
-    <span class="hsi"><span aria-hidden="true">🎫</span><b>${tickets()}</b></span>
+    <span class="hsi"><span aria-hidden="true">📅</span><b>${sk.total}</b><span class="small muted">日学習</span></span>
+  </div>`;
+}
+// 「あそぶ」の上の帯:コイン・ガチャチケット・月のパス・イベントのポイント
+function playStatHTML() {
+  const ev = !lockOf("event") && typeof eventOf === "function" ? eventOf() : null;
+  return `<div class="hstat">
+    <button class="hsi hscoin" data-go="shop">${COIN_SVG}<b>${Math.max(0, coins())}</b></button>
+    <button class="hsi" data-go="gacha"><span aria-hidden="true">🎫</span><b>${tickets()}</b><span class="small muted">枚</span></button>
+    ${lockOf("pass") ? `<span class="hsi"><span aria-hidden="true">🔥</span><b>${streaks().cur}</b><span class="small muted">日連続</span></span>` : `<button class="hsi" data-go="pass"><span aria-hidden="true">🎟️</span><b>${passTier()}</b><span class="small muted">段</span></button>`}
+    ${ev ? `<button class="hsi" data-go="event"><span aria-hidden="true">${ev.e}</span><b>${evPointsNow()}</b><span class="small muted">pt</span></button>` : `<span class="hsi"><span aria-hidden="true">🏅</span><b>${Object.keys(S.badges || {}).length}</b></span>`}
   </div>`;
 }
 function homeHTML() {
-  const due = dueWords().length, sk = streaks(), wa = waQueue().length, gdue = dueQueue("grammar").length;
+  const due = dueWords().length, wa = waQueue().length, gdue = dueQueue("grammar").length;
   const unseen = WORDS.filter(w => !S.srs[w.id]).length;
   const gLeft = GRAM.filter(q => statusOf(q.id) !== "AC").length, rLeft = READING.filter(p => passageStatus(p) !== "AC").length;
   const tile = (attrs, title, sub, cls = "", icon = "") => `<button class="tile ${cls}" ${attrs}><b>${icon ? `<span class="ticon" aria-hidden="true">${icon}</span>` : ""}${title}</b><span>${sub}</span></button>`;
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
   const weakCells = wmWeakest(2), weakW = weakWords().length;
   return `
-  ${titleChipHTML()}
-  ${unlockGuideHTML()}
-  <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
-  <section class="hstage">
+  <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}</div>
+  <section class="hstage hstudy">
     ${statusHTML()}
-    <div class="hsrow">${petCardHTML()}${railHTML()}</div>
     <div class="hcta"><button class="btn hgo" data-go="menu"><span>▶ 今日のおすすめ</span><span class="small">${esc(menuTileText())}</span></button><button class="btn ghost hgo2" data-go="contest">🏆 本番</button></div>
   </section>
-  ${launcherHTML()}
-  ${bannersHTML()}
-  ${jumpHTML(HOME_SECS, true)}
   <div class="hgrid">
-  ${homeSec("hs-today", "☀️", "今日", `${sk.cur} 日連続 · 学習 ${sk.total} 日`, `
-  <div class="today">
-    <div class="trow"><span><b>今日 ${sk.today}</b> / ${GOAL} 問</span><span class="small muted">${sk.today >= GOAL ? "今日の目標を達成!" : `あと ${GOAL - sk.today} 問で今日の目標`}</span></div>
-    <div class="pbar"><span style="width:${Math.min(100, 100 * sk.today / GOAL).toFixed(0)}%"></span></div>
-  </div>
-  ${charmBarHTML()}
-  ${missionHomeHTML()}
-  ${stampCardHTML()}
-  ${omikujiHomeHTML(false)}
-  ${bonusHTML()}`)}
   ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles compact">
     ${dailyCardHTML()}
     ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語` : unseen ? `残り ${unseen} 語` : "おまかせで復習", "", "🔤")}
@@ -189,8 +184,8 @@ function homeHTML() {
     ${marksTileHTML()}
   </div>`)}
   ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `<div class="tiles compact">
-    ${tile('data-go="contest"', "本番", "総合・分野別", "", "🏆")}
     ${weeklyTileHTML()}
+    ${tile('data-go="contest"', "本番", "総合・分野別", "", "🏆")}
     ${tile('data-go="mock"', "ミニ模試", "50問・38分", "", "📝")}
     ${tile('data-go="rank"', "ランキング", "週間の順位", "", "👑")}
   </div>`)}
@@ -201,18 +196,52 @@ function homeHTML() {
   <div class="tiles compact" style="margin-top:10px">
     ${tile('data-go="record" data-rtab="score"', "記録", "レートの推移", "", "📊")}
     ${tile('data-go="record" data-rtab="study"', "草", "毎日の解いた数", "", "🌱")}
-  </div>`)}
-  ${homeSec("hs-fun", "🎪", "楽しむ", "コインで集める", `
-  ${evAnnounceHTML()}
-  <div class="tiles compact">
-    ${tile('data-go="evcal"', "カレンダー", "イベントと季節", "", "📆")}
-    ${tile('data-go="closet"', "相棒の部屋", "着せ替え・お世話", "", "🐱")}
-    ${tile('data-go="record" data-rtab="badge"', "実績", `${Object.keys(S.badges || {}).length} 個解除`, "", "🏅")}
+    ${tile('data-go="review"', "ふりかえり", "1週間ごと", "", "🗓️")}
   </div>`)}
   </div>
+  ${playLinkHTML()}
   ${newsHTML()}
   <button class="allfeat" data-go="features"><b>☰ すべての機能</b><span class="small muted">どこに何があるかを一覧で見る・探す</span></button>`;
 }
+// ホームの下の「あそぶ」への入口(受け取れるものがあれば数を出す)
+function playLinkHTML() {
+  const n = playTodo();
+  return `<button class="playlink" data-go="play"><span class="ple" aria-hidden="true">🎮</span><span><b>あそぶ${n ? ` <span class="lbadge">${n}</span>` : ""}</b><span class="small muted">相棒・ガチャ・イベント・ミッション.勉強するとコインやチケットがたまります</span></span></button>`;
+}
+// 「あそぶ」でやること(受け取れるもの・おみくじ・ガチャのチケット)の数
+function playTodo() {
+  return claimables().length + (omikujiToday() ? 0 : 1) + (typeof gachaNews === "function" && gachaNews() && S.prefs.gnVisit !== gachaNews().key ? 1 : 0);
+}
+/* ---------------- あそぶ(下のタブ.ゲームの部分をまとめる) ---------------- */
+function playHTML() {
+  return `
+  <div class="playhead"><b class="dtitle">🎮 あそぶ</b><span class="small muted">勉強の合間に.AC するとコインやチケットがたまります</span></div>
+  ${titleChipHTML()}
+  ${unlockGuideHTML()}
+  <div class="htodo">${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
+  <section class="hstage pstage">
+    ${playStatHTML()}
+    <div class="hsrow">${petCardHTML()}${railHTML()}</div>
+  </section>
+  ${launcherHTML()}
+  ${bannersHTML()}
+  <div class="hgrid">
+  ${homeSec("hs-today", "☀️", "今日のごほうび", "", `
+  ${charmBarHTML()}
+  ${missionHomeHTML()}
+  ${stampCardHTML()}
+  ${omikujiHomeHTML(false)}
+  ${bonusHTML()}`)}
+  ${homeSec("hs-fun", "🎪", "イベント・集める", "コインで集める", `
+  ${evAnnounceHTML()}
+  <div class="tiles compact">
+    ${tile0('data-go="evcal"', "カレンダー", "イベントと季節", "📆")}
+    ${tile0('data-go="closet"', "相棒の部屋", "着せ替え・お世話", "🐱")}
+    ${tile0('data-go="record" data-rtab="badge"', "実績", `${Object.keys(S.badges || {}).length} 個解除`, "🏅")}
+  </div>`)}
+  </div>`;
+}
+const tile0 = (attrs, title, sub, icon) => `<button class="tile" ${attrs}><b><span class="ticon" aria-hidden="true">${icon}</span>${title}</b><span>${sub}</span></button>`;
 
 /* ---------------- 更新履歴(data/changelog.js) ---------------- */
 const LOG = window.CHANGELOG || [];
@@ -266,13 +295,11 @@ function claimAllHTML() {
 }
 // まとめて受け取る:プレゼントボックスと同じ処理と演出(js/gift.js)
 function claimAll() { giftReceive(); }
-// やることがあるときの赤い点(下のタブの「ホーム」とヘッダーのガチャ)
+// やることがあるときの赤い点(下のタブの「ホーム」=今日の問題,「あそぶ」=受け取れるもの・おみくじ)
 function renderDots() {
-  const home = document.querySelector('#nav [data-v="home"]'), g = $("#hdr-gacha");
-  const homeOn = claimables().length > 0 || !(S.daily || {})[dateKey(Date.now())];
-  const gachaOn = typeof tickets === "function" && (tickets() > 0 || !dailyHalfUsed());
-  if (home) home.classList.toggle("hasdot", homeOn);
-  if (g) g.classList.toggle("hasdot", gachaOn);
+  const home = document.querySelector('#nav [data-v="home"]'), play = document.querySelector('#nav [data-v="play"]');
+  if (home) home.classList.toggle("hasdot", !(S.daily || {})[dateKey(Date.now())]);
+  if (play) play.classList.toggle("hasdot", playTodo() > 0);
 }
 // ホームの右下の「すぐ解く」ボタン(今日のおすすめ)
 function fabHTML() { return `<button class="fab" id="fab-go" aria-label="今日のおすすめを解く"><span aria-hidden="true">▶</span> 解く</button>`; }

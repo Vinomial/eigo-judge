@@ -34,10 +34,11 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("イベントのログインボーナス:1日1回受け取れ,何回目かでコインかガチャチケット.ホームの上に出る", async () => {
+  T.test("イベントのログインボーナス:1日1回受け取れ,何回目かでコインかガチャチケット.あそぶの上に出る", async () => {
     const p = await open({ width: 375 });
+    await p.evaluate(() => go("play"));
     const c0 = await p.evaluate(() => coinsEarned());
-    assert.ok(await p.isVisible("#evl-home"), "ホームに受け取るボタンが出ない");
+    assert.ok(await p.isVisible("#evl-home"), "あそぶに受け取るボタンが出ない");
     await p.click("#evl-home");
     const r = await p.evaluate(c0 => ({ coins: coinsEarned() - c0, again: (() => { const n = Object.keys(S.uses).length; claimEvLogin(); return Object.keys(S.uses).length === n; })(), home: !!document.querySelector("#evl-home") }), c0);
     assert.strictEqual(r.coins, 20); assert.ok(r.again, "同じ日に2回受け取れた"); assert.ok(!r.home, "受け取ったのにボタンが残る");
@@ -57,10 +58,10 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("ガチャの画面:ヘッダーのボタンから開き,ショップに行かなくても引ける", async () => {
+  T.test("ガチャの画面:あそぶのアイコンから開き,ショップに行かなくても引ける", async () => {
     const p = await open({ width: 375 });
-    await p.evaluate(() => { S.earn = { 1: "skill:2000-01-01:stamp:cat:3000" }; save(); render(); });
-    await p.click("#hdr-gacha");
+    await p.evaluate(() => { S.earn = { 1: "skill:2000-01-01:stamp:cat:3000" }; save(); go("play"); });
+    await p.click('.lbtn[data-go="gacha"]');
     assert.strictEqual(await p.evaluate(() => view), "gacha");
     await p.click("#gacha-1");
     assert.ok(await p.evaluate(() => Object.values(S.uses).some(v => String(v).startsWith("gacha2:"))), "引けない");
@@ -76,7 +77,7 @@ module.exports = T => {
       await p.evaluate(v => go(v), v);
       assert.ok(!(await overflowX(p)), `${w}px の ${v} が横にはみ出した`);
     }
-    await p.evaluate(() => go("home"));
+    await p.evaluate(() => go("play"));
     const cols = await p.evaluate(() => getComputedStyle(document.querySelector(".hgrid")).gridTemplateColumns.split(" ").length);
     assert.strictEqual(cols > 1, w >= 1024, `${w}px でホームの列の数が違う(${cols})`);
     await p.done();
