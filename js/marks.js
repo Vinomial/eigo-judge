@@ -172,11 +172,6 @@ function renderMarks() {
   const rd = $(".recentmk"); if (rd) rd.ontoggle = () => { S.prefs.mkRecent = rd.open; save(); };
   bindMarks(); bindGo();
 }
-// ホームのタイル(ブックマークがあるときだけ)
-function marksTileHTML() {
-  const n = markedIds().filter(marked).length;
-  return n ? `<button class="tile" data-go="marks"><b><span class="ticon" aria-hidden="true">★</span>ブックマーク</b><span>${["word", "grammar", "reading", "other"].filter(d => mkDomCount(d)).map(d => `${MK_DOMS[d]} ${mkDomCount(d)}`).join(" · ")} · 分野を選んで解く</span></button>` : "";
-}
 
 /* ---------------- 問題の報告 ---------------- */
 const REPORT_WHY = { answer: "正解が違う・正解が2つある", text: "問題文・選択肢の誤り(誤字など)", expl: "解説・訳の誤り", other: "そのほか" };

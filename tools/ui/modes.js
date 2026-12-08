@@ -32,7 +32,7 @@ module.exports = T => {
     assert.ok(kept >= 17, `問題を足すと今日の問題が変わる日が多い(20日中 ${20 - kept} 日)`);
     assert.ok(r.distinct >= 9, "日によって問題が変わらない");
     assert.strictEqual(r.doms, "word,word,grammar,grammar,reading");
-    await p.click('.tile.daily');
+    await p.click('.daily-todo');
     assert.match(await p.textContent("#main"), /今日の問題/);
     // 単語・文法の4問(1問は間違える)
     for (let i = 0; i < 4; i++) { await answer(p, i !== 1); await p.click("#next-btn"); }
@@ -44,7 +44,7 @@ module.exports = T => {
     assert.ok(d && d.n === 7 && d.ac === 6, `今日の問題の記録が違う ${JSON.stringify(d)}`);
     assert.match(await p.evaluate(() => [...document.querySelectorAll(".toast")].map(t => t.textContent).join(" ")), /今日の問題を解き終えました/);
     await p.evaluate(() => go("home"));
-    assert.ok(await p.isVisible(".tile.daily.done"), "ホームに済みの印が出ない");
+    assert.ok(!(await p.isVisible(".daily-todo")), "解き終えてもホームに「まだ」が残る");
     assert.strictEqual(await p.evaluate(() => dailyStreak()), 1);
     await p.evaluate(() => { go("record"); [...document.querySelectorAll("[data-rtab]")].find(b => /学習/.test(b.textContent)).click(); });
     assert.ok(await p.evaluate(() => !!document.querySelector(`.hm i.dly[data-day="${dateKey(Date.now())}"]`)), "草に今日の問題の印がない");

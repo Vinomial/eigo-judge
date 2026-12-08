@@ -34,6 +34,7 @@ function thmToFinish() {
 function jumpTo(sel) {
   const el = sel && document.querySelector(sel);
   if (!el) return false;
+  for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; // たたんだ中なら開く
   if (getComputedStyle(el).scrollMarginTop === "0px") el.style.scrollMarginTop = "64px"; // 少し手前(見出しが見える位置)で止める
   el.scrollIntoView({ block: "start" });
   el.classList.remove("jumpflash"); void el.offsetWidth; el.classList.add("jumpflash");
@@ -59,7 +60,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", trend: "home", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
 let lastView = null; // 画面を移ったときだけ,本文を短く下からふわっと出す(.vin)
 function render() {
   const tab = PARENT_TAB[view] || view;
@@ -100,6 +101,7 @@ function render() {
   else if (view === "marks") renderMarks();
   else if (view === "review") renderReview(); // 1週間のふりかえり(js/review.js)
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
+  else if (view === "trend") renderTrend(); // 間違いの傾向(js/weakmap.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
   else if (view === "thmtree") renderThmTree(); // 定理の木(js/thmtree.js)
   else if (view === "gifts") renderGifts(); // プレゼントボックス(js/gift.js)

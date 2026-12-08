@@ -189,21 +189,31 @@ function bindRnd() {
   $("#rnd-go").onclick = () => { const r = rndPref(); startRandom(r.dom, r.lo, r.hi, r.tgt, "drill"); };
 }
 
-/* 画面:解き直し・未挑戦 */
+/* 苦手をなくす:3つの画面を上のタブで切り替える(今やる = drill,地図 = weakmap,傾向 = trend.js/weakmap.js)
+ * 前は解き直し・弱点の地図・定理の木・記録の分析(解く速さ)に入口が分かれていて,どこを見ればよいか分かりにくかった */
+const WEAK_TABS = [["drill", "今やる"], ["weakmap", "地図"], ["trend", "傾向"]];
+const WEAK_TITLE = { drill: "今やること", weakmap: "弱点の地図", trend: "間違いの傾向" };
+function weakHeadHTML(cur) {
+  return `<div class="shophead"><div><div class="lab">苦手をなくす</div><b class="dtitle">${WEAK_TITLE[cur]}</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
+  <div class="seg wtabs" role="group" aria-label="苦手をなくす">${WEAK_TABS.map(([v, t]) => `<button data-go="${v}" aria-pressed="${v === cur}">${t}</button>`).join("")}</div>`;
+}
+/* 画面:今やること(解き直し・復習・特訓・未挑戦を1行ずつ.数の横の ▶ で総合,下の小さいボタンで分野ごと) */
 function drillHTML() {
-  const row = (kind, title, note, doms, count) => `<section class="rsec drill" id="dr-${kind}"><h2>${title}</h2><p class="small muted rnote">${note}</p>
-    <div class="dgrid">${doms.map(d => { const n = count(d); return `<button class="dbtn" data-drill="${kind}:${d}" ${n ? "" : "disabled"}><b>${DRILL_DOMS[d]}</b><span>${n} ${d === "reading" ? "題" : "問"}</span></button>`; }).join("")}</div></section>`;
-  const weak = weakWords().length;
-  return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">解き直し・復習・未挑戦</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    ${jumpHTML([["dr-wa", "間違えた"], ["dr-due", "復習"], ["dr-new", "未挑戦"], ["dr-slow", "時間がかかった"], ["dr-map", "弱点・特訓"], ["rnd", "ランダム"], ["dr-weak", "苦手な単語"], ["dr-marks", "ブックマーク"]])}
-    ${row("wa", "間違えた問題", `最後の結果が WA の問題を,古いものから解き直します(1回 ${DRILL_N} 問まで).総合は全分野を混ぜます.`, ["all", "word", "grammar", "reading"], d => waQueue(d).length)}
-    ${row("due", "復習の時期が来た問題", "単語と文法は,間違えた問題を10分後,正解した問題を1・2・4・8・16・32日後にもう一度出します.", ["all", "word", "grammar"], d => dueQueue(d).length)}
-    ${row("new", "未挑戦の問題", "まだ一度も解いていない問題を,今の実力に近い難易度から出します.総合は単語2・文法2・長文1の割合で混ぜます.", ["all", "word", "grammar", "reading"], unseenCount)}
-    <section class="rsec drill" id="dr-slow"><h2>時間がかかった問題</h2><p class="small muted rnote">AC だったけれど時間がかかった問題(最後の解答)を解き直します.即答できるようになれば身についています.</p><div class="dgrid"><button class="dbtn" data-act="slow" ${slowIds().length ? "" : "disabled"}><b>解き直す</b><span>${slowIds().length} 問</span></button><button class="dbtn" data-go="record" data-rtab="est" data-jump="rt"><b>解く速さを見る</b><span>記録 › 分析</span></button></div></section>
-    <section class="rsec drill" id="dr-map"><h2>弱点の地図・特訓</h2><p class="small muted rnote">定理・品詞・難易度・長文の種類ごとの正答率を色で並べます.苦手なマスを選んで特訓できます(間違えた問題は少しあとにもう一度).</p><div class="dgrid"><button class="dbtn" data-go="weakmap"><b>弱点の地図</b><span>色で見て選ぶ</span></button><button class="dbtn" id="dr-tk" ${wmWeakest().length ? "" : "disabled"}><b>おまかせ特訓</b><span>苦手な ${wmWeakest().length} マス</span></button></div></section>
+  const weak = weakWords().length, slow = slowIds().length, wk = wmWeakest();
+  const wa = waQueue("all").length, due = dueQueue("all").length, nw = unseenCount("all");
+  const chips = (kind, doms, count) => doms.map(d => { const n = count(d); return `<button class="dchip" data-drill="${kind}:${d}" ${n ? "" : "disabled"}>${DRILL_DOMS[d]} ${n}</button>`; }).join("");
+  const go = (attrs, n, unit) => `<button class="btn sm dgo" ${attrs} ${n ? "" : "disabled"}>▶ ${n} ${unit}</button>`;
+  const row = (id, title, n, btn, sub, ch = "") => `<section class="drow${n ? "" : " empty"}" id="${id}"><div class="drh"><div class="drt"><b>${title}</b><span class="small muted">${sub}</span></div>${btn}</div>${ch && n ? `<div class="dchips">${ch}</div>` : ""}</section>`;
+  return weakHeadHTML("drill") + `<p class="small muted">上から順に解くと,効率よく苦手が減ります(1回 ${DRILL_N} 問まで.長文は ${DRILL_P} 題まで).</p>
+    <div class="drows">
+    ${row("dr-wa", "間違えた問題", wa, go('data-drill="wa:all"', wa, "問"), "最後が WA の問題を古い順に", chips("wa", ["word", "grammar", "reading"], d => waQueue(d).length))}
+    ${row("dr-due", "復習の時期", due, go('data-drill="due:all"', due, "問"), "単語と文法.間を空けてもう一度", chips("due", ["word", "grammar"], d => dueQueue(d).length))}
+    ${row("dr-map", "おまかせ特訓", wk.length, go('id="dr-tk"', wk.length, "マス"), wk.length ? `苦手:${wk.map(k => esc(wmName(k))).join(" · ")}` : "苦手なマスはまだありません(「地図」で選べます)")}
+    ${row("dr-slow", "時間がかかった問題", slow, go('data-act="slow"', slow, "問"), "AC だけれど時間がかかった問題")}
+    ${row("dr-weak", "苦手な単語", weak, go('data-go="weak"', weak, "語"), "何度も間違えた単語を,似た語と並べて")}
+    ${row("dr-new", "未挑戦の問題", nw, go('data-drill="new:all"', nw, "問"), "今の実力に近い難易度から", chips("new", ["word", "grammar", "reading"], unseenCount))}
+    </div>
     <div id="rnd">${rndHTML()}</div>
-    <section class="rsec drill" id="dr-weak"><h2>苦手な単語</h2><p class="small muted rnote">何度も間違えている単語を,取り違えやすい語と並べて解き直します.</p>
-      <div class="dgrid"><button class="dbtn" data-go="weak" ${weak ? "" : "disabled"}><b>苦手な単語</b><span>${weak} 語</span></button></div></section>
     <div id="dr-marks">${marksHTML()}</div>`;
 }
 function bindDrill() {

@@ -100,8 +100,3 @@ function renderHdrPlay() {
   set("#hdr-ms", HDR_MS_SVG, "ミッション", typeof dailyState === "function" ? dailyState().filter(x => !x.done).length : 0);
   set("#hdr-gift", HDR_GIFT_SVG, "プレゼント", giftCount());
 }
-function railHTML() {
-  const ms = typeof dailyState === "function" ? dailyState().filter(x => !x.done).length : 0, g = giftCount(), nt = typeof unseenNotices === "function" ? unseenNotices().length : 0;
-  const b = (attrs, e, name, n, id) => `<button class="rbtn" id="${id}" ${attrs} aria-label="${name}${n ? ` ${n} 件` : ""}"><span class="ric" aria-hidden="true">${e}</span><span class="rname">${name}</span>${n ? `<span class="rbadge">${n > 99 ? "99+" : n}</span>` : ""}</button>`;
-  return `<div class="hrail">${b('data-go="missions"', "🎯", "ミッション", ms, "rail-ms")}${b('data-go="gifts"', "🎁", "プレゼント", g, "rail-gift")}${b('data-go="bell"', "🔔", "お知らせ", nt, "rail-bell")}</div>`;
-}

@@ -55,7 +55,7 @@ module.exports = T => {
       assert.deepStrictEqual(await p.evaluate(() => [!!document.querySelector("#hdr-pet"), !!document.querySelector("#hdr-gacha")]), [false, false], "ヘッダーにゲームのボタンがある");
       await p.evaluate(() => { useItem("pet", "pet:penguin"); save(); go("play"); });
       assert.ok(await p.evaluate(() => !!document.querySelector(".petcard svg.pet")), "あそぶに相棒がいない");
-      await p.click('.tile[data-go="closet"]');
+      await p.click('.lbtn[data-go="closet"]');
       assert.strictEqual(await p.evaluate(() => view), "closet");
       const r = await p.evaluate(() => { const h = document.querySelector("header h1"); return { lines: Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight || 20)), right: document.querySelector(".hdr-r").getBoundingClientRect().right <= innerWidth }; });
       assert.ok(r.lines <= 1 && r.right, `${w}px でヘッダーが崩れた(${JSON.stringify(r)})`);

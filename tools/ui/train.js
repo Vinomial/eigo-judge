@@ -86,7 +86,7 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)), "ホームが横にはみ出した");
     await p.click('.playlink');
     const g = await p.evaluate(() => ({ view, secs: [...document.querySelectorAll(".hsec")].map(s => s.id), launch: !!document.querySelector(".launch"), pet: !!document.querySelector(".petcard, .petinv") }));
-    assert.deepStrictEqual(g, { view: "play", secs: ["hs-today", "hs-fun"], launch: true, pet: true });
+    assert.deepStrictEqual(g, { view: "play", secs: ["hs-today"], launch: true, pet: true });
     assert.ok(!(await overflowX(p)), "あそぶが横にはみ出した");
     await p.evaluate(() => go("gacha"));
     assert.ok(await p.evaluate(() => document.querySelector('#nav [data-v="play"]').classList.contains("parent")), "ガチャの画面であそぶのタブが光らない");

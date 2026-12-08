@@ -79,7 +79,7 @@ module.exports = T => {
       const st = pState.st; st.sel = 1;
       judgeSingle({ dom: "word", q: w }, st);
       out.wk = (S.miss[w.id] || {}).k;
-      save(); go("weakmap");
+      save(); go("trend");
       const sec = document.getElementById("missmap");
       out.map = sec ? sec.textContent : "";
       const b = sec && sec.querySelector('[data-missgo="form"]');

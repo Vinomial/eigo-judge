@@ -46,6 +46,7 @@ module.exports = T => {
     await pick(false);
     assert.match(await p.textContent("#sess"), /今回 2 問.*AC 1.*WA 1/);
     await p.click("#next-btn");
+    await p.click(".psets > summary");
     await p.check("#auto-next");
     const a = await p.evaluate(() => pState.id);
     await pick(true); await p.waitForTimeout(2000);

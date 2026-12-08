@@ -52,7 +52,7 @@ module.exports = T => {
       const now = Date.now();
       WORDS.slice(0, 3).forEach((w, i) => record(w.id, true, now - 5000 + i, 15000));
       record(WORDS[3].id, true, now - 4000, 2000);
-      save(); recTab = "est"; go("record");
+      save(); go("trend");
       const sec = document.getElementById("rt"), text = sec ? sec.textContent : "";
       document.getElementById("rt-slow").click();
       return { last, tag, idk, text, slow: pState && pState.queue ? pState.queue.map(u => u.id) : [] };

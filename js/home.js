@@ -63,7 +63,7 @@ function launcherHTML() {
     ["shop", "🪙", "ショップ", "", ""],
     ["closet", "👕", "相棒の部屋", "", ""],
     ["rank", "👑", "ランキング", "", ""],
-    ["record", "🏅", "実績", "", 'data-rtab="badge"']
+    ["evcal", "📆", "カレンダー", "", ""]
   ];
   // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
   return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>` : `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
@@ -153,6 +153,8 @@ function homeHTML() {
   const tile = (attrs, title, sub, cls = "", icon = "") => `<button class="tile ${cls}" ${attrs}><b>${icon ? `<span class="ticon" aria-hidden="true">${icon}</span>` : ""}${title}</b><span>${sub}</span></button>`;
   const rated = ratingOf("all") != null || Object.keys(DOMAINS).some(k => ratingOf(k) != null);
   const weakCells = wmWeakest(2), weakW = weakWords().length;
+  // 細かい入口は小さいリンクの行にまとめる(タイルを並べすぎて,何があるか分かりにくかったため)
+  const links = xs => `<div class="hlinks">${xs.map(([a, t]) => `<button class="hlink" ${a}>${t}</button>`).join("")}</div>`;
   return `
   <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}</div>
   <section class="hstage hstudy">
@@ -160,36 +162,22 @@ function homeHTML() {
     <div class="hcta"><button class="btn hgo" data-go="menu"><span>▶ 今日のおすすめ</span><span class="small">${esc(menuTileText())}</span></button><button class="btn ghost hgo2" data-go="contest">🏆 本番</button></div>
   </section>
   <div class="hgrid">
-  ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles compact">
-    ${dailyCardHTML()}
+  ${homeSec("hs-learn", "📚", "学ぶ", "練習モード · レートは動きません", `<div class="tiles compact t3">
     ${tile('data-go="auto" data-dom="word"', "単語", due ? `復習 ${due} 語` : unseen ? `残り ${unseen} 語` : "おまかせで復習", "", "🔤")}
     ${tile('data-go="auto" data-dom="grammar"', "文法", gLeft ? `未 AC ${gLeft} 問` : "全問 AC", "", "📐")}
     ${tile('data-go="auto" data-dom="reading"', "長文", rLeft ? `未 AC ${rLeft} 題` : "全題 AC", "", "📰")}
-    ${tile('data-go="list"', "問題一覧", "色帯・定理別・検索", "", "📋")}
-    ${tile('data-go="defs"', "定義集", "語根と定理", "", "📖")}
-    ${tile('data-go="modes"', "いろいろ", "早解き・語根・つづり", "", "⚡")}
-  </div>`)}
-  ${homeSec("hs-weak", "🎯", "苦手をなくす", "間違えた所を集中して", `<div class="tiles compact">
-    ${tile('data-go="weakmap"', "弱点の地図", weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "マスを選んで特訓", "", "🗺️")}
-    ${tile('data-go="drill"', "解き直し", [wa ? `間違い ${wa}` : "", gdue ? `復習 ${gdue}` : "", `未挑戦 ${unseenCount("all")}`].filter(Boolean).join(" · "), wa ? "warn" : "", "🔁")}
-    ${weakW ? tile('data-go="weak"', "苦手な単語", `${weakW} 語`, "", "🧩") : ""}
-    ${marksTileHTML()}
-  </div>`)}
-  ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `<div class="tiles compact">
-    ${weeklyTileHTML()}
-    ${tile('data-go="contest"', "本番", "総合・分野別", "", "🏆")}
-    ${tile('data-go="mock"', "ミニ模試", "50問・38分", "", "📝")}
-    ${tile('data-go="rank"', "ランキング", "週間の順位", "", "👑")}
-  </div>`)}
+  </div>
+  ${links([['data-go="list"', "問題一覧"], ['data-go="defs"', "定義集"], ['data-go="modes"', "いろいろな練習"]])}`)}
+  ${homeSec("hs-weak", "🎯", "苦手をなくす", "", `
+    <button class="weakgo${wa ? " warn" : ""}" data-go="drill"><span class="wgn">${[wa ? `<span><b>${wa}</b> 間違い</span>` : "", gdue + due ? `<span><b>${gdue + due}</b> 復習</span>` : "", weakCells.length ? `<span><b>${weakCells.length}</b> 苦手なマス</span>` : ""].filter(Boolean).join("") || `<span class="muted">今やることはありません</span>`}</span><span class="small muted">${weakCells.length ? `苦手:${weakCells.map(k => esc(wmName(k))).join(" · ")}` : "解き直し・弱点の地図・間違いの傾向"} →</span></button>
+  ${links([['data-go="weakmap"', "弱点の地図"], ['data-go="trend"', "間違いの傾向"], ...(weakW ? [['data-go="weak"', `苦手な単語 ${weakW}`]] : []), ['data-go="marks"', "ブックマーク"]])}`)}
+  ${homeSec("hs-test", "🏆", "力を試す", "本番モード · レートが動きます", `
+    <div class="tiles t1">${weeklyTileHTML()}</div>
+  ${links([['data-go="contest"', "本番"], ['data-go="mock"', "ミニ模試"], ['data-go="rank"', "ランキング"]])}`)}
   ${homeSec("hs-score", "📈", "成績", "", `
   ${heroHTML()}
   ${rated ? toeicHTML() + `<div class="ratings">${ratingCells()}</div>` : ""}
-  <details class="hmore"><summary>進捗(今 AC の問題)</summary>${progressHTML()}</details>
-  <div class="tiles compact" style="margin-top:10px">
-    ${tile('data-go="record" data-rtab="score"', "記録", "レートの推移", "", "📊")}
-    ${tile('data-go="record" data-rtab="study"', "草", "毎日の解いた数", "", "🌱")}
-    ${tile('data-go="review"', "ふりかえり", "1週間ごと", "", "🗓️")}
-  </div>`)}
+  ${links([['data-go="record" data-rtab="score"', "記録"], ['data-go="record" data-rtab="study"', "草"], ['data-go="review"', "ふりかえり"], ['data-go="record" data-rtab="study" data-jump="climb"', "精進グラフ"]])}`)}
   </div>
   ${playLinkHTML()}
   ${newsHTML()}
@@ -213,24 +201,18 @@ function playHTML() {
   <div class="htodo">${omikujiHomeHTML(true)}${claimAllHTML()}${lockOf("event") ? "" : evLoginHomeHTML()}</div>
   <section class="hstage pstage">
     ${playStatHTML()}
-    <div class="hsrow">${petCardHTML()}${railHTML()}</div>
+    <div class="hsrow">${petCardHTML()}</div>
   </section>
   ${launcherHTML()}
   ${bannersHTML()}
   <div class="hgrid">
   ${homeSec("hs-today", "☀️", "今日のごほうび", "", `
+  ${evAnnounceHTML()}
   ${charmBarHTML()}
   ${missionHomeHTML()}
   ${stampCardHTML()}
   ${omikujiHomeHTML(false)}
   ${bonusHTML()}`)}
-  ${homeSec("hs-fun", "🎪", "イベント・集める", "コインで集める", `
-  ${evAnnounceHTML()}
-  <div class="tiles compact">
-    ${tile0('data-go="evcal"', "カレンダー", "イベントと季節", "📆")}
-    ${tile0('data-go="closet"', "相棒の部屋", "着せ替え・お世話", "🐱")}
-    ${tile0('data-go="record" data-rtab="badge"', "実績", `${Object.keys(S.badges || {}).length} 個解除`, "🏅")}
-  </div>`)}
   </div>`;
 }
 const tile0 = (attrs, title, sub, icon) => `<button class="tile" ${attrs}><b><span class="ticon" aria-hidden="true">${icon}</span>${title}</b><span>${sub}</span></button>`;

@@ -7,7 +7,7 @@
  *   単語:選んだ語が正解とどういう関係か(取り違えやすい語の組 CONFUSE・同じ語根・つづりの近い語・品詞の違う語・それ以外).
  *   文法:選んだ選択肢と正解の文字の形から推定する(同じ語の別の形なら「語形」か「時制・態・動詞の形」,接続詞・前置詞どうし,代名詞・関係詞どうし,それ以外は「語の選び違い」).
  *   「わからない」・未解答・長文・語法・つづり入力は分けない(選んだ物がないか,型を決められないため).
- * 弱点の地図の「選んだ誤答の傾向」(missMapHTML)で数え,型ごとに解き直せる(startMiss). */
+ * 苦手をなくすの「傾向」のタブの「選んだ誤答の傾向」(missMapHTML)で数え,型ごとに解き直せる(startMiss). */
 const MISS = {
   conf: "取り違えやすい語",
   root: "同じ語根の語(接辞の見分け)",
@@ -90,7 +90,7 @@ const missIds = k => Object.entries(S.miss || {}).filter(([id, v]) => v && v.k =
 function missNoteHTML(k) {
   if (!k || !MISS[k]) return "";
   const n = missIds(k).length;
-  return `<p class="small missnote">間違いの型:<b>${MISS[k]}</b>${n > 1 ? `(これまで ${n} 問)` : ""}${MISS_TIP[k] ? ` <span class="muted">${MISS_TIP[k]}</span>` : ""} <button class="linkbtn" data-go="weakmap" data-jump="missmap">傾向を見る</button></p>`;
+  return `<p class="small missnote">間違いの型:<b>${MISS[k]}</b>${n > 1 ? `(これまで ${n} 問)` : ""}${MISS_TIP[k] ? ` <span class="muted">${MISS_TIP[k]}</span>` : ""} <button class="linkbtn" data-go="trend" data-jump="missmap">傾向を見る</button></p>`;
 }
 // 弱点の地図の「選んだ誤答の傾向」
 function missMapHTML() {
@@ -108,7 +108,7 @@ function missMapHTML() {
     : `<p class="small muted">単語・文法で WA になると,選んだ選択肢から間違いの型(品詞の取り違え・つづりの似た語・時制など)を自動で分けて,ここに集計します.</p>`}
   </section>`;
 }
-function startMiss(k, from = "weakmap") {
+function startMiss(k, from = "trend") {
   const ids = missIds(k).map((id, i) => ({ id, i, ac: statusOf(id) === "AC" })).sort((a, b) => a.ac - b.ac || a.i - b.i).slice(0, TK_WHY).map(x => x.id);
   const us = ids.map(unitOfId).filter(Boolean);
   if (!us.length) { toast("当てはまる問題はありません."); return; }

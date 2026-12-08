@@ -285,7 +285,7 @@ module.exports = T => {
       const ps = READING[0]; ps.qs.forEach((q, i) => { S.marks[q.id] = { on: 1, memo: "", t: t0 + 200 + i }; });
       record(WORDS[29].id, true); record(WORDS[0].id, false);
       save(); go("home");
-      const tile = !!document.querySelector('.tile[data-go="marks"]');
+      const tile = !!document.querySelector('#hs-weak [data-go="marks"]');
       go("marks");
       const all = marksUnits().length, rows = document.querySelectorAll(".mkrow").length;
       S.prefs.mk = { dom: "word", order: "notac", tgt: "on" };
@@ -299,7 +299,7 @@ module.exports = T => {
       document.querySelector(`[data-mkoff="${WORDS[5].id}"]`).click(); // 長文は設問を1つ外しても,ほかの設問が残るので単語で確かめる
       return { tile, all, rows, words: words.length, wordAcLast, memo, q, label, after: marksUnits().length };
     });
-    assert.ok(r.tile, "ホームにブックマークのタイルが出ない");
+    assert.ok(r.tile, "ホームにブックマークの入口がない");
     assert.strictEqual(r.all, 46, "長文は1題にまとめて,全部で 30 + 15 + 1");
     assert.strictEqual(r.rows, 30 + 15 + await p.evaluate(() => READING[0].qs.length));
     assert.strictEqual(r.words, 30); assert.ok(r.wordAcLast, "未 AC を先にしていない");

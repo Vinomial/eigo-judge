@@ -44,7 +44,6 @@ function renderRecord() {
   const weak = weakTheorems(5);
   const weakHTML = weak.length ? `<div class="weak">${weak.map(x => `<div class="wrow"><span class="wn">${esc(THM[x.k].name)}</span><span class="small muted">正答率 ${Math.round(100 * x.rate)}%(${x.n}回)</span><button class="btn ghost sm" data-go="thm" data-thm="${x.k}">練習</button></div>`).join("")}</div>`
     : `<p class="muted small">文法を解いていくと,正答率の低い定理がここに出ます(3回以上解いた定理が対象).</p>`;
-  const secId = (id, title, body, note) => sec(title, body, note).replace('<section class="rsec">', `<section class="rsec" id="${id}">`);
   const sec = (title, body, note) => `<section class="rsec"><h2>${title}</h2>${note ? `<p class="small muted rnote">${note}</p>` : ""}${body}</section>`;
   const tabs = `<div class="seg rtabs" role="tablist" aria-label="記録の種類">${Object.entries(REC_TABS).map(([k, v]) => `<button role="tab" data-rtab="${k}" aria-pressed="${recTab === k}" aria-selected="${recTab === k}">${v}</button>`).join("")}</div>`;
   let body = "";
@@ -68,14 +67,13 @@ function renderRecord() {
     ${sec("進捗(今 AC の問題)", progressHTML())}
     ${sec("苦手な定理", weakHTML)}`;
   else if (recTab === "badge") body = stickerBookHTML() + badgesHTML();
-  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("定理の木", `<button class="btn grow" data-go="thmtree">🌳 定理の木を開く</button>`, "文法の定理を前提のつながりで段に並べます.苦手な定理の根本(苦手な前提)と,次に固める定理が分かります.") + secId("rt", "解く速さ", rtHTML(), "練習で解いた時間から,即答できたか・考えたか・時間がかかったかを分けます(直近30日.長文は1題の時間を設問の数で割った値).時間がかかった AC は,まだ身についていない問題です.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
+  else if (recTab === "est") body = sec("苦手をなくす", `<div class="row"><button class="btn grow" data-go="weakmap">🗺️ 弱点の地図</button><button class="btn grow" data-go="trend">🧩 間違いの傾向・解く速さ</button><button class="btn grow" data-go="thmtree">🌳 定理の木</button></div>`, "正答率の地図・間違い方の傾向・解く速さは「苦手をなくす」の画面にまとめました(ホームからも開けます).") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
   else body = `
     ${sec("端末間の同期", `<div id="sync-box">${syncHTML()}</div>`)}
     ${sec("データの引き継ぎ", `<div class="row"><button class="btn ghost" id="exp-btn">書き出す</button><label class="btn ghost" for="imp-file">読み込む</label><input type="file" id="imp-file" accept="application/json,.json" hidden></div>`, "進捗はこの端末のブラウザに保存されます.ログインしない場合は,書き出したファイルを別の端末で読み込むと,その端末の記録と合わせられます.")}
     ${sec("データの削除", `<div class="dels">${Object.entries(DELETE).map(([k, d]) => `<div class="del"><div><b>${d.name}</b><span class="small muted">${d.desc}</span></div><button class="btn ghost sm danger" data-del="${k}">削除</button></div>`).join("")}</div>`, "消したデータは元に戻せません.念のため,先に「書き出す」でバックアップを取っておくと安心です.")}`;
   m.innerHTML = tabs + body;
   m.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { recTab = b.dataset.rtab; renderRecord(); toTop(); });
-  const rs = $("#rt-slow"); if (rs) rs.onclick = () => startSlow("record");
   m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { chartKey = b.dataset.k; renderRecord(); });
   const on = (sel, f) => { const el = $(sel); if (el) el.onclick = f; };
   on("#exp-btn", exportData);

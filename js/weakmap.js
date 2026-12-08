@@ -54,7 +54,7 @@ function renderWeakMap() {
   // 長文:種類ごと(設問の成績)
   const reads = Object.entries(WM_READ).map(([k, r]) => { const ps = READING.filter(r.f); return { k, name: r.name, ps, s: wmStat(ps.flatMap(p => p.qs.map(q => q.id))) }; }).filter(x => x.ps.length);
   const total = wmStat([...WORDS.map(w => w.id), ...GRAM.map(q => q.id), ...READING.flatMap(p => p.qs.map(q => q.id))]);
-  $("#main").innerHTML = `<div class="shophead"><div><div class="lab">分析</div><b class="dtitle">弱点の地図</b></div><button class="btn ghost sm" data-go="record">← 記録</button></div>
+  $("#main").innerHTML = `${weakHeadHTML("weakmap")}
     <p class="small muted">色が濃い赤ほど苦手,緑ほど得意です(AC と WA の回数から.${WM_MIN} 回未満は灰色).全体の正答率は ${wmPct(total)}.</p>
     ${trainCardHTML()}
     <div class="wmlegend">${WM_LEGEND.map((t, i) => `<span><i class="wmc wl${i}"></i>${t}</span>`).join("")}</div>
@@ -65,16 +65,12 @@ function renderWeakMap() {
     <section class="rsec"><h2>単語(品詞 × 難易度)</h2>
       <div class="wmscroll"><table class="wmtable"><thead><tr><th></th>${TIERS.map(t => `<th><span class="dot" style="--rc:var(${t.color})"></span>${t.name}</th>`).join("")}</tr></thead><tbody>${wordRows}</tbody></table></div>
       <p class="small muted">数字は正答率(%).難易度は色帯(灰 0〜,茶 400〜,緑 800〜 …).</p></section>
-    ${whyMapHTML()}
-    ${missMapHTML()}
     <section class="rsec"><h2>長文(文書の種類)</h2>
       <div class="wmthms">${reads.map(x => `<button ${wmCellAttr(`r:${x.k}`, x.s)}><b>${x.name}</b><span class="small">${wmPct(x.s)}${x.s.n ? ` · 設問 ${x.s.n}回` : ""} · ${x.ps.length}題</span></button>`).join("")}</div>${evpHTML()}</section>`;
   $$("[data-wms]").forEach(b => b.onclick = () => { wmSort = b.dataset.wms; renderWeakMap(); });
   $("#main").insertAdjacentHTML("beforeend", `<div class="wmbar" id="wmbar"></div>`);
   $$("[data-wm]").forEach(b => b.onclick = () => wmToggle(b.dataset.wm));
   bindTrain();
-  $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo));
-  $$("[data-missgo]").forEach(b => b.onclick = () => startMiss(b.dataset.missgo));
   const eg = $("#evp-go"); if (eg) eg.onclick = startEvGuess;
   wmBar();
   bindGo();
@@ -244,4 +240,17 @@ function startEvGuess() {
   S.prefs.evPick = true; save();
   const q = ps.map(id => ({ dom: "reading", id }));
   startQueue(q, "reading", q[0].id, "根拠が違った AC", "weakmap");
+}
+
+/* 画面:間違いの傾向(苦手をなくすの「傾向」のタブ).間違えた理由・選んだ誤答の型(js/miss.js)・解く速さ(js/record.js の rtHTML)を並べ,それぞれから解き直せる */
+function renderTrend() {
+  $("#main").innerHTML = `${weakHeadHTML("trend")}
+    <p class="small muted">どんな間違い方が多いかを見て,多いものから解き直すと効率よく伸びます.</p>
+    ${whyMapHTML()}
+    ${missMapHTML()}
+    <section class="rsec" id="rt"><h2>解く速さ</h2><p class="small muted">練習で解いた時間から,即答できたか・考えたか・時間がかかったかを分けます(直近30日.長文は1題の時間を設問の数で割った値).時間がかかった AC は,まだ身についていない問題です.</p>${rtHTML()}</section>`;
+  $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo, "trend"));
+  $$("[data-missgo]").forEach(b => b.onclick = () => startMiss(b.dataset.missgo, "trend"));
+  const rs = $("#rt-slow"); if (rs) rs.onclick = () => startSlow("trend");
+  bindGo();
 }

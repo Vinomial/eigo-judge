@@ -115,7 +115,8 @@ function renderSolve() {
   const auto = pState.dom !== "reading" ? `<span class="autonext"><label><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label><select id="auto-ms" class="automs" aria-label="次へ進むまでの時間"${S.prefs.autoNext ? "" : " hidden"}>${AUTO_OPTS.map(([v, t]) => `<option value="${v}"${v === autoMs() ? " selected" : ""}>${t}</option>`).join("")}</select></span>` : "";
   // 単語・つづりは「判定のあとに発音」を選べる(音とつづりを一緒に覚えるため.S.prefs.say)
   const sayOpt = SPEAK && pState.dom !== "reading" && pState.dom !== "grammar" ? `<label class="autonext sayopt"><input type="checkbox" id="say-auto"${S.prefs.say ? " checked" : ""}> 🔊 判定のあとに発音</label>` : "";
-  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto}${sayOpt}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
+  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto || sayOpt ? `<details class="psets"${S.prefs.psetOpen ? " open" : ""}><summary aria-label="練習の設定">⚙<span class="small">${[S.prefs.autoNext ? "自動で次へ" : "", S.prefs.say ? "発音" : ""].filter(Boolean).join("・") || "設定"}</span></summary><div class="psbody">${auto}${sayOpt}</div></details>` : ""}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
+  const ps = $(".psets"); if (ps) ps.ontoggle = () => { S.prefs.psetOpen = ps.open; save(); };
   const an = $("#auto-next");
   if (an) an.onchange = () => { S.prefs.autoNext = an.checked; $("#auto-ms").hidden = !an.checked; save(); };
   const sa = $("#say-auto");

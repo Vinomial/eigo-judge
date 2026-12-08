@@ -87,11 +87,6 @@ function dailyHomeHTML() {
   const sk = dailyStreak();
   return `<button class="okhome todo daily-todo" data-go="daily"><span class="okic" aria-hidden="true">📅</span><div class="okt"><b>今日の問題をまだ解いていません</b><span class="small muted">単語2・文法2・長文1 の5題 · 解き終えるとコイン +5${sk ? ` · <b>${sk} 日連続中</b>(今日解くとつながります)` : ""}</span></div><span class="btn sm">解く</span></button>`;
 }
-function dailyCardHTML() {
-  const k = dateKey(Date.now()), r = (S.daily || {})[k], sk = dailyStreak();
-  const sub = r ? `解き終えました(${r.n} 問中 ${r.ac} 問 AC)· ${sk} 日連続` : `単語2・文法2・長文1 の5題 · 全員同じ問題${sk ? ` · ${sk} 日連続中` : ""}`;
-  return `<button class="tile daily${r ? " done" : ""}" data-go="daily"><b><span class="ticon" aria-hidden="true">${r ? "✅" : "📅"}</span>今日の問題</b><span>${sub}</span></button>`;
-}
 
 /* ---------------- 早解き ---------------- */
 const SPEED = { word: { name: "単語", sec: 60 }, grammar: { name: "文法", sec: 180 } };
@@ -305,20 +300,21 @@ function modesHTML() {
   const usageAC = k => USAGE_Q.filter(x => x.k === k && statusOf(x.id) === "AC").length, usageN = k => USAGE_Q.filter(x => x.k === k).length;
   const best = d => { const b = speedBest(d); return b > -Infinity ? `自己ベスト ${b} 点` : "まだ記録なし"; };
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">いろいろな練習</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    <section class="rsec drill" id="md-daily"><h2>今日の問題</h2><p class="small muted rnote">日付で決まる5題(単語2・文法2・長文1)を解きます.全員同じ問題です.解き終えた日は「記録」の草に印が付きます.</p>
+    <section class="rsec drill" id="md-daily"><h2>今日の問題</h2><p class="small muted rnote">日付で決まる5題.全員同じ問題 <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>日付で決まる5題(単語2・文法2・長文1)を解きます.全員同じ問題です.解き終えた日は「記録」の草に印が付きます.</p>
       <div class="dlyweek" aria-label="直近7日">${last7.map(d => `<span class="${(S.daily || {})[d] ? "on" : ""}" title="${d}">${+d.slice(8)}</span>`).join("")}</div>
       <div class="dgrid"><button class="dbtn" data-go="daily"><b>${r ? "もう一度解く" : "解く"}</b><span>${r ? `済み · ${r.ac}/${r.n} AC` : "未完"} · ${dailyStreak()} 日連続</span></button></div>
-      ${dailyHistHTML()}</section>
-    <section class="rsec drill" id="md-speed"><h2>早解き</h2><p class="small muted rnote">時間内にできるだけ多く解きます.AC で +1 点,WA で −1 点,「わからない」は0点です.当てずっぽうは損になります.記録は解答の履歴に入りません.</p>
+      <details class="mdhist"><summary class="small">これまでの今日の問題</summary>${dailyHistHTML()}</details></section>
+    <section class="rsec drill" id="md-speed"><h2>早解き</h2><p class="small muted rnote">時間内にできるだけ多く.WA は −1 点 <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>時間内にできるだけ多く解きます.AC で +1 点,WA で −1 点,「わからない」は0点です.当てずっぽうは損になります.記録は解答の履歴に入りません.</p>
       <div class="dgrid">${Object.entries(SPEED).map(([d, x]) => `<button class="dbtn" data-speed="${d}"><b>${x.name}(${fmtSec(x.sec)})</b><span>${best(d)}</span></button>`).join("")}</div></section>
-    <section class="rsec drill" id="md-root"><h2>語根の問題</h2><p class="small muted rnote">語根・接辞そのものの意味を答えます.単語を「導出」するための定義の確認です(1回 ${MODE_N} 問).</p>
+    <section class="rsec drill" id="md-root"><h2>語根の問題</h2><p class="small muted rnote">語根・接辞そのものの意味を答える <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>語根・接辞そのものの意味を答えます.単語を「導出」するための定義の確認です(1回 ${MODE_N} 問).</p>
       <div class="dgrid"><button class="dbtn" data-roots="r"><b>語根</b><span>AC ${rootAC("r")} / ${rootN("r")}</span></button><button class="dbtn" data-roots="a"><b>接辞</b><span>AC ${rootAC("a")} / ${rootN("a")}</span></button><button class="dbtn" data-roots="all"><b>混ぜる</b><span>語根と接辞</span></button></div></section>
-    <section class="rsec drill" id="md-usage"><h2>語法(自動詞と他動詞・数えられない名詞・to do と -ing・前置詞)</h2><p class="small muted rnote">覚えにくい「前置詞が要るか」「a や -s を付けるか」「to do か -ing か」「どの前置詞と組むか」を練習します.種類を答える問題と,正しい英文を選ぶ問題が出ます(1回 ${MODE_N} 問).</p>
+    <section class="rsec drill" id="md-usage"><h2>語法</h2><p class="small muted rnote">前置詞が要るか・a や -s・to do か -ing か <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>覚えにくい「前置詞が要るか」「a や -s を付けるか」「to do か -ing か」「どの前置詞と組むか」を練習します.種類を答える問題と,正しい英文を選ぶ問題が出ます(1回 ${MODE_N} 問).</p>
       <div class="dgrid">${["v", "n", "f", "p"].map(k => `<button class="dbtn" data-usage="${k}"><b>${USAGE_TITLE[k]}</b><span>AC ${usageAC(k)} / ${usageN(k)}</span></button>`).join("")}<button class="dbtn" data-usage="all"><b>混ぜる</b><span>全部の種類</span></button></div></section>
-    <section class="rsec drill" id="md-spell"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).</p>
+    <section class="rsec drill" id="md-spell"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込む <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).</p>
       <div class="dgrid"><button class="dbtn" data-spell="1"><b>おまかせ</b><span>${due ? `復習 ${due} 語 · ` : ""}AC ${spAC} 語</span></button></div></section>`;
 }
 function bindModes() {
+  $$(".mdmore").forEach(b => b.onclick = () => { const l = b.closest("p").nextElementSibling, on = l.hidden; l.hidden = !on; b.setAttribute("aria-expanded", on); b.textContent = on ? "閉じる" : "くわしく"; });
   $$("[data-speed]").forEach(b => b.onclick = () => startSpeed(b.dataset.speed));
   $$("[data-roots]").forEach(b => b.onclick = () => startRoots(b.dataset.roots, "modes"));
   $$("[data-spell]").forEach(b => b.onclick = () => startSpell("modes"));

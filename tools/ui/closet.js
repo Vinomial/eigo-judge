@@ -14,7 +14,7 @@ module.exports = T => {
     assert.strictEqual(await p.evaluate(() => view), "play");
     assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="play"]').getAttribute("aria-current") === "page"));
     // 相棒の部屋・ショップ・ガチャは「あそぶ」のタブを光らせる
-    await p.click('#main .tile[data-go="closet"]');
+    await p.click('#main .lbtn[data-go="closet"]');
     assert.strictEqual(await p.evaluate(() => view), "closet");
     assert.ok(await p.evaluate(() => document.querySelector('#nav button[data-v="play"]').classList.contains("parent")), "相棒の部屋であそぶのタブが光らない");
     await p.evaluate(() => go("shop"));

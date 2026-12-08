@@ -1877,3 +1877,31 @@ button.hsi { cursor: pointer; }
 #missmap h3 { margin: 12px 0 6px; font-size: 1rem; }
 #missmap .whyrow { grid-template-columns: minmax(7em, 10em) 1fr auto auto; }
 .exsay .speak { min-width: 36px; min-height: 36px; padding: 4px; }
+/* 苦手をなくす(今やる・地図・傾向のタブ.js/drill.js の weakHeadHTML) */
+.wtabs { display: flex; width: 100%; }
+.wtabs button { flex: 1; padding: 8px 6px; }
+.drows { display: grid; gap: 8px; margin: 8px 0 16px; }
+.drow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius, 12px); box-shadow: var(--shadow); padding: 10px 12px; }
+.drow.empty { opacity: .7; }
+.drh { display: flex; align-items: center; gap: 10px; }
+.drt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dgo { flex: none; white-space: nowrap; }
+.dchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dchip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 12px; min-height: 32px; font: inherit; font-size: .85rem; cursor: pointer; }
+.dchip:disabled { opacity: .45; cursor: default; }
+/* ホームの小さいリンクの行・苦手をなくすの入口 */
+.hlinks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.hlink { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; min-height: 36px; font: inherit; font-size: .88rem; cursor: pointer; }
+.hlink::after { content: " ›"; color: var(--muted); }
+.weakgo { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius, 12px); box-shadow: var(--shadow); padding: 12px 14px; font: inherit; color: var(--ink); cursor: pointer; }
+.weakgo.warn { border-left: 5px solid var(--wa); }
+.wgn { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.wgn b { font-size: 1.3rem; margin-right: 2px; }
+/* 練習の設定(⚙ を押したときだけ開く) */
+.psets { border: 0; padding: 0; margin-left: auto; }
+.psets > summary { list-style: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
+.psets > summary::-webkit-details-marker { display: none; }
+.psets[open] > summary { color: var(--ink); }
+.psbody { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 4px 0; }
+.mdhist { margin-top: 8px; padding: 6px 0 0; border-bottom: 0; }
+.tiles.t1 { grid-template-columns: minmax(0, 1fr); margin-bottom: 4px; }

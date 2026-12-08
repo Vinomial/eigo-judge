@@ -15,6 +15,7 @@ module.exports = T => {
       startSolve("grammar", ids[0], ids, "テスト", "list");
     });
     assert.ok(await p.evaluate(() => document.getElementById("auto-ms").hidden), "自動で次へが切れているのに待ち時間が出ている");
+    await p.click(".psets > summary");
     await p.check("#auto-next");
     assert.ok(!(await p.evaluate(() => document.getElementById("auto-ms").hidden)), "待ち時間を選べない");
     await p.selectOption("#auto-ms", "300");
@@ -196,21 +197,21 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("プレゼントボックス:前に受け取ってから増えたごほうびをもらい方ごとに並べ,ログインスタンプと一緒にまとめて受け取れる.ホームの右端のアイコンに数が出る", async () => {
+  T.test("プレゼントボックス:前に受け取ってから増えたごほうびをもらい方ごとに並べ,ログインスタンプと一緒にまとめて受け取れる.ヘッダーのプレゼントに数が出る", async () => {
     const p = await open({ width: 375 });
     const r = await p.evaluate(() => {
       giftBase(); // ここから数える
       const now = Date.now();
       WORDS.slice(0, 55).forEach((w, i) => record(w.id, true, now - 1000 + i)); // 通常ミッション(単語 55 語)で2段 → コインとチケット
       save(); go("play");
-      const badge = document.querySelector("#rail-gift .rbadge"), rail = document.querySelectorAll(".hrail .rbtn").length;
+      const badge = document.querySelector("#hdr-gift .nbadge"), rail = document.querySelectorAll("#hdr-ms, #hdr-gift, #hdr-bell").length;
       const list = giftList(), names = list.map(x => x.name);
-      document.getElementById("rail-gift").click();
+      document.getElementById("hdr-gift").click();
       const shown = view === "gifts" && document.querySelectorAll(".giftlist li").length;
       document.getElementById("gift-all").click();
       return { rail, badge: badge ? +badge.textContent : 0, names, shown, fx: !!document.querySelector(".rwfx"), stamp: stampedToday(), after: giftList().length, cl: claimables().length };
     });
-    assert.strictEqual(r.rail, 3, "右端のアイコンが3つ並ばない");
+    assert.strictEqual(r.rail, 3, "ヘッダーにミッション・プレゼント・お知らせが並ばない");
     assert.ok(r.badge >= 2, "プレゼントのアイコンに数が出ない");
     assert.ok(r.names.includes("通常ミッション"), JSON.stringify(r.names));
     assert.ok(!r.names.some(n => /^AC/.test(n)), "毎日の AC まで並べている");
@@ -219,7 +220,7 @@ module.exports = T => {
     assert.ok(!(await overflowX(p)), "プレゼントボックスが横にはみ出した");
     await p.click("#rw-ok");
     await p.evaluate(() => go("play"));
-    assert.strictEqual(await p.evaluate(() => document.querySelector("#rail-gift .rbadge")), null, "受け取ったあとも数が残る");
+    assert.strictEqual(await p.evaluate(() => document.querySelector("#hdr-gift .nbadge")), null, "受け取ったあとも数が残る");
     await p.done();
   });
 
