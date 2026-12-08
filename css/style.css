@@ -1905,3 +1905,76 @@ button.hsi { cursor: pointer; }
 .psbody { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 4px 0; }
 .mdhist { margin-top: 8px; padding: 6px 0 0; border-bottom: 0; }
 .tiles.t1 { grid-template-columns: minmax(0, 1fr); margin-bottom: 4px; }
+/* 語順の並べかえ(js/order.js) */
+.ordja { margin: 8px 0 10px; font-weight: 600; line-height: 1.6; }
+.ordline { display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; padding: 8px; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--bg); align-items: center; }
+.ordline.right { border: 1.5px solid var(--ac); }
+.ordline.wrong { border: 1.5px solid var(--wa); }
+.ordpool { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ochip { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 42px; font: inherit; font-size: 1rem; cursor: pointer; }
+.ochip.on { background: var(--sunk); }
+.ochip.used { visibility: hidden; }
+.ochip:disabled { cursor: default; }
+.ordbtns { margin-bottom: 8px; }
+/* 文法の「なぜ」(js/thmpick.js) */
+.tpick { margin: 10px 0; padding: 10px 12px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--surface); }
+.tpick p { margin: 0 0 8px; }
+.tpbtns { display: grid; gap: 6px; margin-bottom: 6px; }
+.tpb { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 42px; font: inherit; cursor: pointer; }
+.tpres { margin: 0; }
+.tpres.ok { color: var(--ac); }
+.tpres.ng { color: var(--wa); }
+/* 長文の読む速さ */
+.wpmbars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 90px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.wpmbars span { flex: 1; min-width: 4px; background: var(--accent); border-radius: 3px 3px 0 0; opacity: .8; }
+.wpmbars i { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--wa); }
+/* 試験日からの計画(js/plan.js) */
+.plancard { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.plancard.none { color: var(--muted); }
+.plancard.late { border-left: 5px solid var(--wa); }
+.plh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pace { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sunk); }
+.pace.ok { background: var(--ac); color: #fff; }
+.pace.late { background: var(--wa); color: #fff; }
+.plq { display: flex; align-items: center; gap: 8px; }
+.plq .pbar { flex: 1; }
+/* おつかい・過去の自分(js/errand.js) */
+.errand { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.errand.back { border: 1.5px solid var(--accent); }
+.ere { font-size: 1.6rem; }
+.ert { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ghost { padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ghost.win { border: 1.5px solid var(--ac); }
+.gh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.ghrow { display: grid; grid-template-columns: 6em 1fr 2.5em; align-items: center; gap: 8px; margin: 4px 0; }
+.ghrow b { text-align: right; }
+.ghrow .pbar { position: relative; }
+.ghrow .pbar.gs > span { background: var(--muted); opacity: .5; }
+.ghrow .pbar i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--ink); }
+.ghost p { margin: 6px 0; }
+.ghstamps { display: flex; gap: 4px; }
+.ghstamps span { flex: 1; text-align: center; font-size: .75rem; padding: 4px 0; border-radius: 8px; background: var(--sunk); color: var(--muted); }
+.ghstamps span.on { background: transparent; font-size: 1rem; }
+/* すごろく(js/sugoroku.js) */
+.sgboard { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.sgc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .7rem; color: var(--muted); }
+.sgc i { font-style: normal; font-size: 1.1rem; }
+.sgc.here { border: 2px solid var(--accent); background: var(--sunk); }
+.sgc.sg-c50, .sgc.sg-t { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.sgme { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+.sgme svg { width: 90%; height: 90%; }
+.sgc.here i, .sgc.here small { opacity: .25; }
+.sgctl { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sgdie { font-size: 2.4rem; line-height: 1; width: 1.2em; text-align: center; }
+.sgdie.rolling { animation: sgshake .14s linear infinite; }
+@keyframes sgshake { 0% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } 100% { transform: rotate(-12deg); } }
+.sgnum { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+/* 定理カード(図鑑) */
+.thcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.thcard { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px; border: 1.5px dashed var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; cursor: pointer; }
+.thcard b { color: var(--ink); font-size: .9rem; }
+.thcard.lv1 { border: 1.5px solid #B07A4F; color: var(--ink); }
+.thcard.lv2 { border: 1.5px solid #9AA3AF; background: color-mix(in srgb, #9AA3AF 10%, var(--surface)); color: var(--ink); }
+.thcard.lv3 { border: 2px solid #E0A800; background: color-mix(in srgb, #E0A800 14%, var(--surface)); color: var(--ink); }
+.thst { color: #E0A800; letter-spacing: 1px; }
+.ghrow .pbar { overflow: visible; }

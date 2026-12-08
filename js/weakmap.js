@@ -248,9 +248,12 @@ function renderTrend() {
     <p class="small muted">どんな間違い方が多いかを見て,多いものから解き直すと効率よく伸びます.</p>
     ${whyMapHTML()}
     ${missMapHTML()}
-    <section class="rsec" id="rt"><h2>解く速さ</h2><p class="small muted">練習で解いた時間から,即答できたか・考えたか・時間がかかったかを分けます(直近30日.長文は1題の時間を設問の数で割った値).時間がかかった AC は,まだ身についていない問題です.</p>${rtHTML()}</section>`;
+    ${tpkMapHTML()}
+    <section class="rsec" id="rt"><h2>解く速さ</h2><p class="small muted">練習で解いた時間から,即答できたか・考えたか・時間がかかったかを分けます(直近30日.長文は1題の時間を設問の数で割った値).時間がかかった AC は,まだ身についていない問題です.</p>${rtHTML()}</section>
+    ${wpmHTML()}`;
   $$("[data-whygo]").forEach(b => b.onclick = () => startWhy(b.dataset.whygo, "trend"));
   $$("[data-missgo]").forEach(b => b.onclick = () => startMiss(b.dataset.missgo, "trend"));
   const rs = $("#rt-slow"); if (rs) rs.onclick = () => startSlow("trend");
+  const tg = $("#tpk-go"); if (tg) tg.onclick = () => startTpkMiss("trend");
   bindGo();
 }

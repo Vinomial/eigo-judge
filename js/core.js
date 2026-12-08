@@ -71,8 +71,8 @@ function recordQuick(id, ok, t = Date.now()) {
  * 即答 / 考えた / 時間がかかった の3段に分ける(RT_FAST・RT_SLOW.長文は目標時間 target を設問の数で割った値との比).
  * 画面を隠していた間は数えない(rtNow).RT_MAX を超えたら席を外していたとみなして残さない. */
 const RT_MAX = 5 * 60000;
-const RT_FAST = { word: 4000, root: 4000, grammar: 10000, usage: 8000, spell: 8000 };
-const RT_SLOW = { word: 10000, root: 10000, grammar: 25000, usage: 20000, spell: 20000 };
+const RT_FAST = { word: 4000, root: 4000, grammar: 10000, usage: 8000, spell: 8000, order: 12000 };
+const RT_SLOW = { word: 10000, root: 10000, grammar: 25000, usage: 20000, spell: 20000, order: 30000 };
 const RT_NAME = ["即答", "考えた", "時間がかかった"];
 const RT_PASS = new Map(); // 長文の設問 id → 長文(最初に使うときに作る)
 let RT_HIDDEN = 0, RT_HID_AT = 0; // 画面を隠していた時間の合計

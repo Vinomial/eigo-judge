@@ -73,6 +73,7 @@
       looked: Object.fromEntries(Object.entries(obj(s.looked)).filter(([, v]) => v && num(v.t) >= cut.results)),
       why: Object.fromEntries(Object.entries(obj(s.why)).filter(([, v]) => v && num(v.t) >= cut.results)),
       miss: Object.fromEntries(Object.entries(obj(s.miss)).filter(([, v]) => v && num(v.t) >= cut.results)),
+      tpk: Object.fromEntries(Object.entries(obj(s.tpk)).filter(([, v]) => v && num(v.t) >= cut.results)),
       evp: Object.fromEntries(Object.entries(obj(s.evp)).filter(([, v]) => v && num(v.t) >= cut.results)),
       profile: knowsA ? s.profile || null : null,
       scores: knowsA ? arr(s.scores) : [],
@@ -197,6 +198,13 @@
       if (!w || num(v && v.t) > num(w.t) || (num(v && v.t) === num(w.t) && JSON.stringify(v) > JSON.stringify(w))) ms[k] = v;
     }
     out.miss = ms;
+    // 文法の「なぜ」:問題ごとに時刻 t の新しい方
+    const tk = Object.assign({}, b.tpk);
+    for (const [k, v] of Object.entries(a.tpk)) {
+      const w = tk[k];
+      if (!w || num(v && v.t) > num(w.t) || (num(v && v.t) === num(w.t) && JSON.stringify(v) > JSON.stringify(w))) tk[k] = v;
+    }
+    out.tpk = tk;
     // 根拠の文を選ぶ練習:設問ごとに時刻 t の新しい方
     const ep = Object.assign({}, b.evp);
     for (const [k, v] of Object.entries(a.evp)) {
@@ -243,7 +251,7 @@
     return out;
   }
   // 合わせ方を書いた項目(js/schema.js の sync が true の項目と一致させる.tools/test-merge.js で確かめる)
-  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "earn", "marks", "why", "miss", "evp", "looked", "profile", "daily", "speed", "legacy", "wipe", "del"];
+  const HANDLED = ["ver", "res", "srs", "contests", "readTimes", "days", "dayAc", "att", "badges", "scores", "goal", "owned", "uses", "stamps", "earn", "marks", "why", "miss", "tpk", "evp", "looked", "profile", "daily", "speed", "legacy", "wipe", "del"];
 
   // 同期で送らない項目(その端末だけのもの)を除いたもの
   // updatedAt は保存のたびに変わるので送らない(中身が同じなら書き込まないため)

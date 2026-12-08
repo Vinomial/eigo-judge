@@ -4,7 +4,7 @@ const assert = require("assert");
 const { open, overflowX } = require("./helpers");
 
 module.exports = T => {
-  T.test("苦手をなくす:今やる・地図・傾向を上のタブで行き来でき,今やるは1行ずつ数と ▶ が並ぶ.傾向に間違えた理由・誤答の型・解く速さ", async () => {
+  T.test("苦手をなくす:今やる・地図・傾向を上のタブで行き来でき,今やるは1行ずつ数と ▶ が並ぶ.傾向に間違えた理由・誤答の型・文法の「なぜ」・解く速さ・読む速さ", async () => {
     const p = await open({ width: 375 });
     const r = await p.evaluate(() => {
       const t = Date.now() - DAY;
@@ -28,7 +28,7 @@ module.exports = T => {
     assert.deepStrictEqual(r.rows, ["dr-wa", "dr-due", "dr-map", "dr-slow", "dr-weak", "dr-new"]);
     assert.match(r.wa, /6 問/);
     assert.deepStrictEqual([r.v1, r.map, r.v2], ["weakmap", true, "trend"]);
-    assert.deepStrictEqual(r.secs, ["whymap", "missmap", "rt"]);
+    assert.deepStrictEqual(r.secs, ["whymap", "missmap", "tpkmap", "rt", "wpm"]);
     assert.ok(r.tab, "傾向の画面でホームのタブが光らない");
     assert.strictEqual(r.q, 6, "間違えた問題を解き始められない");
     for (const v of ["drill", "weakmap", "trend"]) { await p.evaluate(v => { pState = null; go(v); }, v); assert.ok(!(await overflowX(p)), `${v} が横にはみ出した`); }

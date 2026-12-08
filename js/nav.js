@@ -16,6 +16,7 @@ function runAct(k, from = view) {
   else if (a === "auto") startSolve(b, null, null, "", from);
   else if (a === "drill") { if (DRILLS[b].q("all").length) startDrill(b, "all", from); else { toast(DRILLS[b].empty); go("drill"); jumpTo("#dr-" + b); } } // 当てはまる問題がなければ解き直しの画面へ
   else if (a === "spell") startSpell(from);
+  else if (a === "order") startOrder(from);
   else if (a === "root") startRoots("all", from);
   else if (a === "usage") startUsage("all", from);
   else if (a === "rand") startRandom("all", +b, 3200, "notac", from, `難易度 ${b} 以上`);
@@ -60,7 +61,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", trend: "home", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", trend: "home", sugoroku: "play", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
 let lastView = null; // 画面を移ったときだけ,本文を短く下からふわっと出す(.vin)
 function render() {
   const tab = PARENT_TAB[view] || view;
@@ -82,7 +83,7 @@ function render() {
     if (st && fab && window.IntersectionObserver) new IntersectionObserver(es => fab.classList.toggle("away", es[es.length - 1].isIntersecting), { root: $("#scroller") }) // 同時に届いたときは一番新しい状態を使う.observe(st);
   }
   else if (view === "play") { // あそぶ(ゲームの部分.js/home.js の playHTML)
-    $("#main").innerHTML = playHTML(); bindPet(); bindUnlock(); bindBanners();
+    $("#main").innerHTML = playHTML(); bindPet(); bindUnlock(); bindBanners(); bindErrand();
     const el = $("#evl-home"); if (el) el.onclick = () => claimEvLogin();
     const ca = $("#claim-all"); if (ca) ca.onclick = claimAll;
   }
@@ -102,6 +103,7 @@ function render() {
   else if (view === "review") renderReview(); // 1週間のふりかえり(js/review.js)
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
   else if (view === "trend") renderTrend(); // 間違いの傾向(js/weakmap.js)
+  else if (view === "sugoroku") renderSugoroku(); // 今月のすごろく(js/sugoroku.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
   else if (view === "thmtree") renderThmTree(); // 定理の木(js/thmtree.js)
   else if (view === "gifts") renderGifts(); // プレゼントボックス(js/gift.js)

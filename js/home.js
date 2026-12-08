@@ -63,7 +63,7 @@ function launcherHTML() {
     ["shop", "🪙", "ショップ", "", ""],
     ["closet", "👕", "相棒の部屋", "", ""],
     ["rank", "👑", "ランキング", "", ""],
-    ["evcal", "📆", "カレンダー", "", ""]
+    ["sugoroku", "🎲", "すごろく", typeof sgState === "function" && sgState().dice ? `${sgState().dice}` : "", ""]
   ];
   // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
   return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>` : `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
@@ -159,6 +159,7 @@ function homeHTML() {
   <div class="htodo">${reviewHomeHTML()}${dailyHomeHTML()}</div>
   <section class="hstage hstudy">
     ${statusHTML()}
+    ${planHomeHTML()}
     <div class="hcta"><button class="btn hgo" data-go="menu"><span>▶ 今日のおすすめ</span><span class="small">${esc(menuTileText())}</span></button><button class="btn ghost hgo2" data-go="contest">🏆 本番</button></div>
   </section>
   <div class="hgrid">
@@ -208,6 +209,8 @@ function playHTML() {
   <div class="hgrid">
   ${homeSec("hs-today", "☀️", "今日のごほうび", "", `
   ${evAnnounceHTML()}
+  ${errandHTML()}
+  ${ghostHTML()}
   ${charmBarHTML()}
   ${missionHomeHTML()}
   ${stampCardHTML()}
@@ -262,7 +265,7 @@ function progressHTML() {
 
 /* ---------------- まとめて受け取る・赤い点・すぐ解くボタン(ソシャゲのように1回で済むように) ---------------- */
 // 今受け取れるもの(無料で受け取るものだけ.おみくじはコインを使うので入れない)
-const claimables = () => [!stampedToday() ? "ログインスタンプ" : "", evLoginToday() || evLoginWeek().length >= loginOf().length ? "" : "イベントのログインボーナス", comebackOk() ? "カムバックボーナス" : ""].filter(Boolean);
+const claimables = () => [!stampedToday() ? "ログインスタンプ" : "", evLoginToday() || evLoginWeek().length >= loginOf().length ? "" : "イベントのログインボーナス", comebackOk() ? "カムバックボーナス" : "", errandState().state === "back" ? "相棒のおつかい" : ""].filter(Boolean);
 function claimAllHTML() {
   const c = claimables();
   return c.length >= 2 ? `<div class="claimall"><span>🎁 受け取れるものが <b>${c.length}</b> つ <span class="small muted">${c.join("・")}</span></span><button class="btn sm" id="claim-all">まとめて受け取る</button></div>` : "";

@@ -109,12 +109,12 @@ module.exports = T => {
       if (evId) { record(evId, true, Date.now() + 5); out.lv3 = unlockLevel(); } else out.lv3 = 3;
       return out;
     });
-    assert.deepStrictEqual(r.locked, ["boss", "evcal", "event", "gacha", "pass", "rank", "shop", "zukan"]);
+    assert.deepStrictEqual(r.locked, ["boss", "event", "gacha", "pass", "rank", "shop", "zukan"]);
     assert.ok(r.guide && r.hdr && r.banners === 0, JSON.stringify(r));
     assert.ok(r.blocked, "鍵のかかった画面へ移れてしまう");
     assert.match(r.msg, /ガチャ・ショップ を解放/);
     assert.strictEqual(r.tk, 1, "ミッションのチケットがもらえない");
-    assert.deepStrictEqual(r.locked1, ["boss", "evcal", "event", "pass", "rank", "zukan"]);
+    assert.deepStrictEqual(r.locked1, ["boss", "event", "pass", "rank", "zukan"]);
     assert.strictEqual(r.again, "", "解放の知らせが2回出た");
     assert.ok(r.opened);
     assert.deepStrictEqual(r.locked2, ["boss", "pass", "rank", "zukan"]);

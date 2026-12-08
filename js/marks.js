@@ -25,6 +25,7 @@ function unitOfId(id) {
   if (typeof ROOTQ_BY !== "undefined" && ROOTQ_BY.has(id)) return { dom: "root", id };
   if (typeof USAGE_BY !== "undefined" && USAGE_BY.has(id)) return { dom: "usage", id };
   if (id.startsWith("sp_") && WORD_BY.has(id.slice(3))) return { dom: "spell", id: id.slice(3) };
+  if (id.startsWith("od_") && WORD_BY.has(id.slice(3))) return { dom: "order", id: id.slice(3) };
   const x = Q_BY.get(id); if (!x) return null;
   return x.dom === "reading" ? { dom: "reading", id: Q_PASSAGE.get(id).id } : { dom: x.dom, id };
 }
@@ -32,12 +33,13 @@ function markLabel(id) {
   const u = unitOfId(id); if (!u) return esc(id);
   if (u.dom === "word") return `<span class="en">${esc(WORD_BY.get(id).w)}</span>`;
   if (u.dom === "spell") return `つづり:<span class="en">${esc(WORD_BY.get(u.id).w)}</span>`;
+  if (u.dom === "order") return `並べかえ:<span class="en">${esc(WORD_BY.get(u.id).ex)}</span>`;
   if (u.dom === "grammar") return `<span class="en">${esc(GRAM_BY.get(id).q.replace("____", "＿＿"))}</span>`;
   if (u.dom === "reading") { const p = PASS_BY.get(u.id); return `<span class="en">${esc(p.title)}</span> の (${p.qs.findIndex(q => q.id === id) + 1})`; }
   if (u.dom === "root") { const q = ROOTQ_BY.get(id); return `${q.label} <span class="en">${esc(q.key)}</span>`; }
   return esc(USAGE_BY.get(id).w || id);
 }
-const DOM_NAME = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり", root: "語根", usage: "語法" };
+const DOM_NAME = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり", root: "語根", usage: "語法", order: "並べかえ" };
 // 解説の下の帯:ブックマーク・メモ・報告.メモがあれば下に出す
 function markBarHTML(id) {
   const m = markOf(id), on = marked(id), sent = reportedIds().includes(id);
@@ -94,7 +96,7 @@ function recentHTML() {
  * S.why { 問題 id: { r, t } }(同期する.最後に選んだもの.もう一度押すと取り消し r: "").
  * 弱点の地図(js/weakmap.js)の「間違えた理由」で数え,理由ごとに解き直せる. */
 const WHY = { vocab: "知らない単語", conf: "似た語と混同", gram: "文法の誤解", read: "読み違い", time: "時間がない", slip: "うっかり" };
-const WHY_BY_DOM = { word: ["vocab", "conf", "slip"], spell: ["vocab", "conf", "slip"], root: ["vocab", "conf", "slip"], grammar: ["vocab", "gram", "read", "slip"], usage: ["vocab", "gram", "read", "slip"], reading: ["vocab", "gram", "read", "time", "slip"] };
+const WHY_BY_DOM = { word: ["vocab", "conf", "slip"], spell: ["vocab", "conf", "slip"], order: ["vocab", "gram", "read", "slip"], root: ["vocab", "conf", "slip"], grammar: ["vocab", "gram", "read", "slip"], usage: ["vocab", "gram", "read", "slip"], reading: ["vocab", "gram", "read", "time", "slip"] };
 const whyOf = id => { const w = (S.why || {})[id]; return w && WHY[w.r] ? w.r : ""; };
 function setWhy(id, r) {
   const old = (S.why || {})[id];

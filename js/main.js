@@ -10,7 +10,7 @@ document.addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("svg")) return;
   if (e.target.closest && e.target.closest("input, textarea, select")) return; // 文字を打っている間(つづり入力など)は選ばない
   const card = $("#qcard"); if (!card) return;
-  const single = (view === "list" && pState && pState.dom !== "reading") || (view === "contest" && contestRunning() && !pendingNav && !cState.confirming)
+  const single = (view === "list" && pState && pState.dom !== "reading" && pState.dom !== "order") // 並べかえは語句を押して並べるので,数字のキーで「わからない」を押さない || (view === "contest" && contestRunning() && !pendingNav && !cState.confirming)
     || (view === "speed" && spState && !spState.done && !spState.lock);
   if (!single) return;
   // 5(または 0)は「わからない」

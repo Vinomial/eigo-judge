@@ -107,10 +107,25 @@ function zukanItemsHTML() {
     <div class="zkkinds" role="group" aria-label="種類">${kinds.map(k => { const xs = zkItems(k), h = xs.filter(x => ownsItem(x.id)).length; return `<button data-zkkind="${k}" aria-pressed="${zkKind === k}">${SHOP_TABS[k]}<span class="small">${h}/${xs.length}</span></button>`; }).join("")}</div>
     <div class="zkitems">${list.map(cell).join("")}</div>`;
 }
+/* 定理カード:定理ごとに,問題の AC の数と最近の正答率で段階が上がる(単語カードの文法版.記録から数えるので保存しない)
+ *   ★1 = 問題の 1/3 以上が今 AC,★2 = 全問が今 AC,★3 = ★2 で,その定理の最近 THC_RECENT 回の解答の正答率が THC_RATE 以上 */
+const THC_RECENT = 10, THC_RATE = 0.9;
+function thmCard(k) {
+  const qs = GRAM_BY_THM.get(k) || [], ids = new Set(qs.map(q => q.id)), ac = qs.filter(q => statusOf(q.id) === "AC").length;
+  const recent = S.att.filter(a => ids.has(a[0])).slice(-THC_RECENT), rate = recent.length ? recent.filter(a => a[2]).length / recent.length : 0;
+  const lv = !ac ? 0 : ac < qs.length / 3 ? 0.5 : ac < qs.length ? 1 : recent.length >= THC_RECENT && rate >= THC_RATE ? 3 : 2;
+  return { k, n: qs.length, ac, rate, lv: lv === 0.5 ? 0 : lv, tried: ac > 0 };
+}
+function zukanThmHTML() {
+  const cs = Object.keys(THM).filter(k => GRAM_BY_THM.has(k)).map(thmCard), cnt = l => cs.filter(c => c.lv >= l).length;
+  return `<section class="rsec zkhead"><div class="zkstat"><b>${cnt(1)}</b><span class="small muted">/ ${cs.length} 枚</span></div>
+    <p class="small muted">定理の問題の 1/3 を AC で ★,全問 AC で ★★,さらに最近 ${THC_RECENT} 回の正答率が ${THC_RATE * 100}% 以上で ★★★(金).★★★ ${cnt(3)} 枚 · ★★ 以上 ${cnt(2)} 枚.押すとその定理を練習できます.</p></section>
+    <div class="thcards">${cs.map(c => `<button class="thcard lv${c.lv}" data-thc="${c.k}"><span class="thst" aria-label="★${c.lv}">${c.lv ? "★".repeat(c.lv) : "☆"}</span><b>${esc(THM[c.k].name)}</b><span class="small">AC ${c.ac} / ${c.n}</span></button>`).join("")}</div>`;
+}
 function renderZukan() {
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">集めたものの一覧</div><b class="dtitle">📚 図鑑</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    <div class="seg rtabs" role="tablist" aria-label="図鑑の種類">${[["cards", "🃏 単語カード"], ["items", "🎁 アイテム"]].map(([k, v]) => `<button role="tab" data-zktab="${k}" aria-pressed="${zkTab === k}" aria-selected="${zkTab === k}">${v}</button>`).join("")}</div>
-    ${zkTab === "items" ? zukanItemsHTML() : zukanCardsHTML()}`;
+    <div class="seg rtabs" role="tablist" aria-label="図鑑の種類">${[["cards", "🃏 単語カード"], ["thm", "📐 定理カード"], ["items", "🎁 アイテム"]].map(([k, v]) => `<button role="tab" data-zktab="${k}" aria-pressed="${zkTab === k}" aria-selected="${zkTab === k}">${v}</button>`).join("")}</div>
+    ${zkTab === "items" ? zukanItemsHTML() : zkTab === "thm" ? zukanThmHTML() : zukanCardsHTML()}`;
   const m = $("#main");
   m.querySelectorAll("[data-zktab]").forEach(b => b.onclick = () => { zkTab = b.dataset.zktab; renderZukan(); });
   m.querySelectorAll("[data-zkmode]").forEach(b => b.onclick = () => { zkMode = b.dataset.zkmode; zkRoot = null; renderZukan(); });
@@ -118,6 +133,7 @@ function renderZukan() {
   m.querySelectorAll("[data-zkroot]").forEach(b => b.onclick = () => { zkRoot = b.dataset.zkroot || null; renderZukan(); toTop(); });
   m.querySelectorAll("[data-zkkind]").forEach(b => b.onclick = () => { zkKind = b.dataset.zkkind; renderZukan(); });
   m.querySelectorAll("[data-card]").forEach(b => b.onclick = () => showCard(b.dataset.card));
+  m.querySelectorAll("[data-thc]").forEach(b => b.onclick = () => startTheorem(b.dataset.thc, "zukan"));
   const more = $("#zk-more"); if (more) more.onclick = () => { zkShow += 120; renderZukan(); };
   bindGo();
 }

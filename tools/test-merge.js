@@ -192,6 +192,7 @@ const SAMPLE = {
   marks: t => ({ g1: { on: 1, memo: "a / an の区別", t } }),
   why: t => ({ g2: { r: "gram", t } }),
   miss: t => ({ g3: { k: "form", t } }),
+  tpk: t => ({ g4: { e: 1, t } }),
   evp: t => ({ r1q1: { a: 1, e: 0, t } }),
   looked: t => ({ w1: { t, p: "r1" } }),
   profile: t => ({ nick: "たろう", on: 1, t }),

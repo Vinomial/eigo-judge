@@ -40,9 +40,10 @@ function startTheorem(k, from) {
 function setupItem() {
   const { dom, id } = pState;
   S.prefs.notes = (S.prefs.notes || 0) + 1;
-  pState.prev = dom === "spell" ? statusOf(SPELL(id)) : unitStatus(dom, id); // 開いた時点の結果(解いた後も「前回」として表示する)
+  pState.prev = dom === "spell" ? statusOf(SPELL(id)) : dom === "order" ? statusOf(ORDER(id)) : unitStatus(dom, id); // 開いた時点の結果(解いた後も「前回」として表示する)
   if (dom === "root") { const q = ROOTQ_BY.get(id); pState.item = { dom, q }; pState.st = rootSt(q); pState.done = false; return; }
   if (dom === "usage") { const q = USAGE_BY.get(id); pState.item = { dom, q }; pState.st = usageSt(q); pState.done = false; return; }
+  if (dom === "order") { const q = WORD_BY.get(id); pState.item = { dom, q }; pState.st = ordSt(q); pState.done = false; return; } // 語順の並べかえ(js/order.js)
   if (dom === "spell") { pState.item = { dom, q: WORD_BY.get(id) }; pState.st = { sel: null, ans: "", idk: false, done: false }; pState.done = false; return; }
   if (dom === "reading") {
     const p = PASS_BY.get(id);
@@ -114,11 +115,14 @@ function renderSolve() {
   // 単語・文法は「AC なら自動で次へ」を選べる(テンポよく解くため.WA のときは解説を読めるよう止まる)
   const auto = pState.dom !== "reading" ? `<span class="autonext"><label><input type="checkbox" id="auto-next"${S.prefs.autoNext ? " checked" : ""}> AC なら自動で次へ</label><select id="auto-ms" class="automs" aria-label="次へ進むまでの時間"${S.prefs.autoNext ? "" : " hidden"}>${AUTO_OPTS.map(([v, t]) => `<option value="${v}"${v === autoMs() ? " selected" : ""}>${t}</option>`).join("")}</select></span>` : "";
   // 単語・つづりは「判定のあとに発音」を選べる(音とつづりを一緒に覚えるため.S.prefs.say)
+  const tpOpt = pState.dom === "grammar" ? `<label class="autonext"><input type="checkbox" id="tp-auto"${tpkOn() ? " checked" : ""}> AC のあと使った定理も選ぶ</label>` : "";
   const sayOpt = SPEAK && pState.dom !== "reading" && pState.dom !== "grammar" ? `<label class="autonext sayopt"><input type="checkbox" id="say-auto"${S.prefs.say ? " checked" : ""}> 🔊 判定のあとに発音</label>` : "";
-  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto || sayOpt ? `<details class="psets"${S.prefs.psetOpen ? " open" : ""}><summary aria-label="練習の設定">⚙<span class="small">${[S.prefs.autoNext ? "自動で次へ" : "", S.prefs.say ? "発音" : ""].filter(Boolean).join("・") || "設定"}</span></summary><div class="psbody">${auto}${sayOpt}</div></details>` : ""}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
+  m.innerHTML = solveTop() + `<div class="notebar">${note && !pState.sess.n ? `<p class="mode-note">${note}</p>` : `<span class="small muted" id="sess">${sessText()}</span>`}${auto || sayOpt || tpOpt ? `<details class="psets"${S.prefs.psetOpen ? " open" : ""}><summary aria-label="練習の設定">⚙<span class="small">${[S.prefs.autoNext ? "自動で次へ" : "", S.prefs.say ? "発音" : ""].filter(Boolean).join("・") || "設定"}</span></summary><div class="psbody">${auto}${tpOpt}${sayOpt}</div></details>` : ""}</div>${pState.autoPrev ? `<div class="prevmark small muted">前の問題(自動で進みました)${qMarkHTML(pState.autoPrev, "前の問題をブックマーク")}</div>` : ""}<div class="card" id="qcard"></div>`;
   const ps = $(".psets"); if (ps) ps.ontoggle = () => { S.prefs.psetOpen = ps.open; save(); };
   const an = $("#auto-next");
   if (an) an.onchange = () => { S.prefs.autoNext = an.checked; $("#auto-ms").hidden = !an.checked; save(); };
+  const tp = $("#tp-auto");
+  if (tp) tp.onchange = () => { S.prefs.thmPick = tp.checked; save(); };
   const sa = $("#say-auto");
   if (sa) sa.onchange = () => { S.prefs.say = sa.checked; save(); if (sa.checked) say("Hello"); };
   const am = $("#auto-ms");
@@ -187,7 +191,7 @@ function renderSolveSingle() {
     const idk = st.sel === IDK || st.idk;
     $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${rtTagHTML(itemId(item), st.ms, idk)}${ok && fresh ? srsNoteHTML(itemId(item)) : ""}${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : missNoteHTML(st.miss) + whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
     if (st.dMove) $("#verdict").insertAdjacentHTML("afterend", dMoveHTML(st));
-    if (item.dom === "spell") markSpell(card, item, st); else markChoices(card, item, st);
+    if (item.dom === "spell") markSpell(card, item, st); else if (item.dom === "order") markOrder(card, item, st); else markChoices(card, item, st);
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
     const a = $("#actions");
     a.classList.add("stick");
@@ -204,6 +208,8 @@ function renderSolveSingle() {
       petPop();
     }
     if (fresh && S.prefs.say && (item.dom === "word" || item.dom === "spell")) say(item.q.w); // 判定のあとに発音
+    if (fresh && S.prefs.say && item.dom === "order") say(item.q.ex);
+    if (fresh && ok && !idk && item.dom === "grammar" && tpkOn() && !S.prefs.autoNext) tpkShow(item.q); // 文法の「なぜ」を選ぶ(js/thmpick.js)
     if (fresh && item.dom === "grammar") { const h = bossHitHTML(item.q, ok); if (h) $("#verdict").insertAdjacentHTML("afterend", h); } // ボス戦(js/boss.js)
     if (fresh) afterJudgeEst(st);
     // 最後の問題は自動で終えない(次の問題の上に「☆ 前の問題」を出せないので,ここで ☆ を付けられるように止まる)
@@ -221,6 +227,7 @@ function renderSolveSingle() {
   if (st.done) { show(false); return; }
   if (!st.t0) st.t0 = rtNow(); // 解く速さを測り始める(js/core.js)
   if (item.dom === "spell") { bindSpell(card, st, () => { judgeSingle(item, st); show(true); }); return; }
+  if (item.dom === "order") { bindOrder(card, item, st, () => { judgeSingle(item, st); show(true); }); return; }
   bindChoices(card, st, () => { judgeSingle(item, st); show(true); });
 }
 // つづり入力:Enter か「答える」で判定.空のままでは答えられない
@@ -276,7 +283,7 @@ function renderSolveReading() {
     const lookedHTML = used ? `<h3>単語を調べたので,全問 WA として記録しました</h3><p class="small">選んだ答えは ${score} / ${p.qs.length} 問合っていました.${looked.length ? `調べた単語は復習に回します(10分後から).` : ""}</p>
       ${looked.length ? `<div class="cwlist">${looked.map(w => `<div class="cwrow"><b class="en">${esc(w.w)}</b><span>${esc(stripM(w.m))}</span></div>`).join("")}</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="looked-go">調べた単語を練習する(${looked.length} 語)</button></div>` : ""}` : "";
     const evN = sts.filter(s => s.evOk != null), evHit = evN.filter(s => s.evOk).length;
-    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${used ? `WA(単語を調べた) · 選んだ答えは ${score} / ${p.qs.length} 問正解` : `${score} / ${p.qs.length} 問正解`}${evN.length ? ` · 根拠の文 ${evHit} / ${evN.length} 問正解` : ""} · 所要時間 ${fmtSec(sec)}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
+    $("#rsum").innerHTML = `<div class="editorial"><h3>結果</h3><p>${used ? `WA(単語を調べた) · 選んだ答えは ${score} / ${p.qs.length} 問正解` : `${score} / ${p.qs.length} 問正解`}${evN.length ? ` · 根拠の文 ${evHit} / ${evN.length} 問正解` : ""} · 所要時間 ${fmtSec(sec)}${!used && wpmOf(p, sec) ? `(約 ${wpmOf(p, sec)} 語/分)` : ""}(目標より ${diff <= 0 ? `<span class="up">${fmtSec(-diff)} 速い</span>` : `<span class="down">${fmtSec(diff)} 遅い</span>`})</p>
       ${lookedHTML}<h3>本文の訳</h3><p>${p.ja}</p></div>${passageVocabHTML(p)}`;
     const lg = $("#looked-go");
     if (lg) lg.onclick = () => { const q = looked.map(w => ({ dom: "word", id: w.id })); startQueue(q, "word", q[0].id, "長文で調べた単語", pState.from); };
@@ -428,6 +435,7 @@ function itemHTML(item, st) {
   if (item.dom === "root") return rootItemHTML(item, st);
   if (item.dom === "usage") return usageItemHTML(item, st);
   if (item.dom === "spell") return spellItemHTML(item, st);
+  if (item.dom === "order") return orderItemHTML(item, st);
   if (item.dom === "word") {
     const ex = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), "<b>$1</b>");
     if (st.rev) { // 意味 → 英単語.例文の単語は空所にする
@@ -448,6 +456,7 @@ function editorialHTML(item, st) { return editorialMain(item, st) + markBarHTML(
 function editorialMain(item, st) {
   if (item.dom === "root") return rootEditorialHTML(item);
   if (item.dom === "usage") return usageEditorialHTML(item);
+  if (item.dom === "order") return orderEditorialHTML(item, st);
   if (item.dom === "spell") {
     const q = item.q, mine = st && normSpell(st.ans) && !spellRight(item, st) ? `<p class="small">あなたの解答:<span class="en down">${esc(st.ans)}</span></p>` : "";
     return `<div class="editorial"><h3>正しいつづり</h3><p class="word en">${esc(q.w)}${speakBtn(q.w)}</p>${mine}</div>` + editorialBody({ dom: "word", q });

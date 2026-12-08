@@ -122,6 +122,7 @@ function stripM(m, w = M_OWNER.get(m)) {
 const wordRight = (item, st, i) => (st.rev ? st.choices[i] === item.q.id : st.choices[i] === item.q.m);
 function isCorrect(item, st) {
   if (item.dom === "spell") return spellRight(item, st); // つづり入力(js/modes.js)
+  if (item.dom === "order") return orderRight(item, st); // 語順の並べかえ(js/order.js)
   if (st.sel == null || st.sel < 0) return false; // 未解答・「わからない」は WA
   if (item.dom === "root") return rootRight(item, st, st.sel);
   if (item.dom === "usage") return usageRight(item, st, st.sel);
@@ -129,4 +130,4 @@ function isCorrect(item, st) {
   return st.sel === item.q.a;
 }
 // 記録に使う id.つづり入力は単語の意味の問題と別に数える(sp_ + 単語の id)
-const itemId = item => (item.dom === "spell" ? SPELL(item.q.id) : item.q.id);
+const itemId = item => (item.dom === "spell" ? SPELL(item.q.id) : item.dom === "order" ? ORDER(item.q.id) : item.q.id);

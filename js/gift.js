@@ -10,14 +10,14 @@
  * 押して受け取るもの(ログインスタンプ・イベントのログインボーナス・カムバックボーナス.claimables)も同じ箱から受け取る.
  * 「まとめて受け取る」で両方を受け取り,rewardFx で合計を見せる.ホームの「まとめて受け取る」も同じ処理(claimAll). */
 
-const GIFT_SKIP = new Set(["AC(問題ごとに1日1回)", "新しい問題を初めて AC", "ガチャのダブり"]);
+const GIFT_SKIP = new Set(["AC(問題ごとに1日1回)", "新しい問題を初めて AC", "ガチャのダブり", "相棒のおつかい", "すごろく"]); // おつかい・すごろくはその場で受け取る
 const GIFT_ICON = [[/ミッション/, "🎯"], [/パス/, "🎟️"], [/ボス/, "⚔️"], [/図鑑/, "📚"], [/イベント|フェス/, "🎉"], [/実績/, "🏅"], [/スタンプ/, "💮"], [/本番/, "🏆"], [/今日の問題/, "📅"], [/なかよし/, "💗"], [/特技/, "🐾"], [/おみくじ/, "⛩️"], [/連続/, "🔥"], [/週の目標|日 .* 問以上/, "🎯"], [/はじめて/, "🔰"], [/カムバック/, "👋"]];
 const giftIcon = name => (GIFT_ICON.find(([re]) => re.test(name)) || [0, "🎁"])[1];
 const giftLabel = name => name.replace(/[(（][^)）]*[)）]/g, "");
 function giftNow() {
   const c = {}, t = {};
   coinParts().forEach(x => { if (!GIFT_SKIP.has(x.name)) c[x.name] = partCoins(x); });
-  ticketParts().forEach(x => { t[x.name] = x.n; });
+  ticketParts().forEach(x => { if (!GIFT_SKIP.has(x.name)) t[x.name] = x.n; });
   return { c, t };
 }
 function giftBase() {
@@ -36,7 +36,7 @@ function giftList() {
 const giftCount = () => giftList().length + claimables().length;
 // 受け取る:押して受け取るもの → 届いたごほうびをまとめて.合計を演出で見せる
 function giftReceive() {
-  const msgs = [pressStamp(true), claimEvLogin(true), claimComeback(true)].filter(Boolean);
+  const msgs = [pressStamp(true), claimEvLogin(true), claimComeback(true), claimErrand(true)].filter(Boolean);
   checkBadges(); // 受け取りで解除された実績・ミッションの分も,この回に入れる
   const list = giftList();
   if (!msgs.length && !list.length) { toast("今は受け取れるごほうびはありません."); return; }

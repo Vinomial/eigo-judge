@@ -166,7 +166,10 @@ function coinPartsNow() {
     { name: "通常ミッション", ...(typeof normalRewards === "function" ? normalRewards() : { n: 0, c: 0 }) },
     { name: "なかよしのごほうび", ...(typeof loveCoins === "function" ? loveCoins() : { n: 0, c: 0 }) },
     { name: "ガチャのダブり", ...(typeof gachaBack === "function" ? gachaBack() : { n: 0, c: 0 }) },
-    { name: "月のパス", ...(typeof passTotals === "function" ? passTotals() : { n: 0, c: 0 }) }
+    { name: "月のパス", ...(typeof passTotals === "function" ? passTotals() : { n: 0, c: 0 }) },
+    { name: "相棒のおつかい", ...(typeof errandTotals === "function" ? errandTotals() : { n: 0, c: 0 }) },
+    { name: "過去の自分に勝った日", n: typeof ghostWins === "function" ? ghostWins().length : 0, each: typeof GHOST_COIN === "number" ? GHOST_COIN : 0 },
+    { name: "すごろく", ...(typeof sgTotals === "function" ? sgTotals() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }
 const partCoins = x => (x.sum != null ? x.sum : x.n * x.each);

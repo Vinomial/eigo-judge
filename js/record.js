@@ -53,7 +53,7 @@ function renderRecord() {
     <div class="ratings">${ratingCells()}</div>
     ${sec("レートの推移", `<div class="seg sm" role="group" aria-label="系列">${Object.keys(SERIES).map(k => `<button data-k="${k}" aria-pressed="${chartKey === k}">${SERIES[k]}</button>`).join("")}</div><div class="chart" id="chart"></div>`)}
     ${sec("本番の履歴", contestListHTML(H), S.contests.length > 30 ? "新しい30回を表示しています." : "")}
-    ${sec("目標の点数", `<div class="row sform"><input type="number" id="goal-v" class="search" min="10" max="990" step="5" value="${toeicGoal()}" inputmode="numeric" aria-label="目標の点数"><button class="btn ghost" id="goal-set">変更する</button></div>`)}
+    ${sec("目標の点数", `<div class="row sform"><input type="number" id="goal-v" class="search" min="10" max="990" step="5" value="${toeicGoal()}" inputmode="numeric" aria-label="目標の点数"><button class="btn ghost" id="goal-set">変更する</button></div>${planFormHTML()}`).replace('<section class="rsec">', '<section class="rsec" id="goal">')}
     ${sec("実際の TOEIC の点数", `<div class="row sform"><input type="number" id="sc-l" class="search" min="5" max="495" step="5" placeholder="リスニング" inputmode="numeric" aria-label="リスニングの点数"><input type="number" id="sc-r" class="search" min="5" max="495" step="5" placeholder="リーディング" inputmode="numeric" aria-label="リーディングの点数"></div>
       <div class="row sform"><input type="number" id="sc-score" class="search" min="10" max="990" step="5" placeholder="合計だけでも可" inputmode="numeric" aria-label="合計の点数"><input type="date" id="sc-date" class="search" value="${dateKey(Date.now())}" aria-label="受けた日"><button class="btn" id="sc-add">記録する</button></div>
       ${scoreRows ? `<div class="tscroll"><table><thead><tr><th>日付</th><th>実際</th><th>その時の推定</th><th>差</th><th></th></tr></thead><tbody>${scoreRows}</tbody></table></div>` : ""}`, "公式問題集や本番の点数を入れると,その日の実力と比べて推定 TOEIC スコアを合わせ直します(新しい記録ほど重く).リスニングとリーディングを分けて入れると,リーディングで合わせ,リスニングはあなたの L と R の差を使うので,より正確になります.「その時の推定」は合わせ直す前の値です.")}
@@ -111,8 +111,9 @@ function renderRecord() {
   on("#goal-set", () => {
     const v = Math.round(+$("#goal-v").value / 5) * 5;
     if (!(v >= 10 && v <= 990)) { toast("10〜990 の点数を入れてください."); return; }
-    S.goal = { v, t: Date.now() }; save(); renderRecord(); toast(`目標を ${v} 点にしました.`);
+    S.goal = Object.assign({}, S.goal, { v, t: Date.now() }); save(); renderRecord(); toast(`目標を ${v} 点にしました.`); // 試験日 d は残す(js/plan.js)
   });
+  bindPlanForm(renderRecord);
   bindSync();
   bindGo();
   const box = $("#chart");
@@ -356,7 +357,7 @@ const chartRO = typeof ResizeObserver === "function" ? new ResizeObserver(entrie
 }) : null;
 
 /* ---------------- 解く速さ(att の4つ目.js/core.js の rtClass) ---------------- */
-const RT_DOMS = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり" };
+const RT_DOMS = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり", order: "並べかえ" };
 const RT_DAYS = 30;
 const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
 // 分野ごとの数(期間 [from, to)).c は AC の即答・考えた・時間がかかった,wa は WA,med は AC の時間の中央値
