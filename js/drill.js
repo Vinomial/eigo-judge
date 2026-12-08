@@ -195,10 +195,11 @@ function drillHTML() {
     <div class="dgrid">${doms.map(d => { const n = count(d); return `<button class="dbtn" data-drill="${kind}:${d}" ${n ? "" : "disabled"}><b>${DRILL_DOMS[d]}</b><span>${n} ${d === "reading" ? "題" : "問"}</span></button>`; }).join("")}</div></section>`;
   const weak = weakWords().length;
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">解き直し・復習・未挑戦</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
-    ${jumpHTML([["dr-wa", "間違えた"], ["dr-due", "復習"], ["dr-new", "未挑戦"], ["dr-map", "弱点・特訓"], ["rnd", "ランダム"], ["dr-weak", "苦手な単語"], ["dr-marks", "ブックマーク"]])}
+    ${jumpHTML([["dr-wa", "間違えた"], ["dr-due", "復習"], ["dr-new", "未挑戦"], ["dr-slow", "時間がかかった"], ["dr-map", "弱点・特訓"], ["rnd", "ランダム"], ["dr-weak", "苦手な単語"], ["dr-marks", "ブックマーク"]])}
     ${row("wa", "間違えた問題", `最後の結果が WA の問題を,古いものから解き直します(1回 ${DRILL_N} 問まで).総合は全分野を混ぜます.`, ["all", "word", "grammar", "reading"], d => waQueue(d).length)}
     ${row("due", "復習の時期が来た問題", "単語と文法は,間違えた問題を10分後,正解した問題を1・2・4・8・16・32日後にもう一度出します.", ["all", "word", "grammar"], d => dueQueue(d).length)}
     ${row("new", "未挑戦の問題", "まだ一度も解いていない問題を,今の実力に近い難易度から出します.総合は単語2・文法2・長文1の割合で混ぜます.", ["all", "word", "grammar", "reading"], unseenCount)}
+    <section class="rsec drill" id="dr-slow"><h2>時間がかかった問題</h2><p class="small muted rnote">AC だったけれど時間がかかった問題(最後の解答)を解き直します.即答できるようになれば身についています.</p><div class="dgrid"><button class="dbtn" data-act="slow" ${slowIds().length ? "" : "disabled"}><b>解き直す</b><span>${slowIds().length} 問</span></button><button class="dbtn" data-go="record" data-rtab="est" data-jump="rt"><b>解く速さを見る</b><span>記録 › 分析</span></button></div></section>
     <section class="rsec drill" id="dr-map"><h2>弱点の地図・特訓</h2><p class="small muted rnote">定理・品詞・難易度・長文の種類ごとの正答率を色で並べます.苦手なマスを選んで特訓できます(間違えた問題は少しあとにもう一度).</p><div class="dgrid"><button class="dbtn" data-go="weakmap"><b>弱点の地図</b><span>色で見て選ぶ</span></button><button class="dbtn" id="dr-tk" ${wmWeakest().length ? "" : "disabled"}><b>おまかせ特訓</b><span>苦手な ${wmWeakest().length} マス</span></button></div></section>
     <div id="rnd">${rndHTML()}</div>
     <section class="rsec drill" id="dr-weak"><h2>苦手な単語</h2><p class="small muted rnote">何度も間違えている単語を,取り違えやすい語と並べて解き直します.</p>

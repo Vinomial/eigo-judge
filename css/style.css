@@ -1850,3 +1850,19 @@ button.hsi { cursor: pointer; }
 .hscoin svg { width: 20px; height: 20px; flex: none; stroke-width: 2; }
 .hscoin svg circle:first-child { fill: #F3C64B; stroke: #C9971C; }
 .hscoin svg circle + circle { fill: none; stroke: #C9971C; }
+.msgo { flex-shrink: 0; min-height: 30px; padding: 4px 10px; }
+/* 解く速さ(判定の横・記録の分析) */
+.rtag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; vertical-align: middle; background: var(--sunk); color: var(--muted); }
+.rtag.rt0 { background: color-mix(in srgb, var(--ac) 18%, var(--surface)); color: var(--ink); }
+.rtag.rt2 { background: color-mix(in srgb, #E2A33C 22%, var(--surface)); color: var(--ink); }
+.rtbars { display: grid; gap: 8px; }
+.rtrow { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; align-items: center; }
+.rtbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--sunk); }
+.rtbar > span { display: block; height: 100%; }
+.rtbar .r0 { background: var(--ac); }
+.rtbar .r1 { background: color-mix(in srgb, var(--ac) 45%, #E2A33C); }
+.rtbar .r2 { background: #E2A33C; }
+.rtbar .rw { background: var(--wa); }
+.rtleg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
+.rtleg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.rtleg .r0 { background: var(--ac); } .rtleg .r1 { background: color-mix(in srgb, var(--ac) 45%, #E2A33C); } .rtleg .r2 { background: #E2A33C; } .rtleg .rw { background: var(--wa); }

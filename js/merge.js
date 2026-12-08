@@ -2,7 +2,7 @@
 /* 端末間で進捗を合わせる(同期と「読み込む」で使う).node でも require できる.
  *
  * 方針:記録は「足し合わせる(和集合)」.上書きしないので,どちらの端末で解いた記録も消えない.
- *   - att(解答の履歴 [id, 時刻, 正誤])は (id, 時刻) で重複を除いて合わせる.
+ *   - att(解答の履歴 [id, 時刻, 正誤, かかったミリ秒(ないこともある)])は (id, 時刻) で重複を除いて合わせる.
  *   - contests(本番)は時刻で重複を除いて合わせる.
  *   - res(問題ごとの最後の結果)は時刻の新しい方.回数は大きい方と,合わせた att から数えた値の大きい方.
  *   - srs(単語の復習)は最後に解いた時刻 t の新しい方.
@@ -98,9 +98,15 @@
     // att:(id, 時刻)で重複を除いて合わせ,時刻順に
     // 同じ (id, 時刻) で正誤が食い違うことは実際には起きないが,起きたら AC を採る(順番によらず同じ結果にするため)
     const seen = new Map(), att = [];
+    // 4つ目(解くのにかかったミリ秒)は,あれば残す.両方にあれば小さい方(順番によらず同じ結果にするため)
     for (const x of [...a.att, ...b.att]) {
-      const k = x[0] + "|" + x[1], ok = x[2] ? 1 : 0;
-      if (!seen.has(k)) { const e = [x[0], x[1], ok]; seen.set(k, e); att.push(e); } else if (ok) seen.get(k)[2] = 1;
+      const k = x[0] + "|" + x[1], ok = x[2] ? 1 : 0, ms = typeof x[3] === "number" ? x[3] : null;
+      if (!seen.has(k)) { const e = ms == null ? [x[0], x[1], ok] : [x[0], x[1], ok, ms]; seen.set(k, e); att.push(e); }
+      else {
+        const e = seen.get(k);
+        if (ok) e[2] = 1;
+        if (ms != null && (e.length < 4 || ms < e[3])) e[3] = ms;
+      }
     }
     att.sort((p, q) => p[1] - q[1] || (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0));
     out.att = att;

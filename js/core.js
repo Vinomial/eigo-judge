@@ -47,13 +47,15 @@ const passageD = p => Math.round(avg(p.qs.map(q => q.d)));
 const Q_PASSAGE = new Map(READING.flatMap(p => p.qs.map(q => [q.id, p])));
 /* 問題ごとの状態(最後の結果) */
 // att: 解答の履歴 [id, 時刻, 正解なら1].難易度の推定に使う
-function record(id, ok, t = Date.now()) {
+// ms:解くのにかかった時間(練習で測ったときだけ.att の4つ目.100ms 単位に丸め,RT_MAX を超えたら測らなかったことにする)
+function record(id, ok, t = Date.now(), ms = null) {
   const r = S.res[id] || (S.res[id] = { ac: 0, wa: 0 });
   ok ? r.ac++ : r.wa++;
   r.last = ok ? "AC" : "WA"; r.t = t;
   const k = dateKey(t); S.days[k] = (S.days[k] || 0) + 1;
   if (ok) S.dayAc[k] = (S.dayAc[k] || 0) + 1;
-  S.att.push([id, t, ok ? 1 : 0]);
+  const m = ms != null && ms > 0 && ms <= RT_MAX ? Math.max(100, Math.round(ms / 100) * 100) : null;
+  S.att.push(m == null ? [id, t, ok ? 1 : 0] : [id, t, ok ? 1 : 0, m]);
   D_EST = null; EST_STALE = true; // 難易度は次に画面を描くとき(または refreshEst)に推定し直す
 }
 // 早解きの結果:問題の状態(AC / WA)と日ごとの数には入れるが,解答の履歴(att)には入れない.
@@ -65,6 +67,31 @@ function recordQuick(id, ok, t = Date.now()) {
   const k = dateKey(t); S.days[k] = (S.days[k] || 0) + 1;
   if (ok) S.dayAc[k] = (S.dayAc[k] || 0) + 1;
 }
+/* ---------------- 解く速さ(att の4つ目.練習の単語・文法・つづり・語根・語法は1問ごと,長文は1題の時間を設問の数で割った値) ----------------
+ * 即答 / 考えた / 時間がかかった の3段に分ける(RT_FAST・RT_SLOW.長文は目標時間 target を設問の数で割った値との比).
+ * 画面を隠していた間は数えない(rtNow).RT_MAX を超えたら席を外していたとみなして残さない. */
+const RT_MAX = 5 * 60000;
+const RT_FAST = { word: 4000, root: 4000, grammar: 10000, usage: 8000, spell: 8000 };
+const RT_SLOW = { word: 10000, root: 10000, grammar: 25000, usage: 20000, spell: 20000 };
+const RT_NAME = ["即答", "考えた", "時間がかかった"];
+const RT_PASS = new Map(); // 長文の設問 id → 長文(最初に使うときに作る)
+let RT_HIDDEN = 0, RT_HID_AT = 0; // 画面を隠していた時間の合計
+document.addEventListener("visibilitychange", () => { if (document.hidden) RT_HID_AT = Date.now(); else if (RT_HID_AT) { RT_HIDDEN += Date.now() - RT_HID_AT; RT_HID_AT = 0; } });
+const rtNow = () => Date.now() - RT_HIDDEN - (RT_HID_AT ? Date.now() - RT_HID_AT : 0);
+// 0 即答,1 考えた,2 時間がかかった(長文は設問1つあたりの目標との比)
+function rtClass(id, ms) {
+  if (ms == null) return null;
+  const dom = idDom(id);
+  if (dom === "reading") {
+    if (!RT_PASS.size) READING.forEach(x => x.qs.forEach(q => RT_PASS.set(q.id, x)));
+    const p = RT_PASS.get(id); if (!p) return null;
+    const per = p.target * 1000 / p.qs.length;
+    return ms <= per * 0.8 ? 0 : ms <= per * 1.25 ? 1 : 2;
+  }
+  if (!RT_FAST[dom]) return null;
+  return ms <= RT_FAST[dom] ? 0 : ms <= RT_SLOW[dom] ? 1 : 2;
+}
+const fmtMs = ms => (ms < 60000 ? `${(ms / 1000).toFixed(1)}秒` : `${Math.floor(ms / 60000)}分${Math.round(ms % 60000 / 1000)}秒`);
 const statusOf = id => (S.res[id] && S.res[id].last) || null;
 function passageStatus(p) {
   const st = p.qs.map(q => statusOf(q.id));

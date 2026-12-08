@@ -7,6 +7,29 @@
 let view = "home", pState = null, cState = null, timerId = null, pendingNav = null;
 const LIST = Object.assign({ dom: "word", filter: "all", group: "d" }, S.prefs.list || {});
 let contestKind = "all";
+// 「やる」ボタンの行き先(ミッション・通常ミッションなどの data-act).k は "spell" "auto:word" "drill:wa" "rand:800" や,
+// 画面とその中の場所 "modes:#md-speed" "play:.stampcard"(画面へ移って jumpTo)
+function runAct(k, from = view) {
+  const i = k.indexOf(":"), a = i < 0 ? k : k.slice(0, i), b = i < 0 ? "" : k.slice(i + 1);
+  if (a === "menu") startMenu(from);
+  else if (a === "daily") startDaily(from);
+  else if (a === "auto") startSolve(b, null, null, "", from);
+  else if (a === "drill") { if (DRILLS[b].q("all").length) startDrill(b, "all", from); else { toast(DRILLS[b].empty); go("drill"); jumpTo("#dr-" + b); } } // 当てはまる問題がなければ解き直しの画面へ
+  else if (a === "spell") startSpell(from);
+  else if (a === "root") startRoots("all", from);
+  else if (a === "usage") startUsage("all", from);
+  else if (a === "rand") startRandom("all", +b, 3200, "notac", from, `難易度 ${b} 以上`);
+  else if (a === "thm") { const t = thmToFinish(); if (t) startTheorem(t, from); else go("defs"); }
+  else if (a === "slow") startSlow(from); // 時間がかかった AC(js/record.js)
+  else if (a === "care") { closetTab = "care"; go("closet"); }
+  else { go(a); if (b) jumpTo(b); }
+}
+// 全問 AC に一番近い定理(まだ AC でない問題が少ない順)
+function thmToFinish() {
+  let best = null, left = Infinity;
+  for (const k of Object.keys(THM)) { const n = GRAM.filter(q => q.t === k && statusOf(q.id) !== "AC").length; if (n > 0 && n < left) { left = n; best = k; } }
+  return best;
+}
 // 画面の中の場所へ飛び,少しの間光らせる(お知らせ・すべての機能から).sel は CSS のセレクター
 function jumpTo(sel) {
   const el = sel && document.querySelector(sel);
@@ -109,6 +132,7 @@ function bindGo() {
     else go(to);
     if (b.dataset.jump) jumpTo("#" + b.dataset.jump); // 画面の中の場所へ
   });
+  $$("[data-act]").forEach(b => b.onclick = () => runAct(b.dataset.act, from)); // ミッションの「やる」など
   // 過去の本番を開く(記録)・過去の今日の問題を解き直す(いろいろな練習)
   $$("[data-pastc]").forEach(b => b.onclick = () => openPastContest(+b.dataset.pastc));
   $$("[data-dailyrev]").forEach(b => b.onclick = () => reviewDaily(b.dataset.dailyrev));

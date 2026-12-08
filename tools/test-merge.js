@@ -25,6 +25,13 @@ const core = s => { const o = shareable(s); delete o.updatedAt; return o; };
 let n = 0;
 const test = (name, f) => { f(); n++; console.log("ok  " + name); };
 
+test("解くのにかかった時間(att の4つ目)は合わせても残り,両方にあれば小さい方.何度合わせても同じ", () => {
+  const a = S({ att: [["w1", T0, 1, 3200], ["g1", T0 + 1000, 0]] }), b = S({ att: [["w1", T0, 1, 2800], ["g1", T0 + 1000, 0, 9000], ["w2", T0 + 2000, 1]] });
+  const m = merge(a, b);
+  same(m.att, [["w1", T0, 1, 2800], ["g1", T0 + 1000, 0, 9000], ["w2", T0 + 2000, 1]]);
+  same(merge(b, a).att, m.att, "順番によらない");
+  same(merge(m, a).att, m.att, "何度合わせても同じ");
+});
 test("別々の端末で解いた記録が両方残る", () => {
   const phone = play(S(), [["w1", T0, 1], ["g1", T0 + 1000, 0]]);
   const pc = play(S(), [["w2", T0 + 5000, 1], ["g1", T0 + 9000, 1]]);

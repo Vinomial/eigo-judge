@@ -26,19 +26,23 @@
   function toB64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
   function fromB64(b) { const s = atob(b), u8 = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i); return u8; }
   /* 解答の履歴 att は,圧縮する前に「問題の番号の表」と「前の解答との時刻の差」に置き換える(時刻の数字が毎回違うと gzip が縮めにくいため).
-   * att: { z: 1, ids: [問題 id], c: "番号*2+正誤(36進),...", d: "前との差ミリ秒(36進),..." }.ミリ秒まで元に戻る(同期の重複判定に使うため). */
+   * att: { z: 1, ids: [問題 id], c: "番号*2+正誤(36進),...", d: "前との差ミリ秒(36進),...", m: "かかった時間(100ms 単位の36進.ないときは空),..." }.
+   * 時刻はミリ秒まで元に戻る(同期の重複判定に使うため).m は解く速さを記録してからの版だけ(全部ないときは付けない). */
   function attPack(att) {
-    const ids = [], ix = new Map(); let prev = 0; const c = [], d = [];
-    for (const [id, t, ok] of att) {
+    const ids = [], ix = new Map(); let prev = 0, any = false; const c = [], d = [], m = [];
+    for (const [id, t, ok, ms] of att) {
       if (!ix.has(id)) { ix.set(id, ids.length); ids.push(id); }
       c.push((ix.get(id) * 2 + (ok ? 1 : 0)).toString(36)); d.push((t - prev).toString(36)); prev = t;
+      if (typeof ms === "number") { any = true; m.push(Math.round(ms / 100).toString(36)); } else m.push("");
     }
-    return { z: 1, ids, c: c.join(","), d: d.join(",") };
+    const o = { z: 1, ids, c: c.join(","), d: d.join(",") };
+    if (any) o.m = m.join(",");
+    return o;
   }
   function attUnpack(p) {
     if (!p.c) return [];
-    const c = p.c.split(","), d = p.d.split(","); let t = 0;
-    return c.map((x, i) => { const k = parseInt(x, 36); t += parseInt(d[i], 36); return [p.ids[k >> 1], t, k & 1]; });
+    const c = p.c.split(","), d = p.d.split(","), m = p.m ? p.m.split(",") : null; let t = 0;
+    return c.map((x, i) => { const k = parseInt(x, 36); t += parseInt(d[i], 36); return m && m[i] ? [p.ids[k >> 1], t, k & 1, parseInt(m[i], 36) * 100] : [p.ids[k >> 1], t, k & 1]; });
   }
   async function pack(json) {
     if (!canZip()) return json;

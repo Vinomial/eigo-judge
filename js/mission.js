@@ -51,36 +51,36 @@ function msWeek(wk) {
   return sum;
 }
 
-// [id, 難しさ(デイリーのみ), 名前, 進み具合 (s, k) => [今, 目標], コイン]
+// [id, 難しさ(デイリーのみ), 名前, 進み具合 (s, k) => [今, 目標], コイン].go は「やる」ボタンの行き先(runAct.js/nav.js)
 const MS_DAILY = [
-  { id: "d_solve10", lv: 0, name: "10問解く", p: (s) => [s.n, 10], c: 10 },
-  { id: "d_stamp", lv: 0, name: "ログインスタンプを押す", p: (s, k) => [(S.stamps || {})[k] ? 1 : 0, 1], c: 10 },
-  { id: "d_daily", lv: 0, name: "今日の問題を解き終える", p: (s, k) => [(S.daily || {})[k] ? 1 : 0, 1], c: 10 },
-  { id: "d_word5", lv: 0, name: "単語を5問 AC", p: s => [s.word, 5], c: 10 },
-  { id: "d_gram5", lv: 1, name: "文法を5問 AC", p: s => [s.grammar, 5], c: 15 },
-  { id: "d_read", lv: 1, name: "長文の設問を3問解く", p: s => [s.rq, 3], c: 15 },
-  { id: "d_new5", lv: 1, name: "新しい問題を5問 AC", p: s => [s.fresh, 5], c: 15 },
-  { id: "d_spell5", lv: 1, name: "つづり入力で5語 AC", p: s => [s.spell, 5], c: 15 },
-  { id: "d_fix3", lv: 1, name: "前に間違えた問題を3問 AC", p: s => [s.fix, 3], c: 15 },
-  { id: "d_goal", lv: 2, name: `1日の目標(${GOAL} 問)を達成`, p: (s, k) => [Math.min(GOAL, S.days[k] || 0), GOAL], c: 25 },
-  { id: "d_ac20", lv: 2, name: "20問 AC", p: s => [s.ac, 20], c: 25 },
-  { id: "d_contest", lv: 2, name: "本番に1回挑戦", p: (s, k) => [dayOfT(S.contests, k), 1], c: 25 },
-  { id: "d_speed", lv: 2, name: "早解きに1回挑戦", p: (s, k) => [dayOfT(S.speed || [], k), 1], c: 25 },
-  { id: "d_fix8", lv: 2, name: "前に間違えた問題を8問 AC", p: s => [s.fix, 8], c: 25 }
+  { id: "d_solve10", go: "menu", lv: 0, name: "10問解く", p: (s) => [s.n, 10], c: 10 },
+  { id: "d_stamp", go: "play:.stampcard", lv: 0, name: "ログインスタンプを押す", p: (s, k) => [(S.stamps || {})[k] ? 1 : 0, 1], c: 10 },
+  { id: "d_daily", go: "daily", lv: 0, name: "今日の問題を解き終える", p: (s, k) => [(S.daily || {})[k] ? 1 : 0, 1], c: 10 },
+  { id: "d_word5", go: "auto:word", lv: 0, name: "単語を5問 AC", p: s => [s.word, 5], c: 10 },
+  { id: "d_gram5", go: "auto:grammar", lv: 1, name: "文法を5問 AC", p: s => [s.grammar, 5], c: 15 },
+  { id: "d_read", go: "auto:reading", lv: 1, name: "長文の設問を3問解く", p: s => [s.rq, 3], c: 15 },
+  { id: "d_new5", go: "drill:new", lv: 1, name: "新しい問題を5問 AC", p: s => [s.fresh, 5], c: 15 },
+  { id: "d_spell5", go: "spell", lv: 1, name: "つづり入力で5語 AC", p: s => [s.spell, 5], c: 15 },
+  { id: "d_fix3", go: "drill:wa", lv: 1, name: "前に間違えた問題を3問 AC", p: s => [s.fix, 3], c: 15 },
+  { id: "d_goal", go: "menu", lv: 2, name: `1日の目標(${GOAL} 問)を達成`, p: (s, k) => [Math.min(GOAL, S.days[k] || 0), GOAL], c: 25 },
+  { id: "d_ac20", go: "menu", lv: 2, name: "20問 AC", p: s => [s.ac, 20], c: 25 },
+  { id: "d_contest", go: "contest", lv: 2, name: "本番に1回挑戦", p: (s, k) => [dayOfT(S.contests, k), 1], c: 25 },
+  { id: "d_speed", go: "modes:#md-speed", lv: 2, name: "早解きに1回挑戦", p: (s, k) => [dayOfT(S.speed || [], k), 1], c: 25 },
+  { id: "d_fix8", go: "drill:wa", lv: 2, name: "前に間違えた問題を8問 AC", p: s => [s.fix, 8], c: 25 }
 ];
 const MS_WEEKLY = [
-  { id: "w_days5", name: "5日学習する", p: w => [w.days, 5], c: 50 },
-  { id: "w_ac100", name: "100問 AC", p: w => [w.ac, 100], c: 50 },
-  { id: "w_solve150", name: "150問解く", p: w => [w.n, 150], c: 50 },
-  { id: "w_read15", name: "長文の設問を15問解く", p: w => [w.rq, 15], c: 50 },
-  { id: "w_contest3", name: "本番に3回挑戦", p: w => [w.contests, 3], c: 60 },
-  { id: "w_weekly", name: "週間コンテストに参加", p: w => [w.weekly, 1], c: 40 },
-  { id: "w_daily5", name: "今日の問題を5日解き終える", p: w => [w.daily, 5], c: 50 },
-  { id: "w_new30", name: "新しい問題を30問 AC", p: w => [w.fresh, 30], c: 50 },
-  { id: "w_fix15", name: "前に間違えた問題を15問 AC", p: w => [w.fix, 15], c: 60 },
-  { id: "w_gram30", name: "文法を30問 AC", p: w => [w.grammar, 30], c: 50 },
-  { id: "w_word50", name: "単語を50問 AC", p: w => [w.word, 50], c: 50 },
-  { id: "w_goal3", name: `1日の目標(${GOAL} 問)を3日達成`, p: w => [w.goalDays, 3], c: 60 }
+  { id: "w_days5", go: "menu", name: "5日学習する", p: w => [w.days, 5], c: 50 },
+  { id: "w_ac100", go: "menu", name: "100問 AC", p: w => [w.ac, 100], c: 50 },
+  { id: "w_solve150", go: "menu", name: "150問解く", p: w => [w.n, 150], c: 50 },
+  { id: "w_read15", go: "auto:reading", name: "長文の設問を15問解く", p: w => [w.rq, 15], c: 50 },
+  { id: "w_contest3", go: "contest", name: "本番に3回挑戦", p: w => [w.contests, 3], c: 60 },
+  { id: "w_weekly", go: "rank:.wkhero", name: "週間コンテストに参加", p: w => [w.weekly, 1], c: 40 },
+  { id: "w_daily5", go: "daily", name: "今日の問題を5日解き終える", p: w => [w.daily, 5], c: 50 },
+  { id: "w_new30", go: "drill:new", name: "新しい問題を30問 AC", p: w => [w.fresh, 30], c: 50 },
+  { id: "w_fix15", go: "drill:wa", name: "前に間違えた問題を15問 AC", p: w => [w.fix, 15], c: 60 },
+  { id: "w_gram30", go: "auto:grammar", name: "文法を30問 AC", p: w => [w.grammar, 30], c: 50 },
+  { id: "w_word50", go: "auto:word", name: "単語を50問 AC", p: w => [w.word, 50], c: 50 },
+  { id: "w_goal3", go: "menu", name: `1日の目標(${GOAL} 問)を3日達成`, p: w => [w.goalDays, 3], c: 60 }
 ];
 const MS_LV = ["やさしい", "ふつう", "むずかしい"];
 // その日・その週のミッション(全員同じ)
@@ -125,7 +125,9 @@ function dailyWeeklyText() {
 }
 
 /* ---------------- 表示 ---------------- */
-const msRow = x => `<li class="msrow${x.done ? " done" : ""}"><span class="msck" aria-hidden="true">${x.done ? "✓" : ""}</span><span class="msb"><b>${esc(x.m.name)}</b><span class="pbar"><span style="width:${(100 * x.now / x.n).toFixed(0)}%"></span></span></span><span class="msn small">${x.now}/${x.n}</span><span class="msc small">${COIN_SVG}${x.m.c}</span></li>`;
+// まだのミッションには「やる」(押すとそのモードへ.つづり入力のミッションならつづり入力が始まる)
+const msGoHTML = (go, done) => (go && !done ? `<button class="btn sm msgo" data-act="${go}">やる</button>` : "");
+const msRow = x => `<li class="msrow${x.done ? " done" : ""}"><span class="msck" aria-hidden="true">${x.done ? "✓" : ""}</span><span class="msb"><b>${esc(x.m.name)}</b><span class="pbar"><span style="width:${(100 * x.now / x.n).toFixed(0)}%"></span></span></span><span class="msn small">${x.now}/${x.n}</span><span class="msc small">${COIN_SVG}${x.m.c}</span>${msGoHTML(x.m.go, x.done)}</li>`;
 // ホームの「今日」に出すカード
 function missionHomeHTML() {
   const d = dailyState(), w = weeklyState(), dn = d.filter(x => x.done).length, wn = w.filter(x => x.done).length;
@@ -191,6 +193,8 @@ function nmValues() {
   return v;
 }
 // [id, 名前(目標の数を入れる), 値, 段階]
+// 通常ミッションの「やる」の行き先(runAct)
+const NM_GO = { word: "auto:word", gram: "auto:grammar", read: "auto:reading", solved: "menu", days: "menu", daily: "daily", contests: "contest", weekly: "rank:.wkhero", speed: "modes:#md-speed", spell: "spell", root: "root", usage: "usage", thm: "thm", green: "rand:800", blue: "rand:1600", fix: "drill:wa", treats: "care", gacha: "gacha", stamps: "play:.stampcard" };
 const NORMAL_MISSIONS = [
   ["word", n => `単語を合計 ${n} 語 AC`, "word", [20, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 4000]],
   ["gram", n => `文法を合計 ${n} 問 AC`, "gram", [20, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000]],
@@ -283,6 +287,6 @@ function normalHTML() {
   const st = normalState().sort((a, b) => (a.next == null) - (b.next == null) || (b.now - b.prev) / ((b.next || 1) - b.prev) - (a.now - a.prev) / ((a.next || 1) - a.prev));
   return `<ul class="mslist nmlist">${st.map(s => {
     const fin = s.next == null, pct = fin ? 100 : Math.max(0, Math.min(100, 100 * (s.now - s.prev) / (s.next - s.prev)));
-    return `<li class="msrow${fin ? " done" : ""}"><span class="msck" aria-hidden="true">${fin ? "✓" : ""}</span><span class="msb"><b>${esc(s.name)}</b><span class="pbar"><span style="width:${pct.toFixed(0)}%"></span></span><span class="small muted">段階 ${s.done}/${s.all}</span></span><span class="msn small">${fin ? "完了" : `${s.now}/${s.next}`}</span><span class="msc small">${fin ? "" : `${COIN_SVG}${s.reward.c}${s.reward.t ? " 🎫1" : ""}`}</span></li>`;
+    return `<li class="msrow${fin ? " done" : ""}"><span class="msck" aria-hidden="true">${fin ? "✓" : ""}</span><span class="msb"><b>${esc(s.name)}</b><span class="pbar"><span style="width:${pct.toFixed(0)}%"></span></span><span class="small muted">段階 ${s.done}/${s.all}</span></span><span class="msn small">${fin ? "完了" : `${s.now}/${s.next}`}</span><span class="msc small">${fin ? "" : `${COIN_SVG}${s.reward.c}${s.reward.t ? " 🎫1" : ""}`}</span>${msGoHTML(NM_GO[s.id], fin)}</li>`;
   }).join("")}</ul>`;
 }

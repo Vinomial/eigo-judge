@@ -43,6 +43,7 @@ const FEATURES = [
     ["🌱", "草・日ごとの記録", "毎日の解いた数と AC 数.連続日数", "記録 › 学習", 'data-go="record" data-rtab="study"'],
     ["📈", "精進グラフ", "初めて AC した問題を難易度の色ごとに積み上げる(数・難易度の合計)", "記録 › 学習", 'data-go="record" data-rtab="study" data-jump="climb"'],
     ["🏅", "実績・ステッカー帳", "節目で解除される実績(コイン20枚)", "記録 › 実績", 'data-go="record" data-rtab="badge"'],
+    ["⏱", "解く速さ", "即答できたか・考えたか・時間がかかったかを分野ごとに.時間がかかった AC を解き直せる", "記録 › 分析 / 解き直し", 'data-go="record" data-rtab="est" data-jump="rt"'],
     ["🔬", "難易度の推定", "あなたの解答から問題の難易度を推定し直す", "記録 › 分析", 'data-go="record" data-rtab="est"']
   ] },
   { name: "調べる", desc: "定義と定理", items: [

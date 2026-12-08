@@ -127,7 +127,8 @@ function judgeSingle(item, st) {
   const ok = isCorrect(item, st), id = itemId(item);
   const q0 = Q_BY.get(id), before = q0 ? q0.q.d : null;
   pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id, ok });
-  record(id, ok);
+  st.ms = st.t0 ? rtNow() - st.t0 : null;
+  record(id, ok, Date.now(), st.sel === IDK || st.idk ? null : st.ms); // 「わからない」は速さを残さない
   updateSrs(id, ok);
   if (pState.train) trainJudge(id, ok, item.dom); // 特訓:間違えた問題を少しあとにもう一度出す(js/weakmap.js)
   dailyTick(id, ok);
@@ -154,6 +155,12 @@ function afterJudgeEst(st) {
     if (r && pState && pState.st === st) { const h = r.querySelector(".dhist"); if (h) h.remove(); r.insertAdjacentHTML("beforeend", dHistHTML(st.dId)); }
   }, 30);
 }
+// 判定の横の「3.2秒 · 即答」(解く速さ.js/core.js の rtClass)
+function rtTagHTML(id, ms, idk) {
+  if (idk || ms == null) return "";
+  const c = rtClass(id, ms);
+  return ` <span class="rtag rt${c}" title="解くのにかかった時間">${fmtMs(ms)}${c == null ? "" : ` · ${RT_NAME[c]}`}</span>`;
+}
 // 判定のあとに出す「難易度の推定」の変化
 function dMoveHTML(st) {
   if (!st.dMove) return "";
@@ -166,7 +173,7 @@ function renderSolveSingle() {
   const show = fresh => {
     const ok = isCorrect(item, st);
     const idk = st.sel === IDK || st.idk;
-    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
+    $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${rtTagHTML(itemId(item), st.ms, idk)}${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
     if (st.dMove) $("#verdict").insertAdjacentHTML("afterend", dMoveHTML(st));
     if (item.dom === "spell") markSpell(card, item, st); else markChoices(card, item, st);
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
@@ -199,6 +206,7 @@ function renderSolveSingle() {
     }
   };
   if (st.done) { show(false); return; }
+  if (!st.t0) st.t0 = rtNow(); // 解く速さを測り始める(js/core.js)
   if (item.dom === "spell") { bindSpell(card, st, () => { judgeSingle(item, st); show(true); }); return; }
   bindChoices(card, st, () => { judgeSingle(item, st); show(true); });
 }
@@ -293,7 +301,8 @@ function renderSolveReading() {
       s.evOk = q.ev.some(e => evKey(e) === s.ev);
       (S.evp = S.evp || {})[q.id] = { a: isCorrect({ dom: "reading", q }, s) && !used ? 1 : 0, e: s.evOk ? 1 : 0, t: Date.now() };
     });
-    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id: q.id, ok }); record(q.id, ok); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
+    const per = pState.elapsed * 1000 / p.qs.length; // 長文の速さは1題の時間を設問の数で割った値
+    p.qs.forEach((q, k) => { const ok = !used && isCorrect({ dom: "reading", q }, sts[k]); pState.sess.n++; if (ok) pState.sess.ac++; pState.sess.hist.push({ id: q.id, ok }); record(q.id, ok, Date.now(), used || sts[k].sel === IDK ? null : per); dailyTick(q.id, ok); if (pState.train) pState.train.log.push({ id: q.id, ok }); });
     if (used) (pState.looked || new Set()).forEach(id => updateSrs(id, false)); // 調べた単語は復習に回す
     else if (p.qs.every((q, k) => isCorrect({ dom: "reading", q }, sts[k]))) skillTick("reading"); // 相棒の特技(長文を全問 AC)
     (S.readTimes[p.id] = S.readTimes[p.id] || []).push(Math.round(pState.elapsed));

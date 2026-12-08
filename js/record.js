@@ -43,6 +43,7 @@ function renderRecord() {
   const weak = weakTheorems(5);
   const weakHTML = weak.length ? `<div class="weak">${weak.map(x => `<div class="wrow"><span class="wn">${esc(THM[x.k].name)}</span><span class="small muted">正答率 ${Math.round(100 * x.rate)}%(${x.n}回)</span><button class="btn ghost sm" data-go="thm" data-thm="${x.k}">練習</button></div>`).join("")}</div>`
     : `<p class="muted small">文法を解いていくと,正答率の低い定理がここに出ます(3回以上解いた定理が対象).</p>`;
+  const secId = (id, title, body, note) => sec(title, body, note).replace('<section class="rsec">', `<section class="rsec" id="${id}">`);
   const sec = (title, body, note) => `<section class="rsec"><h2>${title}</h2>${note ? `<p class="small muted rnote">${note}</p>` : ""}${body}</section>`;
   const tabs = `<div class="seg rtabs" role="tablist" aria-label="記録の種類">${Object.entries(REC_TABS).map(([k, v]) => `<button role="tab" data-rtab="${k}" aria-pressed="${recTab === k}" aria-selected="${recTab === k}">${v}</button>`).join("")}</div>`;
   let body = "";
@@ -65,13 +66,14 @@ function renderRecord() {
     ${sec("進捗(今 AC の問題)", progressHTML())}
     ${sec("苦手な定理", weakHTML)}`;
   else if (recTab === "badge") body = stickerBookHTML() + badgesHTML();
-  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("定理の木", `<button class="btn grow" data-go="thmtree">🌳 定理の木を開く</button>`, "文法の定理を前提のつながりで段に並べます.苦手な定理の根本(苦手な前提)と,次に固める定理が分かります.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
+  else if (recTab === "est") body = sec("弱点の地図", `<button class="btn grow" data-go="weakmap">弱点の地図を開く</button>`, "文法の定理ごと・単語の品詞と難易度ごと・長文の種類ごとの正答率を,色の濃さで一覧にします.苦手なところをそのまま解けます.") + sec("定理の木", `<button class="btn grow" data-go="thmtree">🌳 定理の木を開く</button>`, "文法の定理を前提のつながりで段に並べます.苦手な定理の根本(苦手な前提)と,次に固める定理が分かります.") + secId("rt", "解く速さ", rtHTML(), "練習で解いた時間から,即答できたか・考えたか・時間がかかったかを分けます(直近30日.長文は1題の時間を設問の数で割った値).時間がかかった AC は,まだ身についていない問題です.") + sec("難易度の推定", estHTML()) + sec("難易度の変化の履歴", dlogHTML());
   else body = `
     ${sec("端末間の同期", `<div id="sync-box">${syncHTML()}</div>`)}
     ${sec("データの引き継ぎ", `<div class="row"><button class="btn ghost" id="exp-btn">書き出す</button><label class="btn ghost" for="imp-file">読み込む</label><input type="file" id="imp-file" accept="application/json,.json" hidden></div>`, "進捗はこの端末のブラウザに保存されます.ログインしない場合は,書き出したファイルを別の端末で読み込むと,その端末の記録と合わせられます.")}
     ${sec("データの削除", `<div class="dels">${Object.entries(DELETE).map(([k, d]) => `<div class="del"><div><b>${d.name}</b><span class="small muted">${d.desc}</span></div><button class="btn ghost sm danger" data-del="${k}">削除</button></div>`).join("")}</div>`, "消したデータは元に戻せません.念のため,先に「書き出す」でバックアップを取っておくと安心です.")}`;
   m.innerHTML = tabs + body;
   m.querySelectorAll("[data-rtab]").forEach(b => b.onclick = () => { recTab = b.dataset.rtab; renderRecord(); toTop(); });
+  const rs = $("#rt-slow"); if (rs) rs.onclick = () => startSlow("record");
   m.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { chartKey = b.dataset.k; renderRecord(); });
   const on = (sel, f) => { const el = $(sel); if (el) el.onclick = f; };
   on("#exp-btn", exportData);
@@ -347,3 +349,50 @@ const chartRO = typeof ResizeObserver === "function" ? new ResizeObserver(entrie
     if (e.target.isConnected && w && w !== +e.target.dataset.w) { e.target.dataset.w = w; e.target.id === "daily" ? drawDaily(e.target) : e.target.id === "climb" ? drawClimb(e.target) : drawChart(e.target, chartKey); }
   }
 }) : null;
+
+/* ---------------- 解く速さ(att の4つ目.js/core.js の rtClass) ---------------- */
+const RT_DOMS = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり" };
+const RT_DAYS = 30;
+const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
+// 分野ごとの数(期間 [from, to)).c は AC の即答・考えた・時間がかかった,wa は WA,med は AC の時間の中央値
+function rtStats(from, to) {
+  const out = {};
+  for (const [id, t, ok, ms] of S.att) {
+    if (ms == null || t < from || t >= to) continue;
+    const d = idDom(id); if (!RT_DOMS[d]) continue;
+    const o = out[d] || (out[d] = { c: [0, 0, 0], wa: 0, ms: [] });
+    if (!ok) { o.wa++; continue; }
+    const c = rtClass(id, ms); if (c == null) continue;
+    o.c[c]++; o.ms.push(ms);
+  }
+  Object.values(out).forEach(o => { o.med = median(o.ms); o.n = o.c[0] + o.c[1] + o.c[2] + o.wa; });
+  return out;
+}
+// 最後の解答が「時間がかかった AC」の問題(古い順)
+function slowIds() {
+  const last = new Map();
+  for (const x of S.att) last.set(x[0], x);
+  return [...last.values()].filter(([id, , ok, ms]) => ok && ms != null && rtClass(id, ms) === 2).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
+function startSlow(from = "record") {
+  const seen = new Set(), us = [];
+  for (const id of slowIds()) { const u = unitOfId(id); if (!u) continue; const k = u.dom + ":" + u.id; if (!seen.has(k) && us.length < DRILL_N) { seen.add(k); us.push(u); } }
+  if (!us.length) { toast("時間がかかった問題はありません."); return; }
+  startQueue(us, us[0].dom, us[0].id, `時間がかかった問題(${us.length})`, from);
+}
+function rtHTML() {
+  const now = Date.now(), cur = rtStats(now - RT_DAYS * DAY, now + DAY), prev = rtStats(now - 2 * RT_DAYS * DAY, now - RT_DAYS * DAY);
+  const doms = Object.keys(RT_DOMS).filter(d => cur[d]);
+  if (!doms.length) return `<p class="small muted">まだありません.練習で解くと,1問ごとにかかった時間を記録します(判定の横に「3.2秒 · 即答」と出ます).</p>`;
+  const pct = (n, all) => (100 * n / all).toFixed(1);
+  const slow = slowIds().length;
+  return `<div class="rtleg small"><span><i class="r0"></i>即答</span><span><i class="r1"></i>考えた</span><span><i class="r2"></i>時間がかかった</span><span><i class="rw"></i>WA</span></div>
+    <div class="rtbars">${doms.map(d => {
+      const o = cur[d], p = prev[d], all = o.n;
+      const trend = p && p.med != null && o.med != null ? (o.med < p.med * 0.95 ? ` <span class="up">前の30日より速い(${fmtMs(p.med)})</span>` : o.med > p.med * 1.05 ? ` <span class="down">前の30日より遅い(${fmtMs(p.med)})</span>` : "") : "";
+      return `<div class="rtrow"><b>${RT_DOMS[d]}</b><div><div class="rtbar" role="img" aria-label="即答 ${o.c[0]}・考えた ${o.c[1]}・時間がかかった ${o.c[2]}・WA ${o.wa}">${o.c.map((n, i) => n ? `<span class="r${i}" style="width:${pct(n, all)}%"></span>` : "").join("")}${o.wa ? `<span class="rw" style="width:${pct(o.wa, all)}%"></span>` : ""}</div>
+        <span class="small muted">即答 ${o.c[0]} · 考えた ${o.c[1]} · 時間がかかった ${o.c[2]} · WA ${o.wa}${o.med != null ? ` · AC の中央値 ${fmtMs(o.med)}` : ""}</span>${trend ? `<span class="small">${trend}</span>` : ""}</div></div>`;
+    }).join("")}</div>
+    <p class="small muted">目安:単語は ${RT_FAST.word / 1000} 秒以内が即答・${RT_SLOW.word / 1000} 秒より長いと時間がかかった,文法は ${RT_FAST.grammar / 1000} 秒・${RT_SLOW.grammar / 1000} 秒,長文は目標時間の0.8倍以内・1.25倍より長い.</p>
+    <div class="row"><button class="btn grow" id="rt-slow"${slow ? "" : " disabled"}>⏱ 時間がかかった AC を解き直す(${slow} 問)</button></div>`;
+}
