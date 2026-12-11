@@ -356,8 +356,19 @@ summary { cursor: pointer; }
 /* 長文:本文の枠(設問と一緒に見られるように高さを決める) */
 .pwrap { position: relative; margin-bottom: 16px; }
 .pwrap .passage { margin-bottom: 0; }
-.passage.pbox { max-height: 42vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.passage.pbox { max-height: var(--pbh, 42dvh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin-bottom: 0; font-size: calc(var(--pfs, 1) * 1rem); }
 .passage.pbox.open { max-height: none; }
+/* 解答中の本文は画面の上に残す(設問をスクロールしても本文が見える) */
+.pwrap { margin-bottom: 14px; }
+.pwrap.pin { position: sticky; top: var(--pintop, 0px); z-index: 4; margin: 0 -16px 14px; padding: 4px 16px 0; background: var(--surface); box-shadow: 0 8px 10px -8px rgba(0, 0, 0, .25); }
+.pgrip { display: flex; align-items: center; gap: 8px; padding: 2px 0 6px; }
+.pgh { flex: 1; display: flex; justify-content: center; align-items: center; height: 30px; cursor: ns-resize; touch-action: none; }
+.pgh i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+.pgh:active i { background: var(--accent); }
+.pgbtns { display: flex; gap: 4px; }
+.pgb { min-width: 38px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; cursor: pointer; }
+.pmore.pgb { width: auto; margin: 0; border-style: solid; }
+@media (max-width: 480px) { .passage.pbox { padding: 10px 10px; } .passage th { white-space: normal; } }
 .pmore { display: block; width: 100%; margin-top: 6px; padding: 8px; min-height: 40px; background: transparent; border: 1px dashed var(--line); border-radius: 8px; color: var(--accent); font-size: .88rem; cursor: pointer; }
 /* 練習:説明と「AC なら自動で次へ」 */
 .notebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 4px 0 12px; }

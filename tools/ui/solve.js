@@ -59,14 +59,35 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("長文:長い本文は枠に入り「本文を広げる」が出る.短い本文では出ない.提出すると判定される", async () => {
+  T.test("長文(スマホ):解答中の本文は,設問までスクロールしても画面の上に残る.A+ で文字が大きくなり,下の帯をドラッグすると高さが変わり(覚える),全文にすると上に残すのをやめる", async () => {
+    const p = await open({ width: 375, height: 700 });
+    await p.evaluate(() => { startSolve("reading", READING.slice().sort((a, b) => b.s.length - a.s.length)[0].id, null); });
+    const top = () => p.evaluate(() => { const sc = document.getElementById("scroller"); sc.scrollTop = sc.scrollHeight; const r = document.querySelector(".pwrap").getBoundingClientRect(), s = sc.getBoundingClientRect(); return { pin: r.top >= s.top - 1 && r.bottom > s.top + 100, h: document.querySelector(".pbox").getBoundingClientRect().height }; });
+    const t0 = await top();
+    assert.ok(t0.pin, "設問までスクロールすると本文が見えなくなる");
+    const f0 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".pbox")).fontSize));
+    await p.click('[data-pfs="1"]');
+    const f1 = await p.evaluate(() => ({ px: parseFloat(getComputedStyle(document.querySelector(".pbox")).fontSize), pref: S.prefs.pfs }));
+    assert.ok(f1.px > f0 && f1.pref === 3, "A+ で文字が大きくならない");
+    const g = await p.evaluate(() => { const r = document.querySelector(".pgh").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.mouse.move(g.x, g.y); await p.mouse.down(); await p.mouse.move(g.x, g.y + 60, { steps: 5 }); await p.mouse.move(g.x, g.y + 120, { steps: 5 }); await p.mouse.up();
+    const t1 = await top();
+    assert.ok(t1.h > t0.h + 80, `ドラッグしても本文が高くならない(${t0.h} → ${t1.h})`);
+    assert.ok((await p.evaluate(() => S.prefs.pbh)) > 42, "本文の高さを覚えない");
+    await p.click(".pmore");
+    assert.ok(!(await p.evaluate(() => document.querySelector(".pwrap").classList.contains("pin"))), "全文にしても上に残る");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("長文:長い本文は画面の上に残る枠に入り「全文」が出る.短い本文では出ない.提出すると判定される", async () => {
     const p = await open();
     const long = await p.evaluate(() => { startSolve("reading", READING.slice().sort((a, b) => b.s.length - a.s.length)[0].id, null); return !document.querySelector(".pmore").hidden; });
-    assert.ok(long, "長い本文で「本文を広げる」が出ない");
+    assert.ok(long, "長い本文で「全文」が出ない");
     await p.click(".pmore");
     assert.ok(await p.evaluate(() => document.querySelector(".pbox").classList.contains("open")));
     const short = await p.evaluate(() => { startSolve("reading", READING.filter(r => !r.s.some(b => typeof b !== "string")).sort((a, b) => a.s.join("").length - b.s.join("").length)[0].id, null); return document.querySelector(".pmore").hidden; });
-    assert.ok(short, "短い本文なのに「本文を広げる」が出ている");
+    assert.ok(short, "短い本文なのに「全文」が出ている");
     await p.evaluate(() => document.querySelectorAll(".rq").forEach(el => el.querySelector(".choice").click()));
     await p.click("#submit-btn");
     assert.ok(await p.isVisible("#rsum"), "提出しても結果が出ない");

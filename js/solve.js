@@ -402,16 +402,37 @@ function passageHTML(p, evs, opt = {}) {
     return `<div class="evb${mine ? " mine" : ""}" data-bi="${i}"><span class="evtag">${mine ? mine.map(n => `(${n})`).join("") : ""}</span>${h}</div>`;
   }).join("");
   html = p6Blanks(html, p, opt);
-  const body = `<div class="passage en${opt.box ? " pbox" : ""}"><div class="ptitle">${esc(p.kind)}:${esc(p.title)}</div>${html}</div>`;
-  return opt.box ? `<div class="pwrap">${body}<button class="pmore" type="button" hidden>本文を広げる ▼</button></div>` : body;
+  const body = `<div class="passage en${opt.box ? " pbox" : ""}" style="--pfs:${pFont()}"><div class="ptitle">${esc(p.kind)}:${esc(p.title)}</div>${html}</div>`;
+  // 解答中:本文の枠は画面の上に残り(スクロールしても設問と一緒に見える),下の帯をドラッグして高さを変えられる.文字の大きさも変えられる
+  return opt.box ? `<div class="pwrap pin" style="--pbh:${pHeight()}dvh">${body}<div class="pgrip"><span class="pgh" role="separator" aria-orientation="horizontal" aria-label="本文の高さ(上下にドラッグ)" title="上下にドラッグして本文の高さを変える"><i></i></span>
+    <span class="pgbtns"><button type="button" class="pgb" data-pfs="-1" aria-label="本文の文字を小さく">A−</button><button type="button" class="pgb" data-pfs="1" aria-label="本文の文字を大きく">A+</button><button class="pmore pgb" type="button" hidden>全文 ▼</button></span></div></div>` : body;
 }
-// 本文の枠:はみ出すときだけ「本文を広げる」を出す
+// 本文の枠の高さ(画面の高さに対する %)と文字の大きさ(端末ごと.S.prefs.pbh・pfs)
+const PB_MIN = 20, PB_MAX = 75, PB_DEF = 42, PF_STEPS = [0.85, 0.92, 1, 1.08, 1.17, 1.27];
+const pHeight = () => Math.max(PB_MIN, Math.min(PB_MAX, +S.prefs.pbh || PB_DEF));
+const pFont = () => PF_STEPS[Math.max(0, Math.min(PF_STEPS.length - 1, S.prefs.pfs == null ? 2 : +S.prefs.pfs))];
+// 本文の枠:はみ出すときだけ「本文を広げる」を出す(広げると上に残すのをやめて全体を出す).帯のドラッグで高さ,A− A+ で文字の大きさ
 function bindPbox(root) {
   (root || document).querySelectorAll(".pwrap").forEach(w => {
     const box = w.querySelector(".pbox"), btn = w.querySelector(".pmore");
     if (!box || !btn) return;
-    if (box.scrollHeight > box.clientHeight + 4) btn.hidden = false;
-    btn.onclick = () => { const open = box.classList.toggle("open"); btn.textContent = open ? "本文をたたむ ▲" : "本文を広げる ▼"; };
+    const fit = () => { btn.hidden = !(box.classList.contains("open") || box.scrollHeight > box.clientHeight + 4); };
+    fit();
+    btn.onclick = () => { const open = box.classList.toggle("open"); w.classList.toggle("pin", !open); btn.textContent = open ? "たたむ ▲" : "全文 ▼"; };
+    w.querySelectorAll("[data-pfs]").forEach(b => b.onclick = () => {
+      const i = Math.max(0, Math.min(PF_STEPS.length - 1, (S.prefs.pfs == null ? 2 : +S.prefs.pfs) + +b.dataset.pfs));
+      S.prefs.pfs = i; save();
+      document.querySelectorAll(".passage.pbox").forEach(x => x.style.setProperty("--pfs", PF_STEPS[i]));
+      fit();
+    });
+    const grip = w.querySelector(".pgh");
+    grip.onpointerdown = e => {
+      e.preventDefault(); grip.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, h0 = box.getBoundingClientRect().height, vh = innerHeight / 100;
+      let v = pHeight();
+      grip.onpointermove = m => { v = Math.max(PB_MIN, Math.min(PB_MAX, (h0 + m.clientY - y0) / vh)); w.style.setProperty("--pbh", v.toFixed(1) + "dvh"); };
+      grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; S.prefs.pbh = Math.round(v); save(); fit(); };
+    };
   });
 }
 // Part 6 の空所 [n] を描く(fill なら正解を入れる)

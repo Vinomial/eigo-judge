@@ -157,6 +157,7 @@ function renderContest() {
   contestTick();
   const moveTo = j => { cState.i = j; cState.confirming = false; persistContest(); renderContest(); };
   bindPbox($("#qcard"));
+  const top = $(".ctop"); if (top) $("#qcard").style.setProperty("--pintop", top.offsetHeight + "px"); // 本文の枠は残り時間の帯の下に残す
   bindChoices($("#qcard"), st, () => {
     persistContest();
     $("#left-count").textContent = `(未解答 ${unanswered()})`;
