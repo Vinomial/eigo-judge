@@ -198,9 +198,9 @@ module.exports = T => {
   });
 
   T.test("プレゼントボックス:前に受け取ってから増えたごほうびをもらい方ごとに並べ,ログインスタンプと一緒にまとめて受け取れる.ヘッダーのプレゼントに数が出る", async () => {
-    const p = await open({ width: 375 });
+    const p = await open({ width: 375, gifts: true });
     const r = await p.evaluate(() => {
-      giftBase(); // ここから数える
+      const c0 = coins(), t0 = tickets();
       const now = Date.now();
       WORDS.slice(0, 55).forEach((w, i) => record(w.id, true, now - 1000 + i)); // 通常ミッション(単語 55 語)で2段 → コインとチケット
       save(); go("play");
@@ -208,12 +208,18 @@ module.exports = T => {
       const list = giftList(), names = list.map(x => x.name);
       document.getElementById("hdr-gift").click();
       const shown = view === "gifts" && document.querySelectorAll(".giftlist li").length;
+      // 受け取る前は,ごほうびのコイン・チケットを持っている数に入れない(毎日の AC の分だけ増える)
+      const ac = partCoins(coinParts().find(x => x.name.startsWith("AC"))) + partCoins(coinParts().find(x => x.name.startsWith("新しい問題")));
+      const before = [coins() - c0, tickets() - t0], gc = list.reduce((a, x) => a + x.c, 0), gt = list.reduce((a, x) => a + x.t, 0);
       document.getElementById("gift-all").click();
-      return { rail, badge: badge ? +badge.textContent : 0, names, shown, fx: !!document.querySelector(".rwfx"), stamp: stampedToday(), after: giftList().length, cl: claimables().length };
+      const got = [coins() - c0, tickets() - t0];
+      return { before, ac, gc, gt, got, rail, badge: badge ? +badge.textContent : 0, names, shown, fx: !!document.querySelector(".rwfx"), stamp: stampedToday(), after: giftList().length, cl: claimables().length };
     });
     assert.strictEqual(r.rail, 3, "ヘッダーにミッション・プレゼント・お知らせが並ばない");
     assert.ok(r.badge >= 2, "プレゼントのアイコンに数が出ない");
     assert.ok(r.names.includes("通常ミッション"), JSON.stringify(r.names));
+    assert.deepStrictEqual(r.before, [r.ac, 0], "受け取る前からごほうびのコインやチケットを持っている");
+    assert.ok(r.got[0] >= r.ac + r.gc && r.got[1] >= r.gt, "受け取ってもコインやチケットが増えない");
     assert.ok(!r.names.some(n => /^AC/.test(n)), "毎日の AC まで並べている");
     assert.ok(r.shown >= 2, "プレゼントボックスに並ばない");
     assert.deepStrictEqual([r.fx, r.stamp, r.after], [true, true, 0], "まとめて受け取れない");

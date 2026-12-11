@@ -13,9 +13,9 @@
 const HOUR = 3600000, ERRAND_DAY = 3;
 // h:かかる時間 c:コインの幅 t:チケットの出る割合
 const ERRAND_DEST = {
-  near: { name: "近くの公園", e: "🌳", h: 1, c: [10, 20], t: 0 },
-  town: { name: "となり町の市場", e: "🏘️", h: 3, c: [25, 45], t: 0.25 },
-  far: { name: "遠くの港町", e: "⛵", h: 8, c: [50, 90], t: 0.7 }
+  near: { name: "近くの公園", e: "🌳", h: 1, c: [5, 15], t: 0 },
+  town: { name: "となり町の市場", e: "🏘️", h: 3, c: [15, 30], t: 0.2 },
+  far: { name: "遠くの港町", e: "⛵", h: 8, c: [35, 60], t: 0.5 }
 };
 const usesKey = () => { let t = Date.now(); while ((S.uses || {})[t]) t++; return t; };
 // 出した記録 [{ t0, k }](k は行き先.前の版は "old")

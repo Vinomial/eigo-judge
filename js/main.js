@@ -28,6 +28,8 @@ document.addEventListener("keydown", e => {
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* noop */ }
 // ガチャの「深海」を使っていた人は,id が "midnight" から "deepsea" に変わったので設定を読みかえる(ショップの「深夜」と重なっていた)
 if (S.prefs.theme === "midnight" && !(S.owned || {}).midnight && ownsGacha("deepsea")) S.prefs.theme = "deepsea";
+repriceItems(); // 値段の見直し(js/theme.js.全部の品がそろってから)
+giftInit(); // プレゼントボックスの受け取りの記録がなければ,今の数を受け取ったことにする(js/gift.js)
 applyLook(); // テーマ・フォント・タブのアイコン(js/shop.js)
 startEmoji(); // 絵文字を画像にする(js/emoji.js)
 applyEstD();

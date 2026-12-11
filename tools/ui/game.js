@@ -133,7 +133,7 @@ module.exports = T => {
       gachaSel = "std"; go("gacha");
       return { out, std: !!document.getElementById("gacha-step") };
     });
-    assert.deepStrictEqual(r.out.map(x => [x.st, x.n, x.c]), [[0, 1, 50], [1, 3, 250], [2, 5, 400], [3, 10, 800], [4, 10, 900], [0, 1, 50]]);
+    assert.deepStrictEqual(r.out.map(x => [x.st, x.n, x.c]), [[0, 1, 75], [1, 3, 375], [2, 5, 600], [3, 10, 1200], [4, 10, 1350], [0, 1, 75]]);
     assert.ok(r.out[2].sr >= 1 && r.out[3].sr >= 2 && r.out[4].ssr, "確定の品が出ていない");
     assert.ok(!r.std, "恒常ガチャにステップアップが出た");
     await p.done();

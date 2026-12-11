@@ -13,13 +13,13 @@ module.exports = T => {
       shopTab = "font"; renderShop(); document.querySelector('[data-buy="font:maru"]').click();
       shopTab = "fx"; renderShop(); document.querySelector('[data-buy="fx:stars"]').click();
       go("home");
-      return { emo: document.querySelectorAll("#nav .emo").length, font: getComputedStyle(document.documentElement).getPropertyValue("--font-ja").trim(), fx: currentItem("fx"), owned: Object.keys(S.owned).sort(), spent: coinsSpent() };
+      return { emo: document.querySelectorAll("#nav .emo").length, font: getComputedStyle(document.documentElement).getPropertyValue("--font-ja").trim(), fx: currentItem("fx"), owned: Object.keys(S.owned).sort(), spent: coinsSpent(), want: ["font:maru", "fx:stars", "icon:emoji"].reduce((a, id) => a + ITEM_BY.get(id).price, 0) };
     });
     assert.strictEqual(r.emo, 5, "タブのアイコンが絵文字にならない");
     assert.match(r.font, /Zen Maru Gothic/);
     assert.strictEqual(r.fx, "fx:stars");
     assert.deepStrictEqual(r.owned, ["font:maru", "fx:stars", "icon:emoji"]);
-    assert.strictEqual(r.spent, 80 + 100 + 100);
+    assert.strictEqual(r.spent, r.want);
     await p.evaluate(() => { useItem("icon", "icon:pixel"); });
     assert.strictEqual(await p.evaluate(() => document.querySelectorAll("#nav .emo").length), 5, "持っていないアイコンに変わった");
     await p.evaluate(() => { useItem("icon", "icon:line"); });
@@ -46,7 +46,7 @@ module.exports = T => {
     assert.strictEqual(earned, 130 + 10 + 130 + 30, "コインの数え方が違う");
     await p.evaluate(() => go("shop"));
     await p.click('[data-buy="floss"]');
-    const r = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, owned: !!S.owned.floss, left: coins() - (coinsEarned() - 120), bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() }));
+    const r = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, owned: !!S.owned.floss, left: coins() - (coinsEarned() - ITEM_BY.get("floss").price), bg: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() }));
     assert.deepStrictEqual([r.theme, r.owned, r.left, r.bg.toUpperCase()], ["floss", true, 0, "#FBF3FA"]);
     await p.reload();
     assert.strictEqual(await p.evaluate(() => document.documentElement.dataset.theme), "floss", "再読み込みでテーマが戻った");

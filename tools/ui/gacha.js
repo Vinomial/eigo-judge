@@ -59,7 +59,7 @@ module.exports = T => {
     });
     assert.strictEqual(r.again, 0, "特技のコインが1日に2回もらえた");
     assert.ok(r.stamp >= 2 + 5, `スタンプと特技のコインが足りない(${r.stamp})`);
-    assert.strictEqual(r.fox, 90, "きつねの特技で1割引きにならない");
+    assert.strictEqual(r.fox, Math.round(await p.evaluate(() => GACHA_PRICE) * 0.9), "きつねの特技で1割引きにならない");
     assert.strictEqual(r.owl, 1, "1日の目標で特技が働かない");
     assert.ok(r.line >= 1, "ホームの相棒に特技が出ない");
     await p.done();
@@ -121,7 +121,7 @@ module.exports = T => {
     assert.strictEqual(r.ny, "newyear-2028");
     assert.strictEqual(r.std, "std");
     assert.ok(r.before >= 100 && r.swapped && r.after === r.before - 100, `交換できない ${JSON.stringify(r)}`);
-    assert.strictEqual(r.half, 50); assert.strictEqual(r.again, 0, "半額が1日に2回引けた");
+    assert.strictEqual(r.half, await p.evaluate(() => GACHA_DAILY)); assert.strictEqual(r.again, 0, "半額が1日に2回引けた");
     assert.ok(r.petShare, "相棒が出にくくなっていない");
     await p.done();
   });

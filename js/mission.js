@@ -283,7 +283,7 @@ function ticketPartsNow() {
 }
 const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);
 const ticketsUsed = () => (typeof gachaPulls === "function" ? gachaPulls().filter(p => p.ticket).length : 0);
-const tickets = () => Math.max(0, ticketsEarned() - ticketsUsed());
+const tickets = () => Math.max(0, (typeof giftHave === "function" ? giftHave().t : ticketsEarned()) - ticketsUsed());
 
 function normalHTML() {
   const st = normalState().sort((a, b) => (a.next == null) - (b.next == null) || (b.now - b.prev) / ((b.next || 1) - b.prev) - (a.now - a.prev) / ((a.next || 1) - a.prev));

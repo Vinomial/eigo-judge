@@ -148,7 +148,7 @@ module.exports = T => {
     assert.strictEqual(r.mid, "out");
     assert.deepStrictEqual([r.s3, r.claim], ["back", true]);
     assert.deepStrictEqual(r.got, [r.rw.c, r.rw.t], "ごほうびが数に入らない");
-    assert.ok(r.rw.c >= 25 && r.rw.c <= 45);
+    assert.ok(r.rw.c >= 15 && r.rw.c <= 30);
     assert.strictEqual(r.s4, "idle");
     assert.ok(r.old);
     assert.deepStrictEqual([r.third, r.dest3], ["out", 0]);
@@ -258,6 +258,27 @@ module.exports = T => {
     assert.strictEqual(r.lv, 3, "全問 AC で最近の正答率も高いのに ★★★ にならない");
     assert.match(r.cls, /lv3/);
     assert.strictEqual(r.v, "grammar");
+    await p.done();
+  });
+
+  T.test("コインの見直し:値段を変える前に買った品・お守りは前の値段で数え,プレゼントの仕組みの前からの記録は開いたときに受け取ったことにする(持っているコインが急に減らない)", async () => {
+    const p = await open({ width: 375, gifts: true });
+    const r = await p.evaluate(() => {
+      const x = ITEM_BY.get("floss");
+      S.owned = { floss: PRICE_V2 - 1000 }; S.uses = { [PRICE_V2 - 500]: "charm:2026-12-01" };
+      const old = coinsSpent();
+      S.owned = { floss: PRICE_V2 + 1000 }; S.uses = { [PRICE_V2 + 500]: "charm:2026-12-20" };
+      const now = coinsSpent();
+      // 前からの記録:実績 5 個があって,受け取りの記録がない
+      S.owned = {}; S.uses = {}; S.badges = { a: 1, b: 1, c: 1, d: 1, e: 1 };
+      const pending = coins();
+      giftInit();
+      return { old, now, want: [x.price0 + CHARM_PRICE0, x.price + CHARM_PRICE], p0: x.price0, p: x.price, pending, coins: coins(), earned: coinsEarned(), list: giftList().length };
+    });
+    assert.deepStrictEqual([r.old, r.now], r.want);
+    assert.strictEqual(r.p, r.p0 * 2);
+    assert.strictEqual(r.pending, 0, "受け取りの記録が1つもないのに,受け取る前からコインがある");
+    assert.deepStrictEqual([r.coins, r.list], [r.earned, 0], "前からの記録のコインが減った");
     await p.done();
   });
 };

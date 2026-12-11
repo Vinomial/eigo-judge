@@ -326,10 +326,12 @@ function checkBadges(pre = "") {
   if (typeof skillTick === "function") skillTick("progress"); // 相棒の特技(その日の数で決まるもの)
   const ms = [typeof missionCheck === "function" ? missionCheck() : "", typeof unlockCheck === "function" ? unlockCheck() : ""].filter(Boolean).join("<br>"); // ミッションの達成(js/mission.js)と機能の解放(js/unlock.js)
   const c = badgeCtx(), fresh = BADGES.filter(b => !S.badges[b.id] && b.ok(c));
-  if (!fresh.length) { if (ms || pre) toast([pre, ms].filter(Boolean).join("<br>")); return; }
+  // ごほうびはプレゼントボックスで受け取る(受け取っている最中は出さない)
+  const gh = ms && typeof giftHint === "function" ? giftHint() : "";
+  if (!fresh.length) { if (ms || pre) toast([pre, ms + gh].filter(Boolean).join("<br>")); return; }
   fresh.forEach(b => { S.badges[b.id] = Date.now(); });
   // 同時にいくつも解除したときや,ミッションの達成と重なったときは1枚の通知にまとめる(重なって画面を覆わないように)
   toast((pre ? pre + "<br>" : "") + (fresh.length === 1 ? `<b>実績解除</b> ${esc(fresh[0].name)}<br><span class="small">${esc(fresh[0].desc)}</span>`
-    : `<b>実績を ${fresh.length} 個解除</b><br><span class="small">${fresh.map(b => esc(b.name)).join(" · ")}</span>`) + (ms ? `<br>${ms}` : ""));
+    : `<b>実績を ${fresh.length} 個解除</b><br><span class="small">${fresh.map(b => esc(b.name)).join(" · ")}</span>`) + (ms ? `<br>${ms}` : "") + (typeof giftHint === "function" ? giftHint() : ""));
   save();
 }

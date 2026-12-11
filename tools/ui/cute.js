@@ -230,7 +230,7 @@ module.exports = T => {
       return { spent: coinsSpent() - c0, love: petLove().p - l0, uses: Object.values(S.uses), owned: !!S.owned["treat:cake"] };
     });
     // 最初はおなかがからっぽ(ぺこぺこ)なので,なかよしは2倍の +10
-    assert.deepStrictEqual(r, { spent: 40, love: 10, uses: ["treat:cake@pet:cat"], owned: false });
+    assert.deepStrictEqual(r, { spent: await p.evaluate(() => ITEM_BY.get("treat:cake").price), love: 10, uses: ["treat:cake@pet:cat"], owned: false });
     await p.evaluate(() => go("play"));
     assert.match(await p.textContent(".petcard .bubble"), /おいしかった/);
     // 同期:おやつの記録は合わせても消えず,コインの使った分も一致する
@@ -275,7 +275,7 @@ module.exports = T => {
     assert.strictEqual(r1.sk.total, 3, "お守りの日が学習した日数に入った");
     assert.ok(r1.uses[0].startsWith("charm:"));
     assert.strictEqual(r1.t, null, "同じ日を2回守れる");
-    assert.strictEqual(r1.spent, 50);
+    assert.strictEqual(r1.spent, await p.evaluate(() => CHARM_PRICE));
     assert.ok(!(await p.isVisible(".charmbar")), "守ったあとも案内が出る");
     // 昨日学習していれば使えない
     assert.strictEqual(await p.evaluate(() => { S.days[dateKey(Date.now() - DAY)] = 1; S.uses = {}; return charmTarget(); }), null);

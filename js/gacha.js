@@ -23,7 +23,7 @@ const RARITY = {
   SR: { w: 14, back: 40, name: "SR", cls: "rsr" },
   SSR: { w: 3, back: 150, name: "SSR", cls: "rssr" }
 };
-const GACHA_PRICE = 100, GACHA_TEN = 900, GACHA_DAILY = 50; // 1回・10連(SR 以上1つ確定)・1日1回の半額
+const GACHA_PRICE = 150, GACHA_TEN = 1350, GACHA_DAILY = 75; // 1回・10連(SR 以上1つ確定)・1日1回の半額
 const GACHA_PITY = 50, GACHA_SPARK = 100; // SSR 確定までの回数・目玉と交換できる回数
 const PET_GW = 0.35; // 相棒は同じ珍しさの中で出にくい
 const PICK_RATE = 0.5; // SSR のうち目玉になる割合
@@ -328,7 +328,7 @@ function gachaCost(n, half = false) {
 }
 /* ステップアップガチャ(季節のガチャだけ):5段で1周.段が進むほど回数が増えて当たりやすく,最後の段は SSR が1つ確定.
  * 段は S.uses の "gstep:回:段" の数で決まる(コインは gacha2 の記録に入るので,この記録は 0 枚). */
-const GACHA_STEPS = [{ n: 1, c: 50 }, { n: 3, c: 250 }, { n: 5, c: 400, g: ["SR"] }, { n: 10, c: 800, g: ["SR", "SR"] }, { n: 10, c: 900, g: ["SSR"] }];
+const GACHA_STEPS = [{ n: 1, c: 75 }, { n: 3, c: 375 }, { n: 5, c: 600, g: ["SR"] }, { n: 10, c: 1200, g: ["SR", "SR"] }, { n: 10, c: 1350, g: ["SSR"] }];
 const stepCount = (run = activeRun()) => Object.values(S.uses || {}).filter(v => String(v).startsWith(`gstep:${run}:`)).length;
 const stepNow = (run = activeRun()) => stepCount(run) % GACHA_STEPS.length;
 const stepText = s => `${s.n} 回${s.g ? `(${s.g.includes("SSR") ? "SSR" : `SR 以上 ${s.g.length} つ`}確定)` : ""}`;
