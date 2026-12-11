@@ -111,6 +111,11 @@ TOEIC 550点を1年以内に取るための,競技プログラミング(AtCoder)
 - **語順の並べかえ**(`js/order.js`,練習の dom `order`.id は `od_` + 単語の id):単語の例文を語句のかたまり(`ordChunks`.短い機能語 `ORD_GLUE` は次の語とまとめ,`ORD_PARTS` 個まで)に分け,訳を見て押して並べる.判定はつなげた文字列(同じ語句の入れかえは正解).使う例文は `ORD_MIN`〜`ORD_MAX` 語・文末の記号つき・tag なし(`ORD_WORDS`).間隔反復は od_ で別.いろいろな練習の `#md-order`,「やる」の `order`.数字のキーは効かせない(main.js).
 - **相棒のおつかい**(`js/errand.js`):時間で帰ってくる.行き先 `ERRAND_DEST`(近くの公園 1時間・となり町 3時間・遠くの港町 8時間.遠いほどコインが多く,チケットも出やすい)を選んで出すと `S.uses` に `"errand:go:行き先"`(時刻が鍵).出すのは1つずつ,1日 `ERRAND_DAY` 回まで.受け取ると `"errand:back:出した時刻"`.ごほうびは出した時刻と行き先から決まる(`errandReward`).前の版の `"errand:go"`(AC 10 問で帰る)は1時間で帰る・前と同じごほうびとして読む.コイン・チケットは `coinParts`・`ticketParts` の「相棒のおつかい」(その場で受け取るので,プレゼントボックスの `GIFT_SKIP` に入れる).帰ってきたら `claimables` にも入る.あそぶの「今日のごほうび」.
 - **先週の自分と対戦**(`js/errand.js` の `ghostState`・`ghostHTML`):先週の同じ曜日の AC 数(この時刻までの数も)と今日を比べる.今日が `GHOST_MIN` 問以上で先週の1日分を超えたら勝ち(`ghostWin`),勝った日ごとに `GHOST_COIN`(coinParts の「過去の自分に勝った日」.`GHOST_EPOCH` 以降だけ).保存しない.
+- **聞き取り**(`js/listen.js`,練習の dom `listen`.id は `ls_` + 単語の id):端末の読み上げ(`say`)で単語を聞き,4つのつづりから選ぶ(誤答は `wordDistractors`).最初に1回自動で読み,🔊 でもう一度・🐢 でゆっくり(`LS_SLOW`).いろいろな練習の `#md-listen` で,おまかせ・復習・WA・AC 済み・未挑戦から選ぶ(`LS_MODES`・`listenQueue`).レートは動かない.間隔反復は ls_ で別.読み上げのない端末では始めない.
+- **覚えた単語の見通し**(`js/plan.js` の `wordForecast`・`forecastHTML`.記録の「学習」`#wfc` と試験日の帯の `.plwf`):間隔反復の段が `WF_BOX` 以上を「定着」とし,今の段と直近の正答率(`wfAcc`)・新しく覚える速さ(`wfRate`)から,1週・1か月・3か月後・試験日に定着している語の数を見積もる.保存しない.
+- **家庭菜園**(`js/garden.js`,画面 `garden`.あそぶのランチャー):畑(最初 `GD_PLOTS0` 区画,`GD_PLOT_PRICE` で増やす)に種(`GD_SEEDS`.コインで買う)をまき,時間と学習した日数(植えてから)で育つ.収穫したおやつ(`"treat:id#g@相棒"`.値段 0)を相棒にあげられる.記録は `S.uses` の `"plot:n"`・`"seed:種:区画"`・`"harvest:植えた時刻"`(値段は `gdPrice` を usePrice が使う).
+- **月のビンゴ**(`js/bingo.js`,画面 `bingo`):毎月 `BG_POOL` から24の課題(`pickBy`.全員同じ.まん中はフリー).進み具合はその月の att・今日の問題・本番・早解きから数える(`bgCounts`.保存しない).列ごとにコイン `BG_LINE`,`BG_TICKET_AT` 列でチケット,全部で `BG_FULL`(coinParts・ticketParts の「月のビンゴ」).マスは `data-bgc`(**`data-bg` は `<html>` の背景の柄に使っているので,ページの中の属性に使わない**.どこを押してもビンゴが開いた).
+- **テストで通知を押せなくする**:`tools/ui/helpers.js` が `#toasts` を pointer-events: none にする(通知がボタンの上に重なって,たまにテストが落ちたため).
 - **すごろく**(`js/sugoroku.js`,画面 `sugoroku`.あそぶのランチャー.カレンダーはイベントの画面から):サイコロは「今日の問題」を解き終えた日ごとに1つ・週間コンテストに出た回ごとに `SG_WEEK` 個(その月の分.`sgEarned`).ふつうの AC では増えない(1日1つほどにして振るのを楽しみにする).振ると `S.uses` に `"dice:月:回"`,目は `sgRoll(月, 回)` で記録から決まる.盤 `SG_BOARD`(`SG_LEN` マス.コイン・チケット・もう1回・2マス進む.1周でチケット).`sgState` が振った目を順にたどる.盤は今のマスと先の `SG_VIEW` マスだけ見せ,振ると画面いっぱいに立方体のサイコロが転がり(`sgFx`.押すと飛ばせる),相棒が1マスずつ進んで盤が流れ,止まったマスがはじけてから `rewardFx`.コイン・チケットは coinParts・ticketParts の「すごろく」(`sgTotals`).結果は演出の前に保存する.
 - **定理カード**(`js/zukan.js` の `thmCard`・`zukanThmHTML`.図鑑のタブ `thm`):定理ごとに ★(問題の 1/3 以上が今 AC)・★★(全問 AC)・★★★(さらに最近 `THC_RECENT` 回の正答率が `THC_RATE` 以上).押すとその定理を練習.保存しない.
 - **すっきりさせる方針**(何があるか分かりにくいと言われて整理した.**入口は1つの機能につき1か所を基本にする**):
@@ -202,11 +207,14 @@ TOEIC 550点を1年以内に取るための,競技プログラミング(AtCoder)
   - `toeic.js` 推定 TOEIC スコア(分野ごとの実力・実際の点数での合わせ直し.estimate.js のあと)
   - `weakmap.js` 弱点の地図と特訓
   - `miss.js` 選んだ誤答の傾向(`S.miss`)
+  - `listen.js` 聞き取り(dom `listen`)
   - `order.js` 語順の並べかえ(dom `order`)
   - `thmpick.js` 文法の「なぜ」(定理を選ぶ `S.tpk`)と長文の読む速さ
   - `plan.js` 試験日からの計画
   - `errand.js` 相棒のおつかい・先週の自分と対戦
   - `sugoroku.js` 今月のすごろく
+  - `garden.js` 相棒の家庭菜園
+  - `bingo.js` 月のビンゴ
   - `thmtree.js` 定理の木(定理の前提のつながりと正答率)
   - `notify.js` お知らせ(ベル)・毎日のリマインダー(.ics)・アイコンの数字
   - `mission.js` デイリーミッションとウィークリーミッション

@@ -5538,4 +5538,50 @@ window.READING = [
       { id: "r250q3", q: "What has Lakeshore promised its customers?", c: ["Center seats will cost the same as other seats.", "Prices will be announced on the day of each showing.", "No ticket will be priced above the previous standard price.", "Tuesday tickets will always be half price."], a: 2, qj: "レイクショアは客に何を約束したか.", cj: ["真ん中の席もほかの席と同じ値段にする.", "値段は上映の当日に発表する.", "どの券も以前の通常料金より高くしない.", "火曜の券はいつも半額にする."], ev: [8], d: 2400, why: "has promised that no ticket will cost more than its former standard price とある.", x: ["真ん中の席には上乗せがあることがあると書かれている.", "値段は1週間前に掲示する.", "", "火曜が半額になることもある(might)というだけで,約束ではない."] }
     ]
   }
+  ,{
+    id: "r251",
+    kind: "記事(長文)",
+    title: "Manufacturers Weigh the Cost of Resilience",
+    target: 240,
+    s: [
+      "For decades, manufacturers prized lean inventories, ordering components only when they were needed and keeping warehouse space to a minimum.",
+      "The disruptions of recent years, however, exposed the fragility of that model, as a single delayed shipment could halt an entire assembly line.",
+      "Many companies responded by stockpiling critical parts, a strategy that analysts have dubbed \"just in case\" rather than \"just in time.\"",
+      "Yet the shift has proved costly.",
+      "According to a survey of 300 mid-sized manufacturers conducted by the consultancy Hartwell Partners, inventory holding costs rose by an average of 14 percent over two years, eroding margins that were already thin.",
+      "Some firms are now pursuing a middle course.",
+      "Rather than hoarding every component, they are identifying the handful of parts whose absence would be most damaging and maintaining larger reserves only of those.",
+      "\"The goal is not to eliminate risk, which is impossible, but to decide deliberately which risks we are prepared to absorb,\" said Ingrid Solberg, head of procurement at the pump maker Valdane.",
+      "Valdane has also begun qualifying a second supplier for each of its most vulnerable components, even though doing so lengthens the approval process for new products.",
+      "Hartwell's report cautions that such measures are unlikely to pay off unless disruptions recur, a possibility that executives must weigh without reliable forecasts."
+    ],
+    ja: "何十年もの間,製造業者は在庫を絞ることを重んじ,部品は必要なときにだけ注文し,倉庫の広さは最小限にしてきた.しかしここ数年の混乱で,その方式のもろさがあらわになった.たった1つの荷物の遅れで,組み立てライン全体が止まりかねないからだ.多くの会社は重要な部品を備蓄することで対応し,専門家はこのやり方を「ジャスト・イン・タイム」ではなく「ジャスト・イン・ケース(念のため)」と呼んでいる.だが,この転換は高くついている.コンサルティング会社ハートウェル・パートナーズが中規模の製造業者300社に行った調査によると,在庫を持つための費用は2年で平均14%上がり,もともと薄かった利益を削った.今では中間の道を探る会社もある.すべての部品をため込むのではなく,欠けたときに最も痛手の大きい少数の部品を見きわめ,それだけを多めに持つのだ.「目標はリスクをなくすことではありません.それは無理です.どのリスクなら引き受ける覚悟があるかを,よく考えて決めることです」と,ポンプメーカーのバルデインで調達部門を率いるイングリッド・ソルバーグ氏は言う.バルデインは,特に影響を受けやすい部品のそれぞれについて2社目の供給元の認定も始めた.そうすると新製品の承認の手続きは長くなるが,それでも行っている.ハートウェルの報告書は,こうした対策は混乱が再び起きなければ元が取れないだろうと注意をうながしている.それが起きるかどうかを,経営者は確かな予測なしに見きわめなければならない.",
+    qs: [
+      { id: "r251q1", q: "What is the main purpose of the article?", c: ["To report that most manufacturers have returned to ordering parts only when needed", "To explain why inventory costs have fallen in recent years", "To profile a consultancy that forecasts supply disruptions", "To describe how manufacturers are balancing efficiency against the risk of disruption"], a: 3, qj: "この記事の主な目的は何か.", cj: ["ほとんどの製造業者が,必要なときにだけ部品を注文するやり方に戻ったと伝えること", "在庫の費用がここ数年で下がった理由を説明すること", "供給の混乱を予測するコンサルティング会社を紹介すること", "製造業者が効率と混乱のリスクをどう両立させているかを述べること"], ev: [5, 6, 7], d: 2500, why: "在庫を絞る方式 → 備蓄 → 費用がかさむ → 重要な部品だけ多めに持つ中間の道,という流れ.効率とリスクの釣り合いが記事の中心.", x: ["多くの会社は備蓄に転じ,今は中間の道を探っている.元に戻ったとは書いていない.", "在庫の費用は上がった(rose by an average of 14 percent).", "ハートウェルは調査をした会社で,記事の中心ではない.予測ができないことも書かれている.", ""] },
+      { id: "r251q2", q: "In the statement by Ms. Solberg, the word \"absorb\" is closest in meaning to", c: ["soak up", "accept", "understand", "combine"], a: 1, qj: "ソルバーグ氏の発言の absorb に最も意味が近いのはどれか.", cj: ["(液体を)吸い取る", "受け入れる", "理解する", "組み合わせる"], ev: [7], d: 2700, why: "which risks we are prepared to absorb は「どのリスクなら引き受ける(受け入れる)覚悟があるか」.損失やリスクを absorb するのは「負担として受け入れる」意味.", x: ["absorb のいちばんよく知られた意味だが,リスクを「吸い取る」では文脈に合わない.", "", "リスクを理解する話ではなく,どれを引き受けるかを決める話.", "組み合わせる意味はない."] },
+      { id: "r251q3", q: "What can be inferred about Valdane's approach?", c: ["It eliminates the possibility of shortages entirely.", "It depends on reliable forecasts of future disruptions.", "It requires large reserves of every component.", "It may slow the introduction of new products."], a: 3, qj: "バルデインのやり方について何が推測できるか.", cj: ["品不足の可能性を完全になくす.", "将来の混乱の確かな予測に頼っている.", "すべての部品を大量に持つ必要がある.", "新製品を出すのが遅れるかもしれない."], ev: [8], d: 2900, why: "2社目の供給元の認定で lengthens the approval process for new products(新製品の承認の手続きが長くなる)と書かれているので,新製品の投入が遅れうる.", x: ["ソルバーグ氏はリスクをなくすのは impossible と言っている.", "確かな予測はない(without reliable forecasts)と報告書が述べている.", "多めに持つのは少数の重要な部品だけ(only of those).", ""] }
+    ]
+  },
+  {
+    id: "r252",
+    kind: "社内メモ",
+    title: "Revised Guidelines on Client Entertainment Expenses",
+    target: 210,
+    s: [
+      "Effective March 1, the guidelines governing client entertainment expenses will be revised in light of the findings of last quarter's internal audit.",
+      "The audit found that, although the vast majority of claims were legitimate, a considerable number lacked the itemized receipts required for reimbursement.",
+      "Accordingly, claims submitted without itemized receipts will no longer be processed, regardless of the amount.",
+      "In addition, any single expenditure exceeding $250 must be approved in writing by a regional director before it is incurred, not afterward.",
+      "We recognize that this requirement may occasionally be impractical, for instance when a meeting with a client is arranged at short notice.",
+      "In such cases, managers may seek verbal approval, provided that it is confirmed by e-mail within two business days.",
+      "Expenses that do not satisfy these conditions will be treated as personal and will not be reimbursed.",
+      "Questions regarding the revised guidelines should be directed to Tomas Reyes in the finance department rather than to individual directors."
+    ],
+    ja: "3月1日から,前の四半期の内部監査の結果をふまえて,顧客の接待費についての規定を改めます.監査では,申請の大多数は正当なものでしたが,払い戻しに必要な明細つきの領収書がない申請もかなりの数ありました.そのため,明細つきの領収書のない申請は,金額にかかわらず今後は処理しません.また,1回の支出が250ドルを超えるときは,支出の後ではなく前に,地域の部長の書面での承認が必要です.この決まりは,たとえば顧客との会合が急に決まったときなど,ときには守りにくいことも承知しています.そうした場合は,2営業日以内にメールで確認することを条件に,口頭で承認を得てもかまいません.これらの条件を満たさない支出は個人の支出として扱い,払い戻しません.改めた規定についての質問は,個々の部長ではなく,経理部のトマス・レイエスにお寄せください.",
+    qs: [
+      { id: "r252q1", q: "What prompted the change in the guidelines?", c: ["The results of a review of past expense claims", "A complaint from a client about a meeting", "A rise in the cost of entertaining clients", "A plan to reduce the number of regional directors"], a: 0, qj: "規定が変わったきっかけは何か.", cj: ["過去の経費の申請を調べた結果", "会合についての顧客からの苦情", "顧客の接待にかかる費用の上昇", "地域の部長の数を減らす計画"], ev: [0, 1], d: 2500, why: "in light of the findings of last quarter's internal audit(前の四半期の内部監査の結果をふまえて)とあり,監査は申請を調べたもの.", x: ["", "顧客の苦情の話はない.", "費用が上がったとは書いていない.", "部長の数の話はない."] },
+      { id: "r252q2", q: "According to the memo, what is true of a $300 client dinner arranged at short notice?", c: ["It must be approved by Tomas Reyes.", "It will be treated as a personal expense in every case.", "It can be reimbursed if verbal approval is later confirmed by e-mail.", "It requires a receipt only because it exceeds $250."], a: 2, qj: "メモによると,急に決まった300ドルの顧客との夕食について正しいのはどれか.", cj: ["トマス・レイエスの承認が必要だ.", "どんな場合でも個人の支出として扱われる.", "口頭の承認をあとでメールで確認すれば払い戻される.", "250ドルを超えるから,というだけの理由で領収書が要る."], ev: [3, 4, 5], d: 2800, why: "250ドルを超えるので事前の書面の承認が要るが,急に決まった会合では,2営業日以内にメールで確認すれば口頭の承認でよい(5).", x: ["レイエス氏は質問の窓口で,承認するのは地域の部長.", "条件を満たせば払い戻される.個人の支出になるのは条件を満たさないとき.", "", "明細つきの領収書は金額にかかわらず要る(regardless of the amount)."] },
+      { id: "r252q3", q: "What is NOT stated in the memo?", c: ["Some claims were missing required documents.", "Approval for large expenses should normally be obtained in advance.", "Questions should be sent to the finance department.", "Regional directors will review every claim under $250."], a: 3, qj: "メモに書かれていないのはどれか.", cj: ["必要な書類が欠けた申請があった.", "大きな支出の承認は,ふつうは前もって得るべきだ.", "質問は経理部に送るべきだ.", "地域の部長が250ドル未満のすべての申請を確かめる."], ev: [1, 3, 7], d: 3000, why: "部長の承認が要るのは250ドルを超える支出だけで,250ドル未満の申請を部長が確かめるとは書いていない.ほかの3つはそれぞれ書かれている.", x: ["a considerable number lacked the itemized receipts と書かれている.", "before it is incurred, not afterward と書かれている.", "Tomas Reyes in the finance department へと書かれている.", ""] }
+    ]
+  }
 ];

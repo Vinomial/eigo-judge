@@ -169,7 +169,8 @@ function coinPartsNow() {
     { name: "月のパス", ...(typeof passTotals === "function" ? passTotals() : { n: 0, c: 0 }) },
     { name: "相棒のおつかい", ...(typeof errandTotals === "function" ? errandTotals() : { n: 0, c: 0 }) },
     { name: "過去の自分に勝った日", n: typeof ghostWins === "function" ? ghostWins().length : 0, each: typeof GHOST_COIN === "number" ? GHOST_COIN : 0 },
-    { name: "すごろく", ...(typeof sgTotals === "function" ? sgTotals() : { n: 0, c: 0 }) }
+    { name: "すごろく", ...(typeof sgTotals === "function" ? sgTotals() : { n: 0, c: 0 }) },
+    { name: "月のビンゴ", ...(typeof bgTotals === "function" ? bgTotals() : { n: 0, c: 0 }) }
   ].map(x => (x.c != null ? { name: x.name, n: x.n, sum: x.c } : x));
 }
 const partCoins = x => (x.sum != null ? x.sum : x.n * x.each);
@@ -190,7 +191,7 @@ const priceAt = (x, t) => ((x.price0 != null && t < PRICE_V2 ? x.price0 : x.pric
 // 使い切る品(S.uses の値):おやつは品物の値段,お守りは CHARM_PRICE
 // disc:品物:枚数 は本日限定セールで引いた分(使った分から引く).omikuji:日付 はおみくじ
 // t は使った時刻(S.uses の鍵).プレゼントボックスで受け取った記録 gift: は 0
-const usePrice = (v, t = Date.now()) => { v = String(v); if (v.startsWith("gacha2:")) return +v.split(":")[2] || 0; if (v.startsWith("gacha:")) return +v.slice(v.lastIndexOf(":") + 1) || 0; if (v.startsWith("gachax:") || v.startsWith("gachad:") || v.startsWith("gift:")) return 0; if (v.startsWith("charm:")) return t < PRICE_V2 ? CHARM_PRICE0 : CHARM_PRICE; if (v.startsWith("disc:")) return -(+v.split(":").pop() || 0); if (v.startsWith("omikuji:")) return OMIKUJI_PRICE; const x = ITEM_BY.get(v.split("@")[0]); return x ? priceAt(x, t) : 0; }; // おやつは "treat:cookie@pet:cat"
+const usePrice = (v, t = Date.now()) => { v = String(v); if (v.startsWith("gacha2:")) return +v.split(":")[2] || 0; if (v.startsWith("gacha:")) return +v.slice(v.lastIndexOf(":") + 1) || 0; if (v.startsWith("gachax:") || v.startsWith("gachad:") || v.startsWith("gift:")) return 0; if (v.startsWith("charm:")) return t < PRICE_V2 ? CHARM_PRICE0 : CHARM_PRICE; if (v.startsWith("disc:")) return -(+v.split(":").pop() || 0); if (v.startsWith("omikuji:")) return OMIKUJI_PRICE; if (v.startsWith("plot:") || v.startsWith("seed:")) return gdPrice(v); if (v.startsWith("harvest:") || v.includes("#g@")) return 0; const x = ITEM_BY.get(v.split("@")[0]); return x ? priceAt(x, t) : 0; }; // おやつは "treat:cookie@pet:cat"
 const coinsSpent = () => Object.entries(S.owned || {}).reduce((a, [id, t]) => { const x = ITEM_BY.get(id); return a + (x ? priceAt(x, +t || 0) : 0); }, 0) // ITEM_BY は js/shop.js
   + Object.entries(S.uses || {}).reduce((a, [t, v]) => a + usePrice(v, +t), 0);
 // 持っているコイン = 受け取った分(プレゼントボックスを通るものは受け取ったところまで.js/gift.js の giftHave)− 使った分

@@ -278,7 +278,8 @@ function ticketPartsNow() {
     { name: "単語カード図鑑", n: typeof zukanTickets === "function" ? zukanTickets().cards : 0 },
     { name: "アイテム図鑑", n: typeof zukanTickets === "function" ? zukanTickets().items : 0 },
     { name: "相棒のおつかい", n: typeof errandTotals === "function" ? errandTotals().t : 0 },
-    { name: "すごろく", n: typeof sgTotals === "function" ? sgTotals().t : 0 }
+    { name: "すごろく", n: typeof sgTotals === "function" ? sgTotals().t : 0 },
+    { name: "月のビンゴ", n: typeof bgTotals === "function" ? bgTotals().t : 0 }
   ];
 }
 const ticketsEarned = () => ticketParts().reduce((a, x) => a + x.n, 0);

@@ -281,4 +281,130 @@ module.exports = T => {
     assert.deepStrictEqual([r.coins, r.list], [r.earned, 0], "前からの記録のコインが減った");
     await p.done();
   });
+
+  T.test("聞き取り:🔊 の音だけで単語を4つから選び,ls_ の id で記録する(意味の問題とは別).判定後は選択肢の意味と解説.いろいろな練習に AC / WA と選ぶモード", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      window.__said = []; const real = say; say = (t, rate) => { window.__said.push([t, rate || 0.9]); return real; }; // 読み上げた語を見る
+      go("modes"); const sec = !!document.querySelector("#md-listen .spstat"), btns = [...document.querySelectorAll("#md-listen [data-listen]")].map(b => b.dataset.listen);
+      document.querySelector('#md-listen [data-listen="auto"]').click();
+      const out = { sec, btns, dom: pState.dom, n: pState.queue.length };
+      const q = pState.item.q, st = pState.st;
+      out.word = !!document.querySelector(".lsbig"); out.choices = [...document.querySelectorAll(".choice:not(.idk) .ct")].map(e => e.textContent);
+      out.hasRight = out.choices.includes(q.w);
+      document.getElementById("ls-slow").click();
+      const k = st.choices.indexOf(q.id);
+      document.querySelector(`.choice[data-i="${k}"]`).click();
+      out.res = (S.res["ls_" + q.id] || {}).last; out.wordRes = !!S.res[q.id];
+      out.ed = (document.querySelector("#result .editorial") || {}).textContent || "";
+      out.cw = document.querySelectorAll(".choice .cw").length;
+      out.q = q.w; out.unit = JSON.stringify(unitOfId("ls_" + q.id));
+      return out;
+    });
+    await p.waitForTimeout(400);
+    const said = await p.evaluate(() => window.__said);
+    assert.ok(r.sec, "いろいろな練習に聞き取りの記録が出ない");
+    assert.deepStrictEqual(r.btns, ["auto", "due", "wa", "ac", "new"]);
+    assert.deepStrictEqual([r.dom, r.n, r.word], ["listen", 10, true]);
+    assert.ok(r.hasRight && r.choices.length === 4, JSON.stringify(r.choices));
+    assert.ok(said.some(([t, rate]) => t === r.q && rate === 0.6), "「ゆっくり」で読まない");
+    assert.ok(said.some(([t, rate]) => t === r.q && rate === 0.9), "問題を出したときに読まない");
+    assert.deepStrictEqual([r.res, r.wordRes], ["AC", false], "ls_ で記録していない(意味の問題と混ざった)");
+    assert.match(r.ed, /聞こえた単語/);
+    assert.strictEqual(r.cw, 4, "判定のあとに選択肢の意味が出ない");
+    assert.strictEqual(r.unit, JSON.stringify({ dom: "listen", id: r.unit && JSON.parse(r.unit).id }));
+    await p.done();
+  });
+
+  T.test("覚えた単語の見通し:復習の段から,定着した単語の今・1週間後・1か月後と,試験日の見込みを出す(ホームの試験日の帯にも)", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const now = Date.now();
+      WORDS.slice(0, 30).forEach((w, i) => { S.srs[w.id] = { box: 5, due: now + 30 * DAY, t: now }; record(w.id, true, now - 20 * DAY + i); });
+      WORDS.slice(30, 50).forEach((w, i) => { S.srs[w.id] = { box: 4, due: now + 2 * DAY, t: now }; record(w.id, true, now - 3 * DAY + i); });
+      S.goal = { v: 600, t: now - DAY, d: dateKey(now + 60 * DAY) }; save();
+      const f = wordForecast();
+      recTab = "study"; go("record");
+      const el = document.getElementById("wfc");
+      go("home");
+      return { cur: f.cur, rows: f.rows.map(x => x[1]), exam: f.exam, shown: !!el && /定着/.test(el.textContent), home: (document.querySelector(".plwf") || {}).textContent || "" };
+    });
+    assert.strictEqual(r.cur, 30);
+    assert.ok(r.rows[1] > 30 && r.rows[1] <= 50, `1週間後の見込み(${r.rows})`);
+    assert.ok(r.rows[2] >= r.rows[1] && r.rows[3] >= r.rows[2], `見込みが減っている(${r.rows})`);
+    assert.ok(r.exam && r.exam.ac >= 50, JSON.stringify(r.exam));
+    assert.ok(r.shown, "記録の学習に見通しが出ない");
+    assert.match(r.home, /試験日には約 \d+ 語/);
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("家庭菜園:種を植えて,時間と学習した日数で実り,収穫したおやつを相棒にただであげられる(なかよしが上がり,コインは減らない).畑はコインで広げられる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      S.badges = Object.fromEntries(BADGES.slice(0, 60).map(b => [b.id, 1])); // コインを用意する
+      S.prefs.pet = "pet:cat"; save();
+      go("play"); const launch = !!document.querySelector('.lbtn[data-go="garden"]');
+      go("garden");
+      const out = { launch, plots: document.querySelectorAll(".gdplot").length };
+      const c0 = coinsSpent();
+      document.querySelector('[data-gdo="1"]').click();
+      document.querySelector('[data-gds="strawberry"]').click();
+      out.spent = coinsSpent() - c0;
+      out.growing = gdGrowing().length; out.ready0 = gdReadyN();
+      // 植えた時刻を5時間前にずらし,今日学習したことにする
+      const [k, v] = Object.entries(S.uses).find(([, x]) => x === "seed:strawberry:1");
+      const u = Object.assign({}, S.uses); delete u[k]; u[+k - 5 * HOUR] = v; S.uses = u;
+      record(WORDS[0].id, true, Date.now()); save(); renderGarden();
+      out.ready = gdReadyN();
+      document.querySelector("[data-gdh]").click();
+      out.stock = gdStock()["treat:strawberry"];
+      const l0 = petLove().p, s1 = coinsSpent();
+      document.querySelector('[data-gdf="treat:strawberry"]').click();
+      out.love = petLove().p - l0; out.spent2 = coinsSpent() - s1; out.stock2 = gdStock()["treat:strawberry"];
+      out.eaten = treatsEaten("pet:cat").length;
+      document.getElementById("gd-plot").click(); out.plots2 = gdPlots();
+      return out;
+    });
+    assert.ok(r.launch, "ランチャーに家庭菜園がない");
+    assert.strictEqual(r.plots, 2);
+    assert.deepStrictEqual([r.spent, r.growing, r.ready0], [20, 1, 0]);
+    assert.strictEqual(r.ready, 1, "時間と学習がそろっても実らない");
+    assert.strictEqual(r.stock, 2);
+    assert.ok(r.love > 0, "畑のおやつでなかよしが上がらない");
+    assert.deepStrictEqual([r.spent2, r.stock2, r.eaten], [0, 1, 1]);
+    assert.strictEqual(r.plots2, 3, "畑を広げられない");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("月のビンゴ:5×5 に月で決まる課題が並び(まん中はフリー),その月の記録で達成し,列がそろうとコイン.マスを押すと「やる」で始められる", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      go("play"); const launch = !!document.querySelector('.lbtn[data-go="bingo"]');
+      const s0 = bgState(), same = JSON.stringify(bgCard(s0.ym).map(x => x.id)) === JSON.stringify(bgCard(s0.ym).map(x => x.id));
+      // 1行目の課題を全部達成させる(数を直接入れる)
+      const row = s0.cells.slice(0, 5);
+      const c = bgCounts(s0.ym); row.forEach(x => { c[x.k] = Math.max(c[x.k] || 0, x.n); });
+      const s1 = bgState();
+      go("bingo");
+      const cells = document.querySelectorAll(".bgc").length, free = !!document.querySelector(".bgc.free");
+      const open = s1.cells.findIndex((x, i) => !x.free && !x.done && i > 4);
+      document.querySelector(`.bgc[data-bgc="${open}"]`).click();
+      const act = (document.querySelector(".bgsel [data-act]") || {}).dataset;
+      // ほかの所を押してもビンゴの画面にならない(data-bg は <html> の背景の柄にも使っている)
+      go("play"); document.querySelector("#main").click(); const stay = view === "play" && !document.querySelector(".bgcard");
+      const part = coinParts().find(x => x.name === "月のビンゴ");
+      return { stay, launch, same, ids: s0.cells.filter(x => !x.free).length, lines: s1.lines.length, c: s1.c, cells, free, act: act && act.act, part: !!part };
+    });
+    assert.ok(r.launch, "ランチャーにビンゴがない");
+    assert.ok(r.same);
+    assert.strictEqual(r.ids, 24);
+    assert.ok(r.lines >= 1 && r.c >= 50, `列がそろってもコインが出ない(${r.lines} · ${r.c})`);
+    assert.deepStrictEqual([r.cells, r.free, r.part], [25, true, true]);
+    assert.ok(r.act, "マスを押しても「やる」が出ない");
+    assert.ok(r.stay, "あそぶの画面を押すとビンゴが出る");
+    assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
 };

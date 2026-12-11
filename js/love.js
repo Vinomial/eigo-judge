@@ -18,7 +18,7 @@ function loveLevel(p) {
 }
 const loveTotal = lv => { let s = 0; for (let k = 1; k < lv; k++) s += loveNeed(k); return s; }; // Lv にするのに要る合計
 // おやつの記録の値 → おやつの id と,あげた相棒
-const treatOf = v => String(v).split("@")[0];
+const treatOf = v => String(v).split("@")[0].replace(/#g$/, ""); // #g は畑で育てたおやつ(js/garden.js)
 function legacyPet() {
   if (!S.prefs.loveLegacy && petChosen() && petOn()) S.prefs.loveLegacy = currentPet();
   return S.prefs.loveLegacy || "pet:cat";

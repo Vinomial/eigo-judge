@@ -126,8 +126,8 @@ function isCorrect(item, st) {
   if (st.sel == null || st.sel < 0) return false; // 未解答・「わからない」は WA
   if (item.dom === "root") return rootRight(item, st, st.sel);
   if (item.dom === "usage") return usageRight(item, st, st.sel);
-  if (item.dom === "word") return wordRight(item, st, st.sel);
+  if (item.dom === "word" || item.dom === "listen") return wordRight(item, st, st.sel);
   return st.sel === item.q.a;
 }
 // 記録に使う id.つづり入力は単語の意味の問題と別に数える(sp_ + 単語の id)
-const itemId = item => (item.dom === "spell" ? SPELL(item.q.id) : item.dom === "order" ? ORDER(item.q.id) : item.q.id);
+const itemId = item => (item.dom === "spell" ? SPELL(item.q.id) : item.dom === "order" ? ORDER(item.q.id) : item.dom === "listen" ? LISTEN(item.q.id) : item.q.id);

@@ -19,7 +19,7 @@ module.exports = T => {
         const sc = document.getElementById("scroller"), stage = document.querySelector(".hstage").getBoundingClientRect(), launch = document.querySelector(".launch").getBoundingClientRect();
         return { n: out.length, ok: out.every(Boolean), banners: document.querySelectorAll(".hbanners > *").length, launchBottom: launch.bottom - sc.getBoundingClientRect().top, stageH: stage.height };
       });
-      assert.strictEqual(r.n, 10); assert.ok(r.ok, "ランチャーから移れない画面がある");
+      assert.strictEqual(r.n, 12); assert.ok(r.ok, "ランチャーから移れない画面がある");
       assert.ok(r.banners >= 5, "バナーが足りない");
       assert.ok(r.stageH < 420, `相棒のステージが縦に長い(${Math.round(r.stageH)}px)`);
       // バナーは1枚ずつ.下の点で切り替えられ,自動でも次へ送る

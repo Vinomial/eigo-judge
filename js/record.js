@@ -63,6 +63,7 @@ function renderRecord() {
     ${sec("1週間のふりかえり", `<button class="btn grow" data-go="review">📊 ふりかえりを見る</button>`, "週ごとの AC 数・伸びた分野・間違えた理由と,来週のおすすめ.")}
     ${sec("草", `<div class="seg sm" role="group" aria-label="数える対象">${[["ac", "AC した数"], ["all", "解いた数"]].map(([k, v]) => `<button data-hm="${k}" aria-pressed="${hmKey === k}">${v}</button>`).join("")}</div>${heatmapHTML()}`)}
     ${sec("精進グラフ", climbHTML(), "初めて AC した問題を,難易度の色ごとに積み上げます(AtCoder Problems の Climbing).レートは本番でしか動きませんが,練習の積み上げはここで見えます.")}
+    ${sec("覚えた単語の見通し", forecastHTML(), "単語の復習の記録から,定着した単語が来週・来月・試験日にいくつになりそうかを出します.")}
     ${sec("日ごとの記録", `${dailyControlsHTML()}<div class="chart" id="daily"></div><p class="small muted" id="daily-sum"></p>`)}
     ${sec("進捗(今 AC の問題)", progressHTML())}
     ${sec("苦手な定理", weakHTML)}`;
@@ -357,7 +358,7 @@ const chartRO = typeof ResizeObserver === "function" ? new ResizeObserver(entrie
 }) : null;
 
 /* ---------------- 解く速さ(att の4つ目.js/core.js の rtClass) ---------------- */
-const RT_DOMS = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり", order: "並べかえ" };
+const RT_DOMS = { word: "単語", grammar: "文法", reading: "長文", spell: "つづり", order: "並べかえ", listen: "聞き取り" };
 const RT_DAYS = 30;
 const median = a => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
 // 分野ごとの数(期間 [from, to)).c は AC の即答・考えた・時間がかかった,wa は WA,med は AC の時間の中央値

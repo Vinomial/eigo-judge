@@ -40,10 +40,11 @@ function startTheorem(k, from) {
 function setupItem() {
   const { dom, id } = pState;
   S.prefs.notes = (S.prefs.notes || 0) + 1;
-  pState.prev = dom === "spell" ? statusOf(SPELL(id)) : dom === "order" ? statusOf(ORDER(id)) : unitStatus(dom, id); // 開いた時点の結果(解いた後も「前回」として表示する)
+  pState.prev = dom === "spell" ? statusOf(SPELL(id)) : dom === "order" ? statusOf(ORDER(id)) : dom === "listen" ? statusOf(LISTEN(id)) : unitStatus(dom, id); // 開いた時点の結果(解いた後も「前回」として表示する)
   if (dom === "root") { const q = ROOTQ_BY.get(id); pState.item = { dom, q }; pState.st = rootSt(q); pState.done = false; return; }
   if (dom === "usage") { const q = USAGE_BY.get(id); pState.item = { dom, q }; pState.st = usageSt(q); pState.done = false; return; }
   if (dom === "order") { const q = WORD_BY.get(id); pState.item = { dom, q }; pState.st = ordSt(q); pState.done = false; return; } // 語順の並べかえ(js/order.js)
+  if (dom === "listen") { const q = WORD_BY.get(id); pState.item = { dom, q }; pState.st = listenSt(q); pState.done = false; return; } // 音を聞いて選ぶ(js/listen.js)
   if (dom === "spell") { pState.item = { dom, q: WORD_BY.get(id) }; pState.st = { sel: null, ans: "", idk: false, done: false }; pState.done = false; return; }
   if (dom === "reading") {
     const p = PASS_BY.get(id);
@@ -191,7 +192,7 @@ function renderSolveSingle() {
     const idk = st.sel === IDK || st.idk;
     $("#result").innerHTML = `<p style="margin-top:16px" id="verdict"><span class="verdict ${ok ? "ac" : "wa"}">${ok ? "AC" : "WA"}</span>${rtTagHTML(itemId(item), st.ms, idk)}${ok && fresh ? srsNoteHTML(itemId(item)) : ""}${idk ? ` <span class="small muted">「わからない」を選びました.解説で確認しましょう.</span>` : ""}</p>` + (ok ? "" : missNoteHTML(st.miss) + whyBarHTML(itemId(item), item.dom)) + editorialHTML(item, st);
     if (st.dMove) $("#verdict").insertAdjacentHTML("afterend", dMoveHTML(st));
-    if (item.dom === "spell") markSpell(card, item, st); else if (item.dom === "order") markOrder(card, item, st); else markChoices(card, item, st);
+    if (item.dom === "spell") markSpell(card, item, st); else if (item.dom === "order") markOrder(card, item, st); else markChoices(card, item.dom === "listen" ? { dom: "word", q: item.q } : item, st); // 聞き取りは単語の問題と同じ表示
     // 次へ進むボタンは,解説を読んでいる間も画面の下に残す
     const a = $("#actions");
     a.classList.add("stick");
@@ -207,7 +208,7 @@ function renderSolveSingle() {
       $("#verdict").insertAdjacentHTML("beforeend", stampHTML());
       petPop();
     }
-    if (fresh && S.prefs.say && (item.dom === "word" || item.dom === "spell")) say(item.q.w); // 判定のあとに発音
+    if (fresh && (item.dom === "listen" || (S.prefs.say && (item.dom === "word" || item.dom === "spell")))) say(item.q.w); // 判定のあとに発音
     if (fresh && S.prefs.say && item.dom === "order") say(item.q.ex);
     if (fresh && ok && !idk && item.dom === "grammar" && tpkOn() && !S.prefs.autoNext) tpkShow(item.q); // 文法の「なぜ」を選ぶ(js/thmpick.js)
     if (fresh && item.dom === "grammar") { const h = bossHitHTML(item.q, ok); if (h) $("#verdict").insertAdjacentHTML("afterend", h); } // ボス戦(js/boss.js)
@@ -228,6 +229,7 @@ function renderSolveSingle() {
   if (!st.t0) st.t0 = rtNow(); // 解く速さを測り始める(js/core.js)
   if (item.dom === "spell") { bindSpell(card, st, () => { judgeSingle(item, st); show(true); }); return; }
   if (item.dom === "order") { bindOrder(card, item, st, () => { judgeSingle(item, st); show(true); }); return; }
+  if (item.dom === "listen") bindListen(card, item, st);
   bindChoices(card, st, () => { judgeSingle(item, st); show(true); });
 }
 // つづり入力:Enter か「答える」で判定.空のままでは答えられない
@@ -446,9 +448,9 @@ function p6Blanks(html, p, opt) {
 const qLabel = (p, k) => (p.part6 ? `(${k + 1}) に入る最も適切なものは?` : `${k + 1}. ${esc(p.qs[k].q)}`);
 const SPEAK = typeof window.speechSynthesis !== "undefined";
 // 発音する(端末の読み上げ機能.英語・少しゆっくり)
-function say(text) {
+function say(text, rate = 0.9) {
   if (!SPEAK || !text) return;
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* 読み上げに対応していない端末 */ }
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* 読み上げに対応していない端末 */ }
 }
 const speakBtn = (text, label = "発音を聞く") => (SPEAK ? `<button class="speak" data-say="${esc(text)}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>` : "");
 function itemHTML(item, st) {
@@ -457,6 +459,7 @@ function itemHTML(item, st) {
   if (item.dom === "usage") return usageItemHTML(item, st);
   if (item.dom === "spell") return spellItemHTML(item, st);
   if (item.dom === "order") return orderItemHTML(item, st);
+  if (item.dom === "listen") return listenItemHTML(item, st);
   if (item.dom === "word") {
     const ex = esc(q.ex).replace(new RegExp("\\b(" + q.w.slice(0, -1) + "\\w*)", "i"), "<b>$1</b>");
     if (st.rev) { // 意味 → 英単語.例文の単語は空所にする
@@ -478,6 +481,7 @@ function editorialMain(item, st) {
   if (item.dom === "root") return rootEditorialHTML(item);
   if (item.dom === "usage") return usageEditorialHTML(item);
   if (item.dom === "order") return orderEditorialHTML(item, st);
+  if (item.dom === "listen") return listenEditorialHTML(item);
   if (item.dom === "spell") {
     const q = item.q, mine = st && normSpell(st.ans) && !spellRight(item, st) ? `<p class="small">あなたの解答:<span class="en down">${esc(st.ans)}</span></p>` : "";
     return `<div class="editorial"><h3>正しいつづり</h3><p class="word en">${esc(q.w)}${speakBtn(q.w)}</p>${mine}</div>` + editorialBody({ dom: "word", q });

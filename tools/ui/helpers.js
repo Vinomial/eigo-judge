@@ -21,6 +21,8 @@ async function open(opt = {}) {
   // ごほうびはプレゼントボックスで受け取るまで持っている数に入らない(js/gift.js).ほかのテストのために,もらった時点で持っていることにする(プレゼントのテストは opt.gifts)
   if (!opt.gifts) await c.addInitScript(() => { window.GIFT_AUTO = true; });
   if (!opt.locked) await c.addInitScript(() => { const k = "eigo-judge-v1"; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ ver: 2, att: [], prefs: { unlockAll: 1 } })); });
+  // 通知(toast)が画面の上に出ている間にボタンを押すと,通知が押されてテストがたまに落ちた.テストでは通知を押せないようにする(見た目と文はそのまま調べられる)
+  await c.addInitScript(() => { addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "#toasts, #toasts * { pointer-events: none !important; }"; document.head.append(s); }); });
   await p.goto(ctx.url + "index.html");
   // 開き直したときの「新しいガチャ」の知らせ(画面いっぱい)は閉じる(ボタンを押せなくなるため.知らせのテストは p.keepNews = true)
   const reload = p.reload.bind(p);

@@ -4632,7 +4632,18 @@
     V("fiduciary", "n", "受託者(他人の財産を預かって管理する人)", 2900, "As a fiduciary, the trustee must act solely in the beneficiaries' interests.", "受託者として,管財人はひたすら受益者の利益のために行動しなければならない.", "fid(信頼)から.fiduciary duty は「受託者の義務」.", "fiduciaries"),
     V("arbitrage", "n", "裁定取引(価格差を利用した売買)", 2900, "Hedge funds exploited arbitrage opportunities arising from mispriced convertible bonds.", "ヘッジファンドは,値付けの誤った転換社債から生じる裁定取引の機会を利用した.", "arbitrate(仲裁する)と同じ語源.", ""),
     V("solvency", "n", "支払い能力・財務の健全さ", 2800, "Regulators require insurers to maintain sufficient capital to ensure solvency.", "規制当局は,保険会社に支払い能力を保つのに十分な資本を求めている.", "solve(解く・支払う)から.反対は insolvency.", "insolvency insolvent solvent"),
-    V("obsolescence", "n", "時代遅れになること・陳腐化", 2800, "Rapid technological change accelerates the obsolescence of industrial equipment.", "急速な技術の変化が,産業用の設備の陳腐化を早めている.", "obsolete(時代遅れの)の名詞.planned obsolescence は「計画的陳腐化」.", "obsolescent")
+    V("obsolescence", "n", "時代遅れになること・陳腐化", 2800, "Rapid technological change accelerates the obsolescence of industrial equipment.", "急速な技術の変化が,産業用の設備の陳腐化を早めている.", "obsolete(時代遅れの)の名詞.planned obsolescence は「計画的陳腐化」.", "obsolescent"),
+    V("consultancy", "n", "コンサルティング会社", 1500, "The firm hired a consultancy to review its pricing strategy.", "その会社は価格戦略を見直すためにコンサルティング会社を雇った.", "consult(相談する)+ ancy.consultant は「顧問(人)」.", "consultancies"),
+    V("critical", "a", "決定的に重要な・批判的な", 900, "Timely delivery is critical to the success of the project.", "期日どおりの納品は,その事業の成功に決定的に重要だ.", "critic(批評家)+ al.critical condition は「重体」.", "critically"),
+    V("dub", "v", "(あだ名を)付ける・〜と呼ぶ", 2300, "Analysts dubbed the new strategy \"growth at any cost.\"", "専門家はその新しい戦略を「何としても成長」と呼んだ.", "dub A B で「A を B と呼ぶ」.映画の吹き替えの意味もある.", "dubbed dubbing"),
+    V("erode", "v", "(少しずつ)むしばむ・浸食する", 2200, "Rising material costs have steadily eroded our profit margins.", "材料費の上昇が,わが社の利益幅を少しずつ削ってきた.", "e(外へ)+ rode(かじる).erosion は「浸食」.", "eroded eroding erosion"),
+    V("handful", "n", "一握り・少数", 1300, "Only a handful of employees attended the optional workshop.", "任意の研修会に出たのはほんの一握りの社員だけだった.", "hand + ful.a handful of 〜 で「少数の〜」.", ""),
+    V("hoard", "v", "(ひそかに)ため込む", 2300, "Some retailers began hoarding stock in anticipation of a shortage.", "品不足を見越して,在庫をため込み始めた小売業者もいた.", "名詞で「蓄え」.horde(群れ)と同じ発音.", "hoarded hoarding"),
+    V("lengthen", "v", "長くする・延ばす", 1600, "The new safety checks will lengthen the approval process.", "新しい安全確認で,承認の手続きが長くなる.", "length(長さ)+ en(〜にする).反対は shorten.", "lengthened lengthens lengthening"),
+    V("pump", "n", "ポンプ", 1000, "The technician replaced the faulty water pump in the basement.", "技術者は地下の故障した水のポンプを取りかえた.", "動詞で「(ポンプで)くみ上げる」.", "pumps pumped"),
+    V("recur", "v", "再び起こる・繰り返される", 2200, "If the error recurs, please contact technical support.", "その誤りがまた起きたら,技術サポートに連絡してください.", "re(再び)+ cur(走る).recurring は「繰り返し起こる・定期的な」.", "recurs recurred recurring recurrence"),
+    V("stockpile", "v", "備蓄する", 2200, "The hospital stockpiled masks and gloves ahead of the winter.", "その病院は冬を前にマスクと手袋を備蓄した.", "stock(在庫)+ pile(積み上げる).名詞で「備蓄」.", "stockpiled stockpiling stockpiles"),
+    V("verbal", "a", "口頭の・言葉による", 1600, "A verbal agreement should always be confirmed in writing.", "口頭の合意は,必ず書面で確認するべきだ.", "verb(言葉)+ al.written(書面の)と対になる.", "verbally"),
   );
 
   // 語形 → 元の単語.不規則変化と,つづりの変わる派生形(長文に出てきた語を単語データと結びつけるために使う)
@@ -4640,7 +4651,7 @@
     descriptions: "describe", separated: "separately", participating: "participant", max: "maximum",
     weaker: "weak", hunters: "hunt", hunter: "hunt", sixth: "six", beginner: "begin", beginners: "begin",
     hidden: "hide", louder: "loud", loudness: "loud", loudnesses: "loud", popularity: "popular", precision: "precise", contradiction: "contradict", exhausted: "exhaust",
-    limitation: "limited", symmetric: "symmetry", identifies: "identify", varies: "vary",
+    limitation: "limited", symmetric: "symmetry", identifies: "identify", identifying: "identify", fragility: "fragile", varies: "vary",
     impressive: "impress", reviewers: "review", softer: "soft", uncomfortable: "comfort", dies: "die",
     amendment: "amend", analytical: "analysis", dependence: "depend", desirable: "desire", extraction: "extract", printings: "print", printing: "print", statistical: "statistics", unnoticed: "notice", unpopular: "popular", occasional: "occasion", geologists: "geology", geologist: "geology", worn: "wear", dirtiest: "dirty", inspectors: "inspect", scientific: "scientist", dictionaries: "dictionary", contaminated: "contaminate", contamination: "contaminate", barnacles: "barnacle", cardholders: "cardholder", fibers: "fiber", hulls: "hull", navies: "navy", vessels: "vessel", worms: "worm", lingered: "linger", linked: "link", spelled: "spell", shipbuilders: "shipbuilder", reread: "read", misread: "read",
     successfully: "succeed", consideration: "consider", travelers: "travel", traveler: "travel", modernized: "modern", modernize: "modern", growers: "grow", shippers: "ship", resistant: "resist", revision: "revise", uniformity: "uniform", bookings: "book", mobility: "mobile", cuttings: "cut", exceptions: "except", railways: "railroad", railway: "railroad", ripens: "ripen", decoded: "decode", spanning: "span", genetically: "genetic", waggling: "waggle",

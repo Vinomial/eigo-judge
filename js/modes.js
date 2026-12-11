@@ -314,7 +314,7 @@ function modesHTML() {
   const k = dateKey(Date.now()), r = (S.daily || {})[k];
   const last7 = Array.from({ length: 7 }, (_, i) => dateKey(Date.now() - (6 - i) * DAY));
   const rootAC = kind => ROOTQ.filter(x => x.kind === kind && statusOf(x.id) === "AC").length, rootN = kind => ROOTQ.filter(x => x.kind === kind).length;
-  const spc = spellCounts();
+  const spc = spellCounts(), lsc = listenCounts();
   const usageAC = k => USAGE_Q.filter(x => x.k === k && statusOf(x.id) === "AC").length, usageN = k => USAGE_Q.filter(x => x.k === k).length;
   const best = d => { const b = speedBest(d); return b > -Infinity ? `自己ベスト ${b} 点` : "まだ記録なし"; };
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">いろいろな練習</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
@@ -330,6 +330,9 @@ function modesHTML() {
       <div class="dgrid">${["v", "n", "f", "p"].map(k => `<button class="dbtn" data-usage="${k}"><b>${USAGE_TITLE[k]}</b><span>AC ${usageAC(k)} / ${usageN(k)}</span></button>`).join("")}<button class="dbtn" data-usage="all"><b>混ぜる</b><span>全部の種類</span></button></div></section>
     <section class="rsec drill" id="md-order"><h2>語順の並べかえ</h2><p class="small muted rnote">訳を見て語句を正しい順に並べる <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>単語の例文を語句のかたまりに分けて並べかえます.下の語句を順に押して英文を作り,上の行の語句を押すと外せます.文法と読む力の両方の練習になります(1回 ${ORD_N} 問).</p>
       <div class="dgrid"><button class="dbtn" data-act="order"><b>おまかせ</b><span>AC ${ORD_WORDS.filter(w => statusOf(ORDER(w.id)) === "AC").length} / ${ORD_WORDS.length}</span></button></div></section>
+    <section class="rsec drill" id="md-listen"><h2>聞き取り</h2><p class="small muted rnote">🔊 の音だけを聞いて単語を選ぶ <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>端末の読み上げで単語を読み,つづりの4つから選びます.リスニングの対策ではなく,見れば分かるのに音で分からない語を減らすための練習です.「ゆっくり」でも聞けます(1回 ${LS_N} 語.レートは動きません).</p>
+      ${SPEAK ? `<div class="spstat" aria-label="聞き取りの記録"><span class="ac">AC <b>${lsc.ac}</b></span><span class="wa">WA <b>${lsc.wa}</b></span><span>未挑戦 <b>${lsc.fresh}</b></span></div>
+      <div class="dgrid">${[["auto", lsc.due ? `復習 ${lsc.due} 語から` : "見れば分かる単語から"], ["due", `${lsc.due} 語`], ["wa", `${lsc.wa} 語`], ["ac", `${lsc.ac} 語`], ["new", `${lsc.fresh} 語`]].map(([k, s]) => `<button class="dbtn" data-listen="${k}"><b>${LS_MODES[k]}</b><span>${s}</span></button>`).join("")}</div>` : `<p class="small muted">この端末は読み上げに対応していないので使えません.</p>`}</section>
     <section class="rsec drill" id="md-spell"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込む <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).単語ごとに AC / WA を記録するので,WA の単語や AC 済みの単語だけを解き直せます.レートは動きません.</p>
       <div class="spstat" aria-label="つづりの記録"><span class="ac">AC <b>${spc.ac}</b></span><span class="wa">WA <b>${spc.wa}</b></span><span>未挑戦 <b>${spc.fresh}</b></span></div>
       <div class="dgrid">${[["auto", spc.due ? `復習 ${spc.due} 語から` : "復習 → 覚えた単語"], ["due", `${spc.due} 語`], ["wa", `${spc.wa} 語`], ["ac", `${spc.ac} 語`], ["new", `${spc.fresh} 語`]].map(([k, s]) => `<button class="dbtn" data-spell="${k}"><b>${SPELL_MODES[k]}</b><span>${s}</span></button>`).join("")}</div></section>`;
@@ -339,5 +342,6 @@ function bindModes() {
   $$("[data-speed]").forEach(b => b.onclick = () => startSpeed(b.dataset.speed));
   $$("[data-roots]").forEach(b => b.onclick = () => startRoots(b.dataset.roots, "modes"));
   $$("[data-spell]").forEach(b => b.onclick = () => startSpell("modes", b.dataset.spell));
+  $$("[data-listen]").forEach(b => b.onclick = () => startListen("modes", b.dataset.listen));
   $$("[data-usage]").forEach(b => b.onclick = () => startUsage(b.dataset.usage, "modes"));
 }

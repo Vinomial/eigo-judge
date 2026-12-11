@@ -63,7 +63,9 @@ function launcherHTML() {
     ["shop", "🪙", "ショップ", "", ""],
     ["closet", "👕", "相棒の部屋", "", ""],
     ["rank", "👑", "ランキング", "", ""],
-    ["sugoroku", "🎲", "すごろく", typeof sgState === "function" && sgState().dice ? `${sgState().dice}` : "", ""]
+    ["sugoroku", "🎲", "すごろく", typeof sgState === "function" && sgState().dice ? `${sgState().dice}` : "", ""],
+    ["garden", "🌱", "家庭菜園", typeof gdReadyN === "function" && gdReadyN() ? `${gdReadyN()}` : "", ""],
+    ["bingo", "🅱️", "ビンゴ", "", ""]
   ];
   // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
   return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>` : `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;

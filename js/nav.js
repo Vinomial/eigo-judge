@@ -17,6 +17,7 @@ function runAct(k, from = view) {
   else if (a === "drill") { if (DRILLS[b].q("all").length) startDrill(b, "all", from); else { toast(DRILLS[b].empty); go("drill"); jumpTo("#dr-" + b); } } // 当てはまる問題がなければ解き直しの画面へ
   else if (a === "spell") startSpell(from);
   else if (a === "order") startOrder(from);
+  else if (a === "listen") startListen(from);
   else if (a === "root") startRoots("all", from);
   else if (a === "usage") startUsage("all", from);
   else if (a === "rand") startRandom("all", +b, 3200, "notac", from, `難易度 ${b} 以上`);
@@ -61,7 +62,7 @@ function go(to) {
   view = to; pendingNav = null; render(); toTop();
 }
 // 下のタブにない画面は,入口のタブを光らせる(今どこにいるかが分かるように)
-const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", trend: "home", sugoroku: "play", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
+const PARENT_TAB = { drill: "home", modes: "home", speed: "home", marks: "home", event: "play", shop: "play", defs: "list", log: "home", features: "home", missions: "play", gacha: "play", evcal: "play", weakmap: "home", trend: "home", sugoroku: "play", garden: "play", bingo: "play", train: "home", gifts: "play", thmtree: "list", boss: "play", pass: "play", zukan: "play", closet: "play", rank: "contest", pastc: "record", review: "home" };
 let lastView = null; // 画面を移ったときだけ,本文を短く下からふわっと出す(.vin)
 function render() {
   const tab = PARENT_TAB[view] || view;
@@ -104,6 +105,8 @@ function render() {
   else if (view === "weakmap") renderWeakMap(); // 弱点の地図(js/weakmap.js)
   else if (view === "trend") renderTrend(); // 間違いの傾向(js/weakmap.js)
   else if (view === "sugoroku") renderSugoroku(); // 今月のすごろく(js/sugoroku.js)
+  else if (view === "garden") renderGarden(); // 相棒の家庭菜園(js/garden.js)
+  else if (view === "bingo") renderBingo(); // 月のビンゴ(js/bingo.js)
   else if (view === "train") renderTrain(); // 特訓の結果(js/weakmap.js)
   else if (view === "thmtree") renderThmTree(); // 定理の木(js/thmtree.js)
   else if (view === "gifts") renderGifts(); // プレゼントボックス(js/gift.js)

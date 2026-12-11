@@ -1942,6 +1942,11 @@ button.hsi { cursor: pointer; }
 /* 試験日からの計画(js/plan.js) */
 .plancard { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .plancard.none { color: var(--muted); }
+.plancard .plwf { order: 9; }
+.wfnow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; }
+.wfrows { list-style: none; margin: 0 0 8px; padding: 0; }
+.wfrows li { display: grid; grid-template-columns: 7.5em 1fr 3em; align-items: center; gap: 8px; margin: 6px 0; }
+.wfrows b { text-align: right; }
 .plancard.late { border-left: 5px solid var(--wa); }
 .plh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pace { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sunk); }
@@ -1972,6 +1977,10 @@ button.hsi { cursor: pointer; }
 .ghstamps { display: flex; gap: 4px; }
 .ghstamps span { flex: 1; text-align: center; font-size: .75rem; padding: 4px 0; border-radius: 8px; background: var(--sunk); color: var(--muted); }
 .ghstamps span.on { background: transparent; font-size: 1rem; }
+/* 聞き取り(js/listen.js) */
+.lsplay { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 16px; }
+.lsbig { display: inline-flex; align-items: center; gap: 8px; padding: 16px 28px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 1.2rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+.lsbig:active { transform: scale(.96); }
 /* つづり入力の記録(js/modes.js) */
 .spstat { display: flex; gap: 6px; margin: 4px 0 8px; }
 .spstat span { flex: 1; text-align: center; padding: 6px 0; border-radius: 10px; background: var(--sunk); font-size: .8rem; }
@@ -2045,3 +2054,30 @@ button.hsi { cursor: pointer; }
 .thcard.lv3 { border: 2px solid #E0A800; background: color-mix(in srgb, #E0A800 14%, var(--surface)); color: var(--ink); }
 .thst { color: #E0A800; letter-spacing: 1px; }
 .ghrow .pbar { overflow: visible; }
+
+/* 家庭菜園(js/garden.js) */
+.gdplots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.gdplot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--surface) 55%, color-mix(in srgb, #8b5a2b 22%, var(--surface))); text-align: center; }
+.gdplot.ready { border: 2px solid var(--ac); }
+.gdplot .pbar { width: 100%; }
+.gdpl { font-size: 2.2rem; line-height: 1.1; }
+.gdplot.ready .gdpl { animation: gdbob 1.4s ease-in-out infinite; }
+@keyframes gdbob { 50% { transform: translateY(-4px) scale(1.06); } }
+.gdsl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 6px 0 8px; }
+.gdseed { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.gdseed > span:first-child { font-size: 1.5rem; }
+.gdseed:disabled { opacity: .5; }
+/* 月のビンゴ(js/bingo.js) */
+.bgcard { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.bgc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; aspect-ratio: .78; padding: 4px 2px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; overflow: hidden; }
+.bgc i { font-style: normal; font-size: 1.15rem; line-height: 1.2; }
+.bgc small { font-size: .58rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.bgc .bgp { margin-top: auto; font-size: .6rem; color: var(--muted); }
+.bgc.done { background: color-mix(in srgb, var(--ac) 14%, var(--surface)); border-color: color-mix(in srgb, var(--ac) 50%, var(--line)); }
+.bgc.line { background: color-mix(in srgb, #f5b301 26%, var(--surface)); border-color: #f5b301; }
+.bgc.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+.bgc.free { cursor: default; justify-content: center; }
+.bgsel { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.bgsel > span { font-size: 1.6rem; }
+.bgsum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 0; }
+.bgfull { font-weight: 700; color: var(--ac); }
