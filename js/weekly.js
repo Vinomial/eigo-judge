@@ -44,6 +44,7 @@ function weeklyFinish(c) {
   c.wk = cState.wk || weekKey(c.t);
   c.sec = Math.max(0, Math.min(CONTESTS.weekly.sec, Math.round((c.t - (cState.end - CONTESTS.weekly.sec * 1000)) / 1000)));
   setTimeout(() => socialPush(), 0);
+  setTimeout(() => toast(`🎲 すごろくのサイコロ +${SG_WEEK}`), 600);
 }
 function weeklyResultHTML(c) {
   const ac = c.items.filter(x => x.ok).length;

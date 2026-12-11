@@ -120,7 +120,7 @@ module.exports = T => {
   T.test("つづり入力:打ち込んで判定(大文字小文字は問わない).わからないも選べ,文字を打っても選択肢のキーが効かない.単語の意味の結果とは別に記録", async () => {
     const p = await open();
     await p.evaluate(() => { S.prefs.notes = 99; WORDS.slice(0, 5).forEach(w => record(w.id, true)); save(); go("modes"); });
-    await p.click('[data-spell="1"]');
+    await p.click('[data-spell="auto"]');
     const w = await p.evaluate(() => pState.item.q.w);
     assert.ok(await p.evaluate(() => document.activeElement && document.activeElement.id === "sp-in"), "入力欄に入らない");
     await p.keyboard.type("a"); // 「a」は選択肢の A のキーだが,入力中は文字として入る

@@ -118,28 +118,40 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("相棒のおつかい:出すと AC 10 問で帰ってきて,受け取るとコイン(と,ときどきチケット).まとめて受け取るにも入る", async () => {
+  T.test("相棒のおつかい:行き先を選んで出すと,時間がたつと帰ってきて,受け取るとコイン(と,ときどきチケット).1日3回まで.まとめて受け取るにも入る", async () => {
     const p = await open({ width: 375 });
     const r = await p.evaluate(() => {
       const out = {};
-      go("play"); document.getElementById("errand-go").click();
-      out.s1 = errandState().state;
+      go("play"); out.dest = document.querySelectorAll("[data-errand]").length;
+      document.querySelector('[data-errand="town"]').click();
+      out.s1 = errandState(); out.html = document.querySelector(".errand").textContent;
       const part = n => [partCoins(coinParts().find(x => x.name === n)), ticketParts().find(x => x.name === n).n];
-      WORDS.slice(0, 9).forEach((w, i) => record(w.id, true, Date.now() + 10 + i));
-      out.s2 = errandState();
-      record(WORDS[9].id, true, Date.now() + 50); save(); go("play");
+      out.mid = errandState(Date.now() + 2 * HOUR).state;
+      // 出した時刻を3時間前にずらして,帰ってきたことにする
+      const [k, v] = Object.entries(S.uses).find(([, x]) => x === "errand:go:town");
+      const u = Object.assign({}, S.uses); delete u[k]; u[+k - 3 * HOUR - 1000] = v; S.uses = u; save(); go("play");
       out.s3 = errandState().state; out.claim = claimables().includes("相棒のおつかい");
-      const rw = errandReward(errandState().t0);
+      const e = errandState(), rw = errandReward(e.t0, e.k);
       document.getElementById("errand-claim").click();
       out.got = part("相棒のおつかい"); // ほかのごほうび(実績など)と混ざらないよう,おつかいの分だけを見る
       out.rw = rw; out.s4 = errandState().state;
+      // 古い記録(AC で帰る版)も読める
+      out.old = errandReward(123456, "old").c >= 15;
+      // 1日3回まで
+      sendErrand("near"); const u2 = Object.assign({}, S.uses); const k2 = Object.keys(u2).find(x => u2[x] === "errand:go:near"); u2[Date.now() + 5] = "errand:back:" + k2; S.uses = u2;
+      sendErrand("near"); out.third = errandState().state; go("play"); out.dest3 = document.querySelectorAll("[data-errand]").length;
       return out;
     });
-    assert.strictEqual(r.s1, "out");
-    assert.deepStrictEqual([r.s2.state, r.s2.n], ["out", 9]);
+    assert.strictEqual(r.dest, 3);
+    assert.deepStrictEqual([r.s1.state, r.s1.k], ["out", "town"]);
+    assert.match(r.html, /となり町の市場/);
+    assert.strictEqual(r.mid, "out");
     assert.deepStrictEqual([r.s3, r.claim], ["back", true]);
     assert.deepStrictEqual(r.got, [r.rw.c, r.rw.t], "ごほうびが数に入らない");
+    assert.ok(r.rw.c >= 25 && r.rw.c <= 45);
     assert.strictEqual(r.s4, "idle");
+    assert.ok(r.old);
+    assert.deepStrictEqual([r.third, r.dest3], ["out", 0]);
     await p.done();
   });
 
@@ -163,31 +175,71 @@ module.exports = T => {
     await p.done();
   });
 
-  T.test("すごろく:今月の AC 5 問ごとにサイコロが増え,振ると目は記録から決まり,止まったマスのコイン・チケットが入る", async () => {
+  T.test("すごろく:サイコロは今日の問題で1つ・週間コンテストで3つ(AC では増えない).振ると目は記録から決まり,盤は今のマスと先の6マスだけ見え,止まったマスのごほうびが入る", async () => {
     const p = await open({ width: 375 });
     const r = await p.evaluate(() => {
       const out = {};
       WORDS.slice(0, 12).forEach((w, i) => record(w.id, true, Date.now() - 1000 + i));
       save(); go("play");
       out.launch = !!document.querySelector('.lbtn[data-go="sugoroku"]');
-      go("sugoroku");
-      const s0 = sgState(); out.dice = s0.dice; out.next = s0.next;
+      out.d0 = sgState().dice;
+      S.daily = { [dateKey(Date.now())]: { t: Date.now(), n: 5, ac: 5 } };
+      S.contests = S.contests.concat([{ t: Date.now(), kind: "weekly", wk: weekKey(), items: [], perf: {} }]);
+      save(); go("sugoroku");
+      const s0 = sgState(); out.dice = s0.dice; out.src = [s0.todayDaily, s0.weekDone];
+      out.cells = document.querySelectorAll("#sg-view .sgc").length;
+      out.done = document.querySelectorAll(".sgsrc.on").length;
       const c0 = coins(), t0 = tickets();
       sgRollNow();
-      const s1 = sgState(); out.pos = s1.pos; out.v = s1.log[0].v; out.fwd = s1.log[0].fwd;
+      const s1 = sgState(); out.pos = s1.pos; out.v = s1.log[0].v; out.fwd = s1.log[0].fwd; out.left = s1.dice; out.land = s1.log[0].land;
       out.gain = [coins() - c0, tickets() - t0]; out.sg = [s1.c, s1.t];
       out.same = JSON.stringify(sgState()) === JSON.stringify(s1);
-      out.board = document.querySelectorAll(".sgc").length;
       return out;
     });
     assert.ok(r.launch, "ランチャーにすごろくがない");
-    assert.deepStrictEqual([r.dice, r.next], [2, 3]);
+    assert.strictEqual(r.d0, 0, "AC だけでサイコロが増えた");
+    assert.deepStrictEqual([r.dice, r.src], [4, [true, true]]);
+    assert.strictEqual(r.cells, 7, "見えるマスが今のマスと先の6マスでない");
+    assert.strictEqual(r.done, 2);
     assert.ok(r.v >= 1 && r.v <= 6);
     assert.strictEqual(r.pos, r.fwd ? r.v + 2 : r.v);
+    assert.strictEqual(r.left, 3 + (r.land === "again" ? 1 : 0));
     assert.deepStrictEqual(r.gain, r.sg, "止まったマスのごほうびが入らない");
     assert.ok(r.same);
-    assert.strictEqual(r.board, 24);
+    // 演出:振ると画面いっぱいのサイコロが出て,押すと飛ばせる.飛ばしたあとに盤が新しい位置で描かれる
+    await p.evaluate(() => { document.getElementById("sg-roll").click(); });
+    assert.ok(await p.isVisible(".sgfx .sgcube"), "振る演出が出ない");
+    await p.click(".sgfx");
+    await p.waitForTimeout(100);
+    const after = await p.evaluate(() => ({ fx: !!document.querySelector(".sgfx"), pos: sgState().pos, here: +document.querySelector("#sg-view .sgc.here").dataset.i, busy: sgBusy }));
+    assert.deepStrictEqual([after.fx, after.here, after.busy], [false, after.pos, false]);
     assert.ok(!(await overflowX(p)));
+    await p.done();
+  });
+
+  T.test("つづり入力:単語ごとに AC / WA を記録し,WA の単語・AC 済み・未挑戦だけを解くモードがある", async () => {
+    const p = await open({ width: 375 });
+    const r = await p.evaluate(() => {
+      const out = {};
+      WORDS.slice(0, 3).forEach((w, i) => record(SPELL(w.id), true, Date.now() - 5000 + i));
+      WORDS.slice(3, 5).forEach((w, i) => record(SPELL(w.id), false, Date.now() - 4000 + i));
+      save(); go("modes");
+      out.stat = document.querySelector("#md-spell .spstat").textContent.replace(/\s+/g, "");
+      out.btns = [...document.querySelectorAll("#md-spell [data-spell]")].map(b => b.dataset.spell);
+      document.querySelector('#md-spell [data-spell="wa"]').click();
+      out.wa = pState.queue.map(x => x.id).sort();
+      go("modes"); document.querySelector('#md-spell [data-spell="ac"]').click();
+      out.ac = pState.queue.map(x => x.id).sort();
+      go("modes"); document.querySelector('#md-spell [data-spell="new"]').click();
+      out.newOk = pState.queue.every(x => !S.res[SPELL(x.id)]);
+      out.want = { wa: WORDS.slice(3, 5).map(w => w.id).sort(), ac: WORDS.slice(0, 3).map(w => w.id).sort() };
+      return out;
+    });
+    assert.match(r.stat, /AC3/); assert.match(r.stat, /WA2/);
+    assert.deepStrictEqual(r.btns, ["auto", "due", "wa", "ac", "new"]);
+    assert.deepStrictEqual(r.wa, r.want.wa);
+    assert.deepStrictEqual(r.ac, r.want.ac);
+    assert.ok(r.newOk);
     await p.done();
   });
 

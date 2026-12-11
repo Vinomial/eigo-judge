@@ -3,56 +3,76 @@
  * js/ のファイルは index.html の順に読み込み,同じ大域の名前を共有する(ビルドなし).
  * 読み込んだ時点で動くのは宣言だけにし,起動の処理は main.js に置く.
  *
- * おつかい:「おつかいに出す」と S.uses に "errand:go"(出した時刻が鍵).そのあと AC を ERRAND_N 問(問題ごとに1回)すると帰ってくる.
- *   受け取ると "errand:back:出した時刻".ごほうびは出した時刻から決まる(errandReward.コインと,ときどきガチャチケット).
+ * おつかい:行き先(ERRAND_DEST.近く・となり町・遠く)を選んで出すと,時間がたつと帰ってくる(長いほどごほうびが多い).1日 ERRAND_DAY 回まで,出すのは1つずつ.
+ *   S.uses に "errand:go:行き先"(出した時刻が鍵).受け取ると "errand:back:出した時刻".ごほうびは出した時刻と行き先から決まる(errandReward).
+ *   前の版の "errand:go"(AC 10 問で帰る)は,1時間で帰る・前と同じごほうびとして読む.
  *   コインは coinParts の「相棒のおつかい」,チケットは ticketParts.受け取ったものだけ数える.帰ってきたら,まとめて受け取る(claimables)にも入る.
  * 過去の自分:先週の同じ曜日の自分(ゴースト)と今日の AC 数を比べる.今の時刻までの数と,その日1日の数を出す.
  *   今日の AC が先週の同じ曜日の1日分を超え,GHOST_MIN 問以上なら勝ち.勝った日ごとにコイン GHOST_COIN(coinParts の「過去の自分に勝った日」).
  *   GHOST_EPOCH より前の日は数えない(始めたときにコインが急に増えないように).どれも記録から数えるので保存しない. */
-const ERRAND_N = 10;
+const HOUR = 3600000, ERRAND_DAY = 3;
+// h:かかる時間 c:コインの幅 t:チケットの出る割合
+const ERRAND_DEST = {
+  near: { name: "近くの公園", e: "🌳", h: 1, c: [10, 20], t: 0 },
+  town: { name: "となり町の市場", e: "🏘️", h: 3, c: [25, 45], t: 0.25 },
+  far: { name: "遠くの港町", e: "⛵", h: 8, c: [50, 90], t: 0.7 }
+};
 const usesKey = () => { let t = Date.now(); while ((S.uses || {})[t]) t++; return t; };
-const errandGoes = () => Object.entries(S.uses || {}).filter(([, v]) => v === "errand:go").map(([k]) => +k).sort((a, b) => a - b);
+// 出した記録 [{ t0, k }](k は行き先.前の版は "old")
+const errandGoes = () => Object.entries(S.uses || {}).filter(([, v]) => v === "errand:go" || String(v).startsWith("errand:go:")).map(([t, v]) => ({ t0: +t, k: v === "errand:go" ? "old" : String(v).slice(10) })).filter(x => x.k === "old" || ERRAND_DEST[x.k]).sort((a, b) => a.t0 - b.t0);
 const errandBacks = () => new Set(Object.values(S.uses || {}).filter(v => String(v).startsWith("errand:back:")).map(v => +String(v).slice(12)));
-function errandReward(t0) {
-  const r = seeded("errand:" + t0)();
-  return { c: 15 + 5 * Math.floor(r * 6), t: r > 0.75 ? 1 : 0, gift: ERRAND_GIFTS[Math.floor(r * 97) % ERRAND_GIFTS.length] };
+const errandDur = k => (k === "old" ? 1 : ERRAND_DEST[k].h) * HOUR;
+function errandReward(t0, k = "old") {
+  const r = seeded("errand:" + t0)(), gift = ERRAND_GIFTS[Math.floor(r * 97) % ERRAND_GIFTS.length];
+  if (k === "old") return { c: 15 + 5 * Math.floor(r * 6), t: r > 0.75 ? 1 : 0, gift };
+  const d = ERRAND_DEST[k];
+  return { c: d.c[0] + 5 * Math.floor(r * ((d.c[1] - d.c[0]) / 5 + 1)), t: r >= 1 - d.t ? 1 : 0, gift };
 }
-const ERRAND_GIFTS = ["四つ葉のクローバー", "きれいな石", "どんぐり", "古い英語の辞書", "絵はがき", "小さな地図", "鳥の羽", "ガラス玉"];
-// 今のおつかい:{ state: "idle" | "out" | "back", t0, n }
-function errandState() {
-  const goes = errandGoes(), backs = errandBacks(), t0 = goes.filter(t => !backs.has(t)).pop();
-  if (t0 == null) return { state: "idle" };
-  const seen = new Set();
-  for (const [id, t, ok] of S.att) if (ok && t > t0) seen.add(id);
-  return { state: seen.size >= ERRAND_N ? "back" : "out", t0, n: Math.min(ERRAND_N, seen.size) };
+const ERRAND_GIFTS = ["四つ葉のクローバー", "きれいな石", "どんぐり", "古い英語の辞書", "絵はがき", "小さな地図", "鳥の羽", "ガラス玉", "外国のコイン", "貝がら", "英語の新聞", "押し花のしおり"];
+// 今のおつかい:{ state: "idle" | "out" | "back", t0, k, left(残りのミリ秒), p(進み 0〜1) },今日出した回数 today
+function errandState(now = Date.now()) {
+  const goes = errandGoes(), backs = errandBacks(), cur = goes.filter(x => !backs.has(x.t0)).pop();
+  const today = goes.filter(x => dateKey(x.t0) === dateKey(now)).length;
+  if (!cur) return { state: "idle", today };
+  const dur = errandDur(cur.k), left = Math.max(0, cur.t0 + dur - now);
+  return { state: left ? "out" : "back", t0: cur.t0, k: cur.k, left, p: Math.min(1, (now - cur.t0) / dur), today };
 }
 function errandTotals() {
-  const backs = errandBacks(); let c = 0, t = 0;
-  backs.forEach(t0 => { const r = errandReward(t0); c += r.c; t += r.t; });
-  return { n: backs.size, c, t };
+  const backs = errandBacks(); let c = 0, t = 0, n = 0;
+  errandGoes().forEach(x => { if (!backs.has(x.t0)) return; const r = errandReward(x.t0, x.k); c += r.c; t += r.t; n++; });
+  return { n, c, t };
 }
-function sendErrand() {
-  if (errandState().state !== "idle") return;
-  S.uses = Object.assign({}, S.uses, { [usesKey()]: "errand:go" }); save();
-  toast(`${esc(petName() || "相棒")}がおつかいに出かけました.AC ${ERRAND_N} 問で帰ってきます.`);
+function sendErrand(k) {
+  const e = errandState(); if (e.state !== "idle" || e.today >= ERRAND_DAY || !ERRAND_DEST[k]) return;
+  S.uses = Object.assign({}, S.uses, { [usesKey()]: "errand:go:" + k }); save();
+  const d = ERRAND_DEST[k];
+  toast(`${esc((petOn() && petName()) || "相棒")}が${d.name}へおつかいに出かけました.${d.h} 時間で帰ってきます.`);
   render();
 }
 // quiet:まとめて受け取るときは知らせの文だけ返す
 function claimErrand(quiet = false) {
   const e = errandState(); if (e.state !== "back") return "";
   S.uses = Object.assign({}, S.uses, { [usesKey()]: "errand:back:" + e.t0 }); save();
-  const r = errandReward(e.t0), msg = `${esc(petName() || "相棒")}がおつかいから帰ってきました:${r.gift}とコイン ${r.c} 枚${r.t ? "・ガチャチケット 1 枚" : ""}`;
-  if (!quiet) { rewardFx({ title: "おつかいから帰ってきました!", coins: r.c, tickets: r.t, lines: [`${r.gift}を拾ってきました`] }); checkBadges(); render(); }
+  const r = errandReward(e.t0, e.k), where = e.k === "old" ? "" : ERRAND_DEST[e.k].name + "から";
+  const msg = `${esc((petOn() && petName()) || "相棒")}が${where}帰ってきました:${r.gift}とコイン ${r.c} 枚${r.t ? "・ガチャチケット 1 枚" : ""}`;
+  if (!quiet) { rewardFx({ title: "おつかいから帰ってきました!", coins: r.c, tickets: r.t, lines: [`${where}${r.gift}を拾ってきました`] }); checkBadges(); render(); }
   return msg;
 }
+const fmtLeft = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} 時間 ${m % 60} 分` : `${m} 分`; };
+const hhmm = t => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
 function errandHTML() {
-  const e = errandState(), nm = esc(petName() || "相棒");
-  if (e.state === "idle") return `<div class="errand"><span class="ere" aria-hidden="true">🧺</span><div class="ert"><b>おつかい</b><span class="small muted">出すと,AC ${ERRAND_N} 問のあいだに${nm}がおみやげとコインを探してきます</span></div><button class="btn sm" id="errand-go">出す</button></div>`;
-  if (e.state === "out") return `<div class="errand"><span class="ere" aria-hidden="true">🚶</span><div class="ert"><b>${nm}はおつかい中</b><span class="small">あと <b>${ERRAND_N - e.n}</b> 問 AC で帰ってきます</span><span class="pbar"><span style="width:${(100 * e.n / ERRAND_N).toFixed(0)}%"></span></span></div><button class="btn ghost sm" data-go="menu">解く</button></div>`;
+  const e = errandState(), nm = esc((petOn() && petName()) || "相棒");
+  if (e.state === "idle") {
+    if (e.today >= ERRAND_DAY) return `<div class="errand"><span class="ere" aria-hidden="true">😴</span><div class="ert"><b>おつかい</b><span class="small muted">今日は ${ERRAND_DAY} 回行きました.${nm}は休んでいます.また明日.</span></div></div>`;
+    return `<div class="errand pick"><div class="ert"><b>🧺 おつかい</b><span class="small muted">行き先を選ぶと,時間がたつと${nm}がおみやげとコインを持って帰ってきます(遠いほど多い.今日あと ${ERRAND_DAY - e.today} 回)</span></div>
+      <div class="erdest">${Object.entries(ERRAND_DEST).map(([k, d]) => `<button class="erbtn" data-errand="${k}"><i aria-hidden="true">${d.e}</i><b>${d.name}</b><span class="small muted">${d.h} 時間 · コイン ${d.c[0]}〜${d.c[1]}${d.t ? " · 🎫" : ""}</span></button>`).join("")}</div></div>`;
+  }
+  const d = e.k === "old" ? { name: "おつかい", e: "🚶" } : ERRAND_DEST[e.k];
+  if (e.state === "out") return `<div class="errand"><span class="ere walk" aria-hidden="true">${d.e}</span><div class="ert"><b>${nm}は${d.name}へおつかい中</b><span class="small">あと <b>${fmtLeft(e.left)}</b>(${hhmm(e.t0 + errandDur(e.k))} ごろ帰ってきます)</span><span class="pbar"><span style="width:${(100 * e.p).toFixed(0)}%"></span></span></div></div>`;
   return `<div class="errand back"><span class="ere" aria-hidden="true">🎁</span><div class="ert"><b>${nm}が帰ってきました!</b><span class="small muted">おみやげを受け取りましょう</span></div><button class="btn sm" id="errand-claim">受け取る</button></div>`;
 }
 function bindErrand() {
-  const g = $("#errand-go"); if (g) g.onclick = sendErrand;
+  $$("[data-errand]").forEach(b => b.onclick = () => sendErrand(b.dataset.errand));
   const c = $("#errand-claim"); if (c) c.onclick = () => claimErrand();
 }
 

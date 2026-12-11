@@ -64,7 +64,7 @@ function dailyTick(id, ok) {
   S.daily = Object.assign({}, S.daily, { [z.k]: { t: Date.now(), n: z.need.length, ac } });
   save();
   skillTick("daily");
-  toast(`<b>今日の問題を解き終えました</b><br><span class="small">${z.need.length} 問中 ${ac} 問 AC · ${dailyStreak()} 日連続</span>`);
+  toast(`<b>今日の問題を解き終えました</b><br><span class="small">${z.need.length} 問中 ${ac} 問 AC · ${dailyStreak()} 日連続 · 🎲 すごろくのサイコロ +1</span>`);
 }
 // ホームの上に出す「今日の問題」.今日まだ解き終えていない日だけ出す(続けている人には,今日解かないと途切れることも書く)
 // これまでの今日の問題(直近14日).問題は日付から決まるので,あとから同じ5題を開ける(解き直しても,その日の「解き終えた」には数えない)
@@ -215,18 +215,36 @@ const SPELL = id => "sp_" + id; // 記録に使う id(単語の意味の問題�
 const normSpell = s => String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
 // ヒント:最初の文字と文字数(熟語は語ごと)
 const spellHint = w => w.split(" ").map((x, i) => x.split("").map((c, j) => (i === 0 && j === 0) || /[^a-z]/i.test(c) ? c : "_").join(" ")).join("   ");
-function spellQueue() {
+// 出す順.mode:auto(おまかせ:復習 → 意味を AC した単語 → 実力に近い単語)/ due(復習の時期)/ new(未挑戦)/ wa(最後が WA)/ ac(AC 済み)
+const SPELL_MODES = { auto: "おまかせ", due: "復習", new: "未挑戦", wa: "WA の単語", ac: "AC 済み" };
+const spSt = w => statusOf(SPELL(w.id));
+function spellQueue(mode = "auto") {
   const now = Date.now(), est = estimate("word"), sp = w => S.srs[SPELL(w.id)];
   const due = WORDS.filter(w => sp(w) && sp(w).due <= now).sort((a, b) => sp(a).due - sp(b).due);
-  // 意味を答えられる(AC の)単語を,つづりも書けるように.なければ実力に近い単語から
-  const known = WORDS.filter(w => !sp(w) && statusOf(w.id) === "AC");
-  const near = pickNear(WORDS.filter(w => !sp(w) && !known.includes(w)), est, MODE_N);
-  return [...due, ...shuffle(known), ...near].slice(0, MODE_N).map(w => ({ dom: "spell", id: w.id }));
+  let list;
+  if (mode === "due") list = due;
+  else if (mode === "wa") list = shuffle(WORDS.filter(w => spSt(w) === "WA"));
+  else if (mode === "ac") list = shuffle(WORDS.filter(w => spSt(w) === "AC"));
+  else if (mode === "new") list = pickNear(WORDS.filter(w => !S.res[SPELL(w.id)]), est, MODE_N);
+  else {
+    // 意味を答えられる(AC の)単語を,つづりも書けるように.なければ実力に近い単語から
+    const known = WORDS.filter(w => !sp(w) && statusOf(w.id) === "AC");
+    const near = pickNear(WORDS.filter(w => !sp(w) && !known.includes(w)), est, MODE_N);
+    list = [...due, ...shuffle(known), ...near];
+  }
+  return list.slice(0, MODE_N).map(w => ({ dom: "spell", id: w.id }));
 }
 const spellDue = () => WORDS.filter(w => { const s = S.srs[SPELL(w.id)]; return s && s.due <= Date.now(); }).length;
-function startSpell(from = "modes") {
-  const q = spellQueue();
-  startQueue(q, "spell", q[0].id, "つづり入力", from);
+// つづりの記録の数(AC / WA / 未挑戦 / 復習)
+function spellCounts() {
+  const n = { AC: 0, WA: 0, new: 0 };
+  WORDS.forEach(w => { const s = S.res[SPELL(w.id)] ? spSt(w) : "new"; n[s] = (n[s] || 0) + 1; });
+  return { ac: n.AC, wa: n.WA, fresh: n.new, due: spellDue() };
+}
+function startSpell(from = "modes", mode = "auto") {
+  const q = spellQueue(mode);
+  if (!q.length) { toast(`${SPELL_MODES[mode]}のつづりはありません.`); return; }
+  startQueue(q, "spell", q[0].id, `つづり入力(${SPELL_MODES[mode]})`, from);
 }
 function spellItemHTML(item, st) {
   const q = item.q;
@@ -296,7 +314,7 @@ function modesHTML() {
   const k = dateKey(Date.now()), r = (S.daily || {})[k];
   const last7 = Array.from({ length: 7 }, (_, i) => dateKey(Date.now() - (6 - i) * DAY));
   const rootAC = kind => ROOTQ.filter(x => x.kind === kind && statusOf(x.id) === "AC").length, rootN = kind => ROOTQ.filter(x => x.kind === kind).length;
-  const spAC = WORDS.filter(w => statusOf(SPELL(w.id)) === "AC").length, due = spellDue();
+  const spc = spellCounts();
   const usageAC = k => USAGE_Q.filter(x => x.k === k && statusOf(x.id) === "AC").length, usageN = k => USAGE_Q.filter(x => x.k === k).length;
   const best = d => { const b = speedBest(d); return b > -Infinity ? `自己ベスト ${b} 点` : "まだ記録なし"; };
   return `<div class="shophead"><div><div class="lab">練習モード</div><b class="dtitle">いろいろな練習</b></div><button class="btn ghost sm" data-go="home">← ホーム</button></div>
@@ -312,13 +330,14 @@ function modesHTML() {
       <div class="dgrid">${["v", "n", "f", "p"].map(k => `<button class="dbtn" data-usage="${k}"><b>${USAGE_TITLE[k]}</b><span>AC ${usageAC(k)} / ${usageN(k)}</span></button>`).join("")}<button class="dbtn" data-usage="all"><b>混ぜる</b><span>全部の種類</span></button></div></section>
     <section class="rsec drill" id="md-order"><h2>語順の並べかえ</h2><p class="small muted rnote">訳を見て語句を正しい順に並べる <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>単語の例文を語句のかたまりに分けて並べかえます.下の語句を順に押して英文を作り,上の行の語句を押すと外せます.文法と読む力の両方の練習になります(1回 ${ORD_N} 問).</p>
       <div class="dgrid"><button class="dbtn" data-act="order"><b>おまかせ</b><span>AC ${ORD_WORDS.filter(w => statusOf(ORDER(w.id)) === "AC").length} / ${ORD_WORDS.length}</span></button></div></section>
-    <section class="rsec drill" id="md-spell"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込む <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).</p>
-      <div class="dgrid"><button class="dbtn" data-spell="1"><b>おまかせ</b><span>${due ? `復習 ${due} 語 · ` : ""}AC ${spAC} 語</span></button></div></section>`;
+    <section class="rsec drill" id="md-spell"><h2>つづり入力</h2><p class="small muted rnote">意味を見て英単語を打ち込む <button class="linkbtn mdmore" aria-expanded="false">くわしく</button></p><p class="small muted rnote mdlong" hidden>意味を見て英単語を打ち込みます.選択肢がないので,当てずっぽうの AC になりません.最初の文字と文字数がヒントに出ます(1回 ${MODE_N} 語).単語ごとに AC / WA を記録するので,WA の単語や AC 済みの単語だけを解き直せます.レートは動きません.</p>
+      <div class="spstat" aria-label="つづりの記録"><span class="ac">AC <b>${spc.ac}</b></span><span class="wa">WA <b>${spc.wa}</b></span><span>未挑戦 <b>${spc.fresh}</b></span></div>
+      <div class="dgrid">${[["auto", spc.due ? `復習 ${spc.due} 語から` : "復習 → 覚えた単語"], ["due", `${spc.due} 語`], ["wa", `${spc.wa} 語`], ["ac", `${spc.ac} 語`], ["new", `${spc.fresh} 語`]].map(([k, s]) => `<button class="dbtn" data-spell="${k}"><b>${SPELL_MODES[k]}</b><span>${s}</span></button>`).join("")}</div></section>`;
 }
 function bindModes() {
   $$(".mdmore").forEach(b => b.onclick = () => { const l = b.closest("p").nextElementSibling, on = l.hidden; l.hidden = !on; b.setAttribute("aria-expanded", on); b.textContent = on ? "閉じる" : "くわしく"; });
   $$("[data-speed]").forEach(b => b.onclick = () => startSpeed(b.dataset.speed));
   $$("[data-roots]").forEach(b => b.onclick = () => startRoots(b.dataset.roots, "modes"));
-  $$("[data-spell]").forEach(b => b.onclick = () => startSpell("modes"));
+  $$("[data-spell]").forEach(b => b.onclick = () => startSpell("modes", b.dataset.spell));
   $$("[data-usage]").forEach(b => b.onclick = () => startUsage(b.dataset.usage, "modes"));
 }
