@@ -1531,7 +1531,13 @@ button.hsi { cursor: pointer; }
 .hgo { flex-direction: column; align-items: flex-start; gap: 0; min-height: 52px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 .hgo .small { font-size: .7rem; font-weight: 400; opacity: .9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hgo2 { min-height: 52px; font-weight: 700; }
-.launch { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 4px; margin: 0 0 10px; }
+.launch { display: grid; gap: 2px; margin: 0 0 12px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius, 14px); box-shadow: var(--shadow); }
+.lgrp { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px 0; }
+.lgrp + .lgrp { border-top: 1px dashed var(--line); }
+.lglab { display: flex; flex-direction: column; gap: 2px; line-height: 1.45; }
+.lglab b { font-size: .85rem; white-space: nowrap; }
+.lglab span { font-size: .62rem; color: var(--muted); }
+.lgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .lbtn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; min-width: 0; }
 .lic { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 1.5rem; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line); }
 .lname { font-size: .7rem; font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -1567,7 +1573,7 @@ button.hsi { cursor: pointer; }
 .tiles.compact .tile.daily b, .tiles.compact .tile.main b { flex-direction: row; }
 .hmore { margin-top: 8px; }
 .hmore > summary { cursor: pointer; font-weight: 700; font-size: .9rem; }
-@media (min-width: 768px) { .launch { grid-template-columns: repeat(10, minmax(0, 1fr)); } .tiles.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .launch { grid-template-columns: 1fr 1fr; column-gap: 20px; } .lgrp + .lgrp { border-top: 0; } .tiles.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 360px) { .lic { width: 42px; height: 42px; font-size: 1.3rem; } .hsi b { font-size: .95rem; } .hstat { gap: 4px; } }
 
 /* 月のパス */

@@ -346,29 +346,29 @@ module.exports = T => {
       S.prefs.pet = "pet:cat"; save();
       go("play"); const launch = !!document.querySelector('.lbtn[data-go="garden"]');
       go("garden");
-      const out = { launch, plots: document.querySelectorAll(".gdplot").length };
+      const out = { launch, plots: document.querySelectorAll(".gdplot").length, price: GD_SEEDS.orange.price };
       const c0 = coinsSpent();
       document.querySelector('[data-gdo="1"]').click();
-      document.querySelector('[data-gds="strawberry"]').click();
+      document.querySelector('[data-gds="orange"]').click();
       out.spent = coinsSpent() - c0;
       out.growing = gdGrowing().length; out.ready0 = gdReadyN();
-      // 植えた時刻を5時間前にずらし,今日学習したことにする
-      const [k, v] = Object.entries(S.uses).find(([, x]) => x === "seed:strawberry:1");
-      const u = Object.assign({}, S.uses); delete u[k]; u[+k - 5 * HOUR] = v; S.uses = u;
+      // 植えた時刻を13時間前にずらし,今日学習したことにする
+      const [k, v] = Object.entries(S.uses).find(([, x]) => x === "seed:orange:1");
+      const u = Object.assign({}, S.uses); delete u[k]; u[+k - 13 * HOUR] = v; S.uses = u;
       record(WORDS[0].id, true, Date.now()); save(); renderGarden();
       out.ready = gdReadyN();
       document.querySelector("[data-gdh]").click();
-      out.stock = gdStock()["treat:strawberry"];
+      out.stock = gdStock()["treat:juice"];
       const l0 = petLove().p, s1 = coinsSpent();
-      document.querySelector('[data-gdf="treat:strawberry"]').click();
-      out.love = petLove().p - l0; out.spent2 = coinsSpent() - s1; out.stock2 = gdStock()["treat:strawberry"];
+      document.querySelector('[data-gdf="treat:juice"]').click();
+      out.love = petLove().p - l0; out.spent2 = coinsSpent() - s1; out.stock2 = gdStock()["treat:juice"];
       out.eaten = treatsEaten("pet:cat").length;
       document.getElementById("gd-plot").click(); out.plots2 = gdPlots();
       return out;
     });
     assert.ok(r.launch, "ランチャーに家庭菜園がない");
     assert.strictEqual(r.plots, 2);
-    assert.deepStrictEqual([r.spent, r.growing, r.ready0], [20, 1, 0]);
+    assert.deepStrictEqual([r.spent, r.growing, r.ready0], [r.price, 1, 0]);
     assert.strictEqual(r.ready, 1, "時間と学習がそろっても実らない");
     assert.strictEqual(r.stock, 2);
     assert.ok(r.love > 0, "畑のおやつでなかよしが上がらない");

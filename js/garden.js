@@ -11,11 +11,14 @@
  * 種と畑の値段は usePrice が数える(コインの使い道).どれも記録から計算するので,ほかに保存しない. */
 const GD_PLOTS0 = 2, GD_PLOT_PRICE = [300, 600, 1000, 1500]; // 3〜6つ目の畑
 const GD_SEEDS = {
-  orange: { name: "オレンジ", e: "🍊", crop: "treat:juice", n: 2, price: 10, h: 2, days: 1 },
-  strawberry: { name: "いちご", e: "🍓", crop: "treat:strawberry", n: 2, price: 20, h: 4, days: 1 },
-  rice: { name: "お米", e: "🌾", crop: "treat:onigiri", n: 2, price: 35, h: 8, days: 2 },
-  melon: { name: "メロン", e: "🍈", crop: "treat:melon", n: 2, price: 150, h: 24, days: 3 }
+  orange: { name: "オレンジ", e: "🍊", crop: "treat:juice", n: 2, price: 10, h: 12, days: 1 },
+  strawberry: { name: "いちご", e: "🍓", crop: "treat:strawberry", n: 3, price: 20, h: 24, days: 2 },
+  rice: { name: "お米", e: "🌾", crop: "treat:onigiri", n: 4, price: 35, h: 48, days: 3 },
+  melon: { name: "メロン", e: "🍈", crop: "treat:melon", n: 4, price: 150, h: 96, days: 5 }
 };
+// 育つ時間の表し方(24 時間以上は日で)
+const gdDur = h => h >= 24 && h % 24 === 0 ? `${h / 24} 日` : `${h} 時間`;
+const gdLeft = ms => ms >= DAY ? `${Math.floor(ms / DAY)} 日 ${Math.floor((ms % DAY) / HOUR)} 時間` : fmtLeft(ms);
 const gdUses = pre => Object.entries(S.uses || {}).filter(([, v]) => String(v).startsWith(pre)).map(([t, v]) => [+t, String(v)]).sort((a, b) => a[0] - b[0]);
 const gdPlots = () => GD_PLOTS0 + new Set(gdUses("plot:").map(([, v]) => v)).size;
 const gdPlotPrice = n => GD_PLOT_PRICE[n - GD_PLOTS0 - 1] || 0; // n つ目の畑の値段
@@ -51,7 +54,7 @@ function gdPlant(slot, kind) {
   if (coins() < s.price) { toast(`コインが ${s.price - Math.max(0, coins())} 枚足りません.`); return; }
   S.uses = Object.assign({}, S.uses, { [usesKey()]: `seed:${kind}:${slot}` }); save();
   gdOpen = 0;
-  toast(`${s.e} ${s.name}を植えました.${s.h} 時間たって,${s.days} 日学習すると実ります.`);
+  toast(`${s.e} ${s.name}を植えました.${gdDur(s.h)}たって,${s.days} 日学習すると実ります.`);
   renderGarden();
 }
 function gdHarvest(t) {
@@ -90,7 +93,7 @@ let gdOpen = 0; // 種を選んでいる畑の番号
 const gdStage = p => (p >= 1 ? "" : p < 0.34 ? "🌱" : p < 0.67 ? "🌿" : "🌼");
 function gdLeftText(x) {
   const parts = [];
-  if (x.left) parts.push(`あと ${fmtLeft(x.left)}`);
+  if (x.left) parts.push(`あと ${gdLeft(x.left)}`);
   if (x.dleft) parts.push(`学習 あと ${x.dleft} 日`);
   return parts.join(" · ");
 }
@@ -102,7 +105,7 @@ function renderGarden() {
       ${x.ready ? `<button class="btn sm" data-gdh="${x.t}">収穫する</button>` : `<span class="pbar"><span style="width:${(100 * x.p).toFixed(0)}%"></span></span><span class="small muted">${gdLeftText(x)}</span>`}</div>`;
     return `<div class="gdplot empty"><span class="gdpl" aria-hidden="true">🟫</span><b>あき</b><button class="btn ghost sm" data-gdo="${i}">植える</button></div>`;
   };
-  const seeds = gdOpen ? `<section class="rsec gdseeds" id="gd-seeds"><h3>${gdOpen} つ目の畑に植える種</h3><div class="gdsl">${Object.entries(GD_SEEDS).map(([k, s]) => { const c = TREAT_BY.get(s.crop); return `<button class="gdseed" data-gds="${k}"${have < s.price ? " disabled" : ""}><span aria-hidden="true">${s.e}</span><b>${s.name}</b><span class="small">${COIN_SVG}${s.price} · ${s.h} 時間 · 学習 ${s.days} 日</span><span class="small muted">→ ${c.e}${esc(c.name)} × ${s.n}</span></button>`; }).join("")}</div><button class="btn ghost sm" id="gd-cancel">やめる</button></section>` : "";
+  const seeds = gdOpen ? `<section class="rsec gdseeds" id="gd-seeds"><h3>${gdOpen} つ目の畑に植える種</h3><div class="gdsl">${Object.entries(GD_SEEDS).map(([k, s]) => { const c = TREAT_BY.get(s.crop); return `<button class="gdseed" data-gds="${k}"${have < s.price ? " disabled" : ""}><span aria-hidden="true">${s.e}</span><b>${s.name}</b><span class="small">${COIN_SVG}${s.price} · 育つまで ${gdDur(s.h)} · 学習 ${s.days} 日</span><span class="small muted">→ ${c.e}${esc(c.name)} × ${s.n}</span></button>`; }).join("")}</div><button class="btn ghost sm" id="gd-cancel">やめる</button></section>` : "";
   const st = Object.entries(stock).filter(([, v]) => v > 0);
   $("#main").innerHTML = `<div class="shophead"><div><div class="lab">あそぶ</div><b class="dtitle">🌱 相棒の家庭菜園</b></div><button class="btn ghost sm" data-go="play">← あそぶ</button></div>
     <p class="small muted">種を植えると,時間がたって,植えた日から決まった日数を学習すると実ります.収穫したおやつは${esc(petOn() ? petName() : "相棒")}にただであげられます.</p>

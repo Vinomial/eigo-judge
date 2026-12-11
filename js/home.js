@@ -53,23 +53,35 @@ const jumpHTML = (secs, all) => `<div class="jump" role="navigation" aria-label=
 // 「あそぶ」の上:ソシャゲのように,相棒のステージ・アイコンの並び(ランチャー)・横に送るバナーから,よく使う画面へすぐ行けるようにする
 function launcherHTML() {
   const d = dailyState(), bs = bossState(), ev = typeof evLoginToday === "function" && !evLoginToday() && evLoginWeek().length < loginOf().length;
-  const items = [
-    ["missions", "🎯", "ミッション", d.some(x => !x.done) ? `${d.filter(x => x.done).length}/${d.length}` : "", ""],
-    ["event", eventOf().e, "イベント", ev ? "!" : "", ""],
-    ["pass", "🎟️", "パス", `${passTier()}`, ""],
-    ["boss", "⚔️", "ボス", bs.win ? "" : "!", ""],
-    ["zukan", "📚", "図鑑", "", ""],
-    ["gacha", "🎰", "ガチャ", tickets() > 0 || !dailyHalfUsed() ? "!" : "", ""],
-    ["shop", "🪙", "ショップ", "", ""],
-    ["closet", "👕", "相棒の部屋", "", ""],
-    ["rank", "👑", "ランキング", "", ""],
-    ["sugoroku", "🎲", "すごろく", typeof sgState === "function" && sgState().dice ? `${sgState().dice}` : "", ""],
-    ["garden", "🌱", "家庭菜園", typeof gdReadyN === "function" && gdReadyN() ? `${gdReadyN()}` : "", ""],
-    ["bingo", "🅱️", "ビンゴ", "", ""]
-  ];
-  // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
-  return `<div class="launch" role="navigation" aria-label="よく使う画面">${items.map(([v, e, name, badge, extra]) => lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>` : `<button class="lbtn" data-go="${v}" ${extra}><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`).join("")}</div>`;
+  const I = {
+    missions: ["🎯", "ミッション", d.some(x => !x.done) ? `${d.filter(x => x.done).length}/${d.length}` : ""],
+    event: [eventOf().e, "イベント", ev ? "!" : ""],
+    pass: ["🎟️", "パス", `${passTier()}`],
+    boss: ["⚔️", "ボス", bs.win ? "" : "!"],
+    zukan: ["📚", "図鑑", ""],
+    gacha: ["🎰", "ガチャ", tickets() > 0 || !dailyHalfUsed() ? "!" : ""],
+    shop: ["🪙", "ショップ", ""],
+    closet: ["👕", "相棒の部屋", ""],
+    rank: ["👑", "ランキング", ""],
+    sugoroku: ["🎲", "すごろく", typeof sgState === "function" && sgState().dice ? `${sgState().dice}` : ""],
+    garden: ["🌱", "家庭菜園", typeof gdReadyN === "function" && gdReadyN() ? `${gdReadyN()}` : ""],
+    bingo: ["🅱️", "ビンゴ", ""]
+  };
+  const btn = v => {
+    const [e, name, badge] = I[v];
+    // まだ解放していない機能は鍵の印(押すとあとどれだけで解放かを知らせる.js/unlock.js)
+    return lockOf(v) ? `<button class="lbtn locked" data-go="${v}" aria-label="${name}(まだ解放されていません)"><span class="lic" aria-hidden="true">${e}</span><span class="llock" aria-hidden="true">🔒</span><span class="lname">${name}</span></button>`
+      : `<button class="lbtn" data-go="${v}"><span class="lic" aria-hidden="true">${e}</span>${badge ? `<span class="lbadge${badge === "!" ? " dot" : ""}">${badge === "!" ? "" : badge}</span>` : ""}<span class="lname">${name}</span></button>`;
+  };
+  // いつ区切りの遊びかでまとめる(LAUNCH_GROUPS)
+  return `<div class="launch" role="navigation" aria-label="あそぶの画面">${LAUNCH_GROUPS.map(([lab, sub, vs]) => `<div class="lgrp"><div class="lglab"><b>${lab}</b><span>${sub}</span></div><div class="lgrid">${vs.map(btn).join("")}</div></div>`).join("")}</div>`;
 }
+const LAUNCH_GROUPS = [
+  ["毎日", "今日の分", ["missions", "sugoroku", "garden"]],
+  ["今週", "月〜日", ["event", "boss", "rank"]],
+  ["今月", "月末まで", ["pass", "bingo"]],
+  ["いつでも", "集める", ["gacha", "shop", "closet", "zukan"]]
+];
 // 横に送るバナー(新しいガチャ・イベント・ボス・パス・図鑑)
 function bannersHTML() {
   const n = gachaNews(), bs = bossState(), pm = passMonthInfo();
@@ -210,14 +222,14 @@ function playHTML() {
   ${bannersHTML()}
   <div class="hgrid">
   ${homeSec("hs-today", "☀️", "今日のごほうび", "", `
-  ${evAnnounceHTML()}
+  ${stampCardHTML()}
+  ${omikujiHomeHTML(false)}
+  ${missionHomeHTML()}
   ${errandHTML()}
   ${ghostHTML()}
   ${charmBarHTML()}
-  ${missionHomeHTML()}
-  ${stampCardHTML()}
-  ${omikujiHomeHTML(false)}
-  ${bonusHTML()}`)}
+  ${bonusHTML()}
+  ${evAnnounceHTML()}`)}
   </div>`;
 }
 const tile0 = (attrs, title, sub, icon) => `<button class="tile" ${attrs}><b><span class="ticon" aria-hidden="true">${icon}</span>${title}</b><span>${sub}</span></button>`;
